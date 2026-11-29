@@ -7,7 +7,13 @@ import {
   readBrowserLocation,
   suggestPhilippinesPlaces,
 } from '../src/lib/phPlaces.js'
-import { BRANCH_GEO, nearestBranchSlug, nearestComingSoonBranch } from '../src/lib/branchGeo.js'
+import {
+  BRANCH_GEO,
+  branchShortName,
+  nearestBranchSlug,
+  nearestComingSoonBranch,
+  shouldHighlightComingSoon,
+} from '../src/lib/branchGeo.js'
 import { QUICK_CITY_ORIGINS } from '../src/lib/localBranchPages.js'
 import {
   CUSTOMER_PIN_KEY,
@@ -258,5 +264,17 @@ describe('real Hakum branch suggestions & accurate nearest/coming-soon distances
     assert.equal(open.slug, 'bacoor')
     assert.equal(soon.slug, 'imus')
     assert.ok(soon.distanceKm < 1)
+
+    assert.equal(branchShortName('Hakum Auto Care Bacoor'), 'Bacoor')
+    assert.equal(branchShortName({ slug: 'dasmarinas', name: 'Dasmarinas' }), 'Dasmariñas')
+    assert.equal(shouldHighlightComingSoon(open, soon), true)
+    assert.equal(shouldHighlightComingSoon({ slug: 'batangas', distanceKm: 1.5 }, { slug: 'imus', distanceKm: 55 }), false)
+
+    const finderSource = readFileSync(
+      new URL('../src/components/public/NearestBranchFinder.jsx', import.meta.url),
+      'utf8',
+    )
+    const pickCityMatch = finderSource.match(/function pickCity\(city\) \{([\s\S]*?)\n {2}\}/)?.[1] || ''
+    assert.match(pickCityMatch, /source:\s*'manual'/)
   })
 })

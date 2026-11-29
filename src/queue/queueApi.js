@@ -3,6 +3,7 @@ import { attendanceRoleHeadcount } from '../lib/attendanceInsights'
 import { supabase } from '../lib/supabase'
 import { getAccessTokenFresh } from '../lib/authToken'
 import { notifyOpsEvent } from '../lib/opsEventNotify'
+import { syncPaymentHandoffIfNeeded } from './paymentSync'
 import {
   aggregateDailySalesSummary,
   canCancelQueueStatus,
@@ -1553,6 +1554,16 @@ export async function updateTicketPrice(ticket, amountMinor, reason, userId) {
     console.error('Unable to update queue ticket price', error)
     throw formatQueueActionError(error)
   }
+  try {
+    await syncPaymentHandoffIfNeeded({
+      bookingId: ticket?.booking_id,
+      status: ticket?.status,
+      rpc: (fn, params) => supabase.rpc(fn, params),
+    })
+  } catch (syncError) {
+    console.error('Unable to re-sync POS handoff after price update', syncError)
+    throw formatQueueActionError(syncError)
+  }
 }
 
 /** Modify or change the assigned service on a ticket (or a specific visit line). */
@@ -1655,6 +1666,17 @@ export async function updateTicketVehicleType(ticket, vehicleType, { servicesCat
       console.error('Unable to sync vehicle size on masterlist', vehicleErr)
       // ponytail: booking size is source of truth for pricing; masterlist sync is best-effort
     }
+  }
+
+  try {
+    await syncPaymentHandoffIfNeeded({
+      bookingId: lineIds[0] || ticket?.booking_id,
+      status: ticket?.status,
+      rpc: (fn, params) => supabase.rpc(fn, params),
+    })
+  } catch (syncError) {
+    console.error('Unable to re-sync POS handoff after car size update', syncError)
+    throw formatQueueActionError(syncError)
   }
 }
 

@@ -65,6 +65,24 @@ export function nearestBranchSlug(userCoords, branches = []) {
   return best
 }
 
+/** Canonical short studio name (strips "Hakum Auto Care" / "Branch" and normalizes Dasmariñas). */
+export function branchShortName(nameOrBranch) {
+  const slug = typeof nameOrBranch === 'object' && nameOrBranch ? String(nameOrBranch.slug || '').trim().toLowerCase() : ''
+  const raw = typeof nameOrBranch === 'object' && nameOrBranch ? nameOrBranch.name || nameOrBranch.slug || '' : nameOrBranch
+  const clean = String(raw || '')
+    .replace(/^Hakum Auto Care\s*/i, '')
+    .replace(/\s*Branch$/i, '')
+    .trim()
+  if (slug === 'dasmarinas' || /^dasmari(?:n|ñ)as$/i.test(clean)) return 'Dasmariñas'
+  return clean || String(raw || '')
+}
+
+/** True when a coming-soon Hakum branch is relevant context for the user's location. */
+export function shouldHighlightComingSoon(nearestOpen, nearestSoon) {
+  if (!nearestSoon || nearestSoon.distanceKm == null) return false
+  return nearestOpen?.distanceKm == null || nearestSoon.distanceKm < nearestOpen.distanceKm || nearestSoon.distanceKm <= 12
+}
+
 /** Closest coming-soon Hakum branch (Imus or Dasmariñas) for location context. */
 export function nearestComingSoonBranch(userCoords, branches = []) {
   const origin = originCoords(userCoords)

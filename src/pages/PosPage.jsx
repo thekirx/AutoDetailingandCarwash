@@ -14,7 +14,7 @@ import { productSizeRows } from '@/lib/productSizes'
 import { filterPosBayCatalog, filterPosDetailingCatalog, serviceKindFromPayCategory } from '@/lib/serviceKinds'
 import { supabase } from '@/lib/supabase'
 import { filterBranchesForProfile, pickDefaultBranchSlug } from '@/queue/queueLogic'
-import { formatMoney, searchPosCustomer, updateTicketService } from '@/queue/queueApi'
+import { adminOverrideTicketStatus, formatMoney, searchPosCustomer, updateTicketService } from '@/queue/queueApi'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import OpsTabList from '@/components/ops/OpsTabBar'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
@@ -1220,7 +1220,7 @@ function PosCounterPage() {
       const svc = services.find((s) => s.id === modifyServiceId)
       const nextHandoff = {
         ...activeHandoff,
-        amount_minor: updated.final_price_minor,
+        amount_minor: booking.visit_group_id ? undefined : updated.final_price_minor,
         bookings: {
           ...booking,
           service_id: modifyServiceId,
@@ -1244,13 +1244,19 @@ function PosCounterPage() {
     if (!activeHandoff?.booking_id) return
     setReturningToQueue(true)
     try {
-      const { error } = await supabase.rpc('admin_override_queue_status', {
-        input_booking_id: activeHandoff.booking_id,
-        input_next_status: targetStatus,
-        input_reason: 'Returned from POS to queue for service correction',
-      })
-      if (error) throw error
-      const label = formatQueueTicket(activeHandoff.bookings)
+      const booking = activeHandoff.bookings || {}
+      await adminOverrideTicketStatus(
+        {
+          booking_id: activeHandoff.booking_id,
+          status: booking.status || 'for_payment',
+          branch: activeHandoff.branch || booking.branch,
+          queue_number: booking.queue_number,
+          visit_group_id: booking.visit_group_id || null,
+        },
+        targetStatus,
+        'Returned from POS to queue for service correction',
+      )
+      const label = formatQueueTicket(booking)
       detachHandoff()
       await load()
       toast.success(`${label} returned to Carwash Queue for correction.`)
@@ -1804,7 +1810,10 @@ function PosCounterPage() {
                       className="mt-1 min-h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground"
                     >
                       <option value="">Select service…</option>
-                      {services.map((s) => (
+                      {(serviceKindFromPayCategory(ticketBooking?.services?.pay_category) === 'detailing'
+                        ? filterPosDetailingCatalog(services)
+                        : filterPosBayCatalog(services)
+                      ).map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
                         </option>

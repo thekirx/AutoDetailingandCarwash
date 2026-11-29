@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Crosshair, Loader2, MapPin, Navigation, Phone } from 'lucide-react'
 import { branchCityName } from '@/lib/branches'
 import { formatCustomerLocationLabel, formatDistanceKm, loadCustomerPin, saveCustomerPin } from '@/lib/customerLocation'
-import { nearestComingSoonBranch } from '@/lib/branchGeo'
+import { branchShortName, nearestComingSoonBranch, shouldHighlightComingSoon } from '@/lib/branchGeo'
 import { QUICK_CITY_ORIGINS, rankOpenBranchesForOrigin } from '@/lib/localBranchPages'
 import { isPhilippinesBounds, readBrowserLocation, reverseGeocodePhDetails } from '@/lib/phPlaces'
 import '@/styles/seoLocal.css'
@@ -90,9 +90,15 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
       setSelectedCity('')
       return
     }
-    setSavedPin(null)
     setSelectedCity(city.id)
-    saveCustomerPin({ lat: city.lat, lng: city.lng, label: city.label, address: `${city.label}, Philippines` })
+    const stored = saveCustomerPin({
+      lat: city.lat,
+      lng: city.lng,
+      label: city.label,
+      address: `${city.label}, Philippines`,
+      source: 'manual',
+    })
+    if (stored) setSavedPin(stored)
     window.dispatchEvent(new CustomEvent('hakum-customer-branch-sync'))
   }
 
@@ -168,8 +174,8 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
             {currentLocationText || activePreset?.label || `${savedPin.lat.toFixed(4)}, ${savedPin.lng.toFixed(4)}`}
           </strong>
           {ranked[0]?.distanceKm != null ? ` · Closest open studio: ${branchCityName(ranked[0].branch)} (${formatDistanceKm(ranked[0].distanceKm)})` : ''}
-          {nearestSoon?.distanceKm != null && (ranked[0]?.distanceKm == null || nearestSoon.distanceKm < ranked[0].distanceKm || nearestSoon.distanceKm <= 12)
-            ? ` · ${nearestSoon.name.replace(/^Hakum Auto Care\s*/i, '')} (${formatDistanceKm(nearestSoon.distanceKm)}) opening soon`
+          {shouldHighlightComingSoon(ranked[0], nearestSoon)
+            ? ` · ${branchShortName(nearestSoon)} (${formatDistanceKm(nearestSoon.distanceKm)}) opening soon`
             : ''}
         </p>
       ) : null}

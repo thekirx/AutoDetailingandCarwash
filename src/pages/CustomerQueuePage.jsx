@@ -6,17 +6,13 @@ import { QueueStats, Row, Skeleton } from '@/components/customer/CustomerUi'
 import CustomerLocationSheet from '@/components/customer/CustomerLocationSheet'
 import Sheet from '@/components/customer/Sheet'
 import { usePublicBranches } from '@/lib/branches'
-import { branchDistanceKm } from '@/lib/branchGeo'
+import { branchDistanceKm, branchShortName } from '@/lib/branchGeo'
 import { formatDistanceKm } from '@/lib/customerLocation'
 import { useCustomerBranch } from '@/lib/useCustomerBranch'
 import { CUSTOMER_QUEUE_PATH, queueCountsFromRow } from '@/lib/liveQueuePath'
 import { usePageMeta } from '@/lib/pageMeta'
 import { usePublicQueueCounts } from '@/lib/usePublicQueueCounts'
 import carwashPhoto from '@/assets/services/carwash.webp'
-
-function branchShortName(name) {
-  return String(name || '').replace(/^Hakum Auto Care\s*/i, '') || name || ''
-}
 
 /**
  * /account/queue — banner, the closest branch, a "Not your branch? Change" sheet, then the live

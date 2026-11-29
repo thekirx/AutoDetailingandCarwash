@@ -2,12 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { MapPin, Navigation } from 'lucide-react'
 import Sheet from '@/components/customer/Sheet'
 import PhilippinesSmartPinField from '@/components/PhilippinesSmartPinField'
-import { nearestBranchSlug, nearestComingSoonBranch } from '@/lib/branchGeo'
+import { branchShortName, nearestBranchSlug, nearestComingSoonBranch, shouldHighlightComingSoon } from '@/lib/branchGeo'
 import { formatCustomerLocationLabel, formatDistanceKm } from '@/lib/customerLocation'
-
-function branchShortName(name) {
-  return String(name || '').replace(/^Hakum Auto Care\s*/i, '') || name || ''
-}
 
 /**
  * Interactive Customer App location chooser sheet:
@@ -33,11 +29,7 @@ export default function CustomerLocationSheet({
     [branches, nearest],
   )
   const nearestSoon = useMemo(() => (draft ? nearestComingSoonBranch(draft, branches) : null), [draft, branches])
-  const showSoonNote = Boolean(
-    nearestSoon &&
-      nearestSoon.distanceKm != null &&
-      (nearest?.distanceKm == null || nearestSoon.distanceKm < nearest.distanceKm || nearestSoon.distanceKm <= 12),
-  )
+  const showSoonNote = shouldHighlightComingSoon(nearest, nearestSoon)
   const draftLabel = formatCustomerLocationLabel(draft) || (draft ? `${draft.lat.toFixed(4)}, ${draft.lng.toFixed(4)}` : '')
   const isApprox = Boolean(draft?.approximate || draft?.source === 'ip')
 

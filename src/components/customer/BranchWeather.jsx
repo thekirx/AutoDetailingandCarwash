@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, MapPin } from 'lucide-react'
 import { fetchBranchWeather, resolveWeatherTarget } from '@/lib/branchWeather'
+import { branchShortName } from '@/lib/branchGeo'
 import { formatCustomerLocationLabel, formatDistanceKm } from '@/lib/customerLocation'
-
-function branchShortName(name) {
-  return String(name || '').replace(/^Hakum Auto Care\s*/i, '') || name || ''
-}
 
 /**
  * Live Open-Meteo reading. Prefers the customer's current location (`userCoords`)
