@@ -31,7 +31,7 @@ async function throttledFetch(url) {
 /** Curated PH hubs across Metro Manila, South Luzon, North Luzon, Visayas, Mindanao for instant offline/typeahead coverage. */
 export const PH_SMART_PRESETS = Object.freeze([
   // Cavite & Laguna & Batangas (South Luzon corridor)
-  { id: 'ph-bacoor', label: 'Bacoor, Cavite', address: 'Bacoor, Cavite, Calabarzon', lat: 14.459, lng: 120.929, aliases: ['molino', 'sm bacoor', 'rfc'] },
+  { id: 'ph-bacoor', label: 'Bacoor, Cavite', address: 'RFC Molino / Bacoor, Cavite', lat: 14.4075665, lng: 120.977126, aliases: ['molino', 'sm bacoor', 'rfc'] },
   { id: 'ph-molino', label: 'Molino II, Bacoor, Cavite', address: 'Molino Boulevard, Bacoor, Cavite', lat: 14.4148, lng: 120.9768, aliases: ['molino blvd', 'daang hari'] },
   { id: 'ph-imus', label: 'Imus, Cavite', address: 'Imus, Cavite, Calabarzon', lat: 14.4297, lng: 120.9367, aliases: ['somo', 'bucandala', 'buhay na tubig'] },
   { id: 'ph-dasmarinas', label: 'Dasmariñas, Cavite', address: 'Dasmariñas, Cavite, Calabarzon', lat: 14.3294, lng: 120.9367, aliases: ['dasma', 'sm dasma', 'pala-pala'] },
@@ -42,7 +42,7 @@ export const PH_SMART_PRESETS = Object.freeze([
   { id: 'ph-silang', label: 'Silang, Cavite', address: 'Silang, Cavite, Calabarzon', lat: 14.2306, lng: 120.975, aliases: [] },
   { id: 'ph-carmona', label: 'Carmona, Cavite', address: 'Carmona, Cavite, Calabarzon', lat: 14.3136, lng: 121.0575, aliases: [] },
   { id: 'ph-tanza', label: 'Tanza, Cavite', address: 'Tanza, Cavite, Calabarzon', lat: 14.3944, lng: 120.8533, aliases: [] },
-  { id: 'ph-batangas', label: 'Batangas City, Batangas', address: 'Alangilan / Batangas City, Batangas', lat: 13.7563, lng: 121.0583, aliases: ['alangilan', 'pallocan', 'batangas', 'kumintang'] },
+  { id: 'ph-batangas', label: 'Batangas City, Batangas', address: 'PNP Batangas / Alangilan, Batangas City, Batangas', lat: 13.7762991, lng: 121.0664943, aliases: ['alangilan', 'pallocan', 'batangas', 'kumintang'] },
   { id: 'ph-lipa', label: 'Lipa City, Batangas', address: 'Lipa City, Batangas, Calabarzon', lat: 13.9411, lng: 121.1631, aliases: ['lipa', 'sm lipa'] },
   { id: 'ph-tanauan', label: 'Tanauan City, Batangas', address: 'Tanauan, Batangas, Calabarzon', lat: 14.0863, lng: 121.1497, aliases: ['tanauan'] },
   { id: 'ph-stotomas', label: 'Santo Tomas, Batangas', address: 'Santo Tomas, Batangas, Calabarzon', lat: 14.1079, lng: 121.1414, aliases: ['sto tomas'] },
@@ -255,18 +255,105 @@ export async function reverseGeocodePh(lat, lng) {
   return details.fullAddress || details.shortLabel
 }
 
-export function readBrowserLocation() {
+function requestPosition(geolocation, options) {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) {
-      reject(new Error('Geolocation is not available on this device.'))
-      return
-    }
-    navigator.geolocation.getCurrentPosition(
-      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-      (err) => reject(new Error(err.message || 'Unable to read your location.')),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
-    )
+    geolocation.getCurrentPosition(resolve, reject, options)
   })
+}
+
+async function readIpFallbackLocation({ fetchImpl, ipLocationUrl }) {
+  if (typeof fetchImpl !== 'function') return null
+  try {
+    const res = await fetchImpl(ipLocationUrl, { headers: { Accept: 'application/json' } })
+    if (!res?.ok) return null
+    const data = await res.json()
+    const lat = Number(data?.lat)
+    const lng = Number(data?.lng)
+    if (!data?.ok || !Number.isFinite(lat) || !Number.isFinite(lng)) return null
+    return {
+      lat,
+      lng,
+      accuracy: 25000,
+      source: 'ip',
+      approximate: true,
+      label: typeof data.label === 'string' ? data.label : '',
+      address: typeof data.address === 'string' ? data.address : '',
+      outsidePh: !isPhilippinesBounds(lat, lng),
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Resilient cross-device location reader:
+ *  1) High-accuracy GPS
+ *  2) Low-accuracy Wi-Fi / cached network location on timeout/unavailable
+ *  3) Server /api/ip-location coarse fallback when device GPS is unavailable
+ * Explicit permission denials (code 1) are never bypassed silently.
+ */
+export async function readBrowserLocation({
+  geolocation = typeof navigator !== 'undefined' ? navigator.geolocation : null,
+  fetchImpl = typeof fetch === 'function' ? fetch : null,
+  ipLocationUrl = '/api/ip-location',
+  allowIpFallback = true,
+  highAccuracyTimeoutMs = 6500,
+  fallbackTimeoutMs = 9000,
+} = {}) {
+  let lastError = null
+
+  if (geolocation?.getCurrentPosition) {
+    try {
+      const pos = await requestPosition(geolocation, {
+        enableHighAccuracy: true,
+        timeout: highAccuracyTimeoutMs,
+        maximumAge: 60000,
+      })
+      return {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+        source: 'gps',
+        approximate: false,
+      }
+    } catch (err) {
+      if (err?.code === 1) {
+        throw new Error('Location permission is blocked. Allow location access or search/tap a branch below.')
+      }
+      lastError = err
+    }
+
+    try {
+      const pos = await requestPosition(geolocation, {
+        enableHighAccuracy: false,
+        timeout: fallbackTimeoutMs,
+        maximumAge: 300000,
+      })
+      const accuracy = Number(pos.coords.accuracy)
+      return {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+        source: 'gps',
+        approximate: Number.isFinite(accuracy) && accuracy > 1500,
+      }
+    } catch (err) {
+      if (err?.code === 1) {
+        throw new Error('Location permission is blocked. Allow location access or search/tap a branch below.')
+      }
+      lastError = err
+    }
+  }
+
+  if (allowIpFallback) {
+    const ipLoc = await readIpFallbackLocation({ fetchImpl, ipLocationUrl })
+    if (ipLoc) return ipLoc
+  }
+
+  if (lastError?.code === 3) {
+    throw new Error('Location timed out. Type a Philippine city/barangay or tap a Hakum branch below.')
+  }
+  throw new Error(lastError?.message || 'Unable to read location. Type a place or tap a branch below.')
 }
 
 /** Default map center — Metro Manila / Cavite corridor */

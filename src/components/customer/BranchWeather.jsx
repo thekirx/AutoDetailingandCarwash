@@ -25,7 +25,9 @@ export default function BranchWeather({
   const [wx, setWx] = useState(null)
   const target = resolveWeatherTarget({ userCoords, branch })
   const { lat, lng, source } = target
-  const locationText = source === 'user' ? formatCustomerLocationLabel(userCoords) || 'Your location' : ''
+  const isApprox = Boolean(userCoords?.approximate || userCoords?.source === 'ip')
+  const rawLocText = source === 'user' ? formatCustomerLocationLabel(userCoords) || 'Your location' : ''
+  const locationText = rawLocText && isApprox && !/approx/i.test(rawLocText) ? `${rawLocText} (approx.)` : rawLocText
 
   useEffect(() => {
     let cancelled = false

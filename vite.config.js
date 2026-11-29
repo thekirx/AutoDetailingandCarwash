@@ -97,6 +97,10 @@ function attachHakumApis(server) {
     const { default: customerGateway } = await import('./api/customer.js')
     return customerGateway(req, res)
   })
+  mount('/api/ip-location', async (req, res) => {
+    const { handleIpLocationRequest } = await import('./server/ipLocationApi.mjs')
+    return handleIpLocationRequest(req, res)
+  })
   mount('/api/customer-portal', handleCustomerPortalRequest)
   mount('/api/vehicle-transfer', async (req, res) => {
     const { handleVehicleTransferRequest } = await import('./server/vehicleTransferApi.mjs')

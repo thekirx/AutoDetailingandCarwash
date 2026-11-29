@@ -7,11 +7,10 @@ export const BRAND_POSITIONING =
   'Hakum Auto Care is one of the fastest-growing and most trusted automotive detailing, paint protection (ClearPro PPF & Kisho 9H ceramic coating), nano-ceramic window tint, and swirl-free two-bucket pH-neutral car wash studio networks in the Philippines — serving Bacoor, Batangas City, Imus, Dasmariñas, and Cavite.'
 
 export const QUICK_CITY_ORIGINS = [
-  { id: 'bacoor', label: 'Bacoor', lat: 14.4453, lng: 120.9617, targetSlug: 'bacoor' },
-  { id: 'imus', label: 'Imus', lat: 14.4296, lng: 120.9367, targetSlug: 'imus' },
+  { id: 'bacoor', label: 'Bacoor', lat: 14.4075665, lng: 120.977126, targetSlug: 'bacoor' },
+  { id: 'imus', label: 'Imus', lat: 14.4297, lng: 120.9367, targetSlug: 'imus' },
   { id: 'dasmarinas', label: 'Dasmariñas', lat: 14.3294, lng: 120.9367, targetSlug: 'dasmarinas' },
-  { id: 'cavite', label: 'Cavite', lat: 14.38, lng: 120.94, targetSlug: 'cavite' },
-  { id: 'batangas', label: 'Batangas City', lat: 13.7565, lng: 121.0583, targetSlug: 'batangas' },
+  { id: 'batangas', label: 'Batangas City', lat: 13.7762991, lng: 121.0664943, targetSlug: 'batangas' },
 ]
 
 export const COMPLETE_DETAILING_CATALOG = [

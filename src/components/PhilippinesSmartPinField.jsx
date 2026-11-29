@@ -23,16 +23,10 @@ const markerIcon = L.icon({
 })
 
 const QUICK_PH_PILLS = [
-  { id: 'ph-bacoor', label: 'Bacoor', address: 'Bacoor, Cavite', lat: 14.459, lng: 120.929 },
-  { id: 'ph-imus', label: 'Imus', address: 'Imus, Cavite', lat: 14.4297, lng: 120.9367 },
-  { id: 'ph-dasmarinas', label: 'Dasmariñas', address: 'Dasmariñas, Cavite', lat: 14.3294, lng: 120.9367 },
-  { id: 'ph-alabang', label: 'Alabang', address: 'Alabang, Muntinlupa', lat: 14.4176, lng: 121.0422 },
-  { id: 'ph-makati', label: 'Makati', address: 'Makati, Metro Manila', lat: 14.5547, lng: 121.0244 },
-  { id: 'ph-bgc', label: 'BGC', address: 'BGC, Taguig', lat: 14.5506, lng: 121.0494 },
-  { id: 'ph-batangas', label: 'Batangas City', address: 'Batangas City, Batangas', lat: 13.7563, lng: 121.0583 },
-  { id: 'ph-lipa', label: 'Lipa', address: 'Lipa City, Batangas', lat: 13.9411, lng: 121.1631 },
-  { id: 'ph-cebu', label: 'Cebu', address: 'Cebu City, Cebu', lat: 10.3157, lng: 123.8854 },
-  { id: 'ph-davao', label: 'Davao', address: 'Davao City, Davao del Sur', lat: 7.1907, lng: 125.4553 },
+  { id: 'ph-bacoor', label: 'Bacoor', address: 'RFC Molino, Bacoor, Cavite', lat: 14.4075665, lng: 120.977126 },
+  { id: 'ph-imus', label: 'Imus', address: 'Imus, Cavite', lat: 14.4297, lng: 120.9367, comingSoon: true },
+  { id: 'ph-dasmarinas', label: 'Dasmariñas', address: 'Dasmariñas, Cavite', lat: 14.3294, lng: 120.9367, comingSoon: true },
+  { id: 'ph-batangas', label: 'Batangas City', address: 'PNP Batangas, Batangas City', lat: 13.7762991, lng: 121.0664943 },
 ]
 
 /**
@@ -233,13 +227,18 @@ export default function PhilippinesSmartPinField({
     try {
       const pos = await readBrowserLocation()
       setResolvingPin(true)
-      const details = await reverseGeocodePhDetails(pos.lat, pos.lng)
+      const details = isPhilippinesBounds(pos.lat, pos.lng)
+        ? await reverseGeocodePhDetails(pos.lat, pos.lng).catch(() => null)
+        : null
+      const label = details?.shortLabel || pos.label || `${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}`
+      const address = details?.fullAddress || pos.address || label
       onChange?.({
         lat: pos.lat,
         lng: pos.lng,
-        label: details.shortLabel,
-        address: details.fullAddress,
-        source: 'gps',
+        label,
+        address,
+        source: pos.source || 'gps',
+        approximate: Boolean(pos.approximate),
       })
       setQuery('')
       setDropdownOpen(false)
@@ -339,7 +338,7 @@ export default function PhilippinesSmartPinField({
         </div>
       </div>
 
-      <div className="smart-loc-pills" role="group" aria-label="Quick Philippine cities">
+      <div className="smart-loc-pills" role="group" aria-label="Hakum branches">
         {QUICK_PH_PILLS.map((pill) => (
           <button
             key={pill.id}
@@ -347,7 +346,8 @@ export default function PhilippinesSmartPinField({
             className={`smart-loc-pill ${value?.label && value.label.toLowerCase().includes(pill.label.toLowerCase()) ? 'is-active' : ''}`}
             onClick={() => pickSuggestion(pill)}
           >
-            {pill.label}
+            <span>{pill.label}</span>
+            {pill.comingSoon ? <span className="smart-loc-pill-soon">Soon</span> : null}
           </button>
         ))}
       </div>

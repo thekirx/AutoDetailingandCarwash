@@ -39,13 +39,15 @@ export function loadCustomerPin() {
     if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
     const label = typeof parsed?.label === 'string' ? parsed.label.trim() : ''
     const address = typeof parsed?.address === 'string' ? parsed.address.trim() : ''
-    const source = parsed?.source === 'manual' || parsed?.source === 'gps' ? parsed.source : ''
+    const source = parsed?.source === 'manual' || parsed?.source === 'gps' || parsed?.source === 'ip' ? parsed.source : ''
+    const approximate = Boolean(parsed?.approximate)
     return {
       lat,
       lng,
       ...(label ? { label } : {}),
       ...(address ? { address } : {}),
       ...(source ? { source } : {}),
+      ...(approximate ? { approximate: true } : {}),
     }
   } catch {
     return null
@@ -59,13 +61,15 @@ export function saveCustomerPin(pin) {
   if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null
   const label = typeof pin?.label === 'string' ? pin.label.trim() : ''
   const address = typeof pin?.address === 'string' ? pin.address.trim() : ''
-  const source = pin?.source === 'manual' || pin?.source === 'gps' ? pin.source : ''
+  const source = pin?.source === 'manual' || pin?.source === 'gps' || pin?.source === 'ip' ? pin.source : ''
+  const approximate = Boolean(pin?.approximate)
   const next = {
     lat,
     lng,
     ...(label ? { label } : {}),
     ...(address ? { address } : {}),
     ...(source ? { source } : {}),
+    ...(approximate ? { approximate: true } : {}),
   }
   localStorage.setItem(CUSTOMER_PIN_KEY, JSON.stringify(next))
   return next

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { MapPin, Navigation } from 'lucide-react'
 import Sheet from '@/components/customer/Sheet'
 import PhilippinesSmartPinField from '@/components/PhilippinesSmartPinField'
-import { nearestBranchSlug } from '@/lib/branchGeo'
+import { nearestBranchSlug, nearestComingSoonBranch } from '@/lib/branchGeo'
 import { formatCustomerLocationLabel, formatDistanceKm } from '@/lib/customerLocation'
 
 function branchShortName(name) {
@@ -32,7 +32,14 @@ export default function CustomerLocationSheet({
     () => (nearest?.slug ? branches.find((b) => b.slug === nearest.slug) || null : null),
     [branches, nearest],
   )
+  const nearestSoon = useMemo(() => (draft ? nearestComingSoonBranch(draft, branches) : null), [draft, branches])
+  const showSoonNote = Boolean(
+    nearestSoon &&
+      nearestSoon.distanceKm != null &&
+      (nearest?.distanceKm == null || nearestSoon.distanceKm < nearest.distanceKm || nearestSoon.distanceKm <= 12),
+  )
   const draftLabel = formatCustomerLocationLabel(draft) || (draft ? `${draft.lat.toFixed(4)}, ${draft.lng.toFixed(4)}` : '')
+  const isApprox = Boolean(draft?.approximate || draft?.source === 'ip')
 
   function handleSave() {
     if (!draft) return
@@ -76,10 +83,13 @@ export default function CustomerLocationSheet({
                   <MapPin size={17} strokeWidth={1.85} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <span className="capp-loc-preview-k">Pinned location</span>
+                  <span className="capp-loc-preview-k">
+                    {isApprox ? 'Approximate network location' : 'Current location'}
+                  </span>
                   <strong>{draftLabel}</strong>
                   <small className="tabular-nums">
                     {draft.lat.toFixed(4)}, {draft.lng.toFixed(4)}
+                    {isApprox ? ' · Drag pin or search to refine' : ''}
                   </small>
                 </div>
               </div>
@@ -87,10 +97,15 @@ export default function CustomerLocationSheet({
                 <div className="capp-loc-preview-branch">
                   <Navigation size={14} strokeWidth={1.9} aria-hidden />
                   <span>
-                    Nearest Hakum branch: <strong>{branchShortName(nearestBranch.name)}</strong>
+                    Nearest open Hakum branch: <strong>{branchShortName(nearestBranch.name)}</strong>
                     {nearest?.distanceKm != null ? ` · ${formatDistanceKm(nearest.distanceKm)} away` : ''}
                   </span>
                 </div>
+              ) : null}
+              {showSoonNote ? (
+                <p className="capp-loc-preview-soon">
+                  {branchShortName(nearestSoon.name)} ({formatDistanceKm(nearestSoon.distanceKm)} away) is opening soon.
+                </p>
               ) : null}
             </>
           ) : (

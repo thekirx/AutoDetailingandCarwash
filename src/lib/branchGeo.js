@@ -1,7 +1,12 @@
-/** Seed coords for legacy rows before DB lat/lng existed. Prefer row.latitude/longitude. */
+/** Real Google Maps / studio coords fallback when DB lat/lng is missing. Prefer row.latitude/longitude. */
 export const BRANCH_GEO = {
-  bacoor: { lat: 14.459, lng: 120.929, label: 'Bacoor' },
-  batangas: { lat: 13.7563, lng: 121.0583, label: 'Batangas' },
+  bacoor: { lat: 14.4075665, lng: 120.977126, label: 'Bacoor' },
+  batangas: { lat: 13.7762991, lng: 121.0664943, label: 'Batangas' },
+}
+
+export const COMING_SOON_BRANCH_GEO = {
+  imus: { lat: 14.4297, lng: 120.9367, label: 'Imus' },
+  dasmarinas: { lat: 14.3294, lng: 120.9367, label: 'Dasmariñas' },
 }
 
 export function haversineKm(a, b) {
@@ -17,7 +22,7 @@ export function haversineKm(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h))
 }
 
-function coordsForBranch(row) {
+function coordsForBranch(row, { includeComingSoon = false } = {}) {
   const rawLat = row?.latitude
   const rawLng = row?.longitude
   if (rawLat != null && rawLat !== '' && rawLng != null && rawLng !== '') {
@@ -25,7 +30,7 @@ function coordsForBranch(row) {
     const lng = Number(rawLng)
     if (Number.isFinite(lat) && Number.isFinite(lng)) return { lat, lng, label: row.name }
   }
-  return BRANCH_GEO[row?.slug] || null
+  return BRANCH_GEO[row?.slug] || (includeComingSoon ? COMING_SOON_BRANCH_GEO[row?.slug] || null : null)
 }
 
 function originCoords(userCoords) {
@@ -38,7 +43,7 @@ function originCoords(userCoords) {
 /** Distance from a pin to one branch, or null when either side has no coordinates. */
 export function branchDistanceKm(userCoords, row) {
   const origin = originCoords(userCoords)
-  const geo = coordsForBranch(row)
+  const geo = coordsForBranch(row, { includeComingSoon: true })
   if (!origin || !geo) return null
   return haversineKm(origin, geo)
 }
@@ -51,6 +56,30 @@ export function nearestBranchSlug(userCoords, branches = []) {
   for (const row of branches) {
     if (row.coming_soon || row.is_active === false) continue
     const geo = coordsForBranch(row)
+    if (!geo) continue
+    const distanceKm = haversineKm(origin, geo)
+    if (!best || distanceKm < best.distanceKm) {
+      best = { slug: row.slug, distanceKm, name: row.name || geo.label }
+    }
+  }
+  return best
+}
+
+/** Closest coming-soon Hakum branch (Imus or Dasmariñas) for location context. */
+export function nearestComingSoonBranch(userCoords, branches = []) {
+  const origin = originCoords(userCoords)
+  if (!origin) return null
+  const pool =
+    branches?.some((row) => row.coming_soon)
+      ? branches.filter((row) => row.coming_soon)
+      : Object.entries(COMING_SOON_BRANCH_GEO).map(([slug, geo]) => ({
+          slug,
+          name: `Hakum Auto Care ${geo.label}`,
+          coming_soon: true,
+        }))
+  let best = null
+  for (const row of pool) {
+    const geo = coordsForBranch(row, { includeComingSoon: true })
     if (!geo) continue
     const distanceKm = haversineKm(origin, geo)
     if (!best || distanceKm < best.distanceKm) {

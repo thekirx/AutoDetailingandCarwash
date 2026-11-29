@@ -513,6 +513,9 @@
 }
 
 .bredesign .bd-smart-loc .smart-loc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
@@ -522,6 +525,17 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+}
+
+.bredesign .bd-smart-loc .smart-loc-pill-soon {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--bd-rule);
+  color: var(--bd-ink-2);
 }
 
 .bredesign .bd-smart-loc .smart-loc-pill.is-active {
@@ -573,19 +587,10 @@
   }
 
   .bredesign .bd-smart-loc .smart-loc-pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .bredesign .bd-smart-loc .smart-loc-pills::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
   }
 
   .bredesign .bd-smart-loc .smart-loc-pill {
-    flex: 0 0 auto;
     min-height: 40px;
     padding: 0 14px;
     white-space: nowrap;

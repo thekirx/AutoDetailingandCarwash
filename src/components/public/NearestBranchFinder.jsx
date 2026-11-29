@@ -2,9 +2,10 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Crosshair, Loader2, MapPin, Navigation, Phone } from 'lucide-react'
 import { branchCityName } from '@/lib/branches'
-import { formatCustomerLocationLabel, loadCustomerPin, saveCustomerPin } from '@/lib/customerLocation'
+import { formatCustomerLocationLabel, formatDistanceKm, loadCustomerPin, saveCustomerPin } from '@/lib/customerLocation'
+import { nearestComingSoonBranch } from '@/lib/branchGeo'
 import { QUICK_CITY_ORIGINS, rankOpenBranchesForOrigin } from '@/lib/localBranchPages'
-import { readBrowserLocation, reverseGeocodePhDetails } from '@/lib/phPlaces'
+import { isPhilippinesBounds, readBrowserLocation, reverseGeocodePhDetails } from '@/lib/phPlaces'
 import '@/styles/seoLocal.css'
 
 const PhilippinesSmartPinField = lazy(() => import('@/components/PhilippinesSmartPinField'))
@@ -37,8 +38,10 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
     [savedPin, activePreset],
   )
   const ranked = useMemo(() => rankOpenBranchesForOrigin(originCoords, branches), [originCoords, branches])
+  const nearestSoon = useMemo(() => (originCoords ? nearestComingSoonBranch(originCoords, branches) : null), [originCoords, branches])
   const Heading = headingLevel
   const currentLocationText = formatCustomerLocationLabel(savedPin)
+  const isApprox = Boolean(savedPin?.approximate || savedPin?.source === 'ip')
 
   function applyOriginPin(nextPin) {
     const stored = saveCustomerPin(nextPin)
@@ -54,10 +57,24 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
     setGeoError('')
     try {
       const coords = await readBrowserLocation()
-      applyOriginPin(coords)
-      const details = await reverseGeocodePhDetails(coords.lat, coords.lng).catch(() => null)
-      if (details?.shortLabel) {
-        applyOriginPin({ ...coords, label: details.shortLabel, address: details.fullAddress })
+      applyOriginPin({
+        ...coords,
+        source: coords.source || 'gps',
+        approximate: Boolean(coords.approximate),
+      })
+      const details = isPhilippinesBounds(coords.lat, coords.lng)
+        ? await reverseGeocodePhDetails(coords.lat, coords.lng).catch(() => null)
+        : null
+      const label = details?.shortLabel || coords.label
+      const address = details?.fullAddress || coords.address
+      if (label) {
+        applyOriginPin({
+          ...coords,
+          label,
+          address,
+          source: coords.source || 'gps',
+          approximate: Boolean(coords.approximate),
+        })
       }
     } catch (err) {
       setGeoError(err?.message || 'Location permission declined — search or drop a pin anywhere in the Philippines.')
@@ -122,7 +139,7 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
           </Suspense>
         </div>
       ) : (
-        <div className="bd-near-controls" role="group" aria-label="Quick city selector">
+        <div className="bd-near-controls" role="group" aria-label="Hakum branches">
           {QUICK_CITY_ORIGINS.map((city) => (
             <button
               key={city.id}
@@ -132,6 +149,7 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
             >
               <MapPin size={13} aria-hidden="true" />
               {city.label}
+              {city.id === 'imus' || city.id === 'dasmarinas' ? ' · Soon' : ''}
             </button>
           ))}
         </div>
@@ -145,11 +163,14 @@ export default function NearestBranchFinder({ branches = [], defaultCity = '', h
 
       {currentLocationText || activePreset || savedPin ? (
         <p className="bd-near-copy" role="status">
-          Current location:{' '}
+          {isApprox ? 'Approximate location:' : 'Current location:'}{' '}
           <strong>
             {currentLocationText || activePreset?.label || `${savedPin.lat.toFixed(4)}, ${savedPin.lng.toFixed(4)}`}
           </strong>
-          {ranked[0]?.distanceKm != null ? ` · Closest studio: ${branchCityName(ranked[0].branch)} (~${ranked[0].distanceKm.toFixed(1)} km)` : ''}
+          {ranked[0]?.distanceKm != null ? ` · Closest open studio: ${branchCityName(ranked[0].branch)} (${formatDistanceKm(ranked[0].distanceKm)})` : ''}
+          {nearestSoon?.distanceKm != null && (ranked[0]?.distanceKm == null || nearestSoon.distanceKm < ranked[0].distanceKm || nearestSoon.distanceKm <= 12)
+            ? ` · ${nearestSoon.name.replace(/^Hakum Auto Care\s*/i, '')} (${formatDistanceKm(nearestSoon.distanceKm)}) opening soon`
+            : ''}
         </p>
       ) : null}
 

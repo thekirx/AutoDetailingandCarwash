@@ -52,7 +52,7 @@ export function useCustomerBranch(rawBranches = [], { wanted = '' } = {}) {
       .query({ name: 'geolocation' })
       .then((status) => {
         if (cancelled || status.state !== 'granted') return null
-        return readBrowserLocation()
+        return readBrowserLocation({ allowIpFallback: false })
       })
       .then(async (coords) => {
         if (cancelled || !coords) return
@@ -127,7 +127,11 @@ export function useCustomerBranch(rawBranches = [], { wanted = '' } = {}) {
       setLocationError('')
       try {
         const coords = await readBrowserLocation()
-        const initialSaved = saveCustomerPin({ ...coords, source: 'gps' })
+        const initialSaved = saveCustomerPin({
+          ...coords,
+          source: coords.source || 'gps',
+          approximate: Boolean(coords.approximate),
+        })
         if (!initialSaved) throw new Error('Unable to save your location.')
         setPinState(initialSaved)
         let nearest = null
@@ -146,9 +150,10 @@ export function useCustomerBranch(rawBranches = [], { wanted = '' } = {}) {
         if (details?.shortLabel) {
           finalPin = saveCustomerPin({
             ...coords,
-            label: details.shortLabel,
-            address: details.fullAddress,
-            source: 'gps',
+            label: details.shortLabel || coords.label,
+            address: details.fullAddress || coords.address,
+            source: coords.source || 'gps',
+            approximate: Boolean(coords.approximate),
           }) || initialSaved
           setPinState(finalPin)
           notifySync()

@@ -3404,19 +3404,14 @@ form.capp-section > .capp-sect > h2::before {
 
 .capp-smart-loc .smart-loc-pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: 2px;
-  scrollbar-width: none;
-}
-
-.capp-smart-loc .smart-loc-pills::-webkit-scrollbar {
-  display: none;
 }
 
 .capp-smart-loc .smart-loc-pill {
-  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   min-height: 36px;
   padding: 0 0.85rem;
   border-radius: 999px;
@@ -3428,6 +3423,22 @@ form.capp-section > .capp-sect > h2::before {
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.capp-smart-loc .smart-loc-pill-soon {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.38rem;
+  border-radius: 999px;
+  border: 1px solid var(--capp-line-strong);
+  color: var(--capp-steel);
+}
+
+.capp-smart-loc .smart-loc-pill.is-active .smart-loc-pill-soon {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: inherit;
 }
 
 .capp-smart-loc .smart-loc-pill.is-active {
@@ -3508,6 +3519,12 @@ form.capp-section > .capp-sect > h2::before {
   border-top: 1px solid var(--capp-line);
   font-size: 0.82rem;
   color: var(--capp-ink);
+}
+
+.capp-loc-preview-soon {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--capp-steel);
 }
 
 .capp-queue-loc-btn {

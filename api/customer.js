@@ -9,6 +9,7 @@ import { handlePublicInquiryRequest } from '../server/publicInquiry.mjs'
 import { handleProvisionRequest } from '../server/provisionCustomer.mjs'
 import { handleManageCustomerRequest } from '../server/customerAdminApi.mjs'
 import { handleReferralRequest } from '../server/referral.mjs'
+import { handleIpLocationRequest } from '../server/ipLocationApi.mjs'
 
 export const operations = Object.freeze({
   'customer-auth-lookup': (req, res) => {
@@ -32,6 +33,7 @@ export const operations = Object.freeze({
   },
   'public-inquiry': handlePublicInquiryRequest,
   referral: handleReferralRequest,
+  'ip-location': handleIpLocationRequest,
   'provision-customer': (req, res) => {
     setCors(res, 'POST, OPTIONS', req)
     const proto = req.headers['x-forwarded-proto'] || 'https'

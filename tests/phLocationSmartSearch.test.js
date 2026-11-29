@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import {
   formatPhPlaceSummary,
   mergePhSearchResults,
+  readBrowserLocation,
   suggestPhilippinesPlaces,
 } from '../src/lib/phPlaces.js'
+import { BRANCH_GEO, nearestBranchSlug, nearestComingSoonBranch } from '../src/lib/branchGeo.js'
+import { QUICK_CITY_ORIGINS } from '../src/lib/localBranchPages.js'
 import {
   CUSTOMER_PIN_KEY,
   formatCustomerLocationLabel,
@@ -88,5 +92,171 @@ describe('customer pin human-readable location text persistence', () => {
     assert.equal(loadCustomerPin()?.source, 'manual')
     store.delete(CUSTOMER_PIN_KEY)
     assert.equal(formatCustomerLocationLabel(null), '')
+  })
+
+  it('persists source: ip and approximate flag cleanly for network fallback pins', () => {
+    const store = new Map()
+    globalThis.localStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    }
+    const saved = saveCustomerPin({
+      lat: 14.4076,
+      lng: 120.9771,
+      label: 'Bacoor, Cavite',
+      source: 'ip',
+      approximate: true,
+    })
+    assert.equal(saved.source, 'ip')
+    assert.equal(saved.approximate, true)
+    assert.equal(loadCustomerPin()?.approximate, true)
+  })
+})
+
+describe('resilient multi-stage readBrowserLocation & /api/ip-location', () => {
+  it('retries low-accuracy geolocation when high-accuracy GPS times out', async () => {
+    const calls = []
+    const mockGeo = {
+      getCurrentPosition: (ok, err, opts) => {
+        calls.push(opts)
+        if (opts.enableHighAccuracy) {
+          err({ code: 3, message: 'Timeout expired' })
+        } else {
+          ok({ coords: { latitude: 14.4076, longitude: 120.9771, accuracy: 120 } })
+        }
+      },
+    }
+    const pos = await readBrowserLocation({
+      geolocation: mockGeo,
+      fetchImpl: async () => {
+        throw new Error('should not hit ip fallback when wifi geolocation succeeds')
+      },
+    })
+    assert.equal(calls.length, 2)
+    assert.equal(calls[0].enableHighAccuracy, true)
+    assert.equal(calls[1].enableHighAccuracy, false)
+    assert.deepEqual({ lat: pos.lat, lng: pos.lng, source: pos.source, approximate: pos.approximate }, {
+      lat: 14.4076,
+      lng: 120.9771,
+      source: 'gps',
+      approximate: false,
+    })
+  })
+
+  it('falls back to /api/ip-location when both high- and low-accuracy GPS time out', async () => {
+    const mockGeo = {
+      getCurrentPosition: (_ok, err) => err({ code: 3, message: 'Timeout expired' }),
+    }
+    const pos = await readBrowserLocation({
+      geolocation: mockGeo,
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          lat: 14.4075,
+          lng: 120.9771,
+          label: 'Bacoor, Cavite',
+          address: 'Bacoor, Cavite, Philippines',
+          source: 'ip',
+          approximate: true,
+        }),
+      }),
+    })
+    assert.equal(pos.source, 'ip')
+    assert.equal(pos.approximate, true)
+    assert.equal(pos.label, 'Bacoor, Cavite')
+    assert.equal(pos.lat, 14.4075)
+  })
+
+  it('does not bypass explicit browser permission denial (code 1) with IP fallback', async () => {
+    let ipCalled = false
+    const mockGeo = {
+      getCurrentPosition: (_ok, err) => err({ code: 1, message: 'User denied Geolocation' }),
+    }
+    await assert.rejects(
+      () =>
+        readBrowserLocation({
+          geolocation: mockGeo,
+          fetchImpl: async () => {
+            ipCalled = true
+            return { ok: true, json: async () => ({ ok: true, lat: 14.4, lng: 120.9 }) }
+          },
+        }),
+      /permission|denied|blocked/i,
+    )
+    assert.equal(ipCalled, false)
+  })
+
+  it('resolves Vercel IP geo headers cleanly inside handleIpLocationRequest', async () => {
+    const { handleIpLocationRequest } = await import('../server/ipLocationApi.mjs')
+    let statusCode = 0
+    let body = ''
+    const res = {
+      statusCode: 0,
+      setHeader: () => {},
+      end: (chunk) => {
+        statusCode = res.statusCode
+        body = String(chunk || '')
+      },
+    }
+    const req = {
+      method: 'GET',
+      url: '/api/ip-location',
+      headers: {
+        'x-vercel-ip-latitude': '14.4076',
+        'x-vercel-ip-longitude': '120.9771',
+        'x-vercel-ip-city': 'Bacoor',
+        'x-vercel-ip-country-region': 'CAV',
+        'x-vercel-ip-country': 'PH',
+      },
+    }
+    await handleIpLocationRequest(req, res)
+    assert.equal(statusCode, 200)
+    const json = JSON.parse(body)
+    assert.equal(json.ok, true)
+    assert.equal(json.source, 'ip')
+    assert.equal(json.approximate, true)
+    assert.equal(json.label, 'Bacoor')
+  })
+})
+
+describe('real Hakum branch suggestions & accurate nearest/coming-soon distances', () => {
+  it('exposes ONLY the 4 real Hakum branches in quick pills (no fake/extra cities)', () => {
+    const quickOriginIds = QUICK_CITY_ORIGINS.map((c) => c.id)
+    assert.deepEqual(quickOriginIds, ['bacoor', 'imus', 'dasmarinas', 'batangas'])
+
+    const smartPinSource = readFileSync(
+      new URL('../src/components/PhilippinesSmartPinField.jsx', import.meta.url),
+      'utf8',
+    )
+    const pillsBlock = smartPinSource.match(/const QUICK_PH_PILLS = \[([\s\S]*?)\]/)?.[1] || ''
+    assert.ok(pillsBlock.includes('Bacoor'))
+    assert.ok(pillsBlock.includes('Imus'))
+    assert.ok(pillsBlock.includes('Dasmariñas'))
+    assert.ok(pillsBlock.includes('Batangas City'))
+    for (const fake of ['Alabang', 'Makati', 'BGC', 'Lipa', 'Cebu', 'Davao']) {
+      assert.equal(pillsBlock.includes(fake), false, `Quick pills must not include non-branch city ${fake}`)
+    }
+  })
+
+  it('uses verified real Hakum studio coordinates and highlights coming-soon Imus/Dasmariñas', () => {
+    assert.equal(BRANCH_GEO.bacoor.lat, 14.4075665)
+    assert.equal(BRANCH_GEO.bacoor.lng, 120.977126)
+    assert.equal(BRANCH_GEO.batangas.lat, 13.7762991)
+    assert.equal(BRANCH_GEO.batangas.lng, 121.0664943)
+
+    const branches = [
+      { slug: 'bacoor', name: 'Hakum Auto Care Bacoor', latitude: 14.4075665, longitude: 120.977126, is_active: true, coming_soon: false },
+      { slug: 'batangas', name: 'Hakum Auto Care Batangas', latitude: 13.7762991, longitude: 121.0664943, is_active: true, coming_soon: false },
+      { slug: 'imus', name: 'Hakum Auto Care Imus', latitude: null, longitude: null, is_active: false, coming_soon: true },
+      { slug: 'dasmarinas', name: 'Hakum Auto Care Dasmariñas', latitude: null, longitude: null, is_active: false, coming_soon: true },
+    ]
+    const imusPin = { lat: 14.4297, lng: 120.9367 }
+    const open = nearestBranchSlug(imusPin, branches)
+    const soon = nearestComingSoonBranch(imusPin, branches)
+    assert.equal(open.slug, 'bacoor')
+    assert.equal(soon.slug, 'imus')
+    assert.ok(soon.distanceKm < 1)
   })
 })
