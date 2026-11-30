@@ -22,8 +22,9 @@ export const BOOKING_STATUS_TRANSITIONS = {
   confirmed: ['waiting', 'in_progress', 'cancelled'],
   waiting: ['in_progress', 'cancelled', 'no_show'],
   in_progress: ['final_checking', 'redo', 'cancelled'],
-  final_checking: ['completed', 'cancelled'],
-  for_releasing: ['completed', 'cancelled'],
+  // completed is set only by a paid POS sale, so no stage lists it here.
+  final_checking: ['cancelled'],
+  for_releasing: ['cancelled'],
   redo: ['in_progress', 'final_checking', 'cancelled'],
   completed: [],
   cancelled: [],

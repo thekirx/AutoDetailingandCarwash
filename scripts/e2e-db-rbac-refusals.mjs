@@ -21,6 +21,11 @@ const anon = process.env.VITE_SUPABASE_ANON_KEY
 const service = process.env.SUPABASE_SERVICE_ROLE_KEY
 assert.ok(url && anon && service, 'Need VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY')
 
+if (process.env.ALLOW_LIVE_WRITES !== 'yes') {
+  console.error('This tries blocked changes on real records. A change that is wrongly allowed will be saved. Get the owner\'s OK, then set ALLOW_LIVE_WRITES=yes.')
+  process.exit(1)
+}
+
 const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } })
 
 async function clientAs(accountId) {
@@ -117,7 +122,7 @@ async function run() {
     console.log('✔ Direct status skip (waiting -> for_payment) refused:', skipErr.message)
   }
 
-  // 3. admin_override_queue_status refusals (completed booking & 'for_payment' jump & crewless in_progress)
+  // 3. admin_override_queue_status refusals (completed booking & 'for_payment' jump)
   if (completedRow?.[0]?.id) {
     const { error } = await adminSb.rpc('admin_override_queue_status', {
       input_booking_id: completedRow[0].id,
@@ -137,7 +142,16 @@ async function run() {
   assert.ok(jumpPayErr, 'Override directly to for_payment must fail!')
   console.log('✔ Override jump to for_payment refused:', jumpPayErr.message)
 
-  // 4. complete_pos_sale server boundary: reject handoff checkout with missing service_id (assert_pos_sale_integrity)
+  // Branch Admin may only use POS Return to Queue (for_payment -> final_checking)
+  const { error: adminOverrideErr } = await adminSb.rpc('admin_override_queue_status', {
+    input_booking_id: targetBooking.id,
+    input_next_status: 'cancelled',
+    input_reason: 'Test Branch Admin refusal',
+  })
+  assert.match(adminOverrideErr?.message || '', /Branch Admin can only return/i)
+  console.log('✔ Other Branch Admin overrides refused:', adminOverrideErr.message)
+
+  // 4. complete_pos_sale: Operations Lead is refused, and Admin cannot run a handoff checkout with missing service_id (assert_pos_sale_integrity)
   const opsLeadSb = await clientAs('opslead')
   const { data: pendingHandoff } = await admin
     .from('pos_handoffs')
@@ -145,7 +159,7 @@ async function run() {
     .eq('status', 'pending')
     .limit(1)
   if (pendingHandoff?.[0]?.id) {
-    const { error: badHandoffErr } = await opsLeadSb.rpc('complete_pos_sale', {
+    const badSale = {
       payload: {
         branch: pendingHandoff[0].branch,
         payment_method: 'cash',
@@ -153,30 +167,18 @@ async function run() {
         pos_handoff_id: pendingHandoff[0].id,
         lines: [{ item_type: 'service', service_id: null, item_name: 'Broken', quantity: 1, unit_price_minor: 0 }],
       },
-    })
+    }
+    const { error: badHandoffErr } = await adminSb.rpc('complete_pos_sale', badSale)
     assert.ok(badHandoffErr, 'POS sale with missing service_id on handoff must fail at SQL RPC boundary!')
-    assert.doesNotMatch(badHandoffErr.message, /Only Super Admin/i, 'operations_lead must not fail role check!')
-    console.log('✔ POS handoff missing service_id refused cleanly & ops_lead role permitted:', badHandoffErr.message)
+    assert.doesNotMatch(badHandoffErr.message, /Only Super Admin/i, 'Branch Admin must pass the role check')
+    console.log('✔ POS handoff missing service_id refused:', badHandoffErr.message)
   }
-
-  // Test crewless override into in_progress using an isolated waiting booking without crew
-  const { data: waitingNoCrew } = await admin
-    .from('bookings')
-    .select('id, visit_group_id, queue_assignments(id), services!inner(pay_category)')
-    .eq('status', 'waiting')
-    .eq('is_archived', false)
-    .not('services.pay_category', 'in', '(ppf,detailing)')
-    .limit(10)
-  const crewless = (waitingNoCrew || []).find((r) => !r.queue_assignments?.length)
-  if (crewless) {
-    const { error: crewErr } = await adminSb.rpc('admin_override_queue_status', {
-      input_booking_id: crewless.id,
-      input_next_status: 'in_progress',
-      input_reason: 'Test crewless in_progress refusal',
-    })
-    assert.ok(crewErr, 'Override into in_progress without present crew must fail!')
-    console.log('✔ Override into in_progress without crew refused:', crewErr.message)
-  }
+  // A sale with no lines can never be saved, so this only tests the role check.
+  const { error: opsLeadErr } = await opsLeadSb.rpc('complete_pos_sale', {
+    payload: { branch: 'bacoor', payment_method: 'cash', status: 'paid', lines: [] },
+  })
+  assert.match(opsLeadErr?.message || '', /Only Super Admin, Assistant Super Admin, or Admin/i, 'Operations Lead must not take payments')
+  console.log('✔ Operations Lead sale refused:', opsLeadErr.message)
 
   console.log('ALL SERVER RBAC, TRANSITION, & POS INTEGRITY REFUSAL CHECKS PASSED')
 }

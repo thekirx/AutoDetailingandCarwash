@@ -74,12 +74,13 @@ describe('Queue payment handoff contract', () => {
   })
 
   it('payment handoff helpers gate for_payment correctly', async () => {
-    const { isPaymentHandoffStatus, canEnterPaymentHandoff } = await import('../server/queuePaymentHandoff.mjs')
+    const { isPaymentHandoffStatus } = await import('../server/queuePaymentHandoff.mjs')
+    const { canHandOffToPayment } = await import('../server/bookingStatusTransitions.mjs')
     assert.equal(isPaymentHandoffStatus('for_payment'), true)
     assert.equal(isPaymentHandoffStatus('waiting'), false)
-    assert.equal(canEnterPaymentHandoff('final_checking'), true)
-    assert.equal(canEnterPaymentHandoff('for_releasing'), true)
-    assert.equal(canEnterPaymentHandoff('in_progress'), true)
-    assert.equal(canEnterPaymentHandoff('waiting'), false)
+    assert.equal(canHandOffToPayment('final_checking'), true)
+    assert.equal(canHandOffToPayment('for_releasing'), true)
+    assert.equal(canHandOffToPayment('in_progress'), false)
+    assert.equal(canHandOffToPayment('waiting'), false)
   })
 })

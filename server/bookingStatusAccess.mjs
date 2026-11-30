@@ -28,6 +28,12 @@ export function canStaffUpdateBookingStatus(staff, booking, opts = {}) {
   const branch = booking.branch
   if (!branch) return false
 
+  // Only the Team Lead sends their own branch's jobs to payment. The payment
+  // RPC enforces the same rule. POS takes the payment from there.
+  if (opts.nextStatus === 'for_payment') {
+    return staff.role === 'team_lead' && Boolean(staff.branch_slug) && staff.branch_slug === branch
+  }
+
   if (staff.role === 'BossMich') return true
 
   if (staff.role === 'assistant_super_admin') {
@@ -43,26 +49,17 @@ export function canStaffUpdateBookingStatus(staff, booking, opts = {}) {
   if (staff.role === 'sales') return false
 
   if (staff.role === 'team_lead') {
-    if (!staff.branch_slug || staff.branch_slug !== branch) return false
-    // Payment handoff is Admin / POS — TL stops at final_checking / completed release.
-    if (String(opts.nextStatus || '') === 'for_payment') return false
-    return true
+    return Boolean(staff.branch_slug) && staff.branch_slug === branch
   }
 
-  // Detailer: works the detailing pipeline in their own branch. Mirrors the
-  // Team Lead arm — same branch scope, same payment-lane exclusion.
+  // Detailer: works the detailing pipeline in their own branch. Same
+  // branch scope as the Team Lead, but cannot send to payment (checked above).
   if (staff.role === 'detailer') {
-    if (!staff.branch_slug || staff.branch_slug !== branch) return false
-    if (String(opts.nextStatus || '') === 'for_payment') return false
-    return true
+    return Boolean(staff.branch_slug) && staff.branch_slug === branch
   }
 
-  // Operations Lead: all-branch scope (branch_slug is null). Same payment-lane
-  // exclusion — POS owns For payment.
-  if (staff.role === 'operations_lead') {
-    if (String(opts.nextStatus || '') === 'for_payment') return false
-    return true
-  }
+  // Operations Lead: all-branch scope (branch_slug is null).
+  if (staff.role === 'operations_lead') return true
 
   // Branch Admin: Bookings + Queue are view-only.
   if (staff.role === 'admin') return false

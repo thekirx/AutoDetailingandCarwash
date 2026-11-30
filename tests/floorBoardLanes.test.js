@@ -11,6 +11,8 @@ import {
   splitFloorBoardLanes,
 } from '../src/lib/floorBoardLanes.js'
 
+import { groupVisitTickets } from '../src/queue/queueLogic.js'
+
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 describe('floor board lanes by family', () => {
@@ -69,6 +71,26 @@ describe('floor board lanes by family', () => {
     assert.equal(split.detailing.final_checking, 1)
     assert.equal(split.detailing.completed, 1)
     assert.equal(split.detailing.cancelled, 1)
+  })
+
+  it('counts live wash cars like the Queue, and lists every Detailing and History service', () => {
+    const rows = [
+      { booking_id: 'a1', visit_group_id: 'v1', status: 'waiting', service_pay_category: 'wash' },
+      { booking_id: 'a2', visit_group_id: 'v1', status: 'waiting', service_pay_category: 'addon' },
+      { booking_id: 'b1', status: 'waiting', service_pay_category: 'package' },
+      { booking_id: 'd1', visit_group_id: 'v2', status: 'waiting', service_pay_category: 'detailing' },
+      { booking_id: 'd2', visit_group_id: 'v2', status: 'waiting', service_pay_category: 'detailing' },
+    ]
+    const periodJobs = Array.from({ length: 55 }, (_, i) => ({ booking_id: `c${i}`, status: 'completed', service_pay_category: 'wash' }))
+    const split = splitFloorBoardLanes({ activeQueue: rows, periodJobs })
+    const queueCards = groupVisitTickets(rows.filter((r) => r.service_pay_category !== 'detailing'))
+    assert.equal(split.wash.waiting, queueCards.length)
+    assert.equal(split.wash.waiting, 2)
+    assert.equal(split.wash.total, 2)
+    assert.equal(split.detailing.waiting, 2)
+    assert.equal(split.wash.completed, 55)
+    const api = readFileSync(join(root, 'src/queue/queueApi.js'), 'utf8')
+    assert.match(api, /periodJobs: \[\.\.\.completedJobs, \.\.\.cancelledJobs\]/, 'totals use every job, not the short list')
   })
 
   it('Floor Board UI is Services & Packages only, with a Failed QA section', () => {

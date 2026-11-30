@@ -741,19 +741,18 @@ export function buildVisitHandoffCartLines({ handoff, siblings = [], services = 
     )
   }
   if (rows.length === 1) {
+    // Use this line's own price. Using the visit total would hide a service that failed to load.
     const single = rows[0]
-    const mergedBooking = { ...(handoff?.bookings || {}), ...single }
-    const amountMinor = handoff?.amount_minor > 0
-      ? handoff.amount_minor
-      : (single.final_price_minor ?? single.price_minor ?? handoff?.amount_minor ?? 0)
     return [
       buildHandoffCartLine({
-        handoff: { ...handoff, bookings: mergedBooking },
+        handoff: { ...handoff, bookings: { ...(handoff?.bookings || {}), ...single } },
         services,
-        amountMinor,
+        amountMinor: single.final_price_minor ?? single.price_minor ?? handoff?.amount_minor ?? 0,
       }),
     ]
   }
+  // A visit always has at least its own line, so none means the load was incomplete.
+  if (handoff?.bookings?.visit_group_id) return []
   return [buildHandoffCartLine({ handoff, services, amountMinor: handoff?.amount_minor })]
 }
 

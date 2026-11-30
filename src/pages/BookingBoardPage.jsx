@@ -13,6 +13,7 @@ import {
   canConfirmBookingSchedule,
   canCreateBookings,
   canEditBookings,
+  canPushFinalCheckToPayment,
   canEditQueueOperations,
   canModifyBookingServicePrice,
   canSeeAllBranches,
@@ -763,10 +764,8 @@ export default function BookingBoardPage() {
 
   function floorNextAction(booking) {
     if (!canAdvanceStatus) return null
-    // TL never hands off to payment or closes a paid-pending job — POS owns For payment.
-    if (isTeamLead && booking.status === 'for_payment') return null
     const next = getBookingPrimaryNextStatus(booking.status, { canSeePayment, canCheckIn, detailingPipeline: true })
-    if (isTeamLead && next === 'for_payment') return null
+    if (next === 'for_payment' && !canPushFinalCheckToPayment(profile)) return null
     return next
   }
 
@@ -1243,13 +1242,7 @@ export default function BookingBoardPage() {
     { value: 'all', label: 'All statuses' },
     ...visibleColumns.map((c) => ({ value: c.id, label: c.label })),
   ])
-  const editingNext = editing
-    ? getBookingPrimaryNextStatus(editing.status, {
-      canSeePayment,
-      canCheckIn,
-      detailingPipeline: true,
-    })
-    : null
+  const editingNext = editing ? floorNextAction(editing) : null
   const rangeLabel =
     datePreset === 'all'
       ? 'All dates'
@@ -1597,11 +1590,7 @@ export default function BookingBoardPage() {
               </TableHeader>
               <TableBody>
                 {tableSlice.rows.map((b) => {
-                  const next = getBookingPrimaryNextStatus(b.status, {
-                    canSeePayment,
-                    canCheckIn,
-                    detailingPipeline: true,
-                  })
+                  const next = floorNextAction(b)
                   const tone = visibleColumns.find((c) => c.id === b.status)?.tone
                   return (
                     <TableRow key={b.id}>
@@ -1640,7 +1629,7 @@ export default function BookingBoardPage() {
                           ) : null}
                           {canEditServicePrice ? (
                             <Button type="button" variant="outline" className="min-h-11 cursor-pointer" onClick={() => openEdit(b)}>
-                              Edit
+                              {canEdit || canSchedule ? 'Edit' : 'View'}
                             </Button>
                           ) : null}
                           {canEdit && !formBookingsOnly ? (

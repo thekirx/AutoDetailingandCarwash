@@ -231,9 +231,10 @@ export const QUEUE_STATUS_TRANSITIONS = {
   confirmed: ['waiting', 'cancelled'],
   waiting: ['in_progress', 'cancelled'],
   in_progress: ['final_checking', 'cancelled'],
-  final_checking: ['completed', 'cancelled'],
-  // Retired lane: legacy rows can only close out (or go to POS via sendTicketToPayment).
-  for_releasing: ['completed', 'cancelled'],
+  // Closing a ticket goes through payment; Mark Redo uses markTicketRedo.
+  final_checking: ['cancelled'],
+  // Retired lane: legacy rows can be cancelled or sent to POS via sendTicketToPayment.
+  for_releasing: ['cancelled'],
   for_payment: [],
   redo: ['in_progress', 'final_checking', 'cancelled'],
   completed: [],
@@ -433,7 +434,7 @@ export function isAssignableAttendanceStatus(status) {
   return status === 'present' || status === 'late'
 }
 
-/** Pay categories exempt from the queue clock-in crew gate (detailing & PPF board). */
+/** Categories that can start without crew. Mirrors public.queue_crew_exempt() in the database. */
 export const CREW_EXEMPT_PAY_CATEGORIES = Object.freeze(['ppf', 'detailing'])
 
 /** Mirrors the DB trigger rule: same-day wash, add-on, general, and package require present crew. */
@@ -442,10 +443,9 @@ export function queueTriggerRequiresPresentCrew(payCategory) {
   return !CREW_EXEMPT_PAY_CATEGORIES.includes(clean)
 }
 
-/** Prevent vehicles from entering In Progress without an assigned crew (including packages). */
+/** Crew gate used by every Start action. Detailing and PPF can start without crew. */
 export function crewRequiredForPayCategory(payCategory) {
-  const kind = serviceKindFromPayCategory(payCategory)
-  return Boolean(kind)
+  return queueTriggerRequiresPresentCrew(payCategory)
 }
 
 /** One primary next step for mobile booking cards (avoids six outline buttons). */
@@ -453,6 +453,7 @@ export function getBookingPrimaryNextStatus(status, { canSeePayment = true, canC
   const s = String(status || '')
   if (detailingPipeline) {
     if (s === 'confirmed' && !canCheckIn) return null
+    if (s === 'for_payment') return null // POS completes a paid ticket
     return nextDetailingBoardStatus(s)
   }
   if (s === 'pending') return 'confirmed'

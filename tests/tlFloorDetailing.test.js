@@ -14,7 +14,7 @@ import { getTeamLeadDock, ROLES } from '../src/auth/permissions.js'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 describe('TL floor + detailing catalog', () => {
-  it('exposes the floor detailing SKUs and requires crew', () => {
+  it('exposes the floor detailing SKUs, which can start without crew', () => {
     assert.deepEqual(FLOOR_DETAILING_SERVICE_SLUGS, [
       'ceramic-coating',
       'paint-maintenance',
@@ -23,10 +23,10 @@ describe('TL floor + detailing catalog', () => {
     ])
     for (const slug of FLOOR_DETAILING_SERVICE_SLUGS) {
       assert.equal(serviceKindFromPayCategory('detailing'), 'detailing')
-      assert.equal(crewRequiredForPayCategory('detailing'), true, slug)
+      assert.equal(crewRequiredForPayCategory('detailing'), false, slug)
     }
     assert.equal(crewRequiredForPayCategory('package'), true)
-    assert.equal(crewRequiredForPayCategory('ppf'), true)
+    assert.equal(crewRequiredForPayCategory('ppf'), false)
   })
 
   it('filters form catalog to preferred detailing rows in slug order', () => {

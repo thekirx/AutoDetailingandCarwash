@@ -8,6 +8,8 @@ import {
   buildMaintenanceArrivalBooking,
   openMaintenanceBookingForPlate,
 } from '../src/lib/paintMaintenance.js'
+import { canPushFinalCheckToPayment } from '../src/auth/permissions.js'
+import { getBookingPrimaryNextStatus } from '../src/queue/queueLogic.js'
 import { canProcessMaintenanceArrival } from '../server/maintenanceSchedulesApi.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -128,10 +130,12 @@ describe('Bookings floor board wiring', () => {
     assert.match(board, /openMaintenanceBookingForPlate/)
   })
 
-  it('TL card never offers the POS handoff or a close-out from For payment', () => {
+  it('TL card offers Send to payment, but never a close-out from For payment', () => {
     const page = read('src/pages/BookingBoardPage.jsx')
-    assert.match(page, /isTeamLead && booking\.status === 'for_payment'\) return null/)
-    assert.match(page, /isTeamLead && next === 'for_payment'\) return null/)
+    assert.match(page, /next === 'for_payment' && !canPushFinalCheckToPayment\(profile\)\) return null/)
+    assert.equal(canPushFinalCheckToPayment({ role: 'team_lead', is_active: true, branch_slug: 'bacoor' }), true)
+    assert.equal(getBookingPrimaryNextStatus('final_checking', { canSeePayment: false, detailingPipeline: true }), 'for_payment')
+    assert.equal(getBookingPrimaryNextStatus('for_payment', { detailingPipeline: true }), null)
   })
 
   it('API: arrive is a floor-role action, branch-scoped, deduped, and lands on waiting', () => {

@@ -5,7 +5,7 @@ import { sendBirthdayQueueStart } from './birthdayGreetings.mjs'
 import { notifyBookingPhotosReady, notifyBookingStatus } from './notifyBooking.mjs'
 import { canStaffUpdateBookingStatus } from './bookingStatusAccess.mjs'
 import { transitionAllowedForRole } from './bookingStatusTransitions.mjs'
-import { canEnterPaymentHandoff, isPaymentHandoffStatus } from './queuePaymentHandoff.mjs'
+import { isPaymentHandoffStatus } from './queuePaymentHandoff.mjs'
 import {
   assertDetailingCompletionOutcome,
   buildExperiencePlanCardPayload,
@@ -160,8 +160,8 @@ export async function handleBookingStatusRequest(req, res) {
     }
 
     // State machine: the service role bypasses bookings RLS, so the ladder has
-    // to be enforced here or a caller could skip Final checking (the QA gate
-    // that carries the money handoff) and land straight on completed.
+    // to be enforced here or a caller could skip Final checking or payment.
+    // It also refuses for_payment before Final checking and any move to completed.
     // 400 = invalid transition, distinct from the 403 above (bad scope).
     if (!transitionAllowedForRole(existing.status, status, staff.role)) {
       return json(res, 400, {
@@ -171,28 +171,6 @@ export async function handleBookingStatusRequest(req, res) {
 
     // for_payment must create a POS handoff — never bare-update status
     if (isPaymentHandoffStatus(status)) {
-      if (!canEnterPaymentHandoff(existing.status)) {
-        return json(res, 400, {
-          error: 'Move the ticket to In Progress or Final Checking before sending to payment',
-        })
-      }
-
-      if (existing.status === 'in_progress') {
-        const now = new Date().toISOString()
-        const { error: checkErr } = await updateBookingRecord(
-          db,
-          bookingId,
-          {
-            status: 'final_checking',
-            final_checking_at: now,
-            final_checked_by: staff.id,
-            updated_at: now,
-          },
-          'id',
-        )
-        if (checkErr) return json(res, 400, { error: checkErr.message })
-      }
-
       const asUser = userClient(token)
       const { data: handoff, error: handoffErr } = await asUser.rpc('send_queue_ticket_to_payment', {
         input_booking_id: bookingId,

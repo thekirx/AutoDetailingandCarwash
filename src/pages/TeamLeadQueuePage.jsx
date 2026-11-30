@@ -82,6 +82,7 @@ export default function TeamLeadQueuePage() {
 
   const [activeQueue, setActiveQueue] = useState([])
   const [dayTickets, setDayTickets] = useState([])
+  const [waitRows, setWaitRows] = useState([])
   const [completedTotalMinor, setCompletedTotalMinor] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -122,6 +123,7 @@ export default function TeamLeadQueuePage() {
       const data = await fetchTeamLeadDayBoard(profile, { branchFilter: branch, day: today, family: queueFamily })
       setActiveQueue(filterTicketsByFamily(data.activeQueue || [], queueFamily))
       setDayTickets(filterTicketsByFamily(data.dayTickets || [], queueFamily))
+      setWaitRows(data.waitRows || [])
       setCompletedTotalMinor(data.completedTotalMinor || 0)
     } catch (err) {
       setError(err.message || 'Unable to load queue')
@@ -197,7 +199,7 @@ export default function TeamLeadQueuePage() {
   const canPushToPayment = canPushFinalCheckToPayment(profile)
   const groups = useMemo(() => groupDaylightQueue(listTickets, canPushToPayment), [listTickets, canPushToPayment])
   const longestWait = longestWaitingMinutes(boardTickets)
-  const averageWait = averageWaitingMinutes([...boardTickets, ...dayGrouped])
+  const averageWait = averageWaitingMinutes(waitRows)
 
   // Same mutations and reason prompt as the existing ticket editor; no new API or data query.
   const runCardAction = async (ticket, action, callback) => {

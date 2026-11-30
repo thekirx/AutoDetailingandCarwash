@@ -6,6 +6,7 @@
 import { canViewPlanning, getBranchScopeList } from '../src/auth/permissions.js'
 import { bookingStatusToSubmissionStatus, VALID_DETAILING_BOARD_STATUSES } from '../src/lib/formResults.js'
 import { filterSubmissionsByBranchScope } from '../src/lib/opsForms.js'
+import { canTransitionBookingStatus } from './bookingStatusTransitions.mjs'
 import { notifyBookingStatus } from './notifyBooking.mjs'
 
 const SUPER = 'BossMich'
@@ -83,9 +84,15 @@ function buildBookingSyncPatch({ booking, nextStatus, payloadPatch, nextCalendar
         { status: 400 },
       )
     }
+    // Same steps as the Detailing board. Only a paid POS sale sets completed.
+    if (!canTransitionBookingStatus(booking.status, nextStatus)) {
+      throw Object.assign(
+        new Error(`Cannot move a booking from ${booking.status} to ${nextStatus}. Refresh and try the next step.`),
+        { status: 400 },
+      )
+    }
     bookingPatch.status = nextStatus
     statusChangedTo = nextStatus
-    if (nextStatus === 'completed') bookingPatch.completed_at = new Date().toISOString()
   }
 
   // Only sync contact / plate / schedule edits while booking is still active (never mutate completed/cancelled books)

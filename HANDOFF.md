@@ -17,7 +17,7 @@ This document is the single authoritative handoff guide for engineers, operation
 1. [`CLAUDE.md`](CLAUDE.md) — Engineering rules, SMS compliance policy, Archify, and Graphify discipline.
 2. [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary (Queue vs. Bookings, vehicle sizes, Daily Sheet money path, POS, Planner, Inventory, Loyalty).
 3. [`HANDOFF.md`](HANDOFF.md) *(this document)* — Full-stack architecture, RBAC, DB/API contracts, QA hardening, verification suite, workstation AI fallback, and operational runbook.
-4. [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md) & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Full client QA checklist sign-off paired with the 29 Nov 2026 independent audit reassessment and owner resolutions.
+4. [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md) & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Current client QA checklist status. Not signed off; the audit is kept outside this public repository.
 5. [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md) & deep architecture sheets — [`GRAPHIFY_MEMORY.md`](docs/GRAPHIFY_MEMORY.md), [`GRAPHIFY_WORKFLOWS.md`](docs/GRAPHIFY_WORKFLOWS.md), [`GRAPHIFY_DB_DETAIL.md`](docs/GRAPHIFY_DB_DETAIL.md), [`GRAPHIFY_DB_FULL.md`](docs/GRAPHIFY_DB_FULL.md), [`GRAPHIFY_RLS.md`](docs/GRAPHIFY_RLS.md), [`GRAPHIFY_MONEY_PAYLOADS.md`](docs/GRAPHIFY_MONEY_PAYLOADS.md), [`GRAPHIFY_FRONTEND.md`](docs/GRAPHIFY_FRONTEND.md), [`GRAPHIFY_SEAMS.md`](docs/GRAPHIFY_SEAMS.md), [`GRAPHIFY_GAPS.md`](docs/GRAPHIFY_GAPS.md).
 6. [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`CHANGELOG.md`](CHANGELOG.md), & [`docs/architecture-review.md`](docs/architecture-review.md) — Chronological engineering log and architecture overview.
 
@@ -66,9 +66,9 @@ Active `OPS_LOGIN_ROLES` in `profile_role`:
 | --- | --- | --- | --- |
 | `BossMich` | All branches | Full Owner + Super Admin across all modules, Finance, RBAC, Settings, Data Center | — |
 | `assistant_super_admin` | Configurable (`branches_all` grant) | General Admin capabilities controlled by `permission_grants` (`asa_has_grant`) | No Floor Board; cannot self-approve own Daily Sheet |
-| `operations_lead` | All branches | Network-wide Queue + POS (incl. Modify/Return/Discount) + Bookings + Planner + Finance + KPI | No Floor Board (`canAccessFloorBoard === false`); no attendance clock; CRM view-only |
+| `operations_lead` | All branches | Network-wide Queue + POS (`Modify` / `Return` only) + Bookings + Planner + Finance + KPI | No Floor Board (`canAccessFloorBoard === false`); no attendance clock; CRM view-only |
 | `admin` *(Branch Admin)* | Assigned branch(es) | Branch Queue + `For Payment` + POS (`Modify` / `Return` / `Daily Sheet`) + Inventory restock/recon + CRM + Branch Finance | No Discount button at POS; no Floor Board/Cars/Reports; cannot edit `services`/`products` catalog CRUD; RLS protects customers/transactions/expenses from destructive delete/update |
-| `team_lead` | Assigned branch | Floor App: Carwash Queue, New Car intake, Time Clock, Detailing Board, Staff registration | No POS counter access; cannot send own tickets past `final_checking` without POS |
+| `team_lead` | Assigned branch | Floor App: Carwash Queue, New Car intake, Time Clock, Detailing Board, Staff registration | No POS access. The only role that sends carwash and Detailing jobs to payment, after Final Checking and only at their own branch |
 | `sales` | Assigned branch | Detailing Bookings, Carwash Queue view, CRM, Planner, History | Refused POS; RLS + trigger block direct booking price/service edits |
 | `staff` *(Crew)* | Assigned branch | Time Clock, My Tasks, Planning Forms, Cash Advances | Refused Queue edit, POS, Financials; RLS blocks direct booking price/service edits |
 | `detailer` | Assigned branch | Detailing Bookings intake/progress, Time Clock, My Tasks, Cash Advances | Not same-day Carwash Queue; trigger rejects any modification to booking `service_id`, `price_minor`, or `final_price_minor` |
@@ -186,7 +186,7 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 | Item | Owner | Current Status & Action Required |
 | --- | --- | --- |
 | **Isolated Supabase Staging Branch / Project** | Owner / DevOps | Production Supabase (`lybxhpzzqqyqswvuwpxv`) currently has no staging branch. Provision a dedicated staging project/branch before running future destructive schema or mutation QA. |
-| **Rotate `DEMO_LOGIN_KEY`** | Owner | Default key was removed from repo code (`scripts/e2e-live-mutations.mjs`), leaving `DEMO_LOGIN_KEY` read from `.env`. Rotate `DEMO_LOGIN_KEY_SHA256` on Vercel and update local `.env` `DEMO_LOGIN_KEY` together when convenient. |
+| **Turn off demo login before real data** | Owner | Demo login stays on while the app is being finished. Before real customer data is added, turn off demo login, replace the key and end demo sessions. |
 | **External SEO & Business Profile Links** | Owner / Marketing | Verify Google Search Console & Bing Webmaster Tools point to `https://www.hakumautocare.com/sitemap.xml` and Google Business Profiles link to `/branches/batangas` and `/branches/bacoor`. |
 | **Staff Device Web Push Enrollment (`BUG-062`)** | Branch Admins / TLs / ASA | `public/push-sw.js` and `/operations/notifications` are live; floor devices still need per-device **"Enable alerts"** opt-in. |
 | **Supabase Auth SMTP & HIBP Protection** | Owner | Configure custom SMTP in Supabase Auth Dashboard (`smtp_host` unset) so password resets land reliably; HIBP leaked-password toggle requires Supabase Pro+. |
@@ -206,7 +206,7 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 
 ## 9. Handoff Acceptance Checklist
 - [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately against `main` (`64214a7b` / `078020e8`).
-- [x] All `33` client revision items verified & signed off in [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md).
+- [ ] All `33` client revision items verified & signed off. Current status: [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md).
 - [x] Production (`https://www.hakumautocare.com`), Vercel preview (`https://hakumauto.vercel.app`), and live Supabase (`lybxhpzzqqyqswvuwpxv`) verified post-deploy with zero runtime errors.
 - [x] Local workstation quota fallback (`FreeLLMAPI v0.16.55`, `freellmapi-start`, `claude-free`, `gemini-free`) installed, key-configured, and verified live without disturbing paid configs or Antigravity settings.
-- [x] Zero secrets, API keys, passwords, or `.env` values included in handoff documentation.
+- [x] No secret values included in this handoff.

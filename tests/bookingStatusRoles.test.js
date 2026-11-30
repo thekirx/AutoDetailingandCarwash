@@ -50,7 +50,7 @@ test('detailer is denied a booking with no branch', () => {
   )
 })
 
-test('detailer cannot hand off to payment — that lane is Admin / POS', () => {
+test('detailer cannot send to payment — only the Team Lead can', () => {
   assert.equal(
     canStaffUpdateBookingStatus(staff('detailer'), BOOKING, { nextStatus: 'for_payment' }),
     false,
@@ -118,9 +118,13 @@ test('ASA with queue_all is allowed', () => {
   assert.equal(canStaffUpdateBookingStatus(asa, BOOKING, { nextStatus: 'in_progress' }), true)
 })
 
-test('team_lead is denied the for_payment lane', () => {
+test('only the team_lead can send a booking to payment', () => {
   assert.equal(
     canStaffUpdateBookingStatus(staff('team_lead'), BOOKING, { nextStatus: 'for_payment' }),
+    true,
+  )
+  assert.equal(
+    canStaffUpdateBookingStatus(staff('BossMich', { branch_slug: null }), BOOKING, { nextStatus: 'for_payment' }),
     false,
   )
 })

@@ -54,6 +54,7 @@ const GUARDED = [
   '20261125180000_chatbot_widget_settings.sql',
   '20261129213500_qa_audit_hardening.sql',
   '20261130150000_qa_checklist_round2_hardening.sql',
+  '20261130170000_queue_pos_role_rules.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { Cake, CarFront, ClipboardList, Gift, History, Link2, Lock, MapPin, Minus, Pencil, Plus, Search, Settings2, ShoppingBag, ShoppingCart, Trash2, Undo2, Volume2, VolumeX, Wallet, X } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { canAccessPos, canDiscountPosSale, canModifyBookingServicePrice, canOverrideQueueStatus, canSeeAllBranches, canWriteFinance, canWritePosSettings, getBranchScopeList, isAdmin, isBranchAdmin, isInvestor } from '@/auth/permissions'
+import { canAccessPos, canChargePosSale, canDiscountPosSale, canModifyBookingServicePrice, canOverrideQueueStatus, canSeeAllBranches, canWriteFinance, canWritePosSettings, getBranchScopeList, isAdmin, isBranchAdmin, isInvestor } from '@/auth/permissions'
 import { listBranches, getLoyaltyProgramSettings } from '@/lib/adminApi'
 import { writeAudit } from '@/lib/audit'
 import { createCoalescedReload } from '@/lib/coalesceReload'
@@ -103,6 +103,7 @@ function PosCounterPage() {
   const branchLocked = !canPickPosBranch
   const assignedBranch = pickDefaultBranchSlug(profile, [])
   const canProvisionCustomer = isAdmin(profile)
+  const canCharge = canChargePosSale(profile)
   const canDiscount = canDiscountPosSale(profile)
   const canModifyTicket = canModifyBookingServicePrice(profile)
   const canReturnToQueue = canOverrideQueueStatus(profile)
@@ -206,7 +207,11 @@ function PosCounterPage() {
     [branches, branch, profile],
   )
 
-  const concreteBranch = branch === 'all' ? (activeHandoff?.branch || branches[0]?.slug || 'bacoor') : branch
+  // Stock, daily sheet and reports need one branch: the ticket's, then the home branch, then the first allowed.
+  const homeBranch = branches.some((b) => b.slug === assignedBranch) ? assignedBranch : branches[0]?.slug || ''
+  const concreteBranch = branch === 'all' ? activeHandoff?.branch || homeBranch : branch
+  // A sale without a ticket must name its branch, never default to one.
+  const saleBranch = activeHandoff?.branch || (branch === 'all' ? '' : branch)
   const concreteBranchLabel = useMemo(
     () => branches.find((b) => b.slug === concreteBranch)?.name || concreteBranch || '—',
     [branches, concreteBranch],
@@ -302,7 +307,7 @@ function PosCounterPage() {
     )
     const productRows = (prod.data || []).filter((p) => productShowsOnPos(p) && (branchAdmin ? productIsPosSellable(p) : true))
     let stockMap = {}
-    const effectiveStockBranch = branch === 'all' ? 'bacoor' : branch
+    const effectiveStockBranch = concreteBranch
     if (effectiveStockBranch && productRows.length) {
       const { data: branchStock, error: stockErr } = await supabase
         .from('product_branch_stock')
@@ -362,7 +367,7 @@ function PosCounterPage() {
     }
 
     setCatalogReady(true)
-  }, [branch, branchAdmin, branches, canPickPosBranch, profile, scopeList])
+  }, [branch, branchAdmin, branches, canPickPosBranch, concreteBranch, profile, scopeList])
 
   useEffect(() => {
     listBranches()
@@ -679,18 +684,20 @@ function PosCounterPage() {
     : cashTenderCoversTotal(paymentMethod, cashTenderedMinor, cartTotal)
   const refReady = isValidPaymentRef(tenderMethod, paymentRef)
   const chargeDisabled =
-    !cart.length || !branch || saving || chargeBlocked || Boolean(handoffIntegrityError) || !cashCovered || !refReady
+    !canCharge || !cart.length || !saleBranch || saving || chargeBlocked || Boolean(handoffIntegrityError) || !cashCovered || !refReady
   const chargeHint = !cart.length
     ? 'Add an item to charge'
-    : handoffIntegrityError
-      ? handoffIntegrityError
-      : chargeBlocked
-        ? 'This queue ticket has no linked service'
-        : !cashCovered
-          ? (splitOn ? splitCheck?.error || 'Cash and GCash must add up to the ticket.' : 'Enter cash received that covers the total')
-          : !refReady
-            ? 'Enter the GCash / card reference'
-            : ''
+    : !saleBranch
+      ? 'Choose a branch for this sale'
+      : handoffIntegrityError
+        ? handoffIntegrityError
+        : chargeBlocked
+          ? 'This queue ticket has no linked service'
+          : !cashCovered
+            ? (splitOn ? splitCheck?.error || 'Cash and GCash must add up to the ticket.' : 'Enter cash received that covers the total')
+            : !refReady
+              ? 'Enter the GCash / card reference'
+              : ''
   const chargeLabel = saving
     ? 'Processing…'
     : handoffIntegrityError
@@ -1184,6 +1191,7 @@ function PosCounterPage() {
         .from('bookings')
         .select('id, service_id, final_price_minor, price_minor, vehicle_plate, customer_id, customer_name, vehicle_type, status, services(id, name, slug, pay_category, price_minor, included_service_ids)')
         .eq('visit_group_id', booking.visit_group_id)
+        .not('is_archived', 'is', true)
       siblingsError = error || null
       siblings = (data || []).filter((r) => !['completed', 'cancelled'].includes(String(r.status || '')))
     }
@@ -1346,8 +1354,15 @@ function PosCounterPage() {
   }
 
   async function checkout() {
-    const saleBranch = activeHandoff?.branch || (branch !== 'all' ? branch : branches[0]?.slug || 'bacoor')
-    if (!cart.length || !saleBranch) return
+    if (!canCharge) {
+      toast.error('Operations Lead can correct or return a ticket. An Admin takes the payment.')
+      return
+    }
+    if (!cart.length) return
+    if (!saleBranch) {
+      toast.error('Choose a branch for this sale first.')
+      return
+    }
     if (!cashCovered) {
       toast.error(splitOn ? (splitCheck?.error || 'Cash and GCash must add up to the ticket.') : 'Enter cash received that covers the order total.')
       return
@@ -1458,13 +1473,22 @@ function PosCounterPage() {
         matchedOneLine = true
         return { ...line, unit_price_minor: next, list_price_minor: next, price_minor: next }
       })
-      if (handoff?.id) {
-        const { error: handoffUpdErr } = await supabase
-          .from('pos_handoffs')
-          .update({ amount_minor: next })
-          .eq('id', handoff.id)
-        if (handoffUpdErr) toast.error(handoffUpdErr.message)
-      }
+      // The database already updated the ticket total. Match it here, so fixing the split
+      // or retrying the payment doesn't compare the new price with the old total.
+      const ticketTotal = saleCart
+        .filter((line) => line.from_handoff)
+        .reduce((sum, line) => sum + line.unit_price_minor * Math.max(1, Number(line.quantity) || 1), 0)
+      setCart(saleCart)
+      setVoucherCode('')
+      setActiveHandoff((current) =>
+        current?.id === handoff.id
+          ? {
+              ...current,
+              amount_minor: ticketTotal,
+              bookings: { ...(current.bookings || {}), final_price_minor: next, promo_voucher_id: applied?.voucher_id || true },
+            }
+          : current,
+      )
       const nextCartTotal = saleCart.reduce(
         (sum, l) => sum + Math.max(0, Math.floor(Number(l.unit_price_minor) || 0)) * Math.max(1, Number(l.quantity) || 1),
         0,
@@ -1476,8 +1500,6 @@ function PosCounterPage() {
           gcashMinor: splitGcashMinor ?? 0,
         })
         if (!nextSplit.ok) {
-          setCart(saleCart)
-          setVoucherCode('')
           toast.success(`Voucher applied. Ticket is now ${formatMoney(next)}. Check the cash and GCash split, then charge.`)
           setSaving(false)
           return
@@ -2217,6 +2239,7 @@ function PosCounterPage() {
             </>
           ) : null}
 
+          {canCharge ? (
           <div className="space-y-2">
             <Label className="text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
               Tender
@@ -2355,6 +2378,7 @@ function PosCounterPage() {
               </div>
             )}
           </div>
+          ) : null}
 
           {ceramicPreview ? (
           <div className="space-y-2 rounded-xl border border-border bg-muted/25 p-3">
@@ -2405,12 +2429,18 @@ function PosCounterPage() {
               </span>
             </p>
           </div>
-          {chargeDisabled && chargeHint ? (
-            <p className="text-xs text-muted-foreground">{chargeHint}</p>
-          ) : null}
-          <Button className="min-h-12 w-full text-base" disabled={chargeDisabled} onClick={checkout}>
-            {chargeLabel}
-          </Button>
+          {canCharge ? (
+            <>
+              {chargeDisabled && chargeHint ? (
+                <p className="text-xs text-muted-foreground">{chargeHint}</p>
+              ) : null}
+              <Button className="min-h-12 w-full text-base" disabled={chargeDisabled} onClick={checkout}>
+                {chargeLabel}
+              </Button>
+            </>
+          ) : (
+            <p className="text-xs text-muted-foreground">An Admin takes the payment.</p>
+          )}
         </div>
     </>
   )

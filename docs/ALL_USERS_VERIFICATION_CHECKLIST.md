@@ -1,5 +1,7 @@
 # Hakum Auto Care — All-Users Strict E2E Verification Checklist
 
+> **Out of date.** These are 28 Nov results. The current status is in [`REVISION_QA_CHECKLIST.md`](REVISION_QA_CHECKLIST.md).
+
 Verified against live production (`https://hakumauto.vercel.app`), public domain lock (`https://www.hakumautocare.com`), and live Supabase (`lybxhpzzqqyqswvuwpxv`) on **2026-11-28**.
 
 > **Honesty & Strictness Note:** During live DB mutation E2E, two real production SQL drift defects blocked floor/POS workflows until fixed and applied live:

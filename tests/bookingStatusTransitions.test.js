@@ -20,7 +20,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
 test('the legal detailing chain is walkable one step at a time', () => {
-  const chain = ['pending', 'confirmed', 'waiting', 'in_progress', 'final_checking', 'completed']
+  const chain = ['pending', 'confirmed', 'waiting', 'in_progress', 'final_checking']
   for (let i = 0; i < chain.length - 1; i += 1) {
     assert.equal(
       canTransitionBookingStatus(chain[i], chain[i + 1]),
@@ -110,12 +110,28 @@ test('unknown or empty statuses are refused, never thrown on', () => {
   assert.equal(canTransitionBookingStatus('waiting', 'not_a_status'), false)
 })
 
-test('Super Admin bypasses the ladder; no other role does', () => {
-  assert.equal(transitionAllowedForRole('waiting', 'completed', 'BossMich'), true)
-  assert.equal(transitionAllowedForRole('completed', 'waiting', 'BossMich'), true)
+test('no role can skip payment or reopen a completed booking', () => {
+  for (const role of ['BossMich', 'assistant_super_admin', 'operations_lead', 'team_lead', 'detailer']) {
+    for (const from of Object.keys(BOOKING_STATUS_TRANSITIONS).concat('for_payment')) {
+      assert.equal(transitionAllowedForRole(from, 'completed', role), false, `${role}: ${from} -> completed`)
+      assert.equal(transitionAllowedForRole('completed', from, role), false, `${role}: completed -> ${from}`)
+    }
+    for (const from of ['pending', 'confirmed', 'waiting', 'in_progress', 'redo', 'for_payment']) {
+      assert.equal(transitionAllowedForRole(from, 'for_payment', role), false, `${role}: ${from} -> for_payment`)
+    }
+    assert.equal(transitionAllowedForRole('for_payment', 'final_checking', role), false, 'POS Return to Queue owns this')
+  }
+  assert.equal(transitionAllowedForRole('for_payment', 'cancelled', 'BossMich'), true)
+  assert.equal(transitionAllowedForRole('for_payment', 'cancelled', 'assistant_super_admin'), false)
+  assert.equal(transitionAllowedForRole('waiting', 'not_a_status', 'BossMich'), false)
+})
+
+test('Super Admin can correct other stages; no other role bypasses the ladder', () => {
+  assert.equal(transitionAllowedForRole('in_progress', 'waiting', 'BossMich'), true)
+  assert.equal(transitionAllowedForRole('cancelled', 'waiting', 'BossMich'), true)
   for (const role of ['team_lead', 'sales', 'detailer', 'operations_lead', 'assistant_super_admin']) {
     assert.equal(
-      transitionAllowedForRole('waiting', 'completed', role),
+      transitionAllowedForRole('in_progress', 'waiting', role),
       false,
       `${role} must not bypass the ladder`,
     )

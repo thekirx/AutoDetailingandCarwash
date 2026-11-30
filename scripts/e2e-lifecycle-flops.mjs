@@ -290,7 +290,7 @@ try {
     pass('W1.tl.wash_to_final_check', washTicket.id)
 
     const admin = await asUser('admin')
-    const { error: payErr } = await admin.client.rpc('send_queue_ticket_to_payment', { input_booking_id: washTicket.id })
+    const { error: payErr } = await tl.client.rpc('send_queue_ticket_to_payment', { input_booking_id: washTicket.id })
     if (payErr) throw new Error(payErr.message)
     const { data: handoffRow, error: hErr } = await admin.client
       .from('pos_handoffs')

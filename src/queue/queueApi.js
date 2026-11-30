@@ -5,6 +5,7 @@ import { getAccessTokenFresh } from '../lib/authToken'
 import { notifyOpsEvent } from '../lib/opsEventNotify'
 import { syncPaymentHandoffIfNeeded } from './paymentSync'
 import { averageWaitingStats } from './daylightPresentation'
+import { filterTicketsByFamily, QUEUE_FAMILY_WASH } from '../lib/queueFamilies'
 import {
   aggregateDailySalesSummary,
   canCancelQueueStatus,
@@ -188,9 +189,30 @@ export async function getCurrentProfile({ required = true } = {}) {
   return data ? { ...data, branch_slug: null, source: 'customers' } : null
 }
 
+const WAIT_SELECT = 'booking_id, visit_group_id, status, waiting_at, created_at, in_progress_at, service_pay_category'
+
+/**
+ * Carwash rows for Average Waiting Time: every car waiting now, plus every car started
+ * today, even if it's already finished. Queue and Floor Insight both read this.
+ */
+async function fetchWaitRows(branchScope) {
+  const startOfToday = new Date(`${getTodayDate()}T00:00:00+08:00`).toISOString()
+  const rows = await collectScoped(() =>
+    scopedQuery(
+      supabase
+        .from('operations_queue_board')
+        .select(WAIT_SELECT)
+        .or(`status.eq.waiting,in_progress_at.gte."${startOfToday}"`)
+        .order('booking_id'),
+      branchScope,
+    ),
+  )
+  return filterTicketsByFamily(rows, QUEUE_FAMILY_WASH)
+}
+
 export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', family = 'wash' } = {}) {
   if (requiresTeamLeadBranchSetup(profile)) {
-    return { queue: [], activeQueue: [], staffPool: [], availableStaff: [], busyStaff: [], events: [], handoffs: [], timingWarnings: DEFAULT_TIMING_WARNINGS }
+    return { queue: [], activeQueue: [], waitRows: [], staffPool: [], availableStaff: [], busyStaff: [], events: [], handoffs: [], timingWarnings: DEFAULT_TIMING_WARNINGS }
   }
 
   const branchScope = resolveBranchFilter(profile, branchFilter)
@@ -242,7 +264,7 @@ export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', f
     branchScope,
   )
 
-  const [queue, staffPool, attendance, busyStaff, events, handoffs, settings, allStaffRes] = await Promise.all([
+  const [queue, staffPool, attendance, busyStaff, events, handoffs, settings, allStaffRes, waitRows] = await Promise.all([
     queueQuery.order('created_at', { ascending: false }).limit(250),
     staffPoolQuery.order('full_name'),
     attendanceQuery,
@@ -251,6 +273,7 @@ export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', f
     handoffsQuery ? handoffsQuery.order('handed_off_at', { ascending: false }).limit(40) : emptyResult(),
     settingsQuery,
     allStaffHeadcountQuery.order('full_name'),
+    fetchWaitRows(branchScope),
   ])
 
   const attendanceRows = attendance.error ? [] : attendance.data || []
@@ -295,6 +318,7 @@ export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', f
   return {
     queue: queueRows,
     activeQueue,
+    waitRows,
     staffPool: crewModel.staffPool,
     availableStaff: crewModel.availableStaff,
     busyStaff: crewModel.busyStaff,
@@ -596,10 +620,6 @@ export async function fetchSuperAdminFloorBoard(profile, { branchFilter = 'all',
       notes: row.redo_reason || row.notes,
     }))
   const redoJobs = uniqueBookingsById([...(redoRows || []).map(toJob), ...liveRedoJobs])
-  const startedJobs = uniqueBookingsById([
-    ...(startedRows || []).map(toJob),
-    ...(snapshot.activeQueue || []).filter((r) => r.in_progress_at),
-  ])
   const finishedJobs = uniqueBookingsById((finishedRows || []).map(toJob))
   const salesRows = (salesRaw || []).map((row) => ({
     ...row,
@@ -627,15 +647,12 @@ export async function fetchSuperAdminFloorBoard(profile, { branchFilter = 'all',
   const rangeEndMs = new Date(endIso).getTime()
   const cycleSample = finishedForAverage(finishedJobs, rangeStartMs, rangeEndMs)
   const avg = averageCycleMinutes(cycleSample)
+  // Current rows first, so a car sent back to Waiting keeps its live status.
   const washWaitPool = uniqueBookingsById([
-    ...startedJobs.filter((r) => r.service_pay_category !== 'detailing'),
-    ...(snapshot.activeQueue || []).filter((r) => r.service_pay_category !== 'detailing'),
+    ...(snapshot.waitRows || []),
+    ...filterTicketsByFamily((startedRows || []).map(toJob), QUEUE_FAMILY_WASH),
   ])
-  const waitStats = averageWaitingStats(washWaitPool, Date.now(), {
-    todayOnly: false,
-    rangeStartMs,
-    rangeEndMs,
-  })
+  const waitStats = averageWaitingStats(washWaitPool, Date.now(), { rangeStartMs, rangeEndMs })
   const avgWait = waitStats.minutes
   const waitSampleN = waitStats.sampleCount
   const cycleSampleN = cycleSample.length
@@ -659,7 +676,7 @@ export async function fetchSuperAdminFloorBoard(profile, { branchFilter = 'all',
   const laneCountsByFamily = mergeTimelineFailedQa(
     splitFloorBoardLanes({
       activeQueue: snapshot.activeQueue || [],
-      periodJobs,
+      periodJobs: [...completedJobs, ...cancelledJobs],
     }),
     { activeQueue: snapshot.activeQueue || [], failedQaJobs: redoJobs },
   )
@@ -754,6 +771,41 @@ export async function fetchSuperAdminFloorBoard(profile, { branchFilter = 'all',
   }
 }
 
+/**
+ * Crew for the assignment picker. Operations Lead can't read staff profiles (they hold
+ * pay and personal details), so the database sends that role names and branches only.
+ */
+async function fetchCrewForAssignment(profile, branchScope) {
+  if (profile?.role === 'operations_lead') {
+    const { data, error } = await supabase.rpc('queue_crew_options')
+    if (error) return { staffResult: { data: null, error }, busyResult: { data: [], error: null } }
+    const inScope = (row) =>
+      !branchScope || (Array.isArray(branchScope) ? branchScope.includes(row.branch_slug) : row.branch_slug === branchScope)
+    const rows = (data || []).filter(inScope)
+    return {
+      staffResult: {
+        data: [...new Map(rows.map(({ id, full_name, role, branch_slug, is_active }) => [id, { id, full_name, role, branch_slug, is_active }])).values()],
+        error: null,
+      },
+      busyResult: {
+        data: rows.filter((row) => row.booking_id).map((row) => ({ staff_id: row.id, booking_id: row.booking_id, booking_status: row.booking_status })),
+        error: null,
+      },
+    }
+  }
+  const staffQuery = supabase
+    .from('staff_profiles')
+    .select('id, full_name, role, branch_slug, is_active')
+    .eq('role', 'staff')
+    .eq('is_active', true)
+  const busyQuery = supabase.from('busy_staff_view').select('staff_id, booking_id, booking_status')
+  const [staffResult, busyResult] = await Promise.all([
+    scopedStaffQuery(staffQuery, branchScope).order('full_name'),
+    scopedStaffQuery(busyQuery, branchScope).limit(200),
+  ])
+  return { staffResult, busyResult }
+}
+
 export async function fetchTicket(bookingId, profile) {
   if (requiresTeamLeadBranchSetup(profile)) {
     return { ticket: null, assignments: [], staff: [] }
@@ -768,20 +820,14 @@ export async function fetchTicket(bookingId, profile) {
     .eq('attendance_date', getTodayDate())
     .in('status', ['present', 'late'])
   attendanceQuery = scopedStaffQuery(attendanceQuery, branchScope)
-  const staffQuery = supabase.from('staff_profiles').select('id, full_name, role, branch_slug, is_active').eq('role', 'staff').eq('is_active', true)
-  let busyQuery = supabase
-    .from('busy_staff_view')
-    .select('staff_id, booking_id, booking_status')
-  busyQuery = scopedStaffQuery(busyQuery, branchScope)
-  const [ticketResult, assignmentsResult, staffResult, busyResult] = await Promise.all([
+  const [ticketResult, assignmentsResult, { staffResult, busyResult }] = await Promise.all([
     ticketQuery.maybeSingle(),
     supabase
       .from('queue_assignments')
       .select('id, booking_id, staff_id, assigned_by, task_name, task_notes, started_at, completed_at, released_at, status, created_at')
       .eq('booking_id', bookingId)
       .order('created_at', { ascending: false }),
-    scopedStaffQuery(staffQuery, branchScope).order('full_name'),
-    busyQuery.limit(200),
+    fetchCrewForAssignment(profile, branchScope),
   ])
 
   const error = ticketResult.error || assignmentsResult.error || staffResult.error
@@ -1703,17 +1749,9 @@ export async function fetchPresentAssignableStaff(profile, branchSlug) {
     .eq('attendance_date', getTodayDate())
     .in('status', ['present', 'late'])
   attendanceQuery = scopedStaffQuery(attendanceQuery, branchScope)
-  const staffQuery = supabase
-    .from('staff_profiles')
-    .select('id, full_name, role, branch_slug, is_active')
-    .eq('role', 'staff')
-    .eq('is_active', true)
-  let busyQuery = supabase.from('busy_staff_view').select('staff_id, booking_id, booking_status')
-  busyQuery = scopedStaffQuery(busyQuery, branchScope)
-  const [attendanceResult, staffResult, busyResult] = await Promise.all([
+  const [attendanceResult, { staffResult, busyResult }] = await Promise.all([
     attendanceQuery,
-    scopedStaffQuery(staffQuery, branchScope).order('full_name'),
-    busyQuery.limit(200),
+    fetchCrewForAssignment(profile, branchScope),
   ])
   if (attendanceResult.error || staffResult.error) {
     throw attendanceResult.error || staffResult.error

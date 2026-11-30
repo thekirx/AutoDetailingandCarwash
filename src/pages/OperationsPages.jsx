@@ -401,7 +401,7 @@ function TicketCard({
 
 function useOperationsSnapshot(branchFilter = 'all', family = 'wash') {
   const { profile } = useAuth()
-  const [snapshot, setSnapshot] = useState({ queue: [], activeQueue: [], staffPool: [], availableStaff: [], busyStaff: [], events: [], handoffs: [], timingWarnings: null, roleHeadcount: [] })
+  const [snapshot, setSnapshot] = useState({ queue: [], activeQueue: [], waitRows: [], staffPool: [], availableStaff: [], busyStaff: [], events: [], handoffs: [], timingWarnings: null, roleHeadcount: [] })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [live, setLive] = useState(false)
@@ -492,7 +492,7 @@ function ScopedFloorDashboard() {
   const [salesBoard, setSalesBoard] = useState({ summary: null, recentSales: [] })
   const [salesError, setSalesError] = useState('')
   const [salesLoading, setSalesLoading] = useState(true)
-  const { activeQueue, availableStaff, busyStaff, events, handoffs, timingWarnings, loading, error, live, reload, roleHeadcount } = useOperationsSnapshot(branchFilter, 'detailing')
+  const { activeQueue, waitRows, availableStaff, busyStaff, events, handoffs, timingWarnings, loading, error, live, reload, roleHeadcount } = useOperationsSnapshot(branchFilter, 'detailing')
   const boardStatuses = useMemo(() => getOpsBoardStatuses(profile), [profile])
   const detailingStatuses = useMemo(() => getOpsBoardStatuses(profile, { family: 'detailing' }), [profile])
   const washQueue = useMemo(
@@ -504,8 +504,10 @@ function ScopedFloorDashboard() {
     [activeQueue, detailingStatuses],
   )
   const visibleQueue = washQueue
-  const counts = useMemo(() => getQueueCounts(washQueue, { statuses: boardStatuses }), [washQueue, boardStatuses])
-  const avgWaitMinutes = useMemo(() => averageWaitingMinutes(washQueue), [washQueue])
+  // One count per car, like the Queue and POS.
+  const washVisits = useMemo(() => groupVisitTickets(washQueue), [washQueue])
+  const counts = useMemo(() => getQueueCounts(washVisits, { statuses: boardStatuses }), [washVisits, boardStatuses])
+  const avgWaitMinutes = useMemo(() => averageWaitingMinutes(waitRows), [waitRows])
   const detailingCounts = useMemo(
     () => getQueueCounts(detailingQueue, { statuses: detailingStatuses }),
     [detailingQueue, detailingStatuses],
@@ -528,7 +530,7 @@ function ScopedFloorDashboard() {
     }),
     [handoffs, range],
   )
-  const branchCompare = useMemo(() => queueByBranchCounts(visibleQueue), [visibleQueue])
+  const branchCompare = useMemo(() => queueByBranchCounts(washVisits), [washVisits])
   const timingFlags = useMemo(
     () => visibleQueue.filter((t) => isSuspiciousTiming(t, timingWarnings)),
     [visibleQueue, timingWarnings],
@@ -984,7 +986,7 @@ function OperationsQueueBoardPage() {
   const [searchQuery, setSearchQuery] = useUrlQueryState()
   const [boardLayout, setBoardLayout] = useState('grid')
   const [showEmptyLanes, setShowEmptyLanes] = useState(false)
-  const { activeQueue, timingWarnings, loading, error, live, reload } = useOperationsSnapshot(branchFilter, queueFamily)
+  const { activeQueue, waitRows, timingWarnings, loading, error, live, reload } = useOperationsSnapshot(branchFilter, queueFamily)
   const boardStatuses = useMemo(() => getOpsBoardStatuses(profile, { family: queueFamily }), [profile, queueFamily])
   const branchNameBySlug = useMemo(
     () => Object.fromEntries((branches || []).map((b) => [b.slug, b.name || b.slug])),
@@ -1010,7 +1012,7 @@ function OperationsQueueBoardPage() {
     [familyQueue, boardStatuses],
   )
   const visitTickets = useMemo(() => groupVisitTickets(visibleQueue), [visibleQueue])
-  const avgBoardWaitMinutes = useMemo(() => averageWaitingMinutes(visitTickets), [visitTickets])
+  const avgBoardWaitMinutes = useMemo(() => averageWaitingMinutes(waitRows), [waitRows])
   const boardTickets = useMemo(
     () =>
       visitTickets.filter((ticket) =>

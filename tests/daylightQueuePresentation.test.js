@@ -38,16 +38,34 @@ describe('Daylight queue presentation', () => {
     assert.equal(formatDaylightDuration(84883), '58d 22h')
     for (const n of [null, undefined, NaN, -1]) assert.equal(formatDaylightDuration(n), '—')
   })
-  it('computes longest and today average wait cleanly without stale backlog poisoning', async () => {
+  it('averages every car waiting now plus cars started today, one sample per visit', async () => {
     const { averageWaitingStats, groupWaitVisits } = await import('../src/queue/daylightPresentation.js')
     const now = new Date('2026-10-12T04:00:00Z').getTime()
     const ticket = minutes => ({ status: 'waiting', waiting_at: new Date(now - minutes * 60000).toISOString() })
     assert.equal(longestWaitingMinutes([ticket(4), ticket(12)], now), 12)
     assert.equal(formatDaylightDuration(longestWaitingMinutes([ticket(12), ticket(84883)], now)), '58d 22h')
     assert.equal(longestWaitingMinutes([], now), null)
-    // Only today's Manila (or fresh overnight) tickets contribute; stale 84883m backlog is excluded.
-    assert.equal(averageWaitingMinutes([ticket(10), ticket(20), ticket(84883)], now), 15)
-    assert.equal(averageWaitingMinutes([ticket(84883)], now), null)
+    // Every car waiting now counts, whatever day it arrived.
+    assert.equal(averageWaitingMinutes([ticket(10), ticket(20), ticket(3000)], now), 1010)
+    assert.equal(averageWaitingMinutes([ticket(84883)], now), 84883)
+
+    // A started car counts on the Manila day it started, even if it's already finished.
+    const started = (waitingAt, startedAt, status = 'completed') => ({ status, waiting_at: waitingAt, in_progress_at: startedAt })
+    assert.equal(averageWaitingMinutes([started('2026-10-11T15:00:00Z', '2026-10-11T16:30:00Z')], now), 90)
+    assert.equal(averageWaitingMinutes([started('2026-10-11T15:00:00Z', '2026-10-11T15:30:00Z')], now), null)
+
+    // A car sent back to Waiting is waiting again. Once one service starts, the whole visit has started.
+    assert.equal(averageWaitingMinutes([{ ...ticket(40), in_progress_at: new Date(now - 30 * 60000).toISOString() }], now), 40)
+    assert.equal(
+      averageWaitingMinutes(
+        [
+          { ...ticket(40), booking_id: 'p1', visit_group_id: 'vg-p' },
+          { booking_id: 'p2', visit_group_id: 'vg-p', status: 'in_progress', waiting_at: new Date(now - 40 * 60000).toISOString(), in_progress_at: new Date(now - 10 * 60000).toISOString() },
+        ],
+        now,
+      ),
+      30,
+    )
 
     // Car waiting across Manila midnight (23:50 Nov 29 -> 00:15 Nov 30) still counts cleanly as 25 min.
     const pastMidnightNow = new Date('2026-11-29T16:15:00Z').getTime() // 00:15 PHT Nov 30

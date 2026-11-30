@@ -153,6 +153,25 @@ describe('formResultsStore non-destructive sync & RBAC', () => {
     assert.equal(completedAdmin.ops.some((o) => o.table === 'bookings' && o.action === 'update'), false)
   })
 
+  it('follows the Detailing stages and can never complete or skip payment', async () => {
+    const cases = [
+      ['final_checking', 'completed'], ['for_payment', 'completed'], ['in_progress', 'completed'],
+      ['waiting', 'final_checking'], ['final_checking', 'for_payment'], ['completed', 'waiting'],
+    ]
+    for (const [from, to] of cases) {
+      const admin = createFormResultsMockDb({
+        submissionRow: { id: 's', booking_id: 'b', payload: {}, ops_forms: { kind: 'detailing' } },
+        bookingRow: { id: 'b', status: from },
+      })
+      await assert.rejects(
+        () => handleFormResultsAction({ admin, accessToken: 'valid-token', action: 'update-form-submission', body: { id: 's', status: to } }),
+        (err) => err.status === 400,
+        `${from} -> ${to}`,
+      )
+      assert.equal(admin.ops.some((o) => o.action === 'update'), false, `${from} -> ${to} saves nothing`)
+    }
+  })
+
   it('soft-cancels untouched pending placeholder on detailing submission delete, leaving confirmed bookings intact', async () => {
     const pendingAdmin = createFormResultsMockDb({
       submissionRow: {

@@ -96,14 +96,14 @@ describe('TL ops contract — cancel, payment gate, form bookings', () => {
     assert.doesNotMatch(bookingBoard, /archiveBooking\(b\)[\s\S]{0,80}team_lead/)
   })
 
-  it('blocks TL from for_payment via booking-status API', () => {
+  it('lets TL, but not Admin, send to payment via booking-status API', () => {
     assert.equal(
       canStaffUpdateBookingStatus(
         { role: 'team_lead', branch_slug: 'bacoor' },
         { branch: 'bacoor', status: 'final_checking' },
         { nextStatus: 'for_payment' },
       ),
-      false,
+      true,
     )
     assert.equal(
       canStaffUpdateBookingStatus(

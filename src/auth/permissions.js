@@ -244,9 +244,14 @@ export function canAccessPos(profile) {
   return profile?.role === ROLES.ADMIN
 }
 
+/** Operations Lead can correct or return a POS ticket, but never takes payment. Mirrors complete_pos_sale_impl(). */
+export function canChargePosSale(profile) {
+  return canAccessPos(profile) && !isOperationsLead(profile)
+}
+
 /** Branch Admin rings up at list price — only SA / ASA may reprice a sale. */
 export function canDiscountPosSale(profile) {
-  return canAccessPos(profile) && !isBranchAdmin(profile)
+  return canChargePosSale(profile) && !isBranchAdmin(profile)
 }
 
 export function canAccessFinance(profile) {
@@ -735,7 +740,7 @@ export function canMarkFailedQa(profile) {
   return profile?.role === ROLES.TEAM_LEAD
 }
 
-/** Only the Team Lead moves a ticket out of Final Checking; Admin / SA then collect it at POS. */
+/** Queue and Detailing: only the Team Lead sends a job to payment. Admin / SA then collect it at POS. */
 export function canPushFinalCheckToPayment(profile) {
   return profile?.role === ROLES.TEAM_LEAD
 }

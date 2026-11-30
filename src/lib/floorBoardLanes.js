@@ -11,6 +11,7 @@ import {
   parseQueueFamilyParam,
 } from './queueFamilies.js'
 import { detailingBoardStatusLabel } from './detailingBoardStatuses.js'
+import { groupVisitTickets } from '../queue/queueLogic.js'
 
 export const WASH_FLOOR_LIVE_STATUSES = Object.freeze([
   'waiting',
@@ -100,12 +101,18 @@ function tallyLanes(tickets = [], counts) {
   return counts
 }
 
-/** Split live floor + timeline jobs into Services & Packages vs Detailing Services. */
+/**
+ * Split live floor + timeline jobs into Services & Packages vs Detailing Services.
+ * Each number matches the page its tile opens: live wash counts cars, like Queue
+ * and POS. The Detailing board and History list each service on its own.
+ */
 export function splitFloorBoardLanes({ activeQueue = [], periodJobs = [] } = {}) {
   const wash = emptyLaneCounts()
   const detailing = emptyLaneCounts()
 
-  tallyLanes(filterTicketsByFamily(activeQueue, QUEUE_FAMILY_WASH), wash)
+  const washLive = filterTicketsByFamily(activeQueue, QUEUE_FAMILY_WASH)
+    .filter((row) => WASH_FLOOR_LIVE_STATUSES.includes(row.status))
+  tallyLanes(groupVisitTickets(washLive), wash)
   tallyLanes(filterTicketsByFamily(activeQueue, QUEUE_FAMILY_DETAILING), detailing)
 
   for (const row of filterTicketsByFamily(periodJobs, QUEUE_FAMILY_WASH)) {

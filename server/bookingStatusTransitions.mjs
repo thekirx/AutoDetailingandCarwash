@@ -51,12 +51,20 @@ export function canHandOffToPayment(from) {
 }
 
 /**
- * Super Admin may correct bad data, so they bypass the ladder. Kept explicit so
- * the exemption is visible at the call site rather than hidden in the map.
- * `for_payment` is admitted only as a handoff after Final checking.
+ * Super Admin may correct bad data, so they bypass the ladder between work
+ * stages. Payment stays fixed for every role: `for_payment` only after Final
+ * checking, `completed` only from a paid POS sale, and a ticket in payment goes
+ * back through POS Return to Queue. Super Admin may still cancel it.
  */
 export function transitionAllowedForRole(from, to, role) {
-  if (role === 'BossMich') return true
-  if (String(to || '') === 'for_payment') return canHandOffToPayment(from)
-  return canTransitionBookingStatus(from, to)
+  const current = String(from || '')
+  const next = String(to || '')
+  if (next === 'for_payment') return canHandOffToPayment(current)
+  if (next === 'completed' || current === 'completed') return false
+  if (role === 'BossMich') {
+    if (current === next || !(next in BOOKING_STATUS_TRANSITIONS)) return false
+    if (current === 'for_payment') return next === 'cancelled'
+    return current in BOOKING_STATUS_TRANSITIONS
+  }
+  return canTransitionBookingStatus(current, next)
 }

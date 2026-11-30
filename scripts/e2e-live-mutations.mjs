@@ -1,6 +1,7 @@
 /**
  * Live DB Mutation & Full End-to-End E2E Verification against https://hakumauto.vercel.app
- * and production Supabase (self-cleaning QA plate QATEST9).
+ * and production Supabase. Uses plate QATEST9. Test records are archived, never deleted.
+ * Needs ALLOW_LIVE_WRITES=yes, after the owner approves and messages are ruled out.
  *
  * Tests:
  * 1. Create queue ticket as Team Lead -> verify Start Service blocked without crew
@@ -27,6 +28,10 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const BASE = (process.env.BASE_URL || 'https://hakumauto.vercel.app').replace(/\/$/, '')
+if (process.env.ALLOW_LIVE_WRITES !== 'yes') {
+  console.error(`This changes real records on ${BASE} and can send customer or staff messages. Get the owner's OK, then set ALLOW_LIVE_WRITES=yes.`)
+  process.exit(1)
+}
 const QA_KEY = process.env.DEMO_LOGIN_KEY || ''
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
@@ -45,15 +50,16 @@ async function cleanupQaData() {
   if (selErr) console.error('Cleanup select error:', selErr)
   const bIds = (bks || []).map((b) => b.id)
   if (bIds.length) {
-    await admin.from('queue_events').delete().in('booking_id', bIds)
-    await admin.from('queue_assignments').delete().in('booking_id', bIds)
-    await admin.from('pos_handoffs').delete().in('booking_id', bIds)
-    await admin.from('transactions').delete().in('booking_id', bIds)
-    // Preserve audit_logs immutability; archive QA bookings instead of erasing audit trails
-    await admin.from('bookings').update({ status: 'cancelled', is_archived: true }).in('id', bIds)
+    // Keep all history. Cancelling also cancels the open POS ticket and its pending transaction.
+    const now = new Date().toISOString()
+    const results = [
+      await admin.from('queue_assignments').update({ status: 'released', released_at: now }).in('booking_id', bIds).eq('status', 'active'),
+      await admin.from('bookings').update({ status: 'cancelled', cancelled_at: now, cancellation_reason: 'QA test record' }).in('id', bIds).not('status', 'in', '(completed,cancelled)'),
+      await admin.from('bookings').update({ is_archived: true }).in('id', bIds),
+    ]
+    for (const { error } of results) if (error) console.error('Cleanup error:', error.message)
   }
-  await admin.from('customer_notes').delete().eq('plate_normalized', QA_PLATE)
-  await admin.from('vehicles').delete().eq('normalized_plate_number', QA_PLATE)
+  await admin.from('customer_notes').update({ archived_at: new Date().toISOString() }).eq('plate_normalized', QA_PLATE).is('archived_at', null)
 }
 
 async function dismissPopups(page) {
@@ -129,14 +135,17 @@ async function ensureBacoorCrewPresent() {
   const busySet = new Set((busyRows || []).map((r) => r.staff_id))
   const alreadyPresentIdle = staff.find((s) => !busySet.has(s.id) && (existing || []).some((e) => e.staff_id === s.id && ['present', 'late'].includes(e.status)))
   if (alreadyPresentIdle) return { staff: alreadyPresentIdle, seededDate: null }
-  const idleTarget = staff.find((s) => !busySet.has(s.id)) || staff[0]
-  await admin.from('staff_attendance').upsert({
+  // Never replace a real attendance row: cleanup deletes the row this adds.
+  const idleTarget = staff.find((s) => !busySet.has(s.id) && !(existing || []).some((e) => e.staff_id === s.id))
+  if (!idleTarget) throw new Error('No idle Bacoor crew member without an attendance row today.')
+  const { error: seedErr } = await admin.from('staff_attendance').insert({
     staff_id: idleTarget.id,
     branch_slug: 'bacoor',
     attendance_date: manilaToday,
     status: 'present',
     checked_in_at: new Date().toISOString(),
-  }, { onConflict: 'staff_id,attendance_date' })
+  })
+  if (seedErr) throw seedErr
   return { staff: idleTarget, seededDate: manilaToday }
 }
 
@@ -247,7 +256,7 @@ try {
   await page.type('#guest-note-body', 'Live QA simple note verification')
   await clickButtonByText(page, /^Save note$/i, activeScope)
   await sleep(1800)
-  const { data: noteRows } = await admin.from('customer_notes').select('body, note_type').eq('plate_normalized', QA_PLATE)
+  const { data: noteRows } = await admin.from('customer_notes').select('body, note_type').eq('plate_normalized', QA_PLATE).is('archived_at', null)
   ok('Live DB saves simple note with note_type=general', noteRows?.length === 1 && noteRows[0].note_type === 'general')
 
   // Move In Progress -> Final Checking (ensure no button still disabled from prior Save note)
