@@ -56,7 +56,7 @@ try {
   await login(page, 'boss')
   await open(page, '/operations/dashboard')
   const coreNav = await page.evaluate(() =>
-    [...new Set([...document.querySelectorAll('.command-rail a[href^="/operations"]')].filter((a) => !a.href.includes('?')).map((a) => a.innerText.trim()).filter(Boolean))],
+    [...new Set([...document.querySelectorAll('.command-rail a.command-nav-btn[href^="/operations"]')].filter((a) => !a.href.includes('?')).map((a) => a.innerText.trim()).filter(Boolean))],
   )
   await page.evaluate(() => {
     const toggle = document.querySelector('[data-command-more-toggle="true"]')

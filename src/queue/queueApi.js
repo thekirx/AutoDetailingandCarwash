@@ -1642,7 +1642,6 @@ export async function updateTicketVehicleType(ticket, vehicleType, { servicesCat
     (servicesCatalog || []).find((row) => row.id === ticket.services?.id)
   if (svc) {
     const sized = resolveServicePriceMinor(svc, type)
-    patch.base_price_minor = sized
     const currentFinal = Number(ticket.final_price_minor ?? 0)
     const currentBase = Number(ticket.base_price_minor ?? 0)
     // Keep manual overrides; otherwise follow size pricing.
