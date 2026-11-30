@@ -119,7 +119,7 @@ function PosCounterPage() {
   }, [branchAdmin, tab])
 
   const [cart, setCart] = useState([])
-  const [branch, setBranch] = useState(assignedBranch)
+  const [branch, setBranch] = useState(() => (canPickPosBranch ? 'all' : assignedBranch))
   const [branches, setBranches] = useState([])
   const [handoffVehicleSize, setHandoffVehicleSize] = useState('medium')
   const [paymentMethod, setPaymentMethod] = useState('cash')
@@ -164,6 +164,7 @@ function PosCounterPage() {
   }, [paymentOptions, paymentMethod])
   const [todayStats, setTodayStats] = useState(null)
   const [handoffs, setHandoffs] = useState([])
+  const [otherBranchPending, setOtherBranchPending] = useState([])
   const [activeHandoff, setActiveHandoff] = useState(null)
   const [handoffIntegrityError, setHandoffIntegrityError] = useState('')
   const [modifyHandoffOpen, setModifyHandoffOpen] = useState(false)
@@ -246,8 +247,20 @@ function PosCounterPage() {
     const statsQuery = isAllBranches
       ? supabase.from('daily_sales_summary').select('*').eq('sale_date', today)
       : supabase.from('daily_sales_summary').select('*').eq('sale_date', today).eq('branch', branch).maybeSingle()
+    let otherHandoffsPromise = Promise.resolve({ data: [], error: null })
+    if (!isAllBranches && canPickPosBranch) {
+      let otherQ = supabase
+        .from('pos_handoffs')
+        .select('id, branch')
+        .eq('status', 'pending')
+        .neq('branch', branch)
+      if (!canSeeAllBranches(profile) && scopedSlugs) {
+        otherQ = otherQ.in('branch', scopedSlugs)
+      }
+      otherHandoffsPromise = otherQ
+    }
 
-    const [svc, prod, stats, handoffRes, compRes, posSettingsRes] = await Promise.all([
+    const [svc, prod, stats, handoffRes, otherHandoffRes, compRes, posSettingsRes] = await Promise.all([
       supabase
         .from('services')
         .select('id, name, slug, description, pay_category, price_minor, included_service_ids, service_size_prices(size_slug, price_minor)')
@@ -260,6 +273,7 @@ function PosCounterPage() {
         .eq('is_archived', false),
       statsQuery,
       handoffQuery,
+      otherHandoffsPromise,
       supabase
         .from('compensation_settings')
         .select(
@@ -322,6 +336,22 @@ function PosCounterPage() {
       setTodayStats(stats.data)
     }
     setHandoffs(handoffRes.data || [])
+    if (!otherHandoffRes?.error) {
+      const countsByBranch = {}
+      for (const row of otherHandoffRes?.data || []) {
+        if (!row?.branch) continue
+        countsByBranch[row.branch] = (countsByBranch[row.branch] || 0) + 1
+      }
+      setOtherBranchPending(
+        Object.entries(countsByBranch).map(([slug, count]) => ({
+          branch: slug,
+          name: branches.find((b) => b.slug === slug)?.name || slug,
+          count,
+        })),
+      )
+    } else {
+      setOtherBranchPending([])
+    }
     if (!handoffRes.error) {
       const rows = handoffRes.data || []
       const seen = seenHandoffsRef.current
@@ -332,7 +362,7 @@ function PosCounterPage() {
     }
 
     setCatalogReady(true)
-  }, [branch, branchAdmin, profile, scopeList])
+  }, [branch, branchAdmin, branches, canPickPosBranch, profile, scopeList])
 
   useEffect(() => {
     listBranches()
@@ -344,7 +374,7 @@ function PosCounterPage() {
           if (current === 'all' && canPickPosBranch) return 'all'
           if (current && options.some((b) => b.slug === current)) return current
           if (branchLocked && assignedBranch) return assignedBranch
-          if (canSeeAllBranches(profile)) return 'all'
+          if (canPickPosBranch) return 'all'
           return assignedBranch || options[0]?.slug || ''
         })
       })
@@ -629,27 +659,47 @@ function PosCounterPage() {
   }, [cartTotal])
 
   const chargeBlocked = posCartBlocksCheckout(cart)
+  useEffect(() => {
+    if (!activeHandoff) {
+      setHandoffIntegrityError('')
+      return
+    }
+    const booking = activeHandoff.bookings || {}
+    const handoffLines = cart.filter((line) => line.from_handoff)
+    const integrity = validateVisitHandoffIntegrity({
+      hasVisitGroup: Boolean(booking.visit_group_id),
+      lines: handoffLines,
+      expectedTotalMinor: activeHandoff.amount_minor ?? booking.final_price_minor ?? booking.price_minor,
+      hasPromoVoucher: Boolean(booking.promo_voucher_id),
+    })
+    setHandoffIntegrityError(integrity.ok ? '' : integrity.error)
+  }, [activeHandoff, cart])
   const cashCovered = splitOn
     ? Boolean(splitCheck?.ok)
     : cashTenderCoversTotal(paymentMethod, cashTenderedMinor, cartTotal)
   const refReady = isValidPaymentRef(tenderMethod, paymentRef)
-  const chargeDisabled = !cart.length || !branch || saving || chargeBlocked || !cashCovered || !refReady
+  const chargeDisabled =
+    !cart.length || !branch || saving || chargeBlocked || Boolean(handoffIntegrityError) || !cashCovered || !refReady
   const chargeHint = !cart.length
     ? 'Add an item to charge'
-    : chargeBlocked
-      ? 'This queue ticket has no linked service'
-      : !cashCovered
-        ? (splitOn ? splitCheck?.error || 'Cash and GCash must add up to the ticket.' : 'Enter cash received that covers the total')
-        : !refReady
-          ? 'Enter the GCash / card reference'
-          : ''
+    : handoffIntegrityError
+      ? handoffIntegrityError
+      : chargeBlocked
+        ? 'This queue ticket has no linked service'
+        : !cashCovered
+          ? (splitOn ? splitCheck?.error || 'Cash and GCash must add up to the ticket.' : 'Enter cash received that covers the total')
+          : !refReady
+            ? 'Enter the GCash / card reference'
+            : ''
   const chargeLabel = saving
     ? 'Processing…'
-    : chargeBlocked
-      ? 'Ticket missing service'
-      : cart.length
-        ? `Charge ${formatMoney(cartTotal)}`
-        : 'Charge'
+    : handoffIntegrityError
+      ? 'Fix ticket before charge'
+      : chargeBlocked
+        ? 'Ticket missing service'
+        : cart.length
+          ? `Charge ${formatMoney(cartTotal)}`
+          : 'Charge'
   const loyaltyReady = canRedeemLoyaltyAward({
     customerId,
     stamps: loyaltyStamps,
@@ -1151,7 +1201,8 @@ function PosCounterPage() {
       hasVisitGroup: Boolean(booking.visit_group_id),
       siblingsError,
       lines,
-      expectedTotalMinor: row.amount_minor,
+      expectedTotalMinor: amount,
+      hasPromoVoucher: Boolean(booking.promo_voucher_id),
     })
     setHandoffIntegrityError(integrity.ok ? '' : integrity.error)
     if (!integrity.ok) {
@@ -1234,9 +1285,20 @@ function PosCounterPage() {
         },
       )
       const svc = services.find((s) => s.id === modifyServiceId)
+      let nextAmountMinor = updated.final_price_minor
+      if (booking.visit_group_id && activeHandoff?.id) {
+        const { data: syncedHandoff } = await supabase
+          .from('pos_handoffs')
+          .select('amount_minor')
+          .eq('id', activeHandoff.id)
+          .maybeSingle()
+        if (syncedHandoff?.amount_minor != null) {
+          nextAmountMinor = syncedHandoff.amount_minor
+        }
+      }
       const nextHandoff = {
         ...activeHandoff,
-        amount_minor: booking.visit_group_id ? 0 : updated.final_price_minor,
+        amount_minor: nextAmountMinor,
         bookings: {
           ...booking,
           service_id: modifyServiceId,
@@ -2357,12 +2419,28 @@ function PosCounterPage() {
     <div className="flex flex-col gap-6">
       <div className="pos-counter grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-4">
+          {branch !== 'all' && canPickPosBranch && otherBranchPending.length > 0 ? (
+            <div
+              role="status"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-950 dark:text-amber-100"
+            >
+              <span>
+                <strong>Pending tickets in other branches:</strong>{' '}
+                {otherBranchPending.map((item) => `${item.name} (${item.count})`).join(' · ')}
+              </span>
+              <Button type="button" size="sm" variant="outline" className="min-h-8 shrink-0" onClick={() => setBranch('all')}>
+                {canSeeAllBranches(profile) ? 'Show all branches' : 'Show all my branches'}
+              </Button>
+            </div>
+          ) : null}
           <PosOpenTickets
             tickets={handoffs}
             activeId={activeHandoff?.id || null}
             totalMinor={pendingSummary.totalMinor}
             onOpen={loadHandoff}
             onReplay={announcePayment}
+            showBranchBadge={branch === 'all' || canPickPosBranch}
+            branchNames={Object.fromEntries(branches.map((b) => [b.slug, b.name]))}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <div className="relative min-w-[12rem] flex-1">

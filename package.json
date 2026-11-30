@@ -26,6 +26,8 @@
     "e2e:role-qa": "node scripts/e2e-role-qa.mjs",
     "e2e:role-qa-wave": "node scripts/e2e-role-qa-wave.mjs",
     "e2e:nav-walk": "node scripts/e2e-nav-walk.mjs",
+    "e2e:db-refusals": "node scripts/e2e-db-rbac-refusals.mjs",
+    "e2e:sidebar-820": "node scripts/e2e-sidebar-820.mjs",
     "e2e:push-real": "node scripts/e2e-push-real.mjs",
     "e2e:lifecycle-flops": "node scripts/e2e-lifecycle-flops.mjs",
     "e2e:responsive": "node scripts/responsive-validation.mjs",

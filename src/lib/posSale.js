@@ -740,35 +740,77 @@ export function buildVisitHandoffCartLines({ handoff, siblings = [], services = 
       }),
     )
   }
+  if (rows.length === 1) {
+    const single = rows[0]
+    const mergedBooking = { ...(handoff?.bookings || {}), ...single }
+    const amountMinor = handoff?.amount_minor > 0
+      ? handoff.amount_minor
+      : (single.final_price_minor ?? single.price_minor ?? handoff?.amount_minor ?? 0)
+    return [
+      buildHandoffCartLine({
+        handoff: { ...handoff, bookings: mergedBooking },
+        services,
+        amountMinor,
+      }),
+    ]
+  }
   return [buildHandoffCartLine({ handoff, services, amountMinor: handoff?.amount_minor })]
 }
 
 /**
- * Prevents POS from silently collapsing multi-line visit charges into 1 line if sibling
- * query failed or loaded incomplete lines.
+ * Prevents POS from charging broken, zero-price (without promo voucher),
+ * missing-service, or sum-mismatched queue handoff lines.
  */
 export function validateVisitHandoffIntegrity({
   hasVisitGroup = false,
   siblingsError = null,
   lines = [],
   expectedTotalMinor = 0,
-}) {
+  hasPromoVoucher = false,
+} = {}) {
   if (siblingsError) {
     return {
       ok: false,
       error: 'Could not load all services for this visit. Reload POS before checkout.',
     }
   }
-  if (!hasVisitGroup) return { ok: true }
-  const linesTotal = (lines || []).reduce(
-    (sum, line) => sum + (Number(line?.unit_price_minor) || 0) * Math.max(1, Number(line?.quantity) || 1),
-    0,
-  )
-  const expected = Number(expectedTotalMinor) || 0
-  if (expected > 0 && Math.abs(linesTotal - expected) > 1) {
+  const serviceLines = (lines || []).filter((line) => isPosServiceLine(line))
+  if (!lines?.length || !serviceLines.length) {
     return {
       ok: false,
-      error: 'Visit line items do not add up to the queue handoff total. Reload POS before checkout.',
+      error: hasVisitGroup
+        ? 'Could not load all services for this visit. Reload POS before checkout.'
+        : 'This queue ticket has no linked service line. Modify or return to queue before charging.',
+    }
+  }
+  if (
+    serviceLines.some(
+      (line) =>
+        Boolean(line?.missing_service) ||
+        (Object.hasOwn(line, 'id') && !line.id) ||
+        (Object.hasOwn(line, 'service_id') && !line.service_id),
+    )
+  ) {
+    return {
+      ok: false,
+      error: 'This queue ticket has no linked service. Modify or return to queue before charging.',
+    }
+  }
+  const expected = Math.round(Number(expectedTotalMinor))
+  if (!Number.isFinite(expected) || (expected <= 0 && !hasPromoVoucher)) {
+    return {
+      ok: false,
+      error: 'Queue ticket amount is ₱0 without a promo voucher. Modify or return to queue before charging.',
+    }
+  }
+  const linesTotal = serviceLines.reduce(
+    (sum, line) => sum + Math.max(0, Math.round(Number(line?.unit_price_minor) || 0)) * Math.max(1, Number(line?.quantity) || 1),
+    0,
+  )
+  if (Math.abs(linesTotal - expected) > 1) {
+    return {
+      ok: false,
+      error: 'Ticket line items do not match the queue handoff total. Modify or return to queue before checkout.',
     }
   }
   return { ok: true }

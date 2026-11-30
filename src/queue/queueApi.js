@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { getAccessTokenFresh } from '../lib/authToken'
 import { notifyOpsEvent } from '../lib/opsEventNotify'
 import { syncPaymentHandoffIfNeeded } from './paymentSync'
-import { isTodayManilaIso } from './daylightPresentation'
+import { averageWaitingStats } from './daylightPresentation'
 import {
   aggregateDailySalesSummary,
   canCancelQueueStatus,
@@ -48,8 +48,6 @@ import { buildAdminRoster } from '../lib/floorBoardRoster'
 import {
   aggregateByService,
   averageCycleMinutes,
-  averageWaitMinutes,
-  bookingWaitMinutes,
   failedQaCount,
   finishedForAverage,
   uniqueBookingsById,
@@ -629,23 +627,17 @@ export async function fetchSuperAdminFloorBoard(profile, { branchFilter = 'all',
   const rangeEndMs = new Date(endIso).getTime()
   const cycleSample = finishedForAverage(finishedJobs, rangeStartMs, rangeEndMs)
   const avg = averageCycleMinutes(cycleSample)
-  const avgWaitStarted = averageWaitMinutes(startedJobs)
-  const waitingNow = (snapshot.activeQueue || [])
-    .filter((r) => r.status === 'waiting' && isTodayManilaIso(r.waiting_at || r.created_at))
-    .map((r) => {
-      const s = new Date(r.waiting_at || r.created_at).getTime()
-      return Number.isFinite(s) && s <= Date.now() ? (Date.now() - s) / 60_000 : null
-    })
-    .filter((n) => Number.isFinite(n) && n >= 0)
-  const avgWait =
-    avgWaitStarted != null
-      ? avgWaitStarted
-      : waitingNow.length
-        ? waitingNow.reduce((a, b) => a + b, 0) / waitingNow.length
-        : null
-  const waitSampleN =
-    startedJobs.map(bookingWaitMinutes).filter((n) => Number.isFinite(n) && n >= 0).length ||
-    waitingNow.length
+  const washWaitPool = uniqueBookingsById([
+    ...startedJobs.filter((r) => r.service_pay_category !== 'detailing'),
+    ...(snapshot.activeQueue || []).filter((r) => r.service_pay_category !== 'detailing'),
+  ])
+  const waitStats = averageWaitingStats(washWaitPool, Date.now(), {
+    todayOnly: false,
+    rangeStartMs,
+    rangeEndMs,
+  })
+  const avgWait = waitStats.minutes
+  const waitSampleN = waitStats.sampleCount
   const cycleSampleN = cycleSample.length
   const serviceNames = Object.fromEntries(
     finishedJobs.filter((row) => row.service_id && row.service_name).map((row) => [row.service_id, row.service_name]),

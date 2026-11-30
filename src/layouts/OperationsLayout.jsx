@@ -24,6 +24,7 @@ import {
   Map,
   Menu,
   MessageSquare,
+  MoreHorizontal,
   Package,
   Plus,
   ScrollText,
@@ -623,6 +624,7 @@ function CommandNavList({ items }) {
                 <Link
                   to={to}
                   aria-current={isActive ? 'page' : undefined}
+                  aria-label={itemLabel}
                   onClick={() => setOpenMobile(false)}
                 />
               }
@@ -645,6 +647,7 @@ function CommandNavList({ items }) {
                 <Link
                   to={to}
                   aria-current={isActive ? 'page' : undefined}
+                  aria-label={itemLabel}
                   onClick={() => {
                     setAccordionState({ routeKey: routeParentKey, openKey: to })
                     setOpenMobile(false)
@@ -715,25 +718,32 @@ function CommandNavList({ items }) {
       ) : null}
       {secondaryGroups.length ? (
         <SidebarGroup className="command-nav-group command-nav-more-group">
-          <button
-            type="button"
-            data-command-more-toggle="true"
-            className="command-nav-btn command-nav-more-btn flex w-full items-center justify-between px-3 py-2 text-left group-data-[collapsible=icon]:hidden"
-            aria-expanded={moreOpen}
-            onClick={() => setMoreManual((prev) => !(prev ?? moreOpen))}
-          >
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8D98C9]">More</span>
-            <ChevronDown
-              size={14}
-              aria-hidden
-              className="text-[#AAB4DC] transition-transform duration-150"
-              style={{ transform: moreOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
-            />
-          </button>
-          {moreOpen || isCollapsedIcon
+          <SidebarMenu className="gap-1">
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                type="button"
+                data-command-more-toggle="true"
+                className="command-nav-btn command-nav-more-btn justify-between"
+                tooltip={moreOpen ? 'Hide extra modules' : 'More modules'}
+                aria-expanded={moreOpen}
+                aria-label={moreOpen ? 'Hide extra modules' : 'Show more modules'}
+                onClick={() => setMoreManual((prev) => !(prev ?? moreOpen))}
+              >
+                <MoreHorizontal className="size-4 shrink-0" aria-hidden />
+                <span className="flex-1 text-left text-[11px] font-bold uppercase tracking-wider text-[#8D98C9]">More</span>
+                <ChevronDown
+                  size={14}
+                  aria-hidden
+                  className="shrink-0 text-[#AAB4DC] transition-transform duration-150"
+                  style={{ transform: moreOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+                />
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+          {moreOpen
             ? secondaryGroups.map((group) => (
                 <div key={group.id} className="pt-1">
-                  <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                  {!isCollapsedIcon ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
                   <SidebarGroupContent>
                     <SidebarMenu className="gap-1">{renderNavItems(group.items)}</SidebarMenu>
                   </SidebarGroupContent>

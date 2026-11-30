@@ -85,4 +85,69 @@ describe('QA Audit Reassessment fixes (2026-11-29)', () => {
     assert.doesNotMatch(e2e, /DM0Z_/)
     assert.doesNotMatch(e2e, /from\('audit_logs'\)\.delete\(\)/)
   })
+
+  it('fixes POS Modify ₱0 visit-group bug, blocks broken/missing-service handoffs, and defaults multi-branch Admin to all branches', async () => {
+    const { buildVisitHandoffCartLines, validateVisitHandoffIntegrity } = await import('../src/lib/posSale.js')
+    const singleOpenSibling = buildVisitHandoffCartLines({
+      handoff: { id: 'h-1', booking_id: 'b-1', amount_minor: 18000, bookings: { id: 'b-1', visit_group_id: 'vg-1', service_id: 's-1', final_price_minor: 18000 } },
+      siblings: [{ id: 'b-1', visit_group_id: 'vg-1', service_id: 's-new', final_price_minor: 25000 }],
+      services: [{ id: 's-new', name: 'Wax Wash', pay_category: 'wash', price_minor: 25000 }],
+    })
+    assert.equal(singleOpenSibling.length, 1)
+    assert.equal(singleOpenSibling[0].id, 's-new')
+
+    // Missing service must fail even without visit_group_id
+    assert.equal(
+      validateVisitHandoffIntegrity({
+        hasVisitGroup: false,
+        lines: [{ id: '', item_type: 'service', missing_service: true, unit_price_minor: 15000, quantity: 1 }],
+        expectedTotalMinor: 15000,
+      }).ok,
+      false,
+    )
+    // ₱0 without promo voucher must fail
+    assert.equal(
+      validateVisitHandoffIntegrity({
+        hasVisitGroup: true,
+        lines: [{ id: 's-1', item_type: 'service', unit_price_minor: 0, quantity: 1 }],
+        expectedTotalMinor: 0,
+        hasPromoVoucher: false,
+      }).ok,
+      false,
+    )
+    // ₱0 with genuine promo voucher passes
+    assert.equal(
+      validateVisitHandoffIntegrity({
+        hasVisitGroup: true,
+        lines: [{ id: 's-1', item_type: 'service', unit_price_minor: 0, quantity: 1 }],
+        expectedTotalMinor: 0,
+        hasPromoVoucher: true,
+      }).ok,
+      true,
+    )
+
+    const pos = read('src/pages/PosPage.jsx')
+    assert.doesNotMatch(pos, /booking\.visit_group_id \? 0 :/)
+    assert.match(pos, /const \[branch, setBranch\] = useState\(\(\) => \(canPickPosBranch \? 'all' : assignedBranch\)\)/)
+    assert.match(pos, /Boolean\(handoffIntegrityError\)/)
+    assert.match(pos, /otherBranchPending/)
+  })
+
+  it('keeps 820px collapsed sidebar to core 6 + visible More toggle with aria-labels', () => {
+    const layout = read('src/layouts/OperationsLayout.jsx')
+    const css = read('src/styles.css')
+    assert.doesNotMatch(layout, /moreOpen \|\| isCollapsedIcon/)
+    assert.doesNotMatch(layout, /data-command-more-toggle="true"[\s\S]{0,200}hidden/)
+    assert.match(layout, /aria-label=\{itemLabel\}/)
+    assert.match(css, /\[data-collapsible="icon"\] \.command-nav-more-btn > svg \+ span \+ svg/)
+  })
+
+  it('hardens round-2 SQL gates: operations_lead POS, server handoff integrity, and direct bookings transition trigger', () => {
+    const sql = read('supabase/migrations/20261130150000_qa_checklist_round2_hardening.sql')
+    assert.match(sql, /'operations_lead'/)
+    assert.match(sql, /Queue ticket service line is missing service_id/i)
+    assert.match(sql, /Queue handoff ticket total cannot be zero without a promo voucher/i)
+    assert.match(sql, /trg_guard_booking_status_transition/i)
+    assert.match(sql, /Invalid direct booking status transition/i)
+  })
 })

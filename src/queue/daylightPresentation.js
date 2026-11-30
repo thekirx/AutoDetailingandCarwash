@@ -87,23 +87,89 @@ export function longestWaitingMinutes(tickets, now = Date.now()) {
   }
   return longest
 }
-export function averageWaitingMinutes(tickets, now = Date.now(), { todayOnly = true } = {}) {
-  const values = []
+/** Collapse multi-line visit siblings to one representative wait record per visit. */
+export function groupWaitVisits(tickets = []) {
+  const byVisit = new Map()
+  const ungrouped = []
   for (const ticket of tickets || []) {
-    const startRaw = ticket.waiting_at || ticket.created_at
-    if (!startRaw) continue
-    if (todayOnly && !isTodayManilaIso(startRaw, now)) continue
-    const start = new Date(startRaw).getTime()
-    if (!Number.isFinite(start)) continue
-    if (ticket.in_progress_at) {
-      const end = new Date(ticket.in_progress_at).getTime()
-      if (Number.isFinite(end) && end >= start) {
-        values.push(Math.round((end - start) / 60000))
-      }
-    } else if (ticket.status === 'waiting' && start <= now) {
-      values.push(Math.round((now - start) / 60000))
+    if (!ticket) continue
+    const key = ticket.visit_group_id || ticket.booking_id || ticket.id
+    if (!key) {
+      ungrouped.push(ticket)
+      continue
     }
+    const existing = byVisit.get(key)
+    if (!existing) {
+      byVisit.set(key, ticket)
+      continue
+    }
+    const existingWait = existing.waiting_at || existing.created_at || ''
+    const nextWait = ticket.waiting_at || ticket.created_at || ''
+    const mergedWaitingAt =
+      existingWait && nextWait
+        ? (new Date(existingWait).getTime() <= new Date(nextWait).getTime() ? existingWait : nextWait)
+        : existingWait || nextWait
+    const existingStart = existing.in_progress_at || ''
+    const nextStart = ticket.in_progress_at || ''
+    const mergedStart =
+      existingStart && nextStart
+        ? (new Date(existingStart).getTime() <= new Date(nextStart).getTime() ? existingStart : nextStart)
+        : existingStart || nextStart
+    byVisit.set(key, {
+      ...existing,
+      waiting_at: mergedWaitingAt || existing.waiting_at,
+      in_progress_at: mergedStart || existing.in_progress_at || null,
+      status: existing.status === 'waiting' || ticket.status === 'waiting' ? 'waiting' : existing.status,
+    })
   }
-  if (!values.length) return null
-  return Math.round(values.reduce((sum, n) => sum + n, 0) / values.length)
+  return [...byVisit.values(), ...ungrouped]
+}
+
+export function visitWaitMinutes(ticket, now = Date.now(), { todayOnly = true, rangeStartMs = null, rangeEndMs = null } = {}) {
+  const startRaw = ticket?.waiting_at || ticket?.created_at
+  if (!startRaw) return null
+  const start = new Date(startRaw).getTime()
+  if (!Number.isFinite(start)) return null
+  const hasRange = Number.isFinite(rangeStartMs) && Number.isFinite(rangeEndMs)
+
+  if (ticket.in_progress_at) {
+    const end = new Date(ticket.in_progress_at).getTime()
+    if (!Number.isFinite(end) || end < start) return null
+    if (hasRange) {
+      const inRange = (start >= rangeStartMs && start <= rangeEndMs) || (end >= rangeStartMs && end <= rangeEndMs)
+      if (!inRange) return null
+    } else if (todayOnly && !isTodayManilaIso(startRaw, now) && !isTodayManilaIso(ticket.in_progress_at, now)) {
+      return null
+    }
+    return Math.round((end - start) / 60000)
+  }
+
+  if (ticket.status === 'waiting' && start <= now) {
+    if (todayOnly && !isTodayManilaIso(startRaw, now) && now - start > 24 * 60 * 60 * 1000) {
+      return null
+    }
+    if (hasRange && !isTodayManilaIso(startRaw, now) && (start < rangeStartMs - 12 * 60 * 60 * 1000 || start > rangeEndMs)) {
+      return null
+    }
+    return Math.round((now - start) / 60000)
+  }
+  return null
+}
+
+export function averageWaitingStats(tickets = [], now = Date.now(), options = {}) {
+  const visits = groupWaitVisits(tickets)
+  const values = []
+  for (const visit of visits) {
+    const mins = visitWaitMinutes(visit, now, options)
+    if (Number.isFinite(mins) && mins >= 0) values.push(mins)
+  }
+  if (!values.length) return { minutes: null, sampleCount: 0 }
+  return {
+    minutes: Math.round(values.reduce((sum, n) => sum + n, 0) / values.length),
+    sampleCount: values.length,
+  }
+}
+
+export function averageWaitingMinutes(tickets, now = Date.now(), options = {}) {
+  return averageWaitingStats(tickets, now, options).minutes
 }

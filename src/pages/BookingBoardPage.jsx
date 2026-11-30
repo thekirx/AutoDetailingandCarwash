@@ -258,6 +258,7 @@ function BookingStageTicket({
   onOpen,
   branchName,
   staffName,
+  visitGroupCount = 1,
   showPrice = true,
 }) {
   const isList = variant === 'list'
@@ -286,6 +287,11 @@ function BookingStageTicket({
         <div className="bk-card-badges">
           {booking?.queue_number != null ? (
             <span className="bk-card-chip tabular-nums">Q{booking.queue_number}</span>
+          ) : null}
+          {visitGroupCount > 1 ? (
+            <span className="bk-card-chip tabular-nums" title="Part of a multi-service visit">
+              Visit · {visitGroupCount} svc
+            </span>
           ) : null}
           {branchLabel ? (
             <span className="bk-card-chip capitalize">
@@ -720,6 +726,15 @@ export default function BookingBoardPage() {
       : bookings
     return filterBookingList(searched, { status: statusFilter, kind: 'detailing' })
   }, [bookings, searchQuery, statusFilter, branchNameBySlug])
+
+  const visitGroupCounts = useMemo(() => {
+    const counts = {}
+    for (const b of bookings) {
+      if (!b.visit_group_id) continue
+      counts[b.visit_group_id] = (counts[b.visit_group_id] || 0) + 1
+    }
+    return counts
+  }, [bookings])
 
   const sortedBookings = useMemo(
     () => sortBookingTableRows(filteredBookings, { ...tableSort, branchNames: branchNameBySlug }),
@@ -1503,6 +1518,7 @@ export default function BookingBoardPage() {
                                 onOpen={openEdit}
                                 branchName={branchNameBySlug[booking.branch]}
                                 staffName={booking.assigned_staff_id ? staffNameById[booking.assigned_staff_id] : ''}
+                                visitGroupCount={booking.visit_group_id ? (visitGroupCounts[booking.visit_group_id] || 1) : 1}
                                 showPrice={!hideCardPrice}
                               />
                             ))}

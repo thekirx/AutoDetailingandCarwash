@@ -7245,6 +7245,9 @@ a.planner-ticket:active {
 [data-collapsible="icon"] .command-nav-btn > span {
   display: none;
 }
+[data-collapsible="icon"] .command-nav-more-btn > svg + span + svg {
+  display: none;
+}
 .command-rail-kicker {
   margin: 0;
   padding: 0 0.15rem;

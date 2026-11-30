@@ -718,14 +718,14 @@ function ScopedFloorDashboard() {
             value={formatDaylightDuration(avgWaitMinutes)}
             icon={Clock3}
             to={queueLink({ lane: 'waiting', branch: branchFilter })}
-            hint="Average bay wait"
+            hint="Avg bay wait per visit"
           />
           <MetricCard
             label="Total Active"
             value={counts.total}
             icon={ClipboardList}
             to={queueLink({ branch: branchFilter })}
-            hint="Open full board"
+            hint="Active wash service lines"
           />
         </div>
       </div>

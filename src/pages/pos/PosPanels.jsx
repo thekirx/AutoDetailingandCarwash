@@ -170,7 +170,15 @@ function useMinuteClock() {
 }
 
 /** Cars the floor sent to pay, oldest first, as large tickets above the catalogue. Tap one to put it on the order. */
-export function PosOpenTickets({ tickets = [], activeId = null, totalMinor = 0, onOpen, onReplay }) {
+export function PosOpenTickets({
+  tickets = [],
+  activeId = null,
+  totalMinor = 0,
+  onOpen,
+  onReplay,
+  showBranchBadge = false,
+  branchNames = {},
+}) {
   const now = useMinuteClock()
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? tickets : tickets.slice(0, TICKETS_SHOWN)
@@ -233,8 +241,15 @@ export function PosOpenTickets({ tickets = [], activeId = null, totalMinor = 0, 
                     </span>
                   </span>
                   <span className={`flex min-w-0 flex-1 flex-col gap-1 py-3 pl-4 ${onReplay ? 'pr-12' : 'pr-4'}`}>
-                    <span className="truncate font-mono text-lg leading-tight font-semibold tracking-wide uppercase" title={plate}>
-                      {plate}
+                    <span className="flex flex-wrap items-center gap-1.5">
+                      <span className="truncate font-mono text-lg leading-tight font-semibold tracking-wide uppercase" title={plate}>
+                        {plate}
+                      </span>
+                      {showBranchBadge && row.branch ? (
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground uppercase">
+                          {branchNames[row.branch] || row.branch}
+                        </span>
+                      ) : null}
                     </span>
                     <span className="truncate text-sm text-muted-foreground" title={vehicle ? `${vehicle} · ${name}` : name}>
                       {vehicle ? `${vehicle} · ${name}` : name}

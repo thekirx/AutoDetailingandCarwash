@@ -53,6 +53,7 @@ const GUARDED = [
   '20261121190000_public_shop_catalog_and_data_polish.sql',
   '20261125180000_chatbot_widget_settings.sql',
   '20261129213500_qa_audit_hardening.sql',
+  '20261130150000_qa_checklist_round2_hardening.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */

@@ -18,7 +18,7 @@ describe('floor board owner feedback cuts', () => {
     assert.match(src, /Avg waiting time/)
     assert.doesNotMatch(src, /label=["']Paid sales["']/)
     assert.match(api, /avg_wait_minutes/)
-    assert.match(api, /averageWaitMinutes/)
+    assert.match(api, /averageWaitMinutes|averageWaitingStats/)
   })
 
   it('removed job details section', () => {
@@ -42,7 +42,7 @@ describe('floor board owner feedback cuts', () => {
     assert.match(src, /each paid sale in the timeline counts once by booking vehicle size/)
     assert.match(src, /ranks sale line items/)
     assert.match(src, /formatCarSizeLabel/)
-    assert.match(src, /wait_sample_n|No wait stamps in timeline/)
+    assert.match(src, /wait_sample_n|No waiting or started wash visits/)
   })
 
   it('exposes KPI sample counts and best-seller fallback in API', () => {

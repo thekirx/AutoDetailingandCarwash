@@ -38,14 +38,30 @@ describe('Daylight queue presentation', () => {
     assert.equal(formatDaylightDuration(84883), '58d 22h')
     for (const n of [null, undefined, NaN, -1]) assert.equal(formatDaylightDuration(n), '—')
   })
-  it('computes longest and today average wait cleanly without stale backlog poisoning', () => {
+  it('computes longest and today average wait cleanly without stale backlog poisoning', async () => {
+    const { averageWaitingStats, groupWaitVisits } = await import('../src/queue/daylightPresentation.js')
     const now = new Date('2026-10-12T04:00:00Z').getTime()
     const ticket = minutes => ({ status: 'waiting', waiting_at: new Date(now - minutes * 60000).toISOString() })
     assert.equal(longestWaitingMinutes([ticket(4), ticket(12)], now), 12)
     assert.equal(formatDaylightDuration(longestWaitingMinutes([ticket(12), ticket(84883)], now)), '58d 22h')
     assert.equal(longestWaitingMinutes([], now), null)
-    // Only today's Manila tickets contribute to today average wait (stale 84883m backlog excluded)
+    // Only today's Manila (or fresh overnight) tickets contribute; stale 84883m backlog is excluded.
     assert.equal(averageWaitingMinutes([ticket(10), ticket(20), ticket(84883)], now), 15)
     assert.equal(averageWaitingMinutes([ticket(84883)], now), null)
+
+    // Car waiting across Manila midnight (23:50 Nov 29 -> 00:15 Nov 30) still counts cleanly as 25 min.
+    const pastMidnightNow = new Date('2026-11-29T16:15:00Z').getTime() // 00:15 PHT Nov 30
+    const midnightWaiter = { booking_id: 'm1', status: 'waiting', waiting_at: '2026-11-29T15:50:00Z' } // 23:50 PHT Nov 29
+    assert.equal(averageWaitingMinutes([midnightWaiter], pastMidnightNow), 25)
+
+    // Multi-line visit_group_id collapses to 1 wait sample; 0/1/3 cars match Floor Insight & Queue.
+    const multiLine = [
+      { booking_id: 'b1', visit_group_id: 'vg-1', status: 'waiting', waiting_at: new Date(now - 10 * 60000).toISOString() },
+      { booking_id: 'b2', visit_group_id: 'vg-1', status: 'waiting', waiting_at: new Date(now - 10 * 60000).toISOString() },
+      { booking_id: 'b3', status: 'in_progress', waiting_at: new Date(now - 30 * 60000).toISOString(), in_progress_at: new Date(now - 10 * 60000).toISOString() },
+    ]
+    assert.equal(groupWaitVisits(multiLine).length, 2)
+    assert.deepEqual(averageWaitingStats(multiLine, now), { minutes: 15, sampleCount: 2 })
+    assert.deepEqual(averageWaitingStats([], now), { minutes: null, sampleCount: 0 })
   })
 })

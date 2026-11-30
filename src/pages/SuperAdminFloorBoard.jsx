@@ -747,13 +747,13 @@ export default function SuperAdminFloorBoard() {
             value={kpi.avg_wait_minutes == null ? '—' : formatMinutes(kpi.avg_wait_minutes)}
             hint={
               kpi.wait_sample_n
-                ? `waiting → start · avg of ${kpi.wait_sample_n} ticket${kpi.wait_sample_n === 1 ? '' : 's'}`
-                : 'No wait stamps in timeline'
+                ? `waiting → start · avg of ${kpi.wait_sample_n} visit${kpi.wait_sample_n === 1 ? '' : 's'}`
+                : 'No waiting or started wash visits'
             }
             breakdown={
               kpi.wait_sample_n
-                ? `Average minutes from bay wait stamp (waiting_at) to service start (in_progress_at).\nSample: ${kpi.wait_sample_n} ticket${kpi.wait_sample_n === 1 ? '' : 's'} with both stamps in this timeline.`
-                : 'No tickets in this timeline have both waiting_at and in_progress_at stamps, so average wait cannot be computed.'
+                ? `Average minutes per wash visit from waiting_at to service start (or live elapsed wait if still waiting).\nSample: ${kpi.wait_sample_n} visit${kpi.wait_sample_n === 1 ? '' : 's'} matching this timeline.`
+                : 'No active waiting wash visits or started wash visits with wait stamps in this timeline.'
             }
           />
           <StatTile
