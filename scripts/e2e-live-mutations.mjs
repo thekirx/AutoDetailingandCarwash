@@ -27,7 +27,7 @@ if (existsSync(join(root, '.env'))) {
 }
 
 const BASE = (process.env.BASE_URL || 'https://hakumauto.vercel.app').replace(/\/$/, '')
-const QA_KEY = process.env.DEMO_LOGIN_KEY || 'DM0Z_paAUzJ6lcrCZiePE8egqXt_d6ihmGV7XYuWgfU'
+const QA_KEY = process.env.DEMO_LOGIN_KEY || ''
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })
@@ -49,7 +49,7 @@ async function cleanupQaData() {
     await admin.from('queue_assignments').delete().in('booking_id', bIds)
     await admin.from('pos_handoffs').delete().in('booking_id', bIds)
     await admin.from('transactions').delete().in('booking_id', bIds)
-    await admin.from('audit_logs').delete().in('entity_id', bIds)
+    // Preserve audit_logs immutability; archive QA bookings instead of erasing audit trails
     await admin.from('bookings').update({ status: 'cancelled', is_archived: true }).in('id', bIds)
   }
   await admin.from('customer_notes').delete().eq('plate_normalized', QA_PLATE)
@@ -78,11 +78,13 @@ async function waitForBookingStatus(id, expected, timeoutMs = 10000) {
 }
 
 async function demoSignIn(page, chipEmailOrLabel) {
+  if (!QA_KEY) throw new Error('DEMO_LOGIN_KEY environment variable is required to unlock demo login.')
   await page.goto(`${BASE}/operations/login?qa=${QA_KEY}`, { waitUntil: 'domcontentloaded', timeout: 45000 })
   await page.evaluate(() => {
     localStorage.clear()
     sessionStorage.clear()
   })
+  if (!QA_KEY) throw new Error('DEMO_LOGIN_KEY environment variable is required to unlock demo login.')
   await page.goto(`${BASE}/operations/login?qa=${QA_KEY}`, { waitUntil: 'domcontentloaded', timeout: 45000 })
   await page.waitForSelector('.hakum-demo-chip', { timeout: 20000 })
   await dismissPopups(page)
@@ -355,15 +357,15 @@ try {
     `price=${bkAfterMod?.[0]?.final_price_minor}, handoff=${handoffsAfterMod?.[0]?.amount_minor}, txCount=${txAfterMod?.length}`,
   )
 
-  // Click Return to Queue
+  // Click Return to Queue (lands in final_checking so TL corrects service & resends)
   const clickedReturn = await clickButtonByText(page, /^Return to Queue$/i)
-  const bkReturned = await waitForBookingStatus(qaBookingId, 'in_progress', 15000)
+  const bkReturned = await waitForBookingStatus(qaBookingId, 'final_checking', 15000)
   await sleep(800)
   const { data: hReturned } = await admin.from('pos_handoffs').select('status').eq('booking_id', qaBookingId)
   const { data: tReturned } = await admin.from('transactions').select('status').eq('booking_id', qaBookingId)
   ok(
-    'Return to Queue returns booking to in_progress and cancels pending handoff + tx cleanly',
-    Boolean(clickedReturn) && bkReturned?.status === 'in_progress' && hReturned?.[0]?.status === 'cancelled' && tReturned?.[0]?.status === 'cancelled',
+    'Return to Queue returns booking to final_checking and cancels pending handoff + tx cleanly',
+    Boolean(clickedReturn) && bkReturned?.status === 'final_checking' && hReturned?.[0]?.status === 'cancelled' && tReturned?.[0]?.status === 'cancelled',
     `clicked=${clickedReturn}, bk=${bkReturned?.status}, handoff=${hReturned?.[0]?.status}, tx=${tReturned?.[0]?.status}`,
   )
 
@@ -387,9 +389,12 @@ try {
   await clickButtonByText(page, /^Change service$/i, 'main')
   await sleep(2500)
 
-  // Final Checking -> Send to payment (Team Lead owns Final Checking -> POS handoff)
-  await clickButtonByText(page, /^Final Checking$/i, 'main')
-  await waitForBookingStatus(qaBookingId, 'final_checking', 15000)
+  // Change service in Queue -> Confirm/Advance to Final Checking -> Send to payment (Team Lead owns Final Checking -> POS handoff)
+  const currAfterService = await admin.from('bookings').select('status').eq('id', qaBookingId).single()
+  if (currAfterService?.data?.status !== 'final_checking') {
+    await clickButtonByText(page, /^Final Checking$/i, 'main')
+    await waitForBookingStatus(qaBookingId, 'final_checking', 15000)
+  }
   await page.waitForFunction(
     () => {
       const root = document.querySelector('main') || document.body

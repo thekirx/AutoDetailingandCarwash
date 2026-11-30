@@ -18,9 +18,31 @@ function byQueueSequence(a, b) {
   return 0
 }
 
+const manilaDateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' })
+
+export function manilaDayKey(ts = Date.now()) {
+  const ms = typeof ts === 'number' ? ts : new Date(ts).getTime()
+  if (!Number.isFinite(ms)) return ''
+  return manilaDateFmt.format(new Date(ms))
+}
+
+export function isTodayManilaIso(iso, now = Date.now()) {
+  if (!iso) return false
+  const day = manilaDayKey(iso)
+  const today = manilaDayKey(now)
+  return Boolean(day && today && day === today)
+}
+
 export function formatDaylightDuration(minutes) {
-  if (minutes == null || !Number.isFinite(minutes) || minutes < 0 || minutes > 1440) return '—'
-  return `${Math.round(minutes)} min`
+  if (minutes == null || !Number.isFinite(minutes) || minutes < 0) return '—'
+  const total = Math.round(minutes)
+  if (total < 60) return `${total} min`
+  const hours = Math.floor(total / 60)
+  const remMin = total % 60
+  if (hours < 24) return remMin ? `${hours}h ${remMin}m` : `${hours}h`
+  const days = Math.floor(hours / 24)
+  const remHours = hours % 24
+  return remHours ? `${days}d ${remHours}h` : `${days}d`
 }
 export function groupDaylightQueue(tickets, yourMove) {
   const seen = new Set()
@@ -65,11 +87,12 @@ export function longestWaitingMinutes(tickets, now = Date.now()) {
   }
   return longest
 }
-export function averageWaitingMinutes(tickets, now = Date.now()) {
+export function averageWaitingMinutes(tickets, now = Date.now(), { todayOnly = true } = {}) {
   const values = []
   for (const ticket of tickets || []) {
     const startRaw = ticket.waiting_at || ticket.created_at
     if (!startRaw) continue
+    if (todayOnly && !isTodayManilaIso(startRaw, now)) continue
     const start = new Date(startRaw).getTime()
     if (!Number.isFinite(start)) continue
     if (ticket.in_progress_at) {

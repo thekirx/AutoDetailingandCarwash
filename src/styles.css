@@ -7228,7 +7228,22 @@ a.planner-ticket:active {
   transform-origin: center;
 }
 .command-rail-mark {
+  display: none;
   margin: 0 auto;
+}
+[data-collapsible="icon"] .command-rail-logo {
+  display: none;
+}
+[data-collapsible="icon"] .command-rail-mark {
+  display: grid;
+}
+[data-collapsible="icon"] .command-nav-btn {
+  justify-content: center;
+  padding-inline: 0;
+  margin-inline: auto;
+}
+[data-collapsible="icon"] .command-nav-btn > span {
+  display: none;
 }
 .command-rail-kicker {
   margin: 0;

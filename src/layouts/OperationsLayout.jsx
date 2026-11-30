@@ -545,10 +545,45 @@ function DetailerFloorShell({ profile, signOut }) {
   )
 }
 
+/** Primary 6 checklist modules shown at top level; role-allowed extras sit inside collapsible More. */
+const PRIMARY_COMMAND_MODULE_PATHS = new Set([
+  '/operations/dashboard',
+  '/operations/queue',
+  '/operations/bookings',
+  '/operations/planning',
+  '/operations/pos',
+  '/operations/finance',
+])
+
 function CommandNavList({ items }) {
   const location = useLocation()
-  const { setOpenMobile } = useSidebar()
+  const { setOpenMobile, state: sidebarState } = useSidebar()
+  const isCollapsedIcon = sidebarState === 'collapsed'
   const groups = groupOperationsNav(items)
+
+  const primaryItems = []
+  const secondaryGroups = []
+  for (const group of groups) {
+    const core = group.items.filter((item) => PRIMARY_COMMAND_MODULE_PATHS.has(String(item.to || '').split('?')[0]))
+    const extra = group.items.filter((item) => !PRIMARY_COMMAND_MODULE_PATHS.has(String(item.to || '').split('?')[0]))
+    primaryItems.push(...core)
+    if (extra.length) secondaryGroups.push({ ...group, items: extra })
+  }
+
+  const activeInsideMore = useMemo(
+    () =>
+      secondaryGroups.some((g) =>
+        g.items.some(
+          (item) =>
+            opsNavIsActive(location.pathname, location.search, item.to) ||
+            (item.children || []).some((c) => opsNavIsActive(location.pathname, location.search, c.to)),
+        ),
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- derive from path/search/items
+    [items, location.pathname, location.search],
+  )
+  const [moreManual, setMoreManual] = useState(null)
+  const moreOpen = activeInsideMore || (moreManual ?? false)
 
   const routeParentKey = useMemo(() => {
     for (const item of items) {
@@ -566,116 +601,149 @@ function CommandNavList({ items }) {
   }))
   const openKey = accordionState.routeKey === routeParentKey ? accordionState.openKey : routeParentKey
 
-  return groups.map((group) => (
-    <SidebarGroup key={group.id} className="command-nav-group">
-      {groups.length > 1 ? <SidebarGroupLabel>{group.label}</SidebarGroupLabel> : null}
-      <SidebarGroupContent>
-        <SidebarMenu className="gap-1">
-          {group.items.map(({ label: itemLabel, to, icon, children }) => {
-            const Icon = iconMap[icon] || ClipboardList
-            const hasChildren = Array.isArray(children) && children.length > 0
-            const activeChild = hasChildren
-              ? children.find((child) => opsNavIsActive(location.pathname, location.search, child.to))
-              : null
-            const parentRouteMatch = opsNavIsActive(location.pathname, location.search, to)
-            const isActive = hasChildren ? parentRouteMatch && !activeChild : parentRouteMatch
-            const isOpen = hasChildren && openKey === to
+  const renderNavItems = (list) =>
+    list.map(({ label: itemLabel, to, icon, children }) => {
+      const Icon = iconMap[icon] || ClipboardList
+      const hasChildren = Array.isArray(children) && children.length > 0
+      const activeChild = hasChildren
+        ? children.find((child) => opsNavIsActive(location.pathname, location.search, child.to))
+        : null
+      const parentRouteMatch = opsNavIsActive(location.pathname, location.search, to)
+      const isActive = hasChildren ? parentRouteMatch && !activeChild : parentRouteMatch
+      const isOpen = hasChildren && openKey === to
 
-            if (!hasChildren) {
-              return (
-                <SidebarMenuItem key={to}>
-                  <SidebarMenuButton
-                    className="command-nav-btn"
-                    isActive={isActive}
-                    tooltip={itemLabel}
-                    render={
-                      <Link
-                        to={to}
-                        aria-current={isActive ? 'page' : undefined}
-                        onClick={() => setOpenMobile(false)}
-                      />
-                    }
-                  >
-                    <Icon />
-                    <span>{itemLabel}</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              )
-            }
+      if (!hasChildren) {
+        return (
+          <SidebarMenuItem key={to}>
+            <SidebarMenuButton
+              className="command-nav-btn"
+              isActive={isActive}
+              tooltip={itemLabel}
+              render={
+                <Link
+                  to={to}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => setOpenMobile(false)}
+                />
+              }
+            >
+              <Icon />
+              <span>{itemLabel}</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )
+      }
 
-            return (
-              <SidebarMenuItem key={to}>
-                <div className="command-nav-parent-row">
-                  <SidebarMenuButton
-                    className="command-nav-btn flex-1 min-w-0"
-                    isActive={isActive}
-                    tooltip={itemLabel}
-                    render={
-                      <Link
-                        to={to}
-                        aria-current={isActive ? 'page' : undefined}
-                        onClick={() => {
-                          setAccordionState({ routeKey: routeParentKey, openKey: to })
-                          setOpenMobile(false)
-                        }}
-                      />
-                    }
-                  >
-                    <Icon />
-                    <span>{itemLabel}</span>
-                  </SidebarMenuButton>
-                  <button
-                    type="button"
-                    className="command-nav-chevron group-data-[collapsible=icon]:hidden"
-                    data-open={String(isOpen)}
-                    aria-expanded={isOpen}
-                    aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${itemLabel}`}
-                    onClick={() =>
-                      setAccordionState({
-                        routeKey: routeParentKey,
-                        openKey: isOpen ? null : to,
-                      })
-                    }
-                  >
-                    <ChevronDown size={15} aria-hidden />
-                  </button>
+      return (
+        <SidebarMenuItem key={to}>
+          <div className="command-nav-parent-row">
+            <SidebarMenuButton
+              className="command-nav-btn flex-1 min-w-0"
+              isActive={isActive}
+              tooltip={itemLabel}
+              render={
+                <Link
+                  to={to}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => {
+                    setAccordionState({ routeKey: routeParentKey, openKey: to })
+                    setOpenMobile(false)
+                  }}
+                />
+              }
+            >
+              <Icon />
+              <span>{itemLabel}</span>
+            </SidebarMenuButton>
+            <button
+              type="button"
+              className="command-nav-chevron group-data-[collapsible=icon]:hidden"
+              data-open={String(isOpen)}
+              aria-expanded={isOpen}
+              aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${itemLabel}`}
+              onClick={() =>
+                setAccordionState({
+                  routeKey: routeParentKey,
+                  openKey: isOpen ? null : to,
+                })
+              }
+            >
+              <ChevronDown size={15} aria-hidden />
+            </button>
+          </div>
+          <div className="command-nav-accordion group-data-[collapsible=icon]:hidden" data-open={String(isOpen)}>
+            <div>
+              <SidebarMenuSub className="command-nav-sub">
+                {children.map((child) => {
+                  const childActive = opsNavIsActive(location.pathname, location.search, child.to)
+                  return (
+                    <SidebarMenuSubItem key={child.to}>
+                      <SidebarMenuSubButton
+                        className="command-nav-sub-btn"
+                        isActive={childActive}
+                        render={
+                          <Link
+                            to={child.to}
+                            aria-current={childActive ? 'page' : undefined}
+                            onClick={() => {
+                              setAccordionState({ routeKey: routeParentKey, openKey: to })
+                              setOpenMobile(false)
+                            }}
+                          />
+                        }
+                      >
+                        <span>{child.label}</span>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  )
+                })}
+              </SidebarMenuSub>
+            </div>
+          </div>
+        </SidebarMenuItem>
+      )
+    })
+
+  return (
+    <>
+      {primaryItems.length ? (
+        <SidebarGroup className="command-nav-group">
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1">{renderNavItems(primaryItems)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      ) : null}
+      {secondaryGroups.length ? (
+        <SidebarGroup className="command-nav-group command-nav-more-group">
+          <button
+            type="button"
+            data-command-more-toggle="true"
+            className="command-nav-btn command-nav-more-btn flex w-full items-center justify-between px-3 py-2 text-left group-data-[collapsible=icon]:hidden"
+            aria-expanded={moreOpen}
+            onClick={() => setMoreManual((prev) => !(prev ?? moreOpen))}
+          >
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#8D98C9]">More</span>
+            <ChevronDown
+              size={14}
+              aria-hidden
+              className="text-[#AAB4DC] transition-transform duration-150"
+              style={{ transform: moreOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
+            />
+          </button>
+          {moreOpen || isCollapsedIcon
+            ? secondaryGroups.map((group) => (
+                <div key={group.id} className="pt-1">
+                  <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                  <SidebarGroupContent>
+                    <SidebarMenu className="gap-1">{renderNavItems(group.items)}</SidebarMenu>
+                  </SidebarGroupContent>
                 </div>
-                <div className="command-nav-accordion group-data-[collapsible=icon]:hidden" data-open={String(isOpen)}>
-                  <div>
-                    <SidebarMenuSub className="command-nav-sub">
-                      {children.map((child) => {
-                        const childActive = opsNavIsActive(location.pathname, location.search, child.to)
-                        return (
-                          <SidebarMenuSubItem key={child.to}>
-                            <SidebarMenuSubButton
-                              className="command-nav-sub-btn"
-                              isActive={childActive}
-                              render={
-                                <Link
-                                  to={child.to}
-                                  aria-current={childActive ? 'page' : undefined}
-                                  onClick={() => {
-                                    setAccordionState({ routeKey: routeParentKey, openKey: to })
-                                    setOpenMobile(false)
-                                  }}
-                                />
-                              }
-                            >
-                              <span>{child.label}</span>
-                            </SidebarMenuSubButton>
-                          </SidebarMenuSubItem>
-                        )
-                      })}
-                    </SidebarMenuSub>
-                  </div>
-                </div>
-              </SidebarMenuItem>
-            )
-          })}
-        </SidebarMenu>
-      </SidebarGroupContent>
-    </SidebarGroup>
-  ))
+              ))
+            : null}
+        </SidebarGroup>
+      ) : null}
+    </>
+  )
 }
 
 /** CommandShell — web-first sidebar for SA / ASA / Branch Admin / Investor. */

@@ -81,6 +81,11 @@ async function waitSettled(page) {
 
 async function navLinks(page) {
   await page.waitForSelector('.command-rail a[href^="/operations"], .floor-rail-nav a[href^="/operations"]', { timeout: 20000 }).catch(() => null)
+  await page.evaluate(() => {
+    const toggle = document.querySelector('[data-command-more-toggle="true"]')
+    if (toggle && toggle.getAttribute('aria-expanded') === 'false') toggle.click()
+  }).catch(() => null)
+  await sleep(150)
   return page.evaluate(() => [
     ...new Set(
       [...document.querySelectorAll('.command-rail a[href^="/operations"], .floor-rail-nav a[href^="/operations"]')].map((a) =>

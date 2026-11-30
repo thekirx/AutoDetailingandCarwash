@@ -742,3 +742,34 @@ export function buildVisitHandoffCartLines({ handoff, siblings = [], services = 
   }
   return [buildHandoffCartLine({ handoff, services, amountMinor: handoff?.amount_minor })]
 }
+
+/**
+ * Prevents POS from silently collapsing multi-line visit charges into 1 line if sibling
+ * query failed or loaded incomplete lines.
+ */
+export function validateVisitHandoffIntegrity({
+  hasVisitGroup = false,
+  siblingsError = null,
+  lines = [],
+  expectedTotalMinor = 0,
+}) {
+  if (siblingsError) {
+    return {
+      ok: false,
+      error: 'Could not load all services for this visit. Reload POS before checkout.',
+    }
+  }
+  if (!hasVisitGroup) return { ok: true }
+  const linesTotal = (lines || []).reduce(
+    (sum, line) => sum + (Number(line?.unit_price_minor) || 0) * Math.max(1, Number(line?.quantity) || 1),
+    0,
+  )
+  const expected = Number(expectedTotalMinor) || 0
+  if (expected > 0 && Math.abs(linesTotal - expected) > 1) {
+    return {
+      ok: false,
+      error: 'Visit line items do not add up to the queue handoff total. Reload POS before checkout.',
+    }
+  }
+  return { ok: true }
+}

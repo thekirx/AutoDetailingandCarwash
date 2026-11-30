@@ -433,6 +433,15 @@ export function isAssignableAttendanceStatus(status) {
   return status === 'present' || status === 'late'
 }
 
+/** Pay categories exempt from the queue clock-in crew gate (detailing & PPF board). */
+export const CREW_EXEMPT_PAY_CATEGORIES = Object.freeze(['ppf', 'detailing'])
+
+/** Mirrors the DB trigger rule: same-day wash, add-on, general, and package require present crew. */
+export function queueTriggerRequiresPresentCrew(payCategory) {
+  const clean = String(payCategory || '').trim().toLowerCase()
+  return !CREW_EXEMPT_PAY_CATEGORIES.includes(clean)
+}
+
 /** Prevent vehicles from entering In Progress without an assigned crew (including packages). */
 export function crewRequiredForPayCategory(payCategory) {
   const kind = serviceKindFromPayCategory(payCategory)

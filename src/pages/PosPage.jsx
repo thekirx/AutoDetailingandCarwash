@@ -8,7 +8,7 @@ import { listBranches, getLoyaltyProgramSettings } from '@/lib/adminApi'
 import { writeAudit } from '@/lib/audit'
 import { createCoalescedReload } from '@/lib/coalesceReload'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
-import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosCart, validatePosSaleCart, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
+import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosCart, validatePosSaleCart, validateVisitHandoffIntegrity, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
 import { PRICING_SIZES, resolveServicePriceMinor, formatSizePriceRange, availablePricingSizes, serviceHasSizePricing } from '@/lib/servicePricing'
 import { productSizeRows } from '@/lib/productSizes'
 import { filterPosBayCatalog, filterPosDetailingCatalog, serviceKindFromPayCategory } from '@/lib/serviceKinds'
@@ -165,6 +165,7 @@ function PosCounterPage() {
   const [todayStats, setTodayStats] = useState(null)
   const [handoffs, setHandoffs] = useState([])
   const [activeHandoff, setActiveHandoff] = useState(null)
+  const [handoffIntegrityError, setHandoffIntegrityError] = useState('')
   const [modifyHandoffOpen, setModifyHandoffOpen] = useState(false)
   const [modifyServiceId, setModifyServiceId] = useState('')
   const [modifyPriceText, setModifyPriceText] = useState('')
@@ -946,6 +947,7 @@ function PosCounterPage() {
   /** Take the ticket off the order; merch rung up so far stays as a walk-in sale. */
   function detachHandoff() {
     setActiveHandoff(null)
+    setHandoffIntegrityError('')
     setCart((current) => detachHandoffFromCart(current))
     clearCustomerLink()
     setGuestName('')
@@ -1126,21 +1128,35 @@ function PosCounterPage() {
     setCustomerHits([])
     setTab(branchAdmin ? 'merch' : 'bay')
     let siblings = []
+    let siblingsError = null
     if (booking.visit_group_id) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('bookings')
         .select('id, service_id, final_price_minor, price_minor, vehicle_plate, customer_id, customer_name, vehicle_type, status, services(id, name, slug, pay_category, price_minor, included_service_ids)')
         .eq('visit_group_id', booking.visit_group_id)
-      siblings = (data || []).filter((row) => !['completed', 'cancelled'].includes(String(row.status || '')))
+      siblingsError = error || null
+      siblings = (data || []).filter((r) => !['completed', 'cancelled'].includes(String(r.status || '')))
     }
     setModifyHandoffOpen(false)
     setModifyServiceId(booking.service_id || '')
     setModifyPriceText(String(((row.amount_minor ?? booking.final_price_minor ?? 0) / 100).toFixed(2)))
-    const lines = buildVisitHandoffCartLines({
-      handoff: { ...row, amount_minor: amount },
-      siblings,
-      services,
+    const lines = siblingsError
+      ? []
+      : buildVisitHandoffCartLines({
+          handoff: { ...row, amount_minor: amount },
+          siblings,
+          services,
+        })
+    const integrity = validateVisitHandoffIntegrity({
+      hasVisitGroup: Boolean(booking.visit_group_id),
+      siblingsError,
+      lines,
+      expectedTotalMinor: row.amount_minor,
     })
+    setHandoffIntegrityError(integrity.ok ? '' : integrity.error)
+    if (!integrity.ok) {
+      toast.error(integrity.error)
+    }
     setCart((current) => openHandoffInCart(current, lines))
     if (lines.some((line) => line.missing_service)) {
       toast.message('Queue ticket has no linked service — checkout will record the amount without loyalty stamps.')
@@ -1220,7 +1236,7 @@ function PosCounterPage() {
       const svc = services.find((s) => s.id === modifyServiceId)
       const nextHandoff = {
         ...activeHandoff,
-        amount_minor: booking.visit_group_id ? undefined : updated.final_price_minor,
+        amount_minor: booking.visit_group_id ? 0 : updated.final_price_minor,
         bookings: {
           ...booking,
           service_id: modifyServiceId,
@@ -1240,7 +1256,7 @@ function PosCounterPage() {
     }
   }
 
-  async function handleReturnToQueue(targetStatus = 'in_progress') {
+  async function handleReturnToQueue(targetStatus = 'final_checking') {
     if (!activeHandoff?.booking_id) return
     setReturningToQueue(true)
     try {
@@ -1272,6 +1288,10 @@ function PosCounterPage() {
     if (!cart.length || !saleBranch) return
     if (!cashCovered) {
       toast.error(splitOn ? (splitCheck?.error || 'Cash and GCash must add up to the ticket.') : 'Enter cash received that covers the order total.')
+      return
+    }
+    if (handoffIntegrityError) {
+      toast.error(handoffIntegrityError)
       return
     }
     if (posCartBlocksCheckout(cart)) {
@@ -1758,6 +1778,11 @@ function PosCounterPage() {
                 </Button>
               </div>
               <ul className="divide-y divide-border px-3">{ticketLines.map(renderOrderLine)}</ul>
+              {handoffIntegrityError ? (
+                <div role="alert" className="mx-3 my-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
+                  {handoffIntegrityError}
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-2">
                 <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   <Lock className="size-3 shrink-0" aria-hidden />
@@ -1783,7 +1808,7 @@ function PosCounterPage() {
                       size="sm"
                       className="min-h-8 gap-1 px-2.5 text-xs"
                       disabled={returningToQueue || saving}
-                      onClick={() => handleReturnToQueue('in_progress')}
+                      onClick={() => handleReturnToQueue('final_checking')}
                     >
                       <Undo2 className="size-3" aria-hidden />
                       {returningToQueue ? 'Returning…' : 'Return to Queue'}

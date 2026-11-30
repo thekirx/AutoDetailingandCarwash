@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { getAccessTokenFresh } from '../lib/authToken'
 import { notifyOpsEvent } from '../lib/opsEventNotify'
 import { syncPaymentHandoffIfNeeded } from './paymentSync'
+import { isTodayManilaIso } from './daylightPresentation'
 import {
   aggregateDailySalesSummary,
   canCancelQueueStatus,
@@ -630,7 +631,7 @@ export async function fetchSuperAdminFloorBoard(profile, { branchFilter = 'all',
   const avg = averageCycleMinutes(cycleSample)
   const avgWaitStarted = averageWaitMinutes(startedJobs)
   const waitingNow = (snapshot.activeQueue || [])
-    .filter((r) => r.status === 'waiting')
+    .filter((r) => r.status === 'waiting' && isTodayManilaIso(r.waiting_at || r.created_at))
     .map((r) => {
       const s = new Date(r.waiting_at || r.created_at).getTime()
       return Number.isFinite(s) && s <= Date.now() ? (Date.now() - s) / 60_000 : null

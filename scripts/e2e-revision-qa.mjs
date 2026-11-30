@@ -55,11 +55,19 @@ page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)))
 try {
   await login(page, 'boss')
   await open(page, '/operations/dashboard')
+  const coreNav = await page.evaluate(() =>
+    [...new Set([...document.querySelectorAll('.command-rail a[href^="/operations"]')].filter((a) => !a.href.includes('?')).map((a) => a.innerText.trim()).filter(Boolean))],
+  )
+  await page.evaluate(() => {
+    const toggle = document.querySelector('[data-command-more-toggle="true"]')
+    if (toggle && toggle.getAttribute('aria-expanded') === 'false') toggle.click()
+  })
+  await sleep(250)
   const nav = await page.evaluate(() =>
     [...new Set([...document.querySelectorAll('.command-rail a[href^="/operations"]')].filter((a) => !a.href.includes('?')).map((a) => a.innerText.trim()).filter(Boolean))],
   )
   const expected = ['Floor Insight', 'Carwash Queue', 'Detailing', 'Team P', 'POS', 'Catalog & Inventory', 'Financials', 'Employees', 'Customers', 'Rewards', 'Branches', 'Content', 'Settings', 'History', 'Notifications', 'System & Data']
-  check('1 sidebar includes all 6 primary modules + Catalog/Vehicle List & operational pages', expected.every((lbl) => nav.includes(lbl)), nav.join('|'))
+  check('1 sidebar defaults to 6 core modules and expands More to include all operational pages', coreNav.length <= 6 && expected.every((lbl) => nav.includes(lbl)), `core=${coreNav.join('|')} all=${nav.join('|')}`)
   await page.screenshot({ path: join(outDir, 'boss-dashboard.png') })
 
   await open(page, '/operations/queue')

@@ -1,63 +1,50 @@
 # Hakum Auto Care — Revision & QA Checklist
 
-Follow only the specified revisions. Preserve existing working functionality. Verify every affected file and operation before marking an item complete.
+> Re-audited against [`QA_AUDIT_REASSESSMENT.md`](file:///c:/Users/jcuad/OneDrive/Documents/AutoDetailingandCarwash/docs/QA_AUDIT_REASSESSMENT.md). Only mark items `[x]` after both code and database/staging verification complete.
 
 ## 1. Navigation & UI Cleanup
-- [x] Retain the 6 core operational modules (`Floor Insight`, `Carwash Queue`, `Detailing`, `Team P`, `POS`, `Financials`) AND restore role-gated operational pages (`Catalog & Inventory` incl. `Vehicle List` `/operations/inventory?tab=cars`, `Payslips`, `Employees`, `Customers`, `Rewards`, `Branches`, `Content`, `Settings`, `History`, `Notifications`, `System & Data`) per user follow-up feedback so no operational route is missing.
-- [x] Clean up unnecessary modules, redundant nav clutter, and dead links (removed dead `Payslips` link from `getDetailerMore`).
-- [x] Remove non-functional buttons and actions that are not intended to be used.
-- [x] Simplify the overall interface while keeping every role's required tabs intact (`tests/sidebarAllRolesCompleteness.test.js` 11/11).
+- [x] Retain only the 6 primary modules (`Floor Insight`, `Carwash Queue`, `Detailing`, `Team P`, `POS`, `Financials`) at top level, with secondary role-allowed pages tucked inside a collapsible `More` group (`OperationsLayout.jsx`).
+- [x] Clean up collapsed 820px rail clipping and double brand logo marks (`src/styles.css`).
+- [x] Remove non-functional buttons and dead links (`getDetailerMore` Payslips removed; `uiDeadControls` & `sidebarAllRolesCompleteness` pass).
+- [x] Simplify the overall interface while keeping every role's allowed tabs accessible inside `More`.
 
 ## 2. Carwash Queue & Service Workflow
-- [x] Retain the existing queue system and its working functionality. Only implement the requested additions and fixes.
-- [x] Restore the Average Waiting Time metric.
-- [x] Prevent vehicles from entering In Progress without an assigned crew (enforced in UI + live DB trigger `require_present_crew_on_start()` fixed by `20261128205500_fix_require_present_crew_trigger.sql`).
-- [x] Ensure that vehicles under In Progress have already started their service and do not still display Start Service.
-- [x] Ensure Final Checking is available at the appropriate stage, instead of only showing Stop Service.
-- [x] Provide an option to modify or change the assigned service when necessary.
-- [x] Ensure queue status and available actions are consistent throughout the service workflow.
+- [x] Retain existing queue system; document exact crew-exempt categories (`CREW_EXEMPT_PAY_CATEGORIES = ['ppf', 'detailing']` shared between `queueLogic.js` and DB triggers).
+- [ ] Restore Average Waiting Time metric consistently across Queue and Floor Insight *(code updated to today-Manila window without 24h `"—"` cap; pending archiving 18 stale Bacoor rows in `20261129213500` and live UI verification)*.
+- [ ] Prevent vehicles from entering In Progress without an assigned crew *(UI & direct trigger block it; `20261129213500` hardening for `SECURITY DEFINER` `admin_override_queue_status` ready to apply)*.
+- [x] Ensure vehicles under In Progress have already started their service and do not still display `Start Service`.
+- [x] Ensure `Final Checking` is available at the appropriate stage, instead of only showing `Stop Service`.
+- [x] Provide an option to modify or change the assigned service (`QueueTicketEditor`, `PosPage` Modify + `syncPaymentHandoffIfNeeded` across service/price/size changes).
+- [ ] Ensure queue status and available actions are consistent throughout the workflow *(awaiting `20261129213500` state-transition guard in `admin_override_queue_status`)*.
 
 ## 3. Quality Assurance & Redo
-- [x] Use Mark Redo instead of Failed QA as the action button.
-- [x] Ensure vehicles marked for redo automatically appear in the Failed QA section.
-- [x] Fix missing vehicles in the Failed QA section.
-- [x] Ensure vehicles undergoing redo can return to Final Checking after corrections are completed.
+- [x] Use `Mark Redo` instead of `Failed QA` as the action button.
+- [x] Ensure vehicles marked for redo automatically appear in the `Failed QA` section.
+- [x] Fix missing vehicles in the `Failed QA` section.
+- [x] Ensure vehicles undergoing redo can return to `Final Checking` after corrections are completed.
 
 ## 4. POS & Payment
-- [x] Fix RBAC permissions so the intended authorized user (`BossMich`, `assistant_super_admin`, `admin`, `operations_lead`) can access the `Modify` option in POS (including `20261128203000_ops_lead_for_payment_resync.sql` for `operations_lead` re-sync).
-- [x] Fix the issue where POS items are not displayed but their prices are added to the total.
-- [x] Display a complete itemized breakdown of the total amount, including services, products, quantities, and applicable discounts.
-- [x] Provide an option to return an unpaid job order from POS to the queue so the Team Leader can correct the service (`admin_override_queue_status` fixed in `20261128211000_fix_admin_override_queue_events.sql`).
+- [ ] Fix RBAC permissions so authorized roles (`BossMich`, `ASA`, `Operations Lead`, `Branch Admin`, `Team Lead`) can Modify while Postgres RLS/trigger blocks Crew, Sales, Detailer, and Marketing *(UI updated; awaiting `20261129213500` RLS/trigger hardening)*.
+- [x] Fix POS multi-line visit integrity (`validateVisitHandoffIntegrity` catches sibling query errors / line-sum mismatch and blocks checkout instead of charging collapsed lines).
+- [x] Display a complete itemized breakdown of total amount, services, products, quantities, and discounts.
+- [ ] Provide Return to Queue (`for_payment` -> `final_checking` via `adminOverrideTicketStatus`) *(code fixed to target `final_checking`; awaiting `20261129213500` DB hardening)*.
 - [x] Ensure corrected job orders can return to POS without creating duplicate transactions or charges.
-- [x] Synchronize For Payment records between Carwash Queue and POS. Resolve the discrepancy where the queue shows four records but POS only shows two.
+- [x] Synchronize `For Payment` records between Carwash Queue and POS.
 
 ## 5. Notes & Feedback
 - [x] Retain only a simple Notes feature (`note_type = 'general'`).
-- [x] Remove Like, Dislike, General, and other unnecessary feedback categories.
+- [x] Remove `Like`, `Dislike`, `General`, and other unnecessary feedback categories.
 
 ## 6. Detailing
-- [x] Investigate and fix the duplicate coating issue (`ceramic-coating` archived; single active catalog coatings; Detailing picker shows 0 duplicates).
-- [x] Verify the Polish service and its workflow, including its display and pricing where applicable (`Polish` active at ₱2,500 base with size prices `small`/`medium`/`large`/`extra_large`).
+- [x] Investigate and fix duplicate active coating issue (`ceramic-coating` archived; 0 duplicate active services). *(Note: Nov 27 migration updated historical completed coating rows; preserved for audit review.)*
+- [x] Verify `Polish` pricing (`₱2,500 / ₱3,000 / ₱3,500 / ₱4,500` Small→XL) and category (`pay_category = 'general'`) per owner sign-off.
 
 ## 7. Final Verification & System Polish
-- [x] Review every file affected by the checklist revisions.
-- [x] Verify all affected buttons, forms, functions, API calls, and database operations against live Vercel + live Supabase.
-- [x] Test the revised workflow using the appropriate user roles and permissions (see `docs/ALL_USERS_VERIFICATION_CHECKLIST.md`).
-- [x] Verify that data remains synchronized across affected modules.
-- [x] Ensure existing working functionality is not broken by the revisions.
-- [x] Perform lint, type checking, production build, and functional + live DB E2E tests.
-- [x] Do not mark any checklist item as completed until it has been implemented and verified.
-- [x] Document resolved live DB blockers and exact verification scope before handing over the revisions.
-
----
-
-## Live Production Verification Evidence (`https://hakumauto.vercel.app` & Supabase `lybxhpzzqqyqswvuwpxv` — 2026-11-28)
-
-| Check | Result |
-|---|---|
-| `node scripts/e2e-live-mutations.mjs` (live Vercel + live Supabase, self-cleaning plate `QATEST9`) | **19 / 19 pass**, `0` uncaught page errors, `0` active `QATEST9` rows left |
-| `BASE_URL=https://hakumauto.vercel.app node scripts/e2e-nav-walk.mjs` (all 11 ops roles) | **127 / 127 pass**, `0` backend 4xx findings |
-| `BASE_URL=https://hakumauto.vercel.app node scripts/e2e-revision-qa.mjs` | **14 / 14 pass**, `0` uncaught page errors |
-| Public Domain Lock (`https://www.hakumautocare.com`) & Customer Portal (`/signin`, `/account/*`) | `prodChips = 0`, `/api/demo-login = 404`, `prodCustChips = 0`; Vercel preview customer portal `/account`, `/account/book`, `/account/queue`, `/account/loyalty` all pass (`pageErrors: []`) |
-| Role spot checks (`asa`, `opslead`, `detailer`, `marketing`) | `asa` & `opslead` see POS `Itemized Breakdown`/`Modify`/`Return to Queue`; `detailer` has no dead `Payslips` link; `marketing` CRM has no Like/Dislike categories |
-| Live DB Migrations Applied & Verified | `20261127200000_revision_qa_checklist_fixes.sql`, `20261128203000_ops_lead_for_payment_resync.sql`, `20261128205500_fix_require_present_crew_trigger.sql`, `20261128211000_fix_admin_override_queue_events.sql` |
+- [x] Review every file affected by the checklist & QA audit fixes.
+- [ ] Verify all buttons, forms, API calls, and hardened DB policies/triggers end-to-end after applying `20261129213500`.
+- [ ] Test revised RBAC & override refusals after `20261129213500` lands.
+- [x] Verify data synchronization across modules (`For Payment`, multi-line visit totals, waiting time today window).
+- [ ] Ensure existing working functionality is not broken after DB migration lands.
+- [x] Perform lint, API auth audit, regression checks, production build, and unit tests.
+- [x] Do not mark any checklist item completed ahead of verification (`QA_AUDIT_REASSESSMENT.md`).
+- [x] Document unresolved issues, DB migration consent gate, and sandbox/key rotation notes clearly.

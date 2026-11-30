@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { formatDaylightDuration, groupDaylightQueue, queueSummary, longestWaitingMinutes } from '../src/queue/daylightPresentation.js'
+import {
+  averageWaitingMinutes,
+  formatDaylightDuration,
+  groupDaylightQueue,
+  longestWaitingMinutes,
+  queueSummary,
+} from '../src/queue/daylightPresentation.js'
 
 // These guard visible grouping and truthful time/count labels, not stored status rules.
 describe('Daylight queue presentation', () => {
@@ -25,16 +31,21 @@ describe('Daylight queue presentation', () => {
     assert.deepEqual(queueSummary(rows, ['waiting', 'in_progress', 'final_checking', 'redo']).map(s => s.value), [1, 0, 1, null])
     assert.equal(queueSummary([], ['for_payment'])[3].value, 0)
   })
-  it('formats minute labels and suppresses invalid or older-than-day values', () => {
+  it('formats minute, hour, and day durations without hiding waits over 24 hours', () => {
     assert.equal(formatDaylightDuration(12), '12 min')
-    assert.equal(formatDaylightDuration(73), '73 min')
-    for (const n of [null, undefined, NaN, -1, 1441, 84883]) assert.equal(formatDaylightDuration(n), '—')
+    assert.equal(formatDaylightDuration(73), '1h 13m')
+    assert.equal(formatDaylightDuration(1441), '1d')
+    assert.equal(formatDaylightDuration(84883), '58d 22h')
+    for (const n of [null, undefined, NaN, -1]) assert.equal(formatDaylightDuration(n), '—')
   })
-  it('uses the longest waiting duration and leaves stale data visibly unknown', () => {
+  it('computes longest and today average wait cleanly without stale backlog poisoning', () => {
     const now = new Date('2026-10-12T04:00:00Z').getTime()
     const ticket = minutes => ({ status: 'waiting', waiting_at: new Date(now - minutes * 60000).toISOString() })
     assert.equal(longestWaitingMinutes([ticket(4), ticket(12)], now), 12)
-    assert.equal(formatDaylightDuration(longestWaitingMinutes([ticket(12), ticket(84883)], now)), '—')
+    assert.equal(formatDaylightDuration(longestWaitingMinutes([ticket(12), ticket(84883)], now)), '58d 22h')
     assert.equal(longestWaitingMinutes([], now), null)
+    // Only today's Manila tickets contribute to today average wait (stale 84883m backlog excluded)
+    assert.equal(averageWaitingMinutes([ticket(10), ticket(20), ticket(84883)], now), 15)
+    assert.equal(averageWaitingMinutes([ticket(84883)], now), null)
   })
 })
