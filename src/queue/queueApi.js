@@ -40,7 +40,7 @@ import {
   chemicalUsageNeedsStub,
   saleLinesFromBookingServices,
 } from '../lib/ownerRevisionsPhase7'
-import { resolveServicePriceMinor } from '../lib/servicePricing'
+import { resolveServicePriceMinor, splitVisitTotalMinor } from '../lib/servicePricing'
 import { createTtlCache } from '../lib/coalesceReload'
 import { getLocalCalendarDate } from '../lib/localCalendarDate'
 import { isBookingBoardService, isSameDayQueueKind, isTicketOnTodayFloor } from '../lib/serviceKinds'
@@ -1209,18 +1209,15 @@ export async function createQueueTicket(form) {
   let primaryId = null
   let sharedQueueNumber = null
 
+  // final_price is the whole visit's total, never the price of each service.
+  const linePrices = splitVisitTotalMinor(
+    serviceIds.map((id) => resolveServicePriceMinor(form.services.find((item) => item.id === id), vehicleType)),
+    form.final_price ? parsePesoInputToMinor(form.final_price) : null,
+  )
+
   for (let i = 0; i < serviceIds.length; i += 1) {
     const serviceId = serviceIds[i]
-    const service = form.services.find((item) => item.id === serviceId)
-    const sizedPrice = resolveServicePriceMinor(service, vehicleType)
-    // Prefer per-line override map, then shared final_price for single or multi
-    const override =
-      form.line_prices?.[serviceId] ??
-      (form.final_price ? parsePesoInputToMinor(form.final_price) : null)
-    const linePrice =
-      Number.isFinite(override) && override > 0
-        ? override
-        : sizedPrice || 0
+    const linePrice = linePrices[i]
     const row = {
       ...shared,
       service_id: serviceId,

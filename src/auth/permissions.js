@@ -207,6 +207,16 @@ export function hasGrant(profile, key) {
 }
 
 /** All branches (null) vs slug list. Scope uses branches_all — not queue/kpi grants. */
+const scopeLists = new WeakMap()
+
+/** Same list object until the profile's branches change, so pages can use it in effect deps without reloading forever. */
+function stableScopeList(profile, list) {
+  const prev = scopeLists.get(profile)
+  if (prev && prev.length === list.length && prev.every((slug, i) => slug === list[i])) return prev
+  scopeLists.set(profile, list)
+  return list
+}
+
 export function getBranchScopeList(profile) {
   if (!profile) return []
   if (isSuperAdmin(profile)) return null
@@ -214,9 +224,8 @@ export function getBranchScopeList(profile) {
   // Sales, Marketing, Operations Lead — network-wide scope (19 Oct matrix: All Branches).
   if (profile?.role === ROLES.SALES || profile?.role === ROLES.MARKETING || isOperationsLead(profile)) return null
   const multi = Array.isArray(profile.branch_slugs) ? profile.branch_slugs.filter(Boolean) : []
-  if (multi.length) return multi
-  if (profile.branch_slug) return [profile.branch_slug]
-  return []
+  if (multi.length) return stableScopeList(profile, multi)
+  return stableScopeList(profile, profile.branch_slug ? [profile.branch_slug] : [])
 }
 
 export function canSeeAllBranches(profile) {

@@ -1197,7 +1197,8 @@ function PosCounterPage() {
     }
     setModifyHandoffOpen(false)
     setModifyServiceId(booking.service_id || '')
-    setModifyPriceText(String(((row.amount_minor ?? booking.final_price_minor ?? 0) / 100).toFixed(2)))
+    // Modify edits one service, so start from its own price, not the visit total.
+    setModifyPriceText(((booking.final_price_minor ?? booking.price_minor ?? amount) / 100).toFixed(2))
     const lines = siblingsError
       ? []
       : buildVisitHandoffCartLines({

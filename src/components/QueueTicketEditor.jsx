@@ -213,8 +213,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
       if (data.ticket) {
         const lines = await fetchVisitLines(data.ticket).catch(() => [])
         setVisitLines(lines)
-        setModifyLineId((prev) => prev || lines[0]?.booking_id || data.ticket.booking_id || '')
-        setModifyServiceId(data.ticket.service_id || lines[0]?.service_id || '')
+        // Both pickers start on this ticket's own line, so saving cannot replace another service.
+        setModifyLineId(data.ticket.booking_id || '')
+        setModifyServiceId(data.ticket.service_id || '')
         const { data: promo, error: promoErr } = await supabase
           .from('bookings')
           .select('promo_voucher_id, promo_discount_minor, promo_vouchers(code, title)')

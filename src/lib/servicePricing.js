@@ -91,6 +91,24 @@ export function resolveServicePriceMinor(service, sizeSlug) {
   return Number(service?.price_minor) || 0
 }
 
+/**
+ * Price for each service on a visit, in centavos. Each keeps its own price. If staff
+ * changed the visit total, it is shared in proportion and still adds up exactly.
+ */
+export function splitVisitTotalMinor(prices = [], totalMinor = null) {
+  const own = prices.map((price) => Math.max(0, Math.round(Number(price) || 0)))
+  const sum = own.reduce((total, price) => total + price, 0)
+  if (!(Number.isFinite(totalMinor) && totalMinor > 0) || totalMinor === sum) return own
+  const weights = sum > 0 ? own : own.map(() => 1)
+  const weightSum = sum || own.length
+  let left = totalMinor
+  return weights.map((weight, i) => {
+    const share = i === weights.length - 1 ? left : Math.floor((totalMinor * weight) / weightSum)
+    left -= share
+    return share
+  })
+}
+
 /** True when catalog row has optional per-size prices (not flat-only). */
 export function serviceHasSizePricing(service) {
   const map = sizePricesMap(service)
