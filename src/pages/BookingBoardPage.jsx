@@ -1051,7 +1051,7 @@ export default function BookingBoardPage() {
 
   function openEdit(booking) {
     setEditing(booking)
-    setCustomerLookup({ loading: false, error: '', match: booking?.customer_id ? { id: booking.customer_id } : null })
+    setCustomerLookup({ loading: false, error: '', match: booking?.customer_id ? { id: booking.customer_id, full_name: booking.customer_name } : null })
     const split = splitBookedService(services, booking.service_id)
     setForm({
       customer_name: booking.customer_name || '',
@@ -1403,7 +1403,11 @@ export default function BookingBoardPage() {
           ) : (
             <div className="bk-board">
               <div className="bk-board-toolbar">
-                <p className="bk-board-hint">Tap a card to open it. Tap a stage chip to focus or jump.</p>
+                <p className="bk-board-hint">
+                  {canEdit || canEditServicePrice || canSchedule || canAdvanceStatus
+                    ? 'Tap a card to open it. Tap a stage chip to focus or jump.'
+                    : 'View only. Tap a stage chip to focus or jump.'}
+                </p>
                 <div className="bk-board-controls">
                   <button
                     type="button"
@@ -1732,7 +1736,7 @@ export default function BookingBoardPage() {
                         : customerLookup.error
                           ? customerLookup.error
                           : customerLookup.match
-                            ? `Linked: ${customerLookup.match.full_name || customerLookup.match.phone || customerLookup.match.id}`
+                            ? `Linked to ${customerLookup.match.full_name || customerLookup.match.phone || 'a saved customer'}`
                             : 'New customer — leave blank to create a fresh CRM row on save.'}
                     </p>
                   </div>

@@ -2,13 +2,8 @@
 
 import { normalizePlate } from './customerAuth.js'
 
-export const CUSTOMER_NOTE_TYPES = Object.freeze([
-  'general',
-  'like',
-  'dislike',
-  'complaint',
-  'preference',
-])
+/** Stored with each note and never shown. Inquiries saves 'complaint'; every other note is 'general'. */
+export const CUSTOMER_NOTE_TYPES = Object.freeze(['general', 'complaint'])
 
 export function validateCustomerNote({ body, noteType, plate }) {
   const errors = {}
@@ -24,8 +19,4 @@ export function validateCustomerNote({ body, noteType, plate }) {
     note_type: type,
     plate_normalized: plate ? normalizePlate(plate) : null,
   }
-}
-
-export function isRegularGuest(notes = []) {
-  return (notes || []).filter((n) => !n.archived_at).length >= 1
 }

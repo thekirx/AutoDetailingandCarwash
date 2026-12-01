@@ -37,7 +37,7 @@ import {
   QUEUE_FAMILY_DETAILING,
   ticketQueueFamily,
 } from '../lib/queueFamilies'
-import { allowRoute, canAccessPos, canEditQueueTicket, canManagePeople, canSeeAllBranches, canViewPlanning, canViewQueueBoard, canViewRedoLane, isAdmin, isAssistantSuperAdmin, isInvestor, isSalesRole, ROLES, isSuperAdmin } from '../auth/permissions'
+import { allowRoute, canAccessPos, canEditQueueTicket, canManagePeople, canSeeAllBranches, canViewPlanning, canViewQueueBoard, canViewQueueOperations, canViewRedoLane, isAdmin, isAssistantSuperAdmin, isInvestor, isSalesRole, ROLES, isSuperAdmin } from '../auth/permissions'
 import ReferralRank from '../components/bookings/ReferralRank'
 import {
   DEFAULT_COMPENSATION_RULES,
@@ -964,6 +964,8 @@ function OperationsQueueBoardPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   // Sales watches wash + detailing; detailing lanes add Assigned to Branch (confirmed).
   const salesView = isSalesRole(profile)
+  // Same rule as QueueTicketPage, so a card never links to Access Denied.
+  const boardOnly = !canViewQueueOperations(profile)
   const queueFamily = salesView ? QUEUE_FAMILY_DETAILING : queueFamilyForProfile(searchParams.get('family'), profile)
   const familyMeta = QUEUE_FAMILIES.find((f) => f.id === queueFamily) || QUEUE_FAMILIES[0]
   const requestedLane = parseQueueLaneParam(searchParams.get('lane'))
@@ -1169,7 +1171,7 @@ function OperationsQueueBoardPage() {
       title="Carwash Board"
       description={
         salesView
-          ? 'All branches, wash and detailing. Wash tickets are view only. Tap a detailing ticket to work it in Bookings.'
+          ? 'All branches, wash and detailing. View only.'
           : 'Same-day floor until Point Of Sales. Tap a stage chip or lane header to focus.'
       }
       icon={CarFront}
@@ -1257,7 +1259,7 @@ function OperationsQueueBoardPage() {
             <div className="bk-board">
               <div className="bk-board-toolbar">
                 <p className="bk-board-hint">
-                  Tap a ticket to open it. Tap a stage chip to focus or jump.
+                  {boardOnly ? 'View only. Tap a stage chip to focus or jump.' : 'Tap a ticket to open it. Tap a stage chip to focus or jump.'}
                   {' · '}
                   <span className="font-semibold text-foreground">
                     Average Waiting Time: {formatDaylightDuration(avgBoardWaitMinutes)}
@@ -1384,7 +1386,7 @@ function OperationsQueueBoardPage() {
                                 onOpen={canOpenTicket(ticket) ? () => openTicket(ticket) : undefined}
                                 branchName={branchNameBySlug[ticket.branch]}
                                 showPrice={!hideCardPrice}
-                                viewOnly={salesView}
+                                viewOnly={boardOnly}
                                 compact
                               />
                             ))
@@ -2620,7 +2622,7 @@ export function MyTasksPage() {
                       {booking?.branch || '—'}
                       {booking?.queue_number ? ` · #${formatQueueNumber(booking.queue_number)}` : ''}
                     </p>
-                    <p className="mt-1 text-xs capitalize text-muted-foreground">{row.status}{booking?.status ? ` · ticket ${booking.status}` : ''}</p>
+                    <p className="mt-1 text-xs capitalize text-muted-foreground">{row.status}{booking?.status ? ` · ticket ${String(STATUS_LABELS[booking.status] || booking.status).toLowerCase()}` : ''}</p>
                   </div>
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                     {row.booking_id && canViewQueueBoard(profile) ? (

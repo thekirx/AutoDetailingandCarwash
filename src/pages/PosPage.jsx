@@ -8,7 +8,7 @@ import { listBranches, getLoyaltyProgramSettings } from '@/lib/adminApi'
 import { writeAudit } from '@/lib/audit'
 import { createCoalescedReload } from '@/lib/coalesceReload'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
-import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosCart, validatePosSaleCart, validateVisitHandoffIntegrity, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
+import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, modifyServiceOptions, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosCart, validatePosSaleCart, validateVisitHandoffIntegrity, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
 import { PRICING_SIZES, resolveServicePriceMinor, formatSizePriceRange, availablePricingSizes, serviceHasSizePricing } from '@/lib/servicePricing'
 import { productSizeRows } from '@/lib/productSizes'
 import { filterPosBayCatalog, filterPosDetailingCatalog, serviceKindFromPayCategory } from '@/lib/serviceKinds'
@@ -172,6 +172,8 @@ function PosCounterPage() {
   const [handoffIntegrityError, setHandoffIntegrityError] = useState('')
   const [modifyHandoffOpen, setModifyHandoffOpen] = useState(false)
   const [modifyServiceId, setModifyServiceId] = useState('')
+  const [visitServices, setVisitServices] = useState([])
+  const [modifyLineId, setModifyLineId] = useState('')
   const [modifyPriceText, setModifyPriceText] = useState('')
   const [modifyingTicket, setModifyingTicket] = useState(false)
   const [returningToQueue, setReturningToQueue] = useState(false)
@@ -1194,6 +1196,8 @@ function PosCounterPage() {
       siblings = (data || []).filter((r) => !['completed', 'cancelled'].includes(String(r.status || '')))
     }
     setModifyHandoffOpen(false)
+    setVisitServices(siblings)
+    setModifyLineId(booking.id || row.booking_id)
     setModifyServiceId(booking.service_id || '')
     // Modify edits one service, so start from its own price, not the visit total.
     setModifyPriceText(((booking.final_price_minor ?? booking.price_minor ?? amount) / 100).toFixed(2))
@@ -1275,6 +1279,8 @@ function PosCounterPage() {
     setModifyingTicket(true)
     try {
       const booking = activeHandoff.bookings || {}
+      const lineId = modifyLineId || activeHandoff.booking_id
+      const isFirstService = lineId === activeHandoff.booking_id
       const customPriceMinor = modifyPriceText.trim() ? parsePesosToMinor(modifyPriceText) : null
       const updated = await updateTicketService(
         {
@@ -1286,7 +1292,7 @@ function PosCounterPage() {
         },
         modifyServiceId,
         {
-          lineBookingId: activeHandoff.booking_id,
+          lineBookingId: lineId,
           priceMinor: customPriceMinor,
           servicesCatalog: services,
         },
@@ -1306,13 +1312,15 @@ function PosCounterPage() {
       const nextHandoff = {
         ...activeHandoff,
         amount_minor: nextAmountMinor,
-        bookings: {
-          ...booking,
-          service_id: modifyServiceId,
-          final_price_minor: updated.final_price_minor,
-          price_minor: updated.final_price_minor,
-          services: svc || booking.services,
-        },
+        bookings: isFirstService
+          ? {
+              ...booking,
+              service_id: modifyServiceId,
+              final_price_minor: updated.final_price_minor,
+              price_minor: updated.final_price_minor,
+              services: svc || booking.services,
+            }
+          : booking,
       }
       setModifyHandoffOpen(false)
       await applyHandoffRow(nextHandoff, nextHandoff.bookings)
@@ -1843,7 +1851,7 @@ function PosCounterPage() {
                   {customerId ? (
                     <p className="text-xs font-medium tabular-nums text-foreground">
                       {loyaltyPoints} points
-                      {visitCount > 0 ? ` · ${memberTier(visitCount).name}` : ''}
+                      {visitCount > 0 ? ` · Visit level: ${memberTier(visitCount).name.replace(/^Hakum /, '').replace(/ Member$/, '')}` : ''}
                       {latestEarnedVisitReward(visitCount) ? ` · reached: ${latestEarnedVisitReward(visitCount).label}` : ''}
                       {nextVisitReward(visitCount) ? ` · next: ${nextVisitReward(visitCount).label}` : ''}
                     </p>
@@ -1901,8 +1909,31 @@ function PosCounterPage() {
               </div>
               {canModifyTicket && modifyHandoffOpen ? (
                 <div className="space-y-2.5 border-t border-border bg-muted/30 p-3">
+                  {visitServices.length > 1 ? (
+                    <label className="block text-xs font-semibold text-foreground">
+                      Service to change
+                      <select
+                        aria-label="Service to change"
+                        value={modifyLineId}
+                        onChange={(e) => {
+                          const line = visitServices.find((row) => row.id === e.target.value)
+                          if (!line) return
+                          setModifyLineId(line.id)
+                          setModifyServiceId(line.service_id || '')
+                          setModifyPriceText(((line.final_price_minor ?? line.price_minor ?? 0) / 100).toFixed(2))
+                        }}
+                        className="mt-1 min-h-11 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground"
+                      >
+                        {visitServices.map((line, index) => (
+                          <option key={line.id} value={line.id}>
+                            {`${index + 1}. ${line.services?.name || 'Service'} · ${formatMoney(line.final_price_minor ?? line.price_minor ?? 0)}`}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   <label className="block text-xs font-semibold text-foreground">
-                    Assigned service
+                    {visitServices.length > 1 ? 'Change it to' : 'Assigned service'}
                     <select
                       aria-label="Modify ticket service"
                       value={modifyServiceId}
@@ -1918,10 +1949,10 @@ function PosCounterPage() {
                       className="mt-1 min-h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground"
                     >
                       <option value="">Select service…</option>
-                      {(serviceKindFromPayCategory(ticketBooking?.services?.pay_category) === 'detailing'
-                        ? filterPosDetailingCatalog(services)
-                        : filterPosBayCatalog(services)
-                      ).map((s) => (
+                      {modifyServiceOptions({
+                        services,
+                        line: visitServices.find((row) => row.id === modifyLineId) || ticketBooking,
+                      }).map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
                         </option>
@@ -1978,6 +2009,8 @@ function PosCounterPage() {
             </section>
           ) : null}
 
+          {canCharge ? (
+          <>
           <PointsShopPickup customerId={customerId || ticketBooking?.customer_id} branch={branch} />
 
           <section aria-label={activeHandoff ? 'Add-ons' : 'Items'} className="flex flex-col">
@@ -2002,6 +2035,8 @@ function PosCounterPage() {
               </div>
             )}
           </section>
+          </>
+          ) : null}
 
           {canDiscount ? (
           <details className="rounded-xl border border-border bg-muted/20 [&_summary::-webkit-details-marker]:hidden">
@@ -2078,7 +2113,7 @@ function PosCounterPage() {
                     {customerPerks}
                     <p className="text-xs font-medium tabular-nums text-foreground">
                       {loyaltyPoints} points
-                      {visitCount > 0 ? ` · ${memberTier(visitCount).name}` : ''}
+                      {visitCount > 0 ? ` · Visit level: ${memberTier(visitCount).name.replace(/^Hakum /, '').replace(/ Member$/, '')}` : ''}
                       {latestEarnedVisitReward(visitCount) ? ` · reached: ${latestEarnedVisitReward(visitCount).label}` : ''}
                       {nextVisitReward(visitCount) ? ` · next: ${nextVisitReward(visitCount).label}` : ''}
                     </p>
@@ -2153,6 +2188,7 @@ function PosCounterPage() {
 
           {cart.length ? (
             <>
+            {canCharge ? (
             <label className="block text-xs font-medium">
               Voucher code
               <Input
@@ -2164,6 +2200,7 @@ function PosCounterPage() {
                 aria-label="Voucher code"
               />
             </label>
+            ) : null}
             <dl aria-label="Itemized breakdown" className="space-y-1.5 rounded-xl bg-muted/40 px-4 py-3 text-sm">
               <div className="pb-1 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
                 Itemized Breakdown
@@ -2472,6 +2509,7 @@ function PosCounterPage() {
             branchNames={Object.fromEntries(branches.map((b) => [b.slug, b.name]))}
           />
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {canCharge ? (
             <div className="relative min-w-[12rem] flex-1">
               <Label htmlFor="pos-catalog-search" className="sr-only">Search catalogue</Label>
               <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -2484,6 +2522,7 @@ function PosCounterPage() {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
+            ) : null}
             {branchLocked ? (
               <div className="flex min-h-11 items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 text-sm">
                 <MapPin className="size-4 text-primary" aria-hidden />
@@ -2492,7 +2531,7 @@ function PosCounterPage() {
             ) : (
               <Select value={branch} onValueChange={setBranch} disabled={!branches.length}>
                 <SelectTrigger className="min-h-11 w-full sm:w-48">
-                  <SelectValue placeholder="Branch" />
+                  <SelectValue placeholder="Branch">{branchLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {canPickPosBranch ? (
@@ -2510,6 +2549,8 @@ function PosCounterPage() {
             )}
           </div>
 
+          {canCharge ? (
+          <>
           <PosCategoryRail
             categories={catalogCategories}
             active={activeCategoryId}
@@ -2534,6 +2575,8 @@ function PosCounterPage() {
                     : 'No items to sell yet.'
             }
           />
+          </>
+          ) : null}
         </div>
 
         {/*
@@ -2579,7 +2622,9 @@ function PosCounterPage() {
       description={
         branchAdmin
           ? `Merch, coffee and cars waiting to pay — one counter · ${branchLabel}`
-          : `Sell, cars waiting to pay, daily sheet · ${branchLabel}`
+          : canCharge
+            ? `Sell, cars waiting to pay, daily sheet · ${branchLabel}`
+            : `Fix or return cars waiting to pay. An Admin takes the payment · ${branchLabel}`
       }
       meta={
         <>
@@ -2615,7 +2660,7 @@ function PosCounterPage() {
         <OpsTabList
           aria-label="POS sections"
           tabs={[
-            { id: 'checkout', label: 'Sell', icon: ShoppingBag, badge: handoffs.length || undefined },
+            { id: 'checkout', label: canCharge ? 'Sell' : 'Waiting to pay', icon: ShoppingBag, badge: handoffs.length || undefined },
             ...(canSheet ? [{ id: 'sheet', label: 'Daily sheet', icon: ClipboardList }, { id: 'history', label: 'Sheet history', icon: History }] : []),
             { id: 'dashboard', label: 'Today' },
             { id: 'advances', label: 'Cash advances', icon: Wallet },

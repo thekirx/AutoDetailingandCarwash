@@ -13,7 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
-import { canAccessPos, canMarkFailedQa, canAddQueueService, canModifyBookingServicePrice, canOverrideQueueStatus, canPushFinalCheckToPayment, canViewRedoLane } from '../auth/permissions'
+import { isBranchAdmin, canAccessPos, canMarkFailedQa, canAddQueueService, canModifyBookingServicePrice, canOverrideQueueStatus, canPushFinalCheckToPayment, canViewRedoLane } from '../auth/permissions'
 import { finalCheckActionLabel, sendToPaymentActionLabel, showQueueRedoAction, showQueueTicketEditActions } from '../lib/uiDeadControls'
 import { PRICING_SIZES } from '../lib/servicePricing'
 import { filterPosBayCatalog } from '../lib/serviceKinds'
@@ -330,7 +330,8 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
     canPushToPayment,
     canFailQa: showFailedQa,
   })
-  const overrideTargets = canOverrideQueueStatus(profile) ? getAdminOverrideTargets(ticket.status) : []
+  // Branch Admin sends a ticket back from POS (Return to Queue), not from here.
+  const overrideTargets = canOverrideQueueStatus(profile) && !isBranchAdmin(profile) ? getAdminOverrideTargets(ticket.status) : []
   const canAddService =
     showEditActions && canAddQueueService(profile) && ['waiting', 'in_progress'].includes(ticket.status)
   const visitTotalMinor = visitLines.reduce(
@@ -474,7 +475,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
       )}
       {!showEditActions && (
         <p className="mb-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100">
-          View only. Team Lead runs floor status. Use POS to take payment after final check.
+          {isBranchAdmin(profile)
+            ? 'View only. Team Lead runs floor status. Take payment or use Return to Queue in POS.'
+            : 'View only. Team Lead runs floor status. Use POS to take payment after final check.'}
         </p>
       )}
       {timingWarn && (

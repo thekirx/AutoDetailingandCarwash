@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
-import { validateCustomerNote, isRegularGuest } from '@/lib/customerNotes'
+import { validateCustomerNote } from '@/lib/customerNotes'
 import { attachNoteAuthors, formatNoteAuthorDate } from '@/lib/customerNoteDisplay'
 import { normalizePlate } from '@/lib/customerAuth'
 import { toast } from 'sonner'
@@ -107,7 +107,6 @@ export default function CustomerNotesPanel({
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-medium">Notes</p>
-        {isRegularGuest(notes) ? <Badge variant="secondary">Regular</Badge> : null}
       </div>
       {notes.length === 0 ? (
         <p className="text-sm text-muted-foreground">{canWrite ? 'No notes yet.' : 'No notes yet.'}</p>

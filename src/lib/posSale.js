@@ -1,4 +1,5 @@
 import { productSizePriceMinor } from './productSizes.js'
+import { filterPosBayCatalog, filterPosDetailingCatalog, serviceKindFromPayCategory } from './serviceKinds.js'
 
 /**
  * Cart line for a queue→POS handoff.
@@ -729,6 +730,20 @@ export function expenseCountsOnDailyClose(row = {}) {
 }
 
 /** One receipt line per visit-group booking; single tickets stay one line. */
+/**
+ * Choices for POS Modify. They follow the chosen service's own type, not the first service's, and
+ * always include the service already on the ticket.
+ */
+export function modifyServiceOptions({ services = [], line = null } = {}) {
+  const current = (services || []).find((svc) => svc.id === line?.service_id)
+  const category = line?.services?.pay_category ?? current?.pay_category
+  const options =
+    serviceKindFromPayCategory(category) === 'detailing'
+      ? filterPosDetailingCatalog(services)
+      : filterPosBayCatalog(services)
+  return current && !options.some((svc) => svc.id === current.id) ? [current, ...options] : options
+}
+
 export function buildVisitHandoffCartLines({ handoff, siblings = [], services = [] }) {
   const rows = (siblings || []).filter((row) => row?.id)
   if (rows.length > 1) {

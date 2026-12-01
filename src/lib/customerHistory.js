@@ -63,6 +63,8 @@ export function phonesMatch(a, b) {
 }
 
 export function formatPhpMinor(minor) {
+  // A note has no amount. Number(null) is 0, which showed as P0.
+  if (minor == null || minor === '') return null
   const n = Number(minor)
   if (!Number.isFinite(n)) return null
   return new Intl.NumberFormat('en-PH', {
@@ -171,9 +173,9 @@ export function buildHistoryTimeline({ bookings = [], maintenance = [], sales = 
       kind: 'note',
       at: when,
       sortAt: when,
-      title: `Guest note · ${n.note_type || 'general'}`,
+      title: 'Guest note',
       subtitle: [authorTag, n.plate_normalized].filter(Boolean).join(' · '),
-      status: n.note_type,
+      status: null,
       branch: n.branch_slug || n.author_branch || null,
       plate: n.plate_normalized,
       phone: null,

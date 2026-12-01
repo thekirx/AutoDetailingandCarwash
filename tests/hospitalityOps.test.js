@@ -6,7 +6,7 @@ import { describe, it } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { validateCustomerNote, isRegularGuest } from '../src/lib/customerNotes.js'
+import { validateCustomerNote } from '../src/lib/customerNotes.js'
 import { validateRoleDefinition } from '../src/lib/roleDefinitions.js'
 import { normalizePlate } from '../src/lib/customerAuth.js'
 
@@ -15,12 +15,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 describe('customer notes', () => {
   it('validates body and normalizes plate', () => {
-    const bad = validateCustomerNote({ body: '', noteType: 'like' })
+    const bad = validateCustomerNote({ body: '' })
     assert.equal(bad.ok, false)
-    const good = validateCustomerNote({ body: 'Loves soft towels', noteType: 'like', plate: 'abc-123' })
+    const good = validateCustomerNote({ body: 'Loves soft towels', plate: 'abc-123' })
     assert.equal(good.ok, true)
     assert.equal(good.plate_normalized, normalizePlate('abc-123'))
-    assert.equal(isRegularGuest([{ id: 1 }]), true)
+    assert.equal(validateCustomerNote({ body: 'x', noteType: 'dislike' }).ok, false)
   })
 
   it('queue/CRM/inquiries wire customer_notes', () => {

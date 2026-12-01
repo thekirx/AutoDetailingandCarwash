@@ -1,8 +1,9 @@
 # Hakum Auto Care — Revision & QA Checklist
 
-> Status on 30 Nov 2026. Tick an item only after it passes on the live app and database.
-> Most fixes for the open items are in `20261130170000_queue_pos_role_rules.sql` and the matching
-> app changes. They still need live tests. An unticked item is unproven, not always broken.
+> Status on 1 Dec 2026: **8 of 33 ticked.** Tick an item only after it passes on the live app and database.
+> Live: 17253716, with `20261201100000`, `20261201110000` and `20261201101000`.
+> From now on, every new `bookings` column needs its own `SELECT` grant (see `20261201101000`).
+> Being live doesn't complete an item. An unticked item still needs a fix, a test or an answer.
 > Waiting on others: the final menu design (1.1, 1.4) and the client's Polish price and category (6.2).
 
 ## 1. Navigation & UI Cleanup
@@ -16,27 +17,27 @@
 - [ ] **2.2** Restore Average Waiting Time metric consistently across Queue and Floor Insight.
 - [ ] **2.3** Prevent vehicles from entering In Progress without an assigned crew.
 - [ ] **2.4** Ensure vehicles under In Progress have already started their service and do not still display `Start Service`.
-- [ ] **2.5** Ensure `Final Checking` is available at the appropriate stage, instead of only showing `Stop Service`.
+- [x] **2.5** Ensure `Final Checking` is available at the appropriate stage, instead of only showing `Stop Service`. _Verified: 48aec926, 30 Nov, Bacoor Team Lead; f61ef77f, 1 Dec, Bacoor Operations Lead and Assistant Super Admin._
 - [ ] **2.6** Provide an option to modify or change the assigned service.
 - [ ] **2.7** Ensure queue status and available actions are consistent throughout the workflow.
 
 ## 3. Quality Assurance & Redo
-- [x] **3.1** Use `Mark Redo` instead of `Failed QA` as the action button.
-- [ ] **3.2** Ensure vehicles marked for redo automatically appear in the `Failed QA` section.
-- [x] **3.3** Fix missing vehicles in the `Failed QA` section.
-- [ ] **3.4** Ensure vehicles undergoing redo can return to `Final Checking` after corrections are completed.
+- [x] **3.1** Use `Mark Redo` instead of `Failed QA` as the action button. _Verified: dafb4745, 30 Nov, Super Admin and both Team Leads; 48aec926, Bacoor Team Lead._
+- [x] **3.2** Ensure vehicles marked for redo automatically appear in the `Failed QA` section. _Verified: 48aec926, 30 Nov, Bacoor Team Lead: in Failed QA right away and after a reload._
+- [x] **3.3** Fix missing vehicles in the `Failed QA` section. _Verified: dafb4745, 30 Nov, Super Admin and both Team Leads, tickets checked that day._
+- [x] **3.4** Ensure vehicles undergoing redo can return to `Final Checking` after corrections are completed. _Verified: 48aec926, 30 Nov, Bacoor Team Lead: back in Final Checking after a reload._
 
 ## 4. POS & Payment
 - [ ] **4.1** Fix RBAC permissions for Modify, Return to Queue and payment.
 - [ ] **4.2** Fix POS multi-line visits, so checkout never hides or combines services.
 - [ ] **4.3** Display a complete itemized breakdown of total amount, services, products, quantities, and discounts.
-- [ ] **4.4** Provide Return to Queue.
-- [ ] **4.5** Ensure corrected job orders can return to POS without creating duplicate transactions or charges.
-- [ ] **4.6** Synchronize `For Payment` records between Carwash Queue and POS.
+- [x] **4.4** Provide Return to Queue. _Verified: f61ef77f, 1 Dec, Bacoor: Branch Admin returned it twice, Team Lead corrected it; live refused return and resend once paid (17253716)._
+- [x] **4.5** Ensure corrected job orders can return to POS without creating duplicate transactions or charges. _Verified: f61ef77f, 1 Dec, Bacoor: two returns, corrections and resends by Branch Admin and Team Lead, one sale for the correct total._
+- [x] **4.6** Synchronize `For Payment` records between Carwash Queue and POS. _Verified: 48aec926 and f61ef77f, 30 Nov - 1 Dec: Queue matched POS for Super Admin, Assistant Super Admin, Operations Lead (all branches), Branch Admin (Bacoor and Batangas) and Investor (Bacoor)._
 
 ## 5. Notes & Feedback
 - [ ] **5.1** Retain only a simple Notes feature.
-- [x] **5.2** Remove `Like`, `Dislike`, `General`, and other unnecessary feedback categories.
+- [ ] **5.2** Remove `Like`, `Dislike`, `General`, and other unnecessary feedback categories. Still shown in History, so it was unticked on 1 Dec.
 
 ## 6. Detailing
 - [ ] **6.1** Investigate and fix duplicate coating entries and Detailing bookings.
