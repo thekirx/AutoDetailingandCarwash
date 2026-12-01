@@ -13,7 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
-import { isBranchAdmin, canAccessPos, canMarkFailedQa, canAddQueueService, canModifyBookingServicePrice, canOverrideQueueStatus, canPushFinalCheckToPayment, canViewRedoLane } from '../auth/permissions'
+import { canChangeTicketAtStatus, isFinishedTicket, isBranchAdmin, canAccessPos, canMarkFailedQa, canAddQueueService, canModifyBookingServicePrice, canOverrideQueueStatus, canPushFinalCheckToPayment, canViewRedoLane } from '../auth/permissions'
 import { finalCheckActionLabel, sendToPaymentActionLabel, showQueueRedoAction, showQueueTicketEditActions } from '../lib/uiDeadControls'
 import { PRICING_SIZES } from '../lib/servicePricing'
 import { filterPosBayCatalog } from '../lib/serviceKinds'
@@ -323,6 +323,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
   const showRedoBtn = showQueueRedoAction(canViewRedoLane(profile))
   const canOpenPos = canAccessPos(profile)
   const canPushToPayment = canPushFinalCheckToPayment(profile)
+  const finished = isFinishedTicket(ticket.status)
+  const canChangeTicket = showEditActions && canChangeTicketAtStatus(profile, ticket.status)
+  const finishedWord = ticket.status === 'cancelled' ? 'cancelled' : 'paid'
   const showFailedQa = canMarkFailedQa(profile)
   const actions = getQueueTicketActionFlags(ticket.status, {
     canManageQueue,
@@ -473,13 +476,21 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           {actionError}
         </p>
       )}
-      {!showEditActions && (
+      {finished ? (
+        <p className="mb-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100">
+          {!canChangeTicket
+            ? `This ticket is ${finishedWord}. Only a Super Admin can change it.`
+            : finishedWord === 'paid'
+              ? 'This ticket is paid. Changing it here does not change the sale, so the ticket and sale may no longer match.'
+              : 'This ticket is cancelled. Only change it to correct a mistake.'}
+        </p>
+      ) : !showEditActions ? (
         <p className="mb-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100">
           {isBranchAdmin(profile)
             ? 'View only. Team Lead runs floor status. Take payment or use Return to Queue in POS.'
             : 'View only. Team Lead runs floor status. Use POS to take payment after final check.'}
         </p>
-      )}
+      ) : null}
       {timingWarn && (
         <p className="mb-3 flex items-center gap-2 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100">
           <ShieldAlert size={16} aria-hidden />
@@ -510,7 +521,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
       ) : null}
 
       <div className={variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
-        {showEditActions ? (
+        {showEditActions && !finished ? (
           <div ref={crewPanelRef} className={variant === 'modal' ? 'queue-ticket-crew' : 'order-1'}>
             {variant === 'modal' ? (
               <details
@@ -558,7 +569,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           </div>
         ) : null}
 
-        {showEditActions ? (
+        {showEditActions && !finished ? (
           <div className={variant === 'modal' ? 'queue-ticket-actions' : 'order-2'}>
             <Panel title="2 · Status actions" icon={ArrowRight} className={variant === 'modal' ? 'shadow-none' : ''}>
               <div className={variant === 'modal' ? 'queue-action-stack' : 'grid gap-2.5'}>
@@ -688,7 +699,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
               branch={ticket.branch || ''}
             />
           </div>
-          {showEditActions && canEditServicePrice ? (
+          {canChangeTicket && canEditServicePrice ? (
             <div className="mt-4 grid gap-3 rounded-2xl border border-border bg-muted/20 p-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
                 Car size (pricing)
@@ -855,14 +866,14 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                 Add to visit
               </ActionButton>
             </div>
-          ) : showEditActions ? (
+          ) : showEditActions && !finished ? (
             <p className="mt-3 text-xs text-muted-foreground">
               Services can be added while the ticket is waiting or in progress.
             </p>
           ) : null}
         </Panel>
 
-        {showEditActions ? (
+        {showEditActions && (!finished || promoApplied) ? (
           <Panel title="Voucher code" icon={BadgeCheck} className={variant === 'modal' ? '' : 'order-4'}>
             {promoApplied ? (
               <p className="text-sm text-foreground">
@@ -908,7 +919,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           </Panel>
         ) : null}
 
-        {showEditActions && canEditServicePrice ? (
+        {canChangeTicket && canEditServicePrice ? (
           <details
             className={
               variant === 'modal'
@@ -923,7 +934,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
               Adjust price (optional)
             </summary>
             <p className="mt-2 text-sm text-muted-foreground">
-              Price is already set when you create the ticket. Only open this to override — reason is optional.
+              {finished
+                ? 'This changes the ticket price only, not the sale. Enter a reason.'
+                : 'Price is already set when you create the ticket. Only open this to override — reason is optional.'}
             </p>
             <div className="mt-3 grid gap-3">
               <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -943,15 +956,16 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                 </p>
               )}
               <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
-                Reason (optional)
+                {finished ? 'Reason (required)' : 'Reason (optional)'}
                 <input
+                  required={finished}
                   value={priceReason}
                   onChange={(event) => setPriceReason(event.target.value)}
                   placeholder="Why the price changed"
                   className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary/60"
                 />
               </label>
-              <ActionButton loading={saving === 'price'} disabled={Boolean(saving)} onClick={() => runAction('price', savePrice)}>
+              <ActionButton loading={saving === 'price'} disabled={Boolean(saving) || (finished && !priceReason.trim())} onClick={() => runAction('price', savePrice)}>
                 Save price
               </ActionButton>
             </div>

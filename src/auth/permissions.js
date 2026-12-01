@@ -693,6 +693,16 @@ export function canEditQueueTicket(profile) {
   return canEditQueueOperations(profile)
 }
 
+/** Paid (completed) or cancelled. Mirrors guard_finished_ticket() in the database. */
+export function isFinishedTicket(status) {
+  return ['completed', 'cancelled'].includes(String(status || ''))
+}
+
+/** After a ticket is paid or cancelled, only Super Admin can change it. */
+export function canChangeTicketAtStatus(profile, status) {
+  return !isFinishedTicket(status) || isSuperAdmin(profile)
+}
+
 /** Adding a service line to a queue ticket follows the same four roles. */
 export function canAddQueueService(profile) {
   return canAccessQueuePage(profile)

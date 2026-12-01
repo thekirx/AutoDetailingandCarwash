@@ -12,7 +12,9 @@ import {
   canCheckInFormBooking,
   canConfirmBookingSchedule,
   canCreateBookings,
+  canChangeTicketAtStatus,
   canEditBookings,
+  isFinishedTicket,
   canPushFinalCheckToPayment,
   canEditQueueOperations,
   canModifyBookingServicePrice,
@@ -404,6 +406,7 @@ export default function BookingBoardPage() {
   const canCreate = canCreateBookings(profile)
   const canSchedule = canConfirmBookingSchedule(profile)
   const canEditServicePrice = canModifyBookingServicePrice(profile)
+  const formTitleRef = useRef(null)
   const isMarketing = profile?.role === ROLES.MARKETING
   const bookingsReadOnly = isMarketing || isBranchAdmin(profile)
   const formBookingsOnly = isFormBookingsOnlyRole(profile)
@@ -1081,9 +1084,12 @@ export default function BookingBoardPage() {
     setFormOpen(true)
   }
 
+  const formReadOnly =
+    Boolean(editing) && !((canEdit || canSchedule) && canChangeTicketAtStatus(profile, editing.status))
+
   async function saveBooking(event) {
     event.preventDefault()
-    if (editing ? !(canEdit || canSchedule) : !canCreate) return
+    if (editing ? formReadOnly : !canCreate) return
     const make = form.vehicle_make.trim()
     const model = form.vehicle_model.trim()
     const parentId = form.service_id
@@ -1638,7 +1644,7 @@ export default function BookingBoardPage() {
                           ) : null}
                           {canEditServicePrice ? (
                             <Button type="button" variant="outline" className="min-h-11 cursor-pointer" onClick={() => openEdit(b)}>
-                              {canEdit || canSchedule ? 'Edit' : 'View'}
+                              {(canEdit || canSchedule) && canChangeTicketAtStatus(profile, b.status) ? 'Edit' : 'View'}
                             </Button>
                           ) : null}
                           {canEdit && !formBookingsOnly ? (
@@ -1709,17 +1715,34 @@ export default function BookingBoardPage() {
       {floorLayout ? bookingGuide : null}
 
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent
+          className="max-h-[90vh] overflow-y-auto sm:max-w-lg"
+          // A read-only form has no field to focus. Start at the title, not at Close at the bottom.
+          initialFocus={() => (formReadOnly ? formTitleRef.current : true)}
+        >
           <DialogHeader>
-            <DialogTitle>
-              {editing ? (!canEdit && !canSchedule ? 'Booking details' : 'Edit booking') : 'New booking'}
+            <DialogTitle ref={formTitleRef} tabIndex={-1} className="outline-none">
+              {editing ? (formReadOnly ? 'Booking details' : 'Edit booking') : 'New booking'}
             </DialogTitle>
           </DialogHeader>
           {(() => {
-            const canSaveForm = !editing || canEdit || canSchedule
+            const canSaveForm = !formReadOnly
+            const finishedWord = editing?.status === 'cancelled' ? 'cancelled' : 'paid'
             const canEditFullFields = !editing || canEditServicePrice
             return (
-              <form onSubmit={saveBooking} className="grid gap-3">
+              <form
+                onSubmit={saveBooking}
+                className={cn('grid gap-3', formReadOnly && '[&_input:disabled]:opacity-60 [&_select:disabled]:opacity-60')}
+              >
+                {editing && isFinishedTicket(editing.status) ? (
+                  <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100">
+                    {!canSaveForm
+                      ? `This job is ${finishedWord}. Only a Super Admin can change it.`
+                      : finishedWord === 'paid'
+                        ? 'This job is paid. Changing it here does not change the sale, so the job and sale may no longer match.'
+                        : 'This job is cancelled. Only change it to correct a mistake.'}
+                  </p>
+                ) : null}
                 <fieldset disabled={!canSaveForm || !canEditFullFields} className="grid min-w-0 gap-3 border-0 p-0">
                   <div className="flex flex-col gap-2">
                     <Label htmlFor="bk-lookup">Find existing customer (phone, plate, or email)</Label>

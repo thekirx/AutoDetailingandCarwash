@@ -58,6 +58,7 @@ const GUARDED = [
   '20261201100000_booking_contact_privacy.sql',
   '20261201101000_booking_contact_columns_lock.sql',
   '20261201110000_keep_paid_visit_total.sql',
+  '20261201120000_lock_finished_tickets.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */
