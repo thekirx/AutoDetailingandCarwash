@@ -16,6 +16,20 @@ export function usesMultiBranch(role, grants) {
   return false
 }
 
+/**
+ * Branch fields to save for an edited person. Single-branch roles save the branch the form shows,
+ * so the profile and its assignment always match. Multi-branch roles keep their main branch while
+ * it is still ticked.
+ */
+export function branchFieldsToSave({ role, permission_grants, branch_slug, branch_slugs }) {
+  const slugs = (branch_slugs || []).filter(Boolean)
+  if (usesMultiBranch(role, permission_grants)) {
+    return { branch_slug: slugs.includes(branch_slug) ? branch_slug : slugs[0] || branch_slug, branch_slugs: slugs }
+  }
+  const main = branch_slug || slugs[0] || null
+  return { branch_slug: main, branch_slugs: main ? [main] : [] }
+}
+
 export function showBranchPicker(role, grants) {
   if (BRANCH_PICKER_ROLES.has(role)) return true
   if (role === 'assistant_super_admin' && grants && grants.branches_all === false) return true

@@ -320,6 +320,13 @@ async function main() {
       branch_slug: def.branch,
       phone: def.phone,
     })
+    // Keep the assignment on the same branch as the profile; both grant access.
+    const { error: clearErr } = await admin.from('staff_branch_assignments').delete().eq('staff_id', user.id)
+    if (clearErr) throw clearErr
+    const { error: assignErr } = await admin
+      .from('staff_branch_assignments')
+      .insert({ staff_id: user.id, branch_slug: def.branch })
+    if (assignErr) throw assignErr
     await markPresent(user.id, tlUser.id, def.branch)
     staffIds.add(user.id)
     console.log('Staff', def.email, user.id, def.branch, 'present', TODAY)

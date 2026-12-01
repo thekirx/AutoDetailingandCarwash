@@ -210,6 +210,22 @@ async function fetchWaitRows(branchScope) {
   return filterTicketsByFamily(rows, QUEUE_FAMILY_WASH)
 }
 
+/**
+ * Roles that cannot read staff_profiles get no assigned_staff_name from the board view.
+ * Fill it from staff_display_names, which returns names only. A failed lookup leaves the rows as they are.
+ */
+async function fillAssignedStaffNames(rows) {
+  const missing = (rows || []).filter((row) => row.assigned_staff_id && !row.assigned_staff_name)
+  if (!missing.length) return rows
+  const { data, error } = await supabase.rpc('staff_display_names', {
+    p_ids: [...new Set(missing.map((row) => row.assigned_staff_id))],
+  })
+  if (error) console.warn('Crew names unavailable', error)
+  const nameById = new Map((data || []).map((person) => [person.id, person.full_name]))
+  for (const row of missing) row.assigned_staff_name = nameById.get(row.assigned_staff_id) || row.assigned_staff_name
+  return rows
+}
+
 export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', family = 'wash' } = {}) {
   if (requiresTeamLeadBranchSetup(profile)) {
     return { queue: [], activeQueue: [], waitRows: [], staffPool: [], availableStaff: [], busyStaff: [], events: [], handoffs: [], timingWarnings: DEFAULT_TIMING_WARNINGS }
@@ -295,7 +311,7 @@ export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', f
   }
 
   const today = getTodayDate()
-  const queueRows = queue.data || []
+  const queueRows = await fillAssignedStaffNames(queue.data || [])
   const birthdayIds = [...new Set(queueRows.map((ticket) => ticket.customer_id).filter(Boolean))].slice(0, 200)
   if (birthdayIds.length) {
     const births = await supabase.from('customers').select('id, date_of_birth').in('id', birthdayIds)
@@ -359,6 +375,7 @@ export async function fetchTeamLeadDayBoard(profile, { branchFilter = 'all', day
         branchScope,
       ),
     )
+    await fillAssignedStaffNames(dayTickets)
   } catch (error) {
     throw formatQueueActionError(error)
   }

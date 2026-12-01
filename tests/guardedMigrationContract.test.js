@@ -55,6 +55,9 @@ const GUARDED = [
   '20261129213500_qa_audit_hardening.sql',
   '20261130150000_qa_checklist_round2_hardening.sql',
   '20261130170000_queue_pos_role_rules.sql',
+  '20261201100000_booking_contact_privacy.sql',
+  '20261201101000_booking_contact_columns_lock.sql',
+  '20261201110000_keep_paid_visit_total.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */

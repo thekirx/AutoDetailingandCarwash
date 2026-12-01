@@ -56,6 +56,7 @@ import {
   canRevokeStaffRoleOverride,
 } from '@/lib/ownerRevisionsPhase7'
 import {
+  branchFieldsToSave,
   filterDirectoryPeople,
   PEOPLE_DIRECTORY_TABS,
   personDirectoryTab,
@@ -437,8 +438,9 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
         id: editing.id,
         full_name: editing.full_name,
         role: editing.role,
-        branch_slug: editing.branch_slugs?.[0] || editing.branch_slug,
-        branch_slugs: editing.branch_slugs,
+        ...(showBranchPicker(editing.role, editing.permission_grants)
+          ? branchFieldsToSave(editing)
+          : { branch_slug: editing.branch_slugs?.[0] || editing.branch_slug, branch_slugs: editing.branch_slugs }),
         phone: editing.phone,
         is_active: editing.is_active,
         attendance_enabled: editing.attendance_enabled,

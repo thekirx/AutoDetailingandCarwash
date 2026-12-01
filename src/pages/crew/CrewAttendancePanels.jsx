@@ -354,7 +354,7 @@ export function CrewAttendancePanel({
     return branches.filter((b) => allowed.has(b.slug))
   }, [branches, scope])
 
-  const branchLabel = branchOptions.find((b) => b.slug === branchSlug)?.name || branchSlug
+  const branchLabel = branches.find((b) => b.slug === branchSlug)?.name || branchSlug
 
   const runGeo = async (kind) => {
     setBusy(kind)
@@ -453,7 +453,7 @@ export function CrewAttendancePanel({
             </div>
           </div>
           <ul className="daylight-clock-rules">
-            <li>You can only clock in at Hakum {branchLabel || 'your branch'}.</li>
+            <li>You can only clock in at {branchLabel || 'your branch'}.</li>
             <li>Late is counted from your shift start.</li>
             <li>Late days still earn, at a smaller share.</li>
           </ul>

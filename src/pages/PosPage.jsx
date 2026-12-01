@@ -45,6 +45,7 @@ import {
 } from '@/lib/compensation'
 import {
   POS_SETTINGS_TAB,
+  combineBranchDayStats,
   formatQueueTicket,
   resolvePosShellTab,
   summarizePendingHandoffs,
@@ -60,6 +61,7 @@ import PosTodayPanel from '@/pages/pos/PosTodayPanel'
 import { PosGuideCard, PosOpenTickets, PosStatsBoard } from '@/pages/pos/PosPanels'
 import PosTicketCustomer from '@/pages/pos/PosTicketCustomer'
 import { useIdentityMatch } from '@/pages/pos/useIdentityMatch'
+import { withBookingContacts } from '@/lib/bookingContacts'
 import { customerFormError, customerFormValues, hasCustomerInput, ticketFormValues, ticketNeedsCustomer } from '@/lib/posTicketCustomer'
 import { saveCustomerForSale } from '@/lib/posTicketCustomerApi'
 
@@ -241,7 +243,7 @@ function PosCounterPage() {
     const scopedSlugs = Array.isArray(scopeList) && scopeList.length ? scopeList : null
     let handoffQuery = supabase
       .from('pos_handoffs')
-      .select('id, booking_id, branch, status, amount_minor, created_at, bookings(id, customer_id, customer_name, customer_phone, customer_email, vehicle_plate, vehicle_make, vehicle_model, service_id, final_price_minor, price_minor, vehicle_type, status, queue_number, visit_group_id, promo_voucher_id, promo_discount_minor, services(id, name, slug, pay_category, price_minor, included_service_ids))')
+      .select('id, booking_id, branch, status, amount_minor, created_at, bookings(id, customer_id, customer_name, vehicle_plate, vehicle_make, vehicle_model, service_id, final_price_minor, price_minor, vehicle_type, status, queue_number, visit_group_id, promo_voucher_id, promo_discount_minor, services(id, name, slug, pay_category, price_minor, included_service_ids))')
       .eq('status', 'pending')
       .order('created_at', { ascending: true })
     if (!isAllBranches) {
@@ -328,19 +330,15 @@ function PosCounterPage() {
         })),
     )
     if (Array.isArray(stats.data)) {
-      const aggregated = stats.data.reduce(
-        (acc, row) => ({
-          total_sales_minor: acc.total_sales_minor + (Number(row.total_sales_minor) || 0),
-          paid_count: acc.paid_count + (Number(row.paid_count) || 0),
-          total_expenses_minor: acc.total_expenses_minor + (Number(row.total_expenses_minor) || 0),
-        }),
-        { total_sales_minor: 0, paid_count: 0, total_expenses_minor: 0 },
-      )
-      setTodayStats(aggregated)
+      setTodayStats(combineBranchDayStats(stats.data))
     } else {
       setTodayStats(stats.data)
     }
-    setHandoffs(handoffRes.data || [])
+    const handoffRows = handoffRes.data || []
+    const contacts = await withBookingContacts(supabase, handoffRows.map((row) => row.bookings))
+    if (contacts.error) toast.error(contacts.error.message || 'Unable to load customer contacts')
+    const bookingById = new Map(contacts.rows.filter(Boolean).map((b) => [b.id, b]))
+    setHandoffs(handoffRows.map((row) => ({ ...row, bookings: bookingById.get(row.bookings?.id) || row.bookings })))
     if (!otherHandoffRes?.error) {
       const countsByBranch = {}
       for (const row of otherHandoffRes?.data || []) {

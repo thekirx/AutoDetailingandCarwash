@@ -76,3 +76,8 @@ export async function ensureFreshAccessToken(auth, skewMs = 60_000) {
 export function shouldReloadProfile(event) {
   return event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED' || event === 'PASSWORD_RECOVERY'
 }
+
+/** Keeps the current profile object when a refresh brings nothing new, so pages do not reload. */
+export function keepSameProfile(prev, next) {
+  return prev && JSON.stringify(prev) === JSON.stringify(next) ? prev : next
+}

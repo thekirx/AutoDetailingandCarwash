@@ -21,6 +21,19 @@ export function resolvePosShellTab(tabParam, { canSettings = false, canSheet = t
   return allowed.includes(tab) ? tab : allowed[0]
 }
 
+/** Adds up each branch's daily totals. The average uses the combined totals, not an average of averages. */
+export function combineBranchDayStats(rows) {
+  const total = (key) => (rows || []).reduce((sum, row) => sum + (Number(row?.[key]) || 0), 0)
+  const total_sales_minor = total('total_sales_minor')
+  const paid_count = total('paid_count')
+  return {
+    total_sales_minor,
+    paid_count,
+    total_expenses_minor: total('total_expenses_minor'),
+    average_ticket_minor: paid_count > 0 ? Math.round(total_sales_minor / paid_count) : 0,
+  }
+}
+
 /** Queue ticket label shown on the counter, e.g. Q-007. */
 export function formatQueueTicket(booking) {
   return booking?.queue_number != null ? `Q-${String(booking.queue_number).padStart(3, '0')}` : 'Queue'

@@ -92,6 +92,7 @@ import { toast } from 'sonner'
 import VehicleMakeModelFields from '@/components/VehicleMakeModelFields'
 import { normalizePricingSize, PRICING_SIZES, resolveServicePriceMinor } from '@/lib/servicePricing'
 import { createCoalescedReload } from '@/lib/coalesceReload'
+import { bookingPhonePatch, withBookingContacts } from '@/lib/bookingContacts'
 import { cn } from '@/lib/utils'
 import { ArrowUpDown, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, ClipboardList, Columns3, LayoutGrid, MapPin, Send, Sparkles, UserCheck, Wrench } from 'lucide-react'
 
@@ -394,7 +395,7 @@ function selectItems(options = []) {
 }
 
 const BOOKING_ROW_SELECT =
-  'id, customer_id, customer_name, customer_phone, branch, status, scheduled_start, scheduled_end, completed_at, created_at, updated_at, assigned_staff_id, notes, reschedule_requested_at, referral_source, referred_by_name, referred_by_staff_id, vehicle_make, vehicle_model, vehicle_plate, vehicle_type, service_id, final_price_minor, price_minor, queue_number, promo_voucher_id, services(name, slug, pay_category)'
+  'id, customer_id, customer_name, branch, status, scheduled_start, scheduled_end, completed_at, created_at, updated_at, assigned_staff_id, notes, reschedule_requested_at, referral_source, referred_by_name, referred_by_staff_id, vehicle_make, vehicle_model, vehicle_plate, vehicle_type, service_id, final_price_minor, price_minor, queue_number, promo_voucher_id, services(name, slug, pay_category)'
 
 export default function BookingBoardPage() {
   const { profile } = useAuth()
@@ -577,8 +578,10 @@ export default function BookingBoardPage() {
         if (!isBookingBoardRow(row)) continue
         byId.set(row.id, row)
       }
+      const contacts = await withBookingContacts(supabase, [...byId.values()])
+      if (contacts.error) toast.error(contacts.error.message || 'Unable to load customer contacts')
       setBookings(
-        [...byId.values()].sort(
+        contacts.rows.sort(
           (a, b) => new Date(a.scheduled_start).getTime() - new Date(b.scheduled_start).getTime(),
         ),
       )
@@ -988,11 +991,13 @@ export default function BookingBoardPage() {
       .select(BOOKING_ROW_SELECT)
       .eq('id', openFromUrl)
       .maybeSingle()
-      .then(({ data, error }) => {
+      .then(async ({ data, error }) => {
         if (error) return toast.error(error.message)
         if (!data || !isBookingBoardRow(data)) return toast.error('That ticket is not a detailing booking.')
+        const contacts = await withBookingContacts(supabase, [data])
+        if (contacts.error) toast.error(contacts.error.message || 'Unable to load customer contacts')
         returnToQueue.current = searchParams.get('from') === 'queue'
-        openEdit(data)
+        openEdit(contacts.rows[0])
       })
     // ponytail: fire once per id; openEdit closes over current services.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1118,7 +1123,7 @@ export default function BookingBoardPage() {
     setSaving(true)
     const payload = {
       customer_name: form.customer_name.trim(),
-      customer_phone: form.customer_phone.trim() || null,
+      ...bookingPhonePatch(editing, form.customer_phone),
       customer_id: form.customer_id || null,
       branch: form.branch,
       scheduled_start: new Date(form.scheduled_start).toISOString(),

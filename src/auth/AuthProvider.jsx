@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import { shouldReloadProfile } from '../lib/session'
+import { keepSameProfile, shouldReloadProfile } from '../lib/session'
 import {
   OPS_LOGIN_ROLES,
   canAccessPos,
@@ -93,7 +93,7 @@ export function AuthProvider({ children }) {
       } catch (overrideErr) {
         console.warn('[auth] role override unavailable', overrideErr?.message || overrideErr)
       }
-      setProfile(next)
+      setProfile((prev) => keepSameProfile(prev, next))
       return next
     }
 
@@ -107,7 +107,7 @@ export function AuthProvider({ children }) {
     if (error) throw error
     if (data && (OPS_LOGIN_ROLES.includes(data.role) || data.role === 'customer')) {
       const next = { ...data, branch_slug: null, source: 'customers' }
-      setProfile(next)
+      setProfile((prev) => keepSameProfile(prev, next))
       return next
     }
 
