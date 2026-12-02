@@ -2,7 +2,7 @@
 
 **Last Verified:** 2026-12-03 (`Asia/Manila`)  
 **Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`)  
-**Live Deployment:** Commit `b4ee0b83` on Vercel (`dpl_Gt4fJNmBGqFFkRmw6aiSEbY6qxoD` `READY`)  
+**Live Deployment:** Commit `298f7c9b` on Vercel (`dpl_DcBzx1P2UiuYMmgmUP1e3kz9kdNL` `READY`)  
 **Database Baseline:** Supabase migrations applied through `20261203100000` (`pos_sale_breakdown_sync`)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
