@@ -92,4 +92,15 @@ describe('Ops Lab is retired', () => {
     assert.equal(NOTIFY_EVENTS.ops_lab, undefined)
     assert.doesNotMatch(readFileSync('vercel.json', 'utf8'), /notify-ops-lab/)
   })
+
+  it('includes Employees (Attendance & Register) inside More alongside KPI, History, and System & Data', () => {
+    const nav = getOperationsNav(ol)
+    const employees = nav.find((i) => i.to === '/operations/employees')
+    assert.ok(employees, 'Operations Lead nav should expose Employees in More')
+    assert.deepEqual(
+      employees.children.map((c) => c.to),
+      ['/operations/employees', '/operations/employees?tab=register'],
+    )
+    assert.equal(allowRoute(ol, 'employees'), true)
+  })
 })

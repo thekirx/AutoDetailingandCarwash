@@ -1030,6 +1030,7 @@ export function getOperationsNav(profile) {
       nav('Team P', '/operations/planning', 'Columns3', 'insight'),
       nav('POS', '/operations/pos', 'ShoppingCart', 'insight'),
       nav('Financials', '/operations/finance', 'Wallet', 'insight'),
+      nav('Employees', '/operations/employees', 'Users', 'hr', buildEmployeesNavChildren(profile)),
       nav('Customers', '/operations/crm', 'Contact', 'customers', buildCustomersNavChildren(profile)),
       nav('My advances', '/operations/my-advances', 'Wallet', 'hr'),
       nav('Payslips', '/operations/payslips', 'Banknote', 'hr'),

@@ -123,4 +123,26 @@ describe('All-roles sidebar, dock, and route completeness', () => {
       }
     })
   }
+
+  it('Command Shell roles expose at most the 6 primary modules at top level and keep role extras inside More', () => {
+    const primary = new Set([
+      '/operations/dashboard',
+      '/operations/queue',
+      '/operations/bookings',
+      '/operations/planning',
+      '/operations/pos',
+      '/operations/finance',
+    ])
+    for (const profile of ALL_PROFILES.filter((p) => usesCommandShell(p))) {
+      const nav = getOperationsNav(profile)
+      const top = nav.filter((item) => primary.has(String(item.to || '').split('?')[0]))
+      assert.ok(top.length >= 1 && top.length <= 6, `${profile.role} primary count=${top.length}`)
+      if (allowRoute(profile, 'employees')) {
+        assert.ok(
+          nav.some((item) => item.to === '/operations/employees'),
+          `${profile.role} must have Employees accessible inside More`,
+        )
+      }
+    }
+  })
 })
