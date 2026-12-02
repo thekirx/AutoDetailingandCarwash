@@ -99,4 +99,13 @@ describe('history RBAC + nav', () => {
     assert.equal(allowRoute({ role: ROLES.ADMIN }, 'history'), true)
     assert.ok(getSalesDock({ role: ROLES.SALES }).some((i) => i.to === '/operations/history'))
   })
+
+  it('History supports status-only links from Floor Insight (Completed / Cancelled without search q)', async () => {
+    const { readFileSync } = await import('node:fs')
+    const { join } = await import('node:path')
+    const page = readFileSync(join(process.cwd(), 'src/pages/HistoryPage.jsx'), 'utf8')
+    const api = readFileSync(join(process.cwd(), 'server/customerHistoryApi.mjs'), 'utf8')
+    assert.match(page, /urlStatus && urlStatus !== 'all'/)
+    assert.match(api, /statusFilter && statusFilter !== 'all'[\s\S]*!q/)
+  })
 })

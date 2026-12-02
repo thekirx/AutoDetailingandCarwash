@@ -31,15 +31,23 @@ export function normalizeCompletionOutcome(raw) {
 }
 
 /**
- * Completing a detailing-family booking requires a completion_outcome.
+ * Moving detailing-family bookings into Final Checking or Completed requires a completion_outcome.
+ * Optional updates on For Payment are also accepted and normalized.
  * Returns { ok: true, outcome } or { ok: false, error }.
  */
 export function assertDetailingCompletionOutcome(booking, outcomeRaw, { nextStatus } = {}) {
-  if (String(nextStatus || '') !== 'completed') return { ok: true, outcome: null }
+  const status = String(nextStatus || '')
+  if (!['final_checking', 'for_payment', 'completed'].includes(status)) return { ok: true, outcome: null }
   if (!isDetailingFamilyBooking(booking)) return { ok: true, outcome: null }
   const outcome = normalizeCompletionOutcome(outcomeRaw)
-  if (!outcome) {
-    return { ok: false, error: 'Pick a completion outcome before marking detailing complete.' }
+  if ((status === 'completed' || status === 'final_checking') && !outcome) {
+    return {
+      ok: false,
+      error:
+        status === 'final_checking'
+          ? 'Pick a completion outcome before moving detailing to Final Checking.'
+          : 'Pick a completion outcome before marking detailing complete.',
+    }
   }
   return { ok: true, outcome }
 }

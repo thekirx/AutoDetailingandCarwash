@@ -169,6 +169,19 @@ export async function handleBookingStatusRequest(req, res) {
       })
     }
 
+    if (
+      existing.status === 'pending' &&
+      status === 'confirmed' &&
+      !['sales', 'BossMich', 'assistant_super_admin', 'operations_lead'].includes(staff.role)
+    ) {
+      return json(res, 403, { error: 'Only Sales, Operations Lead, or Super Admin can assign a branch.' })
+    }
+
+    const outcomeGate = assertDetailingCompletionOutcome(existing, body.completion_outcome, {
+      nextStatus: status,
+    })
+    if (!outcomeGate.ok) return json(res, 400, { error: outcomeGate.error })
+
     // for_payment must create a POS handoff — never bare-update status
     if (isPaymentHandoffStatus(status)) {
       const asUser = userClient(token)
@@ -177,8 +190,21 @@ export async function handleBookingStatusRequest(req, res) {
       })
       if (handoffErr) return json(res, 400, { error: handoffErr.message })
 
+      if (outcomeGate.outcome && existing.completion_outcome !== outcomeGate.outcome) {
+        await updateBookingRecord(db, bookingId, { completion_outcome: outcomeGate.outcome }, 'id')
+      }
+
       const { data: booking, error: reloadErr } = await findBookingById(db, bookingId, '*')
       if (reloadErr || !booking) return json(res, 400, { error: reloadErr?.message || 'Booking not found' })
+
+      let experienceCard = null
+      if (shouldCreateExperiencePlanCard(outcomeGate.outcome) && existing.completion_outcome !== outcomeGate.outcome) {
+        try {
+          experienceCard = await insertExperienceInvestigation(db, booking, outcomeGate.outcome, staff.id)
+        } catch (err) {
+          experienceCard = { error: String(err.message || err) }
+        }
+      }
 
       let notify = null
       try {
@@ -187,11 +213,26 @@ export async function handleBookingStatusRequest(req, res) {
         notify = { error: String(err.message || err) }
       }
 
+      let photosNotify = null
+      if (body.notify_photos) {
+        try {
+          photosNotify = await notifyBookingPhotosReady(booking)
+        } catch (err) {
+          photosNotify = { error: String(err.message || err) }
+        }
+      }
+
       return json(res, 200, {
         ok: true,
-        booking: { id: booking.id, status: booking.status },
+        booking: {
+          id: booking.id,
+          status: booking.status,
+          completion_outcome: booking.completion_outcome || outcomeGate.outcome || null,
+        },
         handoff,
+        experienceCard,
         notify,
+        photosNotify,
       })
     }
 
@@ -201,11 +242,6 @@ export async function handleBookingStatusRequest(req, res) {
         return json(res, 400, { error: 'Cancel reason must be at least 3 characters.' })
       }
     }
-
-    const outcomeGate = assertDetailingCompletionOutcome(existing, body.completion_outcome, {
-      nextStatus: status,
-    })
-    if (!outcomeGate.ok) return json(res, 400, { error: outcomeGate.error })
 
     const now = new Date().toISOString()
     const patch = {
@@ -218,6 +254,12 @@ export async function handleBookingStatusRequest(req, res) {
           }
         : {}),
       ...(status === 'waiting' ? { waiting_at: now } : {}),
+      ...(status === 'final_checking'
+        ? {
+            final_checking_at: now,
+            ...(outcomeGate.outcome ? { completion_outcome: outcomeGate.outcome } : {}),
+          }
+        : {}),
       ...(status === 'completed'
         ? {
             completed_at: now,
@@ -226,15 +268,16 @@ export async function handleBookingStatusRequest(req, res) {
         : {}),
     }
 
-    // Sales / SA / ASA may re-assign branch when moving to Assigned to Branch (confirmed).
+    // Sales / SA / ASA / Operations Lead may re-assign branch when moving to Assigned to Branch (confirmed).
     const nextBranch = body.branch != null ? String(body.branch).trim() : ''
     if (nextBranch && nextBranch !== existing.branch) {
       const canAssignBranch =
         staff.role === 'sales' ||
         staff.role === 'BossMich' ||
-        staff.role === 'assistant_super_admin'
+        staff.role === 'assistant_super_admin' ||
+        staff.role === 'operations_lead'
       if (!canAssignBranch) {
-        return json(res, 403, { error: 'Only Sales or Super Admin can assign a branch.' })
+        return json(res, 403, { error: 'Only Sales, Operations Lead, or Super Admin can assign a branch.' })
       }
       const { data: branchRow } = await db
         .from('branches')
@@ -254,7 +297,11 @@ export async function handleBookingStatusRequest(req, res) {
     if (error) return json(res, 400, { error: error.message })
 
     let experienceCard = null
-    if (status === 'completed' && shouldCreateExperiencePlanCard(outcomeGate.outcome)) {
+    if (
+      ['final_checking', 'completed'].includes(status) &&
+      shouldCreateExperiencePlanCard(outcomeGate.outcome) &&
+      existing.completion_outcome !== outcomeGate.outcome
+    ) {
       try {
         experienceCard = await insertExperienceInvestigation(db, booking, outcomeGate.outcome, staff.id)
       } catch (err) {

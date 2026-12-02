@@ -59,6 +59,7 @@ import {
 } from '../lib/queueCustomerName'
 import { isValidCustomerPlate } from '../lib/customerAuth'
 import { plateSuggestPrefix, PLATE_SUGGEST_LIMIT, rankPlateSuggestions } from '../lib/plateSuggest'
+import { isFinishedTicket, ROLES } from '../auth/permissions'
 
 const timingWarningsCache = createTtlCache(120_000)
 const CREW_OBSERVER_STAFF_SELECT = 'id, full_name, role, branch_slug, is_active'
@@ -1682,8 +1683,15 @@ export async function updateTicketService(
 }
 
 /** Update car size (pricing tier) on the ticket + linked vehicle; recalc catalog price when not overridden. */
-export async function updateTicketVehicleType(ticket, vehicleType, { servicesCatalog = [] } = {}) {
-  await getCurrentProfile({ required: true })
+export async function updateTicketVehicleType(ticket, vehicleType, { servicesCatalog = [], reason = '' } = {}) {
+  const profile = await getCurrentProfile({ required: true })
+  if (isFinishedTicket(ticket?.status) && profile.role !== ROLES.SUPER_ADMIN) {
+    throw new Error('Only Super Admin can adjust finished tickets.')
+  }
+  const trimmedReason = String(reason || '').trim()
+  if (isFinishedTicket(ticket?.status) && !trimmedReason) {
+    throw new Error('Enter a reason before changing car size on a finished ticket.')
+  }
   const type = normalizeVehicleType(vehicleType)
   if (!type) throw new Error('Pick a car size.')
 
@@ -1700,6 +1708,10 @@ export async function updateTicketVehicleType(ticket, vehicleType, { servicesCat
     if (!currentFinal || currentFinal === currentBase) {
       patch.final_price_minor = sized
       patch.price_minor = sized
+      if (trimmedReason) {
+        patch.price_edit_reason = trimmedReason
+        patch.price_edited_by = profile.id
+      }
     }
   }
 

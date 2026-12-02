@@ -1,12 +1,12 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
-**Last Verified:** 2026-11-30 (`Asia/Manila`)  
+**Last Verified:** 2026-12-02 (`Asia/Manila`)  
 **Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`)  
-**Verified Release Baseline:** App code `64214a7b` (Vercel `dpl_6yWmoxa1Cn21g8tKfU1nuPovdm2d` `READY`), checklist doc commit `078020e8`  
+**Database Baseline:** Supabase migrations applied through `20261202100000` (`handoff_fixes`)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
 **Vercel Project:** `hakum-auto-cares-projects/hakumauto` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`)  
-**Supabase Project:** `lybxhpzzqqyqswvuwpxv` (`https://lybxhpzzqqyqswvuwpxv.supabase.co`, migrations applied & repaired through `20261130094700`)
+**Supabase Project:** `lybxhpzzqqyqswvuwpxv` (`https://lybxhpzzqqyqswvuwpxv.supabase.co`)
 
 This document is the single authoritative handoff guide for engineers, operations administrators, and owners assuming ownership or continuing development of Hakum Auto Care. Every architecture claim, file path, role gate, database constraint, and verification count below reflects the live system state on `main`.
 
@@ -66,12 +66,12 @@ Active `OPS_LOGIN_ROLES` in `profile_role`:
 | --- | --- | --- | --- |
 | `BossMich` | All branches | Full Owner + Super Admin across all modules, Finance, RBAC, Settings, Data Center | — |
 | `assistant_super_admin` | Configurable (`branches_all` grant) | General Admin capabilities controlled by `permission_grants` (`asa_has_grant`) | No Floor Board; cannot self-approve own Daily Sheet |
-| `operations_lead` | All branches | Network-wide Queue + POS (`Modify` / `Return` only) + Bookings + Planner + Finance + KPI | No Floor Board (`canAccessFloorBoard === false`); no attendance clock; CRM view-only |
+| `operations_lead` | All branches | Network-wide Queue + POS (`Modify` / `Return` only) + Bookings (incl. `Assign to branch`) + Planner + Financials + KPI + read-only Employees directory (`attendance_staff_directory`) | No Floor Board (`canAccessFloorBoard === false`); no attendance clock; CRM view-only |
 | `admin` *(Branch Admin)* | Assigned branch(es) | Branch Queue + `For Payment` + POS (`Modify` / `Return` / `Daily Sheet`) + Inventory restock/recon + CRM + Branch Finance | No Discount button at POS; no Floor Board/Cars/Reports; cannot edit `services`/`products` catalog CRUD; RLS protects customers/transactions/expenses from destructive delete/update |
-| `team_lead` | Assigned branch | Floor App: Carwash Queue, New Car intake, Time Clock, Detailing Board, Staff registration | No POS access. The only role that sends carwash and Detailing jobs to payment, after Final Checking and only at their own branch |
-| `sales` | Assigned branch | Detailing Bookings, Carwash Queue view, CRM, Planner, History | Refused POS; RLS + trigger block direct booking price/service edits |
-| `staff` *(Crew)* | Assigned branch | Time Clock, My Tasks, Planning Forms, Cash Advances | Refused Queue edit, POS, Financials; RLS blocks direct booking price/service edits |
-| `detailer` | Assigned branch | Detailing Bookings intake/progress, Time Clock, My Tasks, Cash Advances | Not same-day Carwash Queue; trigger rejects any modification to booking `service_id`, `price_minor`, or `final_price_minor` |
+| `team_lead` | Assigned branch | Floor App: Carwash Queue, New Car intake, Time Clock, Detailing Board (assigned jobs onward), Staff registration | No POS access; cannot assign Booking Placeholders to a branch. Only role that sends carwash and Detailing jobs to payment, after Final Checking and only at their own branch |
+| `sales` | Assigned branch | Detailing Bookings (incl. `Assign to branch`), Carwash Queue view, CRM, Planner, History | Refused POS; RLS + trigger block direct booking price/service edits |
+| `staff` *(Crew)* | Assigned branch | Time Clock, My Tasks, Planning Forms, Cash Advances | No Floor Board (`Crew Floor` removed); refused Queue edit, POS, Financials; customer phone displays as `Restricted` when masked |
+| `detailer` | Assigned branch | Detailing Bookings intake/in-progress/final-checking, Time Clock, My Tasks, Cash Advances | No Floor Board; cannot assign placeholders to a branch; trigger rejects any modification to booking `service_id`, `price_minor`, or `final_price_minor`; customer phone displays as `Restricted` |
 | `marketing` | Company / scoped | CRM, Detailing Bookings, Planner, Notifications, Content | Refused POS & Floor Insight; RLS + trigger block booking price/service edits |
 | `video_editor` | Company / scoped | Planner Calendar & My Tasks | Scoped strictly to content/planning tasks |
 | `investor` | Assigned branch | Read-only Financials, Queue, Bookings, POS view, Vouchers | Cannot Modify, Return, or Charge in POS |
@@ -84,9 +84,10 @@ Active `OPS_LOGIN_ROLES` in `profile_role`:
 
 ### A. One Row, Two Boards (`public.bookings`)
 Both Carwash Queue tickets and Detailing jobs live in `public.bookings`, separated cleanly by `services.pay_category` via [`serviceKindFromPayCategory`](src/lib/serviceKinds.js):
-- **Same-day Queue (`kind = service | package`):** `pay_category` in `('wash', 'general', 'addon', 'package', 'ppf')`. Allocates daily Manila-date queue numbers via `assign_daily_queue_number`. Wash Queue rejects detailing SKUs.
-- **Multi-day Detailing (`kind = detailing`):** `pay_category = 'detailing'` (`ceramic-coating`, `paint-maintenance`, `nano-ceramic-tint`, `paint-protection-film`). Allocates persistent numbers via `assign_persistent_queue_number`. Public `/book` and `/api/public-book` only accept detailing SKUs.
-- **Confirmed Pricing (`Polish`):** Active as `pay_category = 'general'` (same-day queue requiring crew) at `₱2,500 / ₱3,000 / ₱3,500 / ₱4,500` (`small` → `extra_large`).
+- **Same-day Queue (`kind = service | package`):** `pay_category` in `('wash', 'general', 'addon', 'package', 'ppf')`. Allocates daily Manila-date queue numbers via `assign_daily_queue_number`. Wash Queue rejects detailing SKUs. `Polish`, `1 Step Detailing`, and `3 Steps Detailing` live strictly in `General` (`isBookingBoardService` / `filterFloorDetailingServices`) so Floor Insight and Detailing Board classify 1:1.
+- **Multi-day Detailing (`kind = detailing`):** `pay_category = 'detailing'` (`ceramic-coating`, `paint-maintenance`, `nano-ceramic-tint`, `paint-protection-film`). Allocates persistent numbers via `assign_persistent_queue_number`. Public `/book` and `/api/public-book` only accept detailing SKUs. Completion outcome + optional photos are captured at `Final Checking` (with optional adjustment on `For Payment`), keeping POS payment mandatory before `Completed`.
+- **Confirmed Pricing (`Polish`):** Active as `pay_category = 'general'` (same-day queue requiring crew) at `₱2,500 / ₱3,000 / ₱3,500 / ₱4,500` (`small` → `extra_large`). Super Admin adjustments on finished tickets require a reason (`price_edit_reason`) for both price overrides and car-size changes (`updateTicketVehicleType`).
+- **Contact Privacy & Multi-Service Payment Guards (`20261201100000` / `20261202100000`):** Masked contacts for non-contact roles display `Restricted` (`formatCustomerContactDisplay`), never `No phone`. Migration [`20261202100000_handoff_fixes.sql`](supabase/migrations/20261202100000_handoff_fixes.sql) (applied live) prevents second-service handoffs on a multi-service visit from reopening completed `pos_handoffs`/`transactions` while safely reusing cancelled/pending slots (`pos_handoffs_booking_id_key`), preserves crew/transition guards while eliminating duplicate `queue_events` rows in `admin_override_queue_status`, and adds `attendance_staff_directory()` for scoped staff rosters.
 
 ### B. Queue State Machine, Crew Requirement & Override Guard
 Status progression on the Floor:
@@ -134,25 +135,25 @@ Defined in [`.env.example`](.env.example):
 
 ---
 
-## 6. Verification & QA Evidence (Observed on `64214a7b` / `078020e8`)
+## 6. Verification & QA Evidence
 
-All checks below ran cleanly **after** the final code (`64214a7b`) and DB migrations (`20261129213500`, `20261130094700`) landed:
+> Live DB (`20261202100000_handoff_fixes.sql`) applied and verified with rolled-back multi-service/override/directory checks on `lybxhpzzqqyqswvuwpxv`. Local `lint`, `audit:api-auth`, `check`, `test`, `build`, and preview `test:browser` passed against the final Dec 2 working tree.
 
 | Suite / Command | Scope & Target | Verified Result |
 | --- | --- | --- |
-| `npm run lint` | Entire JS/JSX codebase (ESLint) | Passed (`0` errors; note repo has no TypeScript `tsconfig.json`) |
+| `npm run lint` | Entire JS/JSX codebase (ESLint) | Passed (`0` errors; repo has no TypeScript `tsconfig.json`) |
 | `npm run audit:api-auth` | All `44` `/api/*` logical handlers | Passed (`0` unauthenticated / unscoped findings) |
 | `npm run check` | `check:planning`, `check:portal`, `check:settings-auth`, `check:customer`, `check:live-queue` | All `5` checks passed (`ok`) |
-| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2861 / 2861` passed (`0` failed) |
-| `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Built in `1m 15s`, `60` static route shells + `dist/sitemap.xml` |
-| `verify-db-refusals` *(scratch check)* | Live Supabase RLS + trigger + override refusals (`crew1`, `sales`, `marketing`, `detailer`, `completed`, `for_payment` jump) | `6 / 6` passed |
-| `verify-sidebar-820` *(scratch check)* | Live `https://hakumauto.vercel.app` at `820px` collapsed & `1280px` expanded | Passed (`6` primary modules + `More`, `0` overflow/clipping) |
-| `node scripts/e2e-revision-qa.mjs` | Live `https://hakumauto.vercel.app` checklist assertions across roles | `14 / 14` passed |
-| `node scripts/e2e-live-mutations.mjs` | Live `https://hakumauto.vercel.app` + Supabase full `QATEST9` ticket lifecycle (create, crew block, `in_progress`, `final_checking`, `Mark Redo`, `Failed QA`, POS `Modify`, `Return to Queue -> final_checking`, re-send `for_payment` with `0` duplicate tx/handoffs, cleanup preserving `audit_logs`) | `19 / 19` passed (`requires DEMO_LOGIN_KEY` in env) |
-| `node scripts/e2e-nav-walk.mjs` | Live `https://hakumauto.vercel.app` across all `11` staff roles (`More` expanded) | `127 / 127` passed (`0` backend `4xx`) |
-| `node scripts/e2e-main-domain-and-system-verify.mjs` | Live `https://www.hakumautocare.com` & `https://hakumauto.vercel.app` auth, SEO JSON-LD, security gates, CMS | `12 / 12` passed |
-| `verify-location-e2e` *(scratch check)* | Location picker, real branches, `/api/ip-location` & GPS fallback (`pixel9pro`, `iphone-se`, `desktop`) on **both** `hakumauto.vercel.app` and `www.hakumautocare.com` | All viewports passed on both domains |
-| Vercel Runtime Errors | `get_runtime_errors` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`, `since: 1h`) | `0` runtime errors |
+| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2949 / 2949` passed (`642` suites, `0` failed, mocked `pushAuth` DB/sender) |
+| `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Emits bundle + `60` static route shells + `dist/sitemap.xml` |
+| `npm run test:browser` | Playwright/Puppeteer public & flow checks against local `vite preview --port 4173` | `41 / 41` passed (`6` suites, `0` failed) |
+| `verify-db-refusals` *(scratch check)* | Live Supabase RLS + trigger + override refusals (`crew1`, `sales`, `marketing`, `detailer`, `completed`, `for_payment` jump) | `6 / 6` passed on baseline (`b017afaa` prior) |
+| `verify-sidebar-820` *(scratch check)* | Live `https://hakumauto.vercel.app` at `820px` collapsed & `1280px` expanded | Passed on baseline; local Dec 2 also carries mobile portal `.command-daylight` drawer fix |
+| `node scripts/e2e-revision-qa.mjs` | Live `https://hakumauto.vercel.app` checklist assertions across roles | `14 / 14` passed on baseline |
+| `node scripts/e2e-live-mutations.mjs` | Live `https://hakumauto.vercel.app` + Supabase full `QATEST9` ticket lifecycle | `19 / 19` passed on baseline (`requires DEMO_LOGIN_KEY` in env) |
+| `node scripts/e2e-nav-walk.mjs` | Live `https://hakumauto.vercel.app` across all `11` staff roles (`More` expanded) | `127 / 127` passed on baseline (`0` backend `4xx`) |
+| `node scripts/e2e-main-domain-and-system-verify.mjs` | Live `https://www.hakumautocare.com` & `https://hakumauto.vercel.app` auth, SEO JSON-LD, security gates, CMS | `12 / 12` passed on baseline |
+| Vercel Runtime Errors | `get_runtime_errors` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`) | `0` runtime errors on baseline |
 
 ---
 
@@ -205,7 +206,7 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 ---
 
 ## 9. Handoff Acceptance Checklist
-- [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately against `main` (`64214a7b` / `078020e8`).
+- [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately (`b017afaa` + Dec 2 local patch set pending review/push).
 - [ ] All `33` client revision items verified & signed off. Current status: [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md).
 - [x] Production (`https://www.hakumautocare.com`), Vercel preview (`https://hakumauto.vercel.app`), and live Supabase (`lybxhpzzqqyqswvuwpxv`) verified post-deploy with zero runtime errors.
 - [x] Local workstation quota fallback (`FreeLLMAPI v0.16.55`, `freellmapi-start`, `claude-free`, `gemini-free`) installed, key-configured, and verified live without disturbing paid configs or Antigravity settings.

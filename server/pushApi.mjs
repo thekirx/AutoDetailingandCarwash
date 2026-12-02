@@ -10,7 +10,7 @@ import { adminClient as admin } from './supabaseAdmin.mjs'
  * - Authenticated staff (admin/BossMich): any targets
  * - Service: any (internal)
  */
-export async function handleSendPushRequest(req, res) {
+export async function handleSendPushRequest(req, res, deps = {}) {
   setCors(res, 'POST, OPTIONS', req)
   if (req.method === 'OPTIONS') {
     res.statusCode = 204
@@ -20,17 +20,20 @@ export async function handleSendPushRequest(req, res) {
   if (req.method !== 'POST') return json(res, 405, { error: 'Method not allowed' }, req)
 
   try {
+    const getDb = deps.admin || admin
+    const getTargets = deps.resolvePushTargets || resolvePushTargets
+    const sendPush = deps.sendWebPushToUsers || sendWebPushToUsers
     const body = await readJsonBody(req)
     const title = String(body.title || '').trim()
     const message = String(body.body || '').trim()
     const token = bearer(req)
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+    const serviceKey = 'serviceKey' in deps ? deps.serviceKey : process.env.SUPABASE_SERVICE_ROLE_KEY
     const isService = token && serviceKey && token === serviceKey
 
     // Any signed-in user may ping themselves (device delivery check)
     if (body.selfTest) {
       if (!token || isService) return json(res, 401, { error: 'Sign in required for self-test' }, req)
-      const db = admin()
+      const db = getDb()
       const { data: userData } = await db.auth.getUser(token)
       if (!userData?.user) return json(res, 401, { error: 'Unauthorized' }, req)
       const titleText = title || 'Hakum alerts ready'
@@ -40,7 +43,7 @@ export async function handleSendPushRequest(req, res) {
       const platform = ['web', 'android', 'ios'].includes(String(body.platform || '').toLowerCase())
         ? String(body.platform).toLowerCase()
         : 'all'
-      const result = await sendWebPushToUsers({
+      const result = await sendPush({
         userIds: [userData.user.id],
         title: titleText,
         body: bodyText,
@@ -78,7 +81,7 @@ export async function handleSendPushRequest(req, res) {
     let staffOk = false
     let staffRole = null
     if (token && !isService) {
-      const db = admin()
+      const db = getDb()
       const staff = await resolveActiveStaff(db, token, { select: 'role, is_active' })
       staffOk = Boolean(staff)
       staffRole = staff?.role || null
@@ -92,11 +95,11 @@ export async function handleSendPushRequest(req, res) {
       return json(res, 403, { error: 'userId targets require admin, BossMich, or marketing' }, req)
     }
 
-    const userIds = await resolvePushTargets(targets)
+    const userIds = await getTargets(targets)
     // Normalised once, then used for both the tap and the stored inbox row, so
     // the two can never disagree about where this notification goes.
     const url = safeNotificationPath(body.url, '/')
-    const result = await sendWebPushToUsers({
+    const result = await sendPush({
       userIds,
       title,
       body: message,
@@ -109,7 +112,7 @@ export async function handleSendPushRequest(req, res) {
     const inboxIds = body.inbox === false ? [] : [...new Set([...explicitIds, ...userIds])]
     let inboxInserted = 0
     if (inboxIds.length) {
-      const db = admin()
+      const db = getDb()
       const { error: inboxErr } = await db.from('user_notifications').insert(
         inboxIds.map((user_id) => ({
           user_id,

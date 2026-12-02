@@ -370,8 +370,10 @@ export default function SuperAdminFloorBoard() {
                 tile.id === 'redo'
                   ? `${count} visit${count === 1 ? '' : 's'} failed QA in this timeline for ${meta.title}. The count stays after the job moves to payment or completion. One visit counts once.`
                   : tile.hint === 'Live'
-                  ? `${count} ticket${count === 1 ? '' : 's'} live in ${label} for ${meta.title}. Opens the live ${meta.title} queue lane.`
-                  : `${count} ticket${count === 1 ? '' : 's'} counted in ${label} for the selected timeline (${branchLabel}). Opens History filtered to this status.`
+                    ? family === 'wash'
+                      ? `${count} visit${count === 1 ? '' : 's'} live in ${label} for ${meta.title} (one car per visit, matching Carwash Queue).`
+                      : `${count} service${count === 1 ? '' : 's'} live in ${label} for ${meta.title} (matching the Detailing Board).`
+                    : `${count} service${count === 1 ? '' : 's'} counted in ${label} for the selected timeline (${branchLabel}). Opens History filtered to this status.`
               }
             />
             )
@@ -761,12 +763,12 @@ export default function SuperAdminFloorBoard() {
             value={kpi.avg_service_minutes == null ? '—' : formatMinutes(kpi.avg_service_minutes)}
             hint={
               kpi.cycle_sample_n
-                ? `in_progress → finish · avg of ${kpi.cycle_sample_n} ticket${kpi.cycle_sample_n === 1 ? '' : 's'}`
+                ? `in_progress → finish · avg of ${kpi.cycle_sample_n} service${kpi.cycle_sample_n === 1 ? '' : 's'}`
                 : 'No finish stamps in timeline'
             }
             breakdown={
               kpi.cycle_sample_n
-                ? `Average minutes from in_progress_at to the finish stamp (for_payment_at, else completed_at).\nJobs that finished in this timeline, including detailing that started earlier.\nSample: ${kpi.cycle_sample_n} ticket${kpi.cycle_sample_n === 1 ? '' : 's'}.\n${(kpi.avg_by_service || [])
+                ? `Average minutes from in_progress_at to the finish stamp (for_payment_at, else completed_at).\nJobs that finished in this timeline, including detailing that started earlier.\nSample: ${kpi.cycle_sample_n} service${kpi.cycle_sample_n === 1 ? '' : 's'}.\n${(kpi.avg_by_service || [])
                     .filter((row) => row.avg_min != null)
                     .map((row) => `${row.name}: ${formatMinutes(row.avg_min)} · ${row.count}`)
                     .join('\n')}`

@@ -16,6 +16,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { canChangeTicketAtStatus, isFinishedTicket, isBranchAdmin, canAccessPos, canMarkFailedQa, canAddQueueService, canModifyBookingServicePrice, canOverrideQueueStatus, canPushFinalCheckToPayment, canViewRedoLane } from '../auth/permissions'
 import { finalCheckActionLabel, sendToPaymentActionLabel, showQueueRedoAction, showQueueTicketEditActions } from '../lib/uiDeadControls'
 import { PRICING_SIZES } from '../lib/servicePricing'
+import { formatCustomerContactDisplay } from '../lib/bookingContacts'
 import { filterPosBayCatalog } from '../lib/serviceKinds'
 import CancellationReasonDialog from './CancellationReasonDialog'
 import CustomerNotesPanel from './CustomerNotesPanel'
@@ -368,7 +369,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
     return updateTicketPrice(ticket, amountMinor, priceReason, user.id)
   }
   const saveVehicleType = () =>
-    updateTicketVehicleType(ticket, vehicleTypeDraft, { servicesCatalog: services })
+    updateTicketVehicleType(ticket, vehicleTypeDraft, { servicesCatalog: services, reason: priceReason })
   const runRedo = () => {
     setDialogConfig({
       mode: 'prompt',
@@ -651,7 +652,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           {variant === 'modal' ? (
             <dl className="queue-ticket-facts">
               <Fact label="Customer" value={ticket.customer_name} />
-              <Fact label="Contact" value={ticket.customer_phone || 'No contact'} />
+              <Fact label="Contact" value={formatCustomerContactDisplay(ticket.customer_phone, profile, { fallback: 'No contact' })} />
               <Fact label="Plate" value={ticket.vehicle_plate || 'No plate'} />
               <Fact label="Vehicle" value={[ticket.vehicle_year, ticket.vehicle_make, ticket.vehicle_model].filter(Boolean).join(' ')} />
               <Fact label="Service" value={ticket.service_name || 'Service'} />
@@ -663,7 +664,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           ) : (
             <div className="grid gap-3 sm:grid-cols-2">
               <Info label="Customer" value={ticket.customer_name} />
-              <Info label="Contact" value={ticket.customer_phone || 'No contact'} />
+              <Info label="Contact" value={formatCustomerContactDisplay(ticket.customer_phone, profile, { fallback: 'No contact' })} />
               <Info label="Plate" value={ticket.vehicle_plate || 'No plate'} />
               <Info label="Vehicle" value={[ticket.vehicle_year, ticket.vehicle_make, ticket.vehicle_model].filter(Boolean).join(' ')} />
               <Info label="Service" value={ticket.service_name || 'Service'} />
@@ -715,9 +716,25 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                   ))}
                 </select>
               </label>
+              {finished ? (
+                <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase sm:col-span-2">
+                  Reason (required)
+                  <input
+                    required
+                    value={priceReason}
+                    onChange={(event) => setPriceReason(event.target.value)}
+                    placeholder="Why car size changed on this finished ticket"
+                    className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3 py-3 text-base text-foreground outline-none focus:border-primary/60"
+                  />
+                </label>
+              ) : null}
               <ActionButton
                 loading={saving === 'size'}
-                disabled={Boolean(saving) || vehicleTypeDraft === normalizeVehicleType(ticket.vehicle_type || 'medium')}
+                disabled={
+                  Boolean(saving) ||
+                  vehicleTypeDraft === normalizeVehicleType(ticket.vehicle_type || 'medium') ||
+                  (finished && !priceReason.trim())
+                }
                 onClick={() => runAction('size', saveVehicleType)}
               >
                 Save car size

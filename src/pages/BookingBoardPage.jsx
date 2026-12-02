@@ -48,7 +48,7 @@ import {
 } from '@/lib/bookingTable'
 import { listBranches } from '@/lib/adminApi'
 import { getAccessTokenFresh } from '@/lib/authToken'
-import { applyBranchScope } from '@/lib/crmInsights'
+import { applyBranchScope, collectInChunks } from '@/lib/crmInsights'
 import { supabase } from '@/lib/supabase'
 import { plateValidationError, PLATE_FIELD_HINT } from '@/lib/customerAuth'
 import {
@@ -65,6 +65,7 @@ import {
 } from '@/queue/queueLogic'
 import { assignStaff, fetchPresentAssignableStaff, fetchServices, formatMoney } from '@/queue/queueApi'
 import { filterFloorDetailingServices, isBookingBoardRow } from '@/lib/serviceKinds'
+import { formatCustomerContactDisplay } from '@/lib/bookingContacts'
 import { bookedDetailingServiceId, packagesForService, splitBookedService } from '@/lib/detailingPackages'
 import {
   COMPLETION_OUTCOMES,
@@ -493,6 +494,7 @@ export default function BookingBoardPage() {
   const [assignBranchSlug, setAssignBranchSlug] = useState('')
   const [assignBranchSaving, setAssignBranchSaving] = useState(false)
   const [statusDialog, setStatusDialog] = useState(null)
+  const [allVisitGroupCounts, setAllVisitGroupCounts] = useState({})
   const [statusOutcome, setStatusOutcome] = useState('')
   const [statusPhotoFiles, setStatusPhotoFiles] = useState([])
   const [statusSaving, setStatusSaving] = useState(false)
@@ -583,11 +585,35 @@ export default function BookingBoardPage() {
       }
       const contacts = await withBookingContacts(supabase, [...byId.values()])
       if (contacts.error) toast.error(contacts.error.message || 'Unable to load customer contacts')
-      setBookings(
-        contacts.rows.sort(
-          (a, b) => new Date(a.scheduled_start).getTime() - new Date(b.scheduled_start).getTime(),
-        ),
+      const detailingRows = contacts.rows.sort(
+        (a, b) => new Date(a.scheduled_start).getTime() - new Date(b.scheduled_start).getTime(),
       )
+      setBookings(detailingRows)
+
+      const groupIds = [...new Set(detailingRows.map((r) => r.visit_group_id).filter(Boolean))]
+      if (groupIds.length) {
+        const sibRows = await collectInChunks(groupIds, async (chunk, from, to) => {
+          const { data, error: sibErr } = await supabase
+            .from('bookings')
+            .select('id, visit_group_id, status')
+            .in('visit_group_id', chunk)
+            .eq('is_archived', false)
+            .range(from, to)
+          if (sibErr) throw sibErr
+          return data || []
+        })
+        const groupCounts = {}
+        const seenSibs = new Set()
+        for (const r of sibRows || []) {
+          if (!r?.visit_group_id || !r?.id || seenSibs.has(r.id)) continue
+          if (['cancelled', 'no_show'].includes(String(r.status || ''))) continue
+          seenSibs.add(r.id)
+          groupCounts[r.visit_group_id] = (groupCounts[r.visit_group_id] || 0) + 1
+        }
+        setAllVisitGroupCounts(groupCounts)
+      } else {
+        setAllVisitGroupCounts({})
+      }
     } catch (err) {
       const msg = err?.message || 'Unable to load bookings'
       setLoadError(msg)
@@ -653,7 +679,8 @@ export default function BookingBoardPage() {
   const canAssignBranch =
     profile?.role === ROLES.SALES ||
     profile?.role === ROLES.SUPER_ADMIN ||
-    profile?.role === ROLES.ASSISTANT_SUPER_ADMIN
+    profile?.role === ROLES.ASSISTANT_SUPER_ADMIN ||
+    profile?.role === ROLES.OPERATIONS_LEAD
 
   useEffect(() => {
     load()
@@ -740,8 +767,11 @@ export default function BookingBoardPage() {
       if (!b.visit_group_id) continue
       counts[b.visit_group_id] = (counts[b.visit_group_id] || 0) + 1
     }
+    for (const [gid, count] of Object.entries(allVisitGroupCounts)) {
+      if (count > (counts[gid] || 0)) counts[gid] = count
+    }
     return counts
-  }, [bookings])
+  }, [bookings, allVisitGroupCounts])
 
   const sortedBookings = useMemo(
     () => sortBookingTableRows(filteredBookings, { ...tableSort, branchNames: branchNameBySlug }),
@@ -771,6 +801,7 @@ export default function BookingBoardPage() {
   function floorNextAction(booking) {
     if (!canAdvanceStatus) return null
     const next = getBookingPrimaryNextStatus(booking.status, { canSeePayment, canCheckIn, detailingPipeline: true })
+    if (next === 'confirmed' && !canAssignBranch) return null
     if (next === 'for_payment' && !canPushFinalCheckToPayment(profile)) return null
     return next
   }
@@ -807,7 +838,7 @@ export default function BookingBoardPage() {
       }
       return
     }
-    setStatusOutcome('')
+    setStatusOutcome(booking?.completion_outcome || '')
     setStatusPhotoFiles([])
     setStatusDialog({ booking, status })
   }
@@ -815,7 +846,8 @@ export default function BookingBoardPage() {
   async function confirmStatusMove() {
     if (!statusDialog) return
     const { booking, status } = statusDialog
-    if (status === 'completed' && !statusOutcome) {
+    const outcomeRequired = status === 'final_checking' || status === 'completed'
+    if (outcomeRequired && !statusOutcome) {
       toast.error('Pick a completion outcome.')
       return
     }
@@ -833,7 +865,7 @@ export default function BookingBoardPage() {
         notifyPhotos = true
       }
       const ok = await applyStatusMove(booking, status, {
-        ...(status === 'completed' ? { completion_outcome: statusOutcome } : {}),
+        ...(statusOutcome ? { completion_outcome: statusOutcome } : {}),
         ...(notifyPhotos ? { notify_photos: true } : {}),
       })
       if (ok) setStatusDialog(null)
@@ -1611,11 +1643,16 @@ export default function BookingBoardPage() {
                     <TableRow key={b.id}>
                       <TableCell>
                         <div className="font-semibold text-foreground">{b.customer_name}</div>
-                        <div className="text-xs text-muted-foreground">{b.customer_phone || 'No phone'}</div>
+                        <div className="text-xs text-muted-foreground">{formatCustomerContactDisplay(b.customer_phone, profile)}</div>
                       </TableCell>
                       <TableCell className="text-foreground">{bookingVehicleText(b)}</TableCell>
                       <TableCell className="font-medium text-primary">
                         <div>{bookingServiceText(b) || '—'}</div>
+                        {b.visit_group_id && (visitGroupCounts[b.visit_group_id] || 1) > 1 ? (
+                          <div className="mt-0.5 text-[11px] font-medium text-muted-foreground" title="Part of a multi-service visit">
+                            Visit · {visitGroupCounts[b.visit_group_id]} svc
+                          </div>
+                        ) : null}
                         {b.notes?.trim() ? (
                           <div className="mt-1 flex items-start gap-1 text-xs font-normal text-amber-800 dark:text-amber-300" title={b.notes}>
                             <span className="shrink-0 rounded bg-amber-500/15 px-1 py-0.5 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-400/20 dark:text-amber-200">Note</span>
@@ -2198,9 +2235,11 @@ export default function BookingBoardPage() {
               Client update: moving this stage sends SMS and push using the service-status templates (when the customer has
               opted in). Ceramic/PPF completion also enrolls paint-maintenance reminders.
             </p>
-            {statusDialog?.status === 'completed' ? (
+            {['final_checking', 'for_payment', 'completed'].includes(statusDialog?.status) ? (
               <div className="grid gap-2">
-                <Label htmlFor="bk-outcome">Completion outcome</Label>
+                <Label htmlFor="bk-outcome">
+                  {statusDialog?.status === 'for_payment' ? 'Completion outcome (optional)' : 'Completion outcome'}
+                </Label>
                 <Select value={statusOutcome || undefined} onValueChange={setStatusOutcome}>
                   <SelectTrigger id="bk-outcome" className="min-h-11 cursor-pointer">
                     <SelectValue placeholder="Select outcome" />

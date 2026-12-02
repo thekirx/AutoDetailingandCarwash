@@ -118,6 +118,11 @@ describe('floor board lanes by family', () => {
     assert.match(api, /laneCountsByFamily/)
     assert.match(api, /mergeTimelineFailedQa/)
     assert.match(api, /finishedForAverage/)
+    assert.doesNotMatch(board, /\bticket\$\{count === 1/)
+    assert.match(board, /visit\$\{/)
+    assert.match(board, /service\$\{/)
+    const detailingBoard = readFileSync(join(root, 'src/pages/BookingBoardPage.jsx'), 'utf8')
+    assert.match(detailingBoard, /setAllVisitGroupCounts/, 'multi-service visit count keeps non-detailing sibling lines')
   })
 
   it('counts failed QA after the ticket has moved to payment, once per visit', () => {

@@ -198,8 +198,8 @@ describe('Master Test Plan: 1. Global RBAC & User Persona Matrix', () => {
     assert.equal(canRestockInventory(branchAdminPeter), true, 'can submit restock requests')
   })
 
-  it('Floor Crew can watch Floor board and clock in, but cannot edit queues or access POS', () => {
-    assert.equal(canAccessFloorBoard(crewStaff), true, 'crew can watch floor')
+  it('Floor Crew clocks in, views tasks/forms, and has no Floor Insight, queue edits, or POS', () => {
+    assert.equal(canAccessFloorBoard(crewStaff), false, 'Floor Insight is Super Admin only')
     assert.equal(canAccessAttendance(crewStaff), true)
     assert.equal(canEditQueueOperations(crewStaff), false)
     assert.equal(canAccessPos(crewStaff), false)

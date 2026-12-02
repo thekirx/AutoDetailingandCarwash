@@ -52,6 +52,16 @@ describe('Operations Lead', () => {
     assert.equal(canEditCrm(ol), false)
     assert.equal(allowRoute(ol, 'crm'), true)
   })
+
+  it('Employees hub loads roster via attendance_staff_directory and adapts description to non-people roles', () => {
+    const hub = readFileSync('src/pages/EmployeesHubPage.jsx', 'utf8')
+    const attApi = readFileSync('src/queue/attendanceApi.js', 'utf8')
+    assert.match(attApi, /attendance_staff_directory/)
+    assert.doesNotMatch(
+      hub,
+      /description="Live floor attendance, period register, employee profiles, RBAC permissions, and shift\/pay policies in one workspace\."/,
+    )
+  })
 })
 
 describe('Ops Lab is retired', () => {

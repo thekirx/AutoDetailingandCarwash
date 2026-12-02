@@ -183,7 +183,7 @@ describe('RBAC Part 1 matrix', () => {
     assert.ok(dock.some((i) => i.to === '/operations/attendance'))
     assert.ok(dock.some((i) => i.to === '/operations/bookings'))
     assert.equal(dock.some((i) => i.to === '/operations/dashboard'), false)
-    assert.equal(getTeamLeadDock({ role: ROLES.STAFF }).length, 2)
+    assert.equal(getTeamLeadDock({ role: ROLES.STAFF }).length, 1)
     assert.equal(getTeamLeadDock({ role: ROLES.STAFF }).some((i) => i.to === '/operations/queue'), false)
   })
 

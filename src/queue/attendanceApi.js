@@ -186,8 +186,14 @@ export async function fetchAttendanceMatrix({ branchSlug, period, anchor }) {
   if (primaryErr) throw formatQueueActionError(primaryErr)
   if (assignedRes.error) throw formatQueueActionError(assignedRes.error)
 
+  let peopleList = mergeAttendancePeople(primary || [], assignedRes.data || [])
+  if (!peopleList.length) {
+    const { data: dirRows, error: dirErr } = await supabase.rpc('attendance_staff_directory', { p_branch: branchSlug })
+    if (!dirErr && Array.isArray(dirRows)) peopleList = dirRows
+  }
+
   // Defense in depth: re-filter after merge if roles config raced
-  const staff = peopleInAttendanceRoles(mergeAttendancePeople(primary || [], assignedRes.data || []), roles)
+  const staff = peopleInAttendanceRoles(peopleList, roles)
 
   return { staff, attendance: rows || [], range, roles }
 }
@@ -357,8 +363,13 @@ export async function fetchCrewFloorSnapshot(branchSlug) {
       .limit(200),
   ])
   if (staffRes.error) throw formatQueueActionError(staffRes.error)
+  let pool = staffRes.data || []
+  if (!pool.length) {
+    const { data: dirRows, error: dirErr } = await supabase.rpc('attendance_staff_directory', { p_branch: branchSlug })
+    if (!dirErr && Array.isArray(dirRows)) pool = dirRows.filter((r) => r.role === 'staff')
+  }
   return getCrewAttendanceModel({
-    staffPool: staffRes.data || [],
+    staffPool: pool,
     attendance: attRes.data || [],
     busyStaff: busyRes.error ? [] : busyRes.data || [],
   })

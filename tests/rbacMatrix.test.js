@@ -38,10 +38,10 @@ describe('19 Oct RBAC matrix', () => {
     assert.match(doc, /Customer Rep/)
   })
 
-  it('Floor Board is Owner/Super Admin and crew only', () => {
+  it('Floor Board is Owner/Super Admin only', () => {
     assert.equal(canAccessFloorBoard(sa), true)
     assert.equal(canAccessFloorBoard({ role: ROLES.SUPER_ADMIN, floor_insight: false }), false)
-    assert.equal(canAccessFloorBoard({ role: ROLES.STAFF }), true)
+    assert.equal(canAccessFloorBoard({ role: ROLES.STAFF }), false)
     for (const p of [ga, tl, ba, mk, rep, inv]) assert.equal(canAccessFloorBoard(p), false, p.role)
   })
 

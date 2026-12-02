@@ -72,8 +72,65 @@ export async function handleCustomerHistoryRequest(req, res) {
     const explicitBranch = branchParam && branchParam !== 'all' ? [branchParam] : null
     const limit = Math.min(200, Math.max(20, Number(body.limit || url.searchParams.get('limit') || 100) || 100))
 
-    if (q.length < 3) {
+    if (!q && (!statusFilter || statusFilter === 'all')) {
       return json(res, 400, { error: 'Enter at least 3 characters of a plate or mobile number.' })
+    }
+    if (q && q.length < 3) {
+      return json(res, 400, { error: 'Enter at least 3 characters of a plate or mobile number.' })
+    }
+
+    const branchSlugs = explicitBranch
+
+    // Browse mode from Floor Insight deep links (?status=completed / ?status=cancelled) without search query
+    if (statusFilter && statusFilter !== 'all' && !q) {
+      const bookingSelect = BOOKING_PROJECTIONS.history
+      let statusQ = db
+        .from('bookings')
+        .select(bookingSelect)
+        .eq('is_archived', false)
+        .eq('status', statusFilter)
+        .order('updated_at', { ascending: false })
+        .limit(limit)
+      const effectiveBranches =
+        branchSlugs ||
+        (['admin', 'team_lead'].includes(staff.role) && staff.branch_slug ? [staff.branch_slug] : null)
+      statusQ = applyBranchFilter(statusQ, effectiveBranches)
+      const { data: statusRows, error: statusErr } = await statusQ
+      if (statusErr) return json(res, 400, { error: statusErr.message })
+      const bookings = statusRows || []
+      const bookingIds = bookings.map((b) => b.id).filter(Boolean)
+      let sales = []
+      if (bookingIds.length) {
+        let salesQ = db
+          .from('sales')
+          .select('id, branch, customer_id, booking_id, status, payment_method, subtotal_minor, total_minor, notes, occurred_at, created_at')
+          .in('booking_id', bookingIds.slice(0, 60))
+          .order('occurred_at', { ascending: false })
+          .limit(80)
+        if (effectiveBranches) salesQ = salesQ.in('branch', effectiveBranches)
+        const { data: saleRows } = await salesQ
+        sales = saleRows || []
+      }
+      const identity = summarizeHistoryIdentity(bookings, [], [])
+      const timeline = buildHistoryTimeline({ bookings, maintenance: [], sales, notes: [] })
+      return json(res, 200, {
+        query: { kind: 'status', status: statusFilter },
+        scope: effectiveBranches == null ? 'all' : effectiveBranches,
+        customer: null,
+        identity,
+        counts: {
+          bookings: bookings.length,
+          maintenance: 0,
+          sales: sales.length,
+          notes: 0,
+          events: timeline.length,
+        },
+        bookings,
+        maintenance: [],
+        sales,
+        notes: [],
+        timeline,
+      })
     }
 
     const classified = classifyHistoryQuery(q)
@@ -87,7 +144,6 @@ export async function handleCustomerHistoryRequest(req, res) {
 
     // Customer ledger is multi-branch ready so staff at any branch can view past visits and TL notes.
     // An explicit branch filter from the client is honored when passed.
-    const branchSlugs = explicitBranch
 
     const bookingSelect = BOOKING_PROJECTIONS.history
 

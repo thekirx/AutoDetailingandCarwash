@@ -41,6 +41,7 @@ import {
   Star,
   Search,
   TicketPercent,
+  X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -756,6 +757,89 @@ function CommandNavList({ items }) {
   )
 }
 
+function CommandRailHeaderContent({ homeTo, caption, onOpenSearch }) {
+  const { isMobile, setOpenMobile } = useSidebar()
+  return (
+    <>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <CommandRailBrand homeTo={homeTo} caption={caption} />
+        </div>
+        {isMobile ? (
+          <button
+            type="button"
+            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-[#CDD5F5] hover:bg-[rgb(157_180_255/.14)] hover:text-white"
+            aria-label="Close navigation menu"
+            onClick={() => setOpenMobile(false)}
+          >
+            <X className="size-5" aria-hidden />
+          </button>
+        ) : null}
+      </div>
+      <SidebarMenu className="mt-2 group-data-[collapsible=icon]:mt-1">
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="command-nav-btn command-rail-search"
+            tooltip="Search everything (⌘K)"
+            aria-label="Sidebar smart search"
+            onClick={() => {
+              setOpenMobile(false)
+              onOpenSearch()
+            }}
+          >
+            <Search aria-hidden />
+            <span className="truncate">Search all…</span>
+            <kbd className="command-rail-kbd group-data-[collapsible=icon]:hidden">⌘K</kbd>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </>
+  )
+}
+
+function CommandRailFooterContent({ profile, user, scope, onOpenSettings, onSignOut }) {
+  const { setOpenMobile } = useSidebar()
+  return (
+    <>
+      <div className="command-rail-who group-data-[collapsible=icon]:hidden">
+        <p className="command-rail-who-name truncate">{profile?.full_name || 'Operations'}</p>
+        <p className="command-rail-who-meta truncate">
+          {formatRole(profile?.role)} · {scope}
+        </p>
+        <p className="command-rail-who-meta truncate">{profile?.email || user?.email}</p>
+      </div>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="command-nav-btn"
+            tooltip="Account"
+            onClick={() => {
+              setOpenMobile(false)
+              onOpenSettings()
+            }}
+          >
+            <Settings />
+            <span>Account</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="command-nav-btn"
+            tooltip="Sign out"
+            onClick={() => {
+              setOpenMobile(false)
+              onSignOut()
+            }}
+          >
+            <LogOut />
+            <span>Sign out</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </>
+  )
+}
+
 /** CommandShell — web-first sidebar for SA / ASA / Branch Admin / Investor. */
 function CommandShell({ profile, user, signOut, navigation, adminShell }) {
   const location = useLocation()
@@ -782,56 +866,32 @@ function CommandShell({ profile, user, signOut, navigation, adminShell }) {
       className="command-shell command-daylight min-w-0 overflow-x-hidden bg-background text-foreground"
       style={{ '--sidebar-width': '15rem', '--sidebar-width-icon': '3.5rem' }}
     >
-      <Sidebar collapsible="icon" variant="inset" className="command-rail">
+      <Sidebar collapsible="icon" variant="inset" className="command-rail command-daylight">
         <SidebarHeader className="command-rail-header">
-          <CommandRailBrand homeTo={resolvePostLoginPath(profile, null) || '/operations'} caption={label} />
-          <SidebarMenu className="mt-2 group-data-[collapsible=icon]:mt-1">
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                className="command-nav-btn command-rail-search"
-                tooltip="Search everything (⌘K)"
-                aria-label="Sidebar smart search"
-                onClick={() => setCmdOpen(true)}
-              >
-                <Search aria-hidden />
-                <span className="truncate">Search all…</span>
-                <kbd className="command-rail-kbd group-data-[collapsible=icon]:hidden">⌘K</kbd>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          <CommandRailHeaderContent
+            homeTo={resolvePostLoginPath(profile, null) || '/operations'}
+            caption={label}
+            onOpenSearch={() => setCmdOpen(true)}
+          />
         </SidebarHeader>
         <SidebarSeparator className="command-rail-rule" />
-        <SidebarContent className="command-rail-body">
+        <SidebarContent className="command-rail-body overscroll-contain">
           <CommandNavList items={navigation} />
         </SidebarContent>
-        <SidebarFooter className="command-rail-footer">
-          <div className="command-rail-who group-data-[collapsible=icon]:hidden">
-            <p className="command-rail-who-name truncate">{profile?.full_name || 'Operations'}</p>
-            <p className="command-rail-who-meta truncate">
-              {formatRole(profile?.role)} · {scope}
-            </p>
-            <p className="command-rail-who-meta truncate">{profile?.email || user?.email}</p>
-          </div>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton className="command-nav-btn" tooltip="Account" onClick={() => setSettingsOpen(true)}>
-                <Settings />
-                <span>Account</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton className="command-nav-btn" tooltip="Sign out" onClick={signOut}>
-                <LogOut />
-                <span>Sign out</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+        <SidebarFooter className="command-rail-footer pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <CommandRailFooterContent
+            profile={profile}
+            user={user}
+            scope={scope}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onSignOut={signOut}
+          />
         </SidebarFooter>
       </Sidebar>
 
       <SidebarInset className="min-w-0 overflow-x-hidden">
         <header className="ops-inset-topbar sticky top-0 z-20 flex min-w-0 items-center gap-2 border-b border-border bg-background/90 backdrop-blur-xl sm:gap-3">
-          <SidebarTrigger className="min-h-11 min-w-11" />
+          <SidebarTrigger className="min-h-11 min-w-11 shrink-0" aria-label="Open navigation menu" />
           <Separator orientation="vertical" className="hidden h-5 sm:block" />
           <div className="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-muted-foreground">

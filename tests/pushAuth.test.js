@@ -1,19 +1,69 @@
 /**
- * Push auth matrix (staff required for send).
+ * Push auth matrix (staff required for send) — uses fake DB & sender so tests never send real alerts.
  */
 import assert from 'node:assert/strict'
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { handleSendPushRequest } from '../server/pushApi.mjs'
 
-for (const envFile of ['.env', '.env.local']) {
-  if (!existsSync(envFile)) continue
-  for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
-    if (!line || line.startsWith('#')) continue
-    const i = line.indexOf('=')
-    if (i < 0) continue
-    const k = line.slice(0, i)
-    const v = line.slice(i + 1)
-    if (!process.env[k]) process.env[k] = v
+function makeFakeEnv() {
+  const pushCalls = []
+  const inboxInserts = []
+  const targetLookupCalls = []
+
+  const fakeDb = {
+    auth: {
+      async getUser(token) {
+        if (token === 'token-admin') return { data: { user: { id: 'u-admin' } }, error: null }
+        if (token === 'token-tl') return { data: { user: { id: 'u-tl' } }, error: null }
+        return { data: { user: null }, error: { message: 'Invalid token' } }
+      },
+    },
+    from(table) {
+      if (table === 'staff_profiles') {
+        let uid = null
+        return {
+          select() {
+            return this
+          },
+          eq(col, val) {
+            if (col === 'id') uid = val
+            return this
+          },
+          async maybeSingle() {
+            if (uid === 'u-admin') return { data: { id: 'u-admin', role: 'admin', is_active: true }, error: null }
+            if (uid === 'u-tl') return { data: { id: 'u-tl', role: 'team_lead', is_active: true }, error: null }
+            return { data: null, error: null }
+          },
+        }
+      }
+      if (table === 'user_notifications') {
+        return {
+          async insert(rows) {
+            inboxInserts.push(...rows)
+            return { error: null }
+          },
+        }
+      }
+      throw new Error(`Unexpected fake DB table: ${table}`)
+    },
+  }
+
+  return {
+    pushCalls,
+    inboxInserts,
+    targetLookupCalls,
+    deps: {
+      serviceKey: 'fake-service-role-key',
+      admin: () => fakeDb,
+      async resolvePushTargets(targets) {
+        targetLookupCalls.push(targets)
+        return ['u-admin']
+      },
+      async sendWebPushToUsers(payload) {
+        pushCalls.push(payload)
+        return { sent: payload.userIds.length, failed: 0 }
+      },
+    },
   }
 }
 
@@ -44,41 +94,45 @@ function mockRes() {
   }
 }
 
-async function call(body, headers = {}) {
+async function call(body, headers = {}, deps) {
   const req = mockReq('POST', body, headers)
   const res = mockRes()
-  await handleSendPushRequest(req, res)
+  await handleSendPushRequest(req, res, deps)
   const json = JSON.parse(res.out.body || '{}')
   return { status: res.out.statusCode, json }
 }
 
+const fake = makeFakeEnv()
+
 {
-  const r = await call({
-    targets: [{ userId: '11111111-1111-1111-1111-111111111111' }],
-    title: 't',
-    body: 'b',
-  })
+  const r = await call(
+    {
+      targets: [{ userId: '11111111-1111-1111-1111-111111111111' }],
+      title: 't',
+      body: 'b',
+    },
+    {},
+    fake.deps,
+  )
   assert.equal(r.status, 403, `anon+userId expected 403 got ${r.status}`)
 }
 
 {
-  const r = await call({
-    targets: [{ roles: ['admin'] }],
-    title: 'Ops ping',
-    body: 'Fan-out probe',
-    url: '/operations',
-    tag: 'probe-ops',
-  })
+  const r = await call(
+    {
+      targets: [{ roles: ['admin'] }],
+      title: 'Ops ping',
+      body: 'Fan-out probe',
+      url: '/operations',
+      tag: 'probe-ops',
+    },
+    {},
+    fake.deps,
+  )
   assert.equal(r.status, 403, `anon+roles expected 403 got ${r.status}`)
 }
 
-/* The service-role fan-out needs a real secret. It runs in CI, where the key is
-   set; locally it is skipped rather than failing the whole suite for a missing
-   credential that is deliberately not in the repo. */
-if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  console.log('skip: service-role fan-out (SUPABASE_SERVICE_ROLE_KEY not set)')
-} else {
-  const service = process.env.SUPABASE_SERVICE_ROLE_KEY
+{
   const r = await call(
     {
       targets: [{ roles: ['admin'] }],
@@ -87,15 +141,35 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       url: '/operations',
       tag: 'probe-ops-service',
     },
-    { authorization: `Bearer ${service}` },
+    { authorization: 'Bearer fake-service-role-key' },
+    fake.deps,
   )
   assert.equal(r.status, 200, `service+roles expected 200 got ${r.status} ${JSON.stringify(r.json)}`)
   assert.equal(r.json.ok, true)
+  assert.equal(fake.pushCalls.length, 1, 'must route through injected fake sender')
+  assert.equal(fake.inboxInserts.length, 1, 'must insert inbox row in fake DB')
 }
 
 {
-  const r = await call({ selfTest: true, title: 't', body: 'b' })
+  const r = await call(
+    {
+      targets: [{ userId: '22222222-2222-2222-2222-222222222222' }],
+      title: 'Denied',
+      body: 'Team lead cannot direct-target userId',
+    },
+    { authorization: 'Bearer token-tl' },
+    fake.deps,
+  )
+  assert.equal(r.status, 403, `team_lead+userId expected 403 got ${r.status}`)
+}
+
+{
+  const r = await call({ selfTest: true, title: 't', body: 'b' }, {}, fake.deps)
   assert.equal(r.status, 401, `anon selfTest expected 401 got ${r.status}`)
 }
+
+// Guard against ever re-adding .env file loading or live service keys to pushAuth test
+const selfSrc = readFileSync(new URL('./pushAuth.test.js', import.meta.url), 'utf8')
+assert.doesNotMatch(selfSrc, new RegExp('\\.env\\.local|process\\.env\\.SUPABASE_' + 'SERVICE_ROLE_KEY'))
 
 console.log('push auth matrix: ok')

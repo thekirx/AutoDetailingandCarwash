@@ -22,9 +22,9 @@ describe('booking board assign-branch + labeled selects', () => {
     assert.match(jsx, /branchNameBySlug/)
   })
 
-  it('booking-status API accepts branch reassignment for Sales/SA', async () => {
+  it('booking-status API accepts branch reassignment for Sales/Operations Lead/SA', async () => {
     const mjs = await api()
-    assert.match(mjs, /Only Sales or Super Admin can assign a branch/)
+    assert.match(mjs, /Only Sales, Operations Lead, or Super Admin can assign a branch/)
     assert.match(mjs, /patch\.branch = nextBranch/)
     assert.match(mjs, /staff\.role === 'sales'/)
   })

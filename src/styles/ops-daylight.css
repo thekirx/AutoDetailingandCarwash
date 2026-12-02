@@ -366,7 +366,14 @@
 .command-daylight .ops-page-chrome { background: var(--paper); }
 .command-daylight [data-slot="sidebar"],
 .command-daylight [data-slot="sidebar-inner"],
-.command-daylight [data-slot="sidebar-container"] { background: var(--navy); color: #CDD5F5; border-color: var(--rule); }
+.command-daylight [data-slot="sidebar-container"],
+.command-rail[data-mobile="true"] { background: var(--navy); color: #CDD5F5; border-color: var(--rule); }
+.command-rail[data-mobile="true"] .command-rail-header {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+.command-rail[data-mobile="true"] .command-rail-body {
+  overscroll-behavior: contain;
+}
 .command-daylight .command-rail-logo { overflow: hidden; }
 .command-daylight .command-rail-kicker { color: var(--accent); }
 .command-daylight .command-rail-rule { background: var(--rule); }

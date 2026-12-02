@@ -77,7 +77,6 @@ describe('TL ops contract — cancel, payment gate, form bookings', () => {
     assert.equal(isFormBookingStatus('pending'), true)
     assert.equal(isFormBookingStatus('waiting'), false)
     assert.deepEqual(getBookingBoardStatuses({ role: 'team_lead' }), [
-      'pending',
       'confirmed',
       'waiting',
       'in_progress',

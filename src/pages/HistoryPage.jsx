@@ -115,9 +115,15 @@ export default function HistoryPage() {
     return ['all', ...[...set].sort()]
   }, [result])
 
-  const runSearch = useCallback(async (queryRaw) => {
-    const query = String(queryRaw || '').trim()
-    if (query.length < 3) {
+  const runSearch = useCallback(async (queryRaw, { statusOverride, branchOverride } = {}) => {
+    const query = String(queryRaw ?? '').trim()
+    const targetStatus = statusOverride ?? status
+    const targetBranch = branchOverride ?? branch
+    if (!query && (!targetStatus || targetStatus === 'all')) {
+      toast.error('Enter at least 3 characters of a plate or mobile number.')
+      return
+    }
+    if (query && query.length < 3) {
       toast.error('Enter at least 3 characters of a plate or mobile number.')
       return
     }
@@ -131,7 +137,11 @@ export default function HistoryPage() {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ q: query }),
+        body: JSON.stringify({
+          q: query,
+          status: targetStatus,
+          branch: targetBranch,
+        }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -140,9 +150,9 @@ export default function HistoryPage() {
         return
       }
       setResult(data)
-      if (!searchParams.get('branch')) setBranch('all')
+      if (!searchParams.get('branch') && !branchOverride) setBranch('all')
       if (!data.counts?.events) {
-        toast.message('No visits found for that plate or number.')
+        toast.message(query ? 'No visits found for that plate or number.' : 'No visits found for this filter.')
       }
     } catch (err) {
       toast.error(String(err.message || err))
@@ -150,15 +160,25 @@ export default function HistoryPage() {
     } finally {
       setLoading(false)
     }
-  }, [searchParams])
+  }, [searchParams, status, branch])
 
   useEffect(() => {
+    if (!canAccessHistory(profile)) return
     const clean = urlQ.trim()
-    if (!clean || clean.length < 3 || autoRanQRef.current === clean || !canAccessHistory(profile)) return
-    autoRanQRef.current = clean
-    setQ(clean)
-    runSearch(clean)
-  }, [urlQ, profile, runSearch])
+    if (clean.length >= 3) {
+      if (autoRanQRef.current === `q:${clean}`) return
+      autoRanQRef.current = `q:${clean}`
+      setQ(clean)
+      runSearch(clean, { statusOverride: urlStatus, branchOverride: urlBranch })
+      return
+    }
+    if (urlStatus && urlStatus !== 'all') {
+      const key = `status:${urlStatus}:${urlBranch}`
+      if (autoRanQRef.current === key) return
+      autoRanQRef.current = key
+      runSearch('', { statusOverride: urlStatus, branchOverride: urlBranch })
+    }
+  }, [urlQ, urlStatus, urlBranch, profile, runSearch])
 
   const search = useCallback(
     async (e) => {

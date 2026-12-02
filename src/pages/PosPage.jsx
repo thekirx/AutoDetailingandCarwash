@@ -8,7 +8,7 @@ import { listBranches, getLoyaltyProgramSettings } from '@/lib/adminApi'
 import { writeAudit } from '@/lib/audit'
 import { createCoalescedReload } from '@/lib/coalesceReload'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
-import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, modifyServiceOptions, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosCart, validatePosSaleCart, validateVisitHandoffIntegrity, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
+import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, displayPosLineListMinor, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, modifyServiceOptions, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosBreakdown, summarizePosCart, validatePosSaleCart, validateVisitHandoffIntegrity, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
 import { PRICING_SIZES, resolveServicePriceMinor, formatSizePriceRange, availablePricingSizes, serviceHasSizePricing } from '@/lib/servicePricing'
 import { productSizeRows } from '@/lib/productSizes'
 import { filterPosBayCatalog, filterPosDetailingCatalog, serviceKindFromPayCategory } from '@/lib/serviceKinds'
@@ -620,6 +620,10 @@ function PosCounterPage() {
   const cartTotal = cart.reduce((sum, line) => sum + line.quantity * line.unit_price_minor, 0)
   const cartSummary = useMemo(() => summarizePosCart(cart), [cart])
   const ticketBooking = activeHandoff?.bookings || null
+  const cartBreakdown = useMemo(
+    () => summarizePosBreakdown(cart, { booking: ticketBooking }),
+    [cart, ticketBooking],
+  )
   // Team Leads no longer take name/contact: Branch Admin records them here, once per ticket.
   const ticketNeedsContact = Boolean(activeHandoff && ticketNeedsCustomer(ticketBooking))
   const needsCustomerForm = ticketNeedsContact && canProvisionCustomer
@@ -1189,7 +1193,7 @@ function PosCounterPage() {
     if (booking.visit_group_id) {
       const { data, error } = await supabase
         .from('bookings')
-        .select('id, service_id, final_price_minor, price_minor, vehicle_plate, customer_id, customer_name, vehicle_type, status, services(id, name, slug, pay_category, price_minor, included_service_ids)')
+        .select('id, service_id, final_price_minor, price_minor, vehicle_plate, customer_id, customer_name, vehicle_type, status, promo_voucher_id, promo_discount_minor, services(id, name, slug, pay_category, price_minor, included_service_ids)')
         .eq('visit_group_id', booking.visit_group_id)
         .not('is_archived', 'is', true)
       siblingsError = error || null
@@ -1470,6 +1474,7 @@ function PosCounterPage() {
         return
       }
       const next = Math.max(0, Math.floor(Number(applied?.final_price_minor) || 0))
+      const promoAppliedMinor = Math.max(0, Math.floor(Number(applied?.discount_minor) || 0))
       let matchedOneLine = false
       saleCart = cart.map((line) => {
         if (!line.from_handoff) return line
@@ -1478,7 +1483,7 @@ function PosCounterPage() {
           : !matchedOneLine
         if (!isTargetLine) return line
         matchedOneLine = true
-        return { ...line, unit_price_minor: next, list_price_minor: next, price_minor: next }
+        return { ...line, unit_price_minor: next, list_price_minor: next, price_minor: next, promo_discount_minor: promoAppliedMinor }
       })
       // The database already updated the ticket total. Match it here, so fixing the split
       // or retrying the payment doesn't compare the new price with the old total.
@@ -1492,7 +1497,12 @@ function PosCounterPage() {
           ? {
               ...current,
               amount_minor: ticketTotal,
-              bookings: { ...(current.bookings || {}), final_price_minor: next, promo_voucher_id: applied?.voucher_id || true },
+              bookings: {
+                ...(current.bookings || {}),
+                final_price_minor: next,
+                promo_voucher_id: applied?.voucher_id || true,
+                promo_discount_minor: promoAppliedMinor,
+              },
             }
           : current,
       )
@@ -2207,7 +2217,7 @@ function PosCounterPage() {
               </div>
               {cart.map((line) => {
                 const qty = Math.max(1, Number(line.quantity) || 1)
-                const listMinor = Math.max(0, Math.floor(Number(line.list_price_minor ?? line.unit_price_minor) || 0))
+                const listMinor = displayPosLineListMinor(line)
                 const free = line.is_loyalty_award || line.is_birthday_award || line.is_membership_included
                 const lineSubtotal = free ? 0 : listMinor * qty
                 const kindTag = line.from_handoff
@@ -2232,7 +2242,7 @@ function PosCounterPage() {
               <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-border/60 pt-1.5">
                 <dt className="text-muted-foreground">Subtotal</dt>
                 <dd className="font-medium tabular-nums">
-                  {formatMoney(cartSummary.totalMinor + cartSummary.discountMinor + cartSummary.memberMinor)}
+                  {formatMoney(cartBreakdown.subtotalMinor)}
                 </dd>
               </div>
               {cartSummary.ticketCount ? (
@@ -2261,10 +2271,10 @@ function PosCounterPage() {
                   <dd className="font-medium tabular-nums">−{formatMoney(cartSummary.memberMinor)}</dd>
                 </div>
               ) : null}
-              {ticketBooking?.promo_discount_minor > 0 ? (
+              {cartBreakdown.promoMinor > 0 ? (
                 <div className="flex items-baseline justify-between gap-3 text-emerald-700 dark:text-emerald-400">
                   <dt>Promo voucher savings</dt>
-                  <dd className="font-medium tabular-nums">−{formatMoney(ticketBooking.promo_discount_minor)}</dd>
+                  <dd className="font-medium tabular-nums">−{formatMoney(cartBreakdown.promoMinor)}</dd>
                 </div>
               ) : null}
               <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1.5 font-semibold">

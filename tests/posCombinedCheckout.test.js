@@ -5,13 +5,17 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ROLES, canDiscountPosSale } from '../src/auth/permissions.js'
 import {
+  activeBookingPromoDiscountMinor,
   assertBranchAdminCart,
+  buildHandoffCartLine,
   buildPosSalePayload,
   detachHandoffFromCart,
+  displayPosLineListMinor,
   openHandoffInCart,
   parsePosDraft,
   sanitizeBranchAdminCart,
   serializePosDraft,
+  summarizePosBreakdown,
   summarizePosCart,
 } from '../src/lib/posSale.js'
 import { POS_SHELL_TABS, formatQueueTicket, resolvePosShellTab } from '../src/lib/posInsights.js'
@@ -136,5 +140,65 @@ describe('POS combined checkout — roles and shell', () => {
     assert.match(sql, /cannot apply POS discounts/)
     assert.match(sql, /perform public\.assert_branch_admin_pos_cart/)
     assert.match(sql, /do not skip via membership\/award flags/)
+  })
+
+  it('Itemized breakdown keeps Subtotal - discounts - promo = Total Due with 2 services, 2 products, voucher and discount', () => {
+    const svc1 = buildHandoffCartLine({
+      handoff: {
+        id: 'h1',
+        amount_minor: 75000,
+        bookings: {
+          id: 'b1',
+          service_id: 's1',
+          price_minor: 30000,
+          final_price_minor: 25000,
+          promo_voucher_id: 'v1',
+          promo_discount_minor: 5000,
+        },
+      },
+      services: [{ id: 's1', name: 'Wash', pay_category: 'wash' }],
+      amountMinor: 25000,
+    })
+    const svc2 = buildHandoffCartLine({
+      handoff: {
+        id: 'h1',
+        amount_minor: 75000,
+        bookings: { id: 'b2', service_id: 's2', price_minor: 50000, final_price_minor: 50000 },
+      },
+      services: [{ id: 's2', name: 'Wax', pay_category: 'general' }],
+      amountMinor: 50000,
+    })
+    const prodA = { key: 'p-a', item_type: 'product', id: 'pa', name: 'Towel', quantity: 3, list_price_minor: 10000, unit_price_minor: 10000 }
+    const prodB = {
+      key: 'p-b',
+      item_type: 'product',
+      id: 'pb',
+      name: 'Shampoo',
+      quantity: 1,
+      list_price_minor: 20000,
+      unit_price_minor: 15000,
+      adhoc_discount_applied: true,
+      adhoc_discount_reason: 'bundle deal',
+    }
+    const cart = [svc1, svc2, prodA, prodB]
+    const bd = summarizePosBreakdown(cart, { booking: { id: 'b1', price_minor: 30000, final_price_minor: 25000, promo_voucher_id: 'v1', promo_discount_minor: 5000 } })
+    assert.equal(displayPosLineListMinor(svc1), 30000)
+    assert.equal(displayPosLineListMinor(svc2), 50000)
+    assert.equal(bd.promoMinor, 5000)
+    assert.equal(bd.discountMinor, 5000)
+    assert.equal(bd.subtotalMinor, 130000)
+    assert.equal(bd.totalMinor, 120000)
+    assert.equal(bd.subtotalMinor - bd.discountMinor - bd.memberMinor - bd.promoMinor, bd.totalMinor)
+
+    // Stale promo_discount_minor after Modify reset price_minor === final_price_minor must read as 0.
+    assert.equal(
+      activeBookingPromoDiscountMinor({
+        promo_voucher_id: 'v1',
+        promo_discount_minor: 5000,
+        price_minor: 40000,
+        final_price_minor: 40000,
+      }),
+      0,
+    )
   })
 })

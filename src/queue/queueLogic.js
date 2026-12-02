@@ -255,15 +255,18 @@ export function isFormBookingStatus(status) {
   return FORM_BOOKING_STATUSES.includes(String(status || ''))
 }
 
-/** Sales / Marketing Bookings = detailing 6-status pipeline + cancelled. SA same (no POS lane on this board). */
+/** Sales / Marketing / SA / ASA / OL see full Detailing pipeline. Detailer & TL see assigned jobs (confirmed onward). */
 export function getBookingBoardStatuses(profile) {
   const detailing = DETAILING_BOARD_STATUSES.map((s) => s.id)
   if (profile?.role === ROLES.SALES || profile?.role === ROLES.MARKETING) {
     return [...detailing, 'cancelled']
   }
+  if (profile?.role === ROLES.DETAILER) {
+    return [...detailing.filter((s) => s !== 'pending'), 'cancelled']
+  }
   // TL uses Queue for status — defensive form/detailing list if called.
   if (profile?.role === ROLES.TEAM_LEAD) {
-    return [...detailing]
+    return detailing.filter((s) => s !== 'pending')
   }
   return [...detailing, 'cancelled']
 }

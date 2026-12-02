@@ -31,6 +31,18 @@ export function buildCatalogCartLine(item = {}) {
   }
 }
 
+export function activeBookingPromoDiscountMinor(booking = {}) {
+  if (!booking?.promo_voucher_id) return 0
+  const promo = Math.max(0, Math.floor(Number(booking.promo_discount_minor) || 0))
+  if (!promo) return 0
+  const raw = booking.price_minor == null ? null : Math.floor(Number(booking.price_minor))
+  const finalPrice = booking.final_price_minor == null ? null : Math.floor(Number(booking.final_price_minor))
+  if (Number.isFinite(raw) && Number.isFinite(finalPrice)) {
+    return Math.max(0, Math.min(promo, Math.max(0, raw - finalPrice)))
+  }
+  return promo
+}
+
 export function buildHandoffCartLine({ handoff, services = [], amountMinor }) {
   const booking = handoff?.bookings || {}
   const bookingId = booking.id || null
@@ -51,6 +63,7 @@ export function buildHandoffCartLine({ handoff, services = [], amountMinor }) {
     unit_price_minor: amount,
     list_price_minor: amount,
     price_minor: amount,
+    promo_discount_minor: activeBookingPromoDiscountMinor(booking),
     missing_service: !serviceId,
     from_handoff: true,
     pay_category: svc?.pay_category || booking.service_pay_category || null,
@@ -176,6 +189,33 @@ export function summarizePosCart(cart = []) {
   }
   out.totalMinor = out.ticketMinor + out.addOnMinor
   return out
+}
+
+/** Pre-promo unit list price for display so itemized rows sum to pre-discount Subtotal. */
+export function displayPosLineListMinor(line = {}) {
+  const list = Math.max(0, Math.floor(Number(line?.list_price_minor ?? line?.unit_price_minor) || 0))
+  if (!line?.from_handoff) return list
+  return list + Math.max(0, Math.floor(Number(line?.promo_discount_minor) || 0))
+}
+
+/** Order breakdown where Subtotal - Discount - Membership - Promo = Total Due. */
+export function summarizePosBreakdown(cart = [], { booking = null } = {}) {
+  const summary = summarizePosCart(cart)
+  const cartPromo = (cart || []).reduce(
+    (sum, line) =>
+      sum +
+      (line?.from_handoff
+        ? Math.max(0, Math.floor(Number(line.promo_discount_minor) || 0)) * Math.max(1, Number(line.quantity) || 1)
+        : 0),
+    0,
+  )
+  const promoMinor = cartPromo > 0 ? cartPromo : activeBookingPromoDiscountMinor(booking)
+  return {
+    ...summary,
+    promoMinor,
+    subtotalMinor: summary.totalMinor + summary.discountMinor + summary.memberMinor + promoMinor,
+    prePromoTicketMinor: summary.ticketMinor + promoMinor,
+  }
 }
 
 export function removePosCartLine(cart = [], lineKey) {

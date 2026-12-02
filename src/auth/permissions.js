@@ -714,11 +714,10 @@ export function canViewQueueOperations(profile) {
 }
 
 /**
- * Floor Board: Owner + Super Admin (BossMich) and crew watch.
- * General Admin, Branch Admin, Team Lead, Marketing, Customer Rep, and Investor have no Floor Board (docs/OPS/RBAC-MATRIX.md).
+ * Floor Board: Owner + Super Admin (BossMich) only.
+ * Crew (staff) and all other roles do not get Floor Insight (2 Dec decision).
  */
 export function canAccessFloorBoard(profile) {
-  if (profile?.role === ROLES.STAFF) return true
   if (isSuperAdmin(profile)) {
     if (profile?.floor_insight === false || profile?.floor_insight_access === false) return false
     return true
@@ -1040,12 +1039,11 @@ export function getOperationsNav(profile) {
     ]
   }
 
-  // Crew can observe their branch floor without gaining queue editing rights.
+  // Crew clocks in and checks own tasks/forms/advances — no Floor Insight or prices.
   if (profile?.role === ROLES.STAFF) {
     return [
       nav('Attendance', '/operations/attendance', 'Clock', 'hr'),
       nav('My advances', '/operations/my-advances', 'Wallet', 'hr'),
-      nav('Floor Insight', '/operations/dashboard', 'Gauge', 'insight'),
       nav('My Tasks', '/operations/my-tasks', 'ListChecks', 'hr'),
       nav('Team P', '/operations/planning', 'Columns3', 'insight'),
     ]
@@ -1231,9 +1229,7 @@ export function getStaffDock(profile) {
 
 export function getStaffMore(profile) {
   if (profile?.role !== ROLES.STAFF) return []
-  return [
-    { label: 'Floor', to: '/operations/dashboard', icon: 'Gauge' },
-  ]
+  return []
 }
 
 /** Marketing FloorApp dock. */

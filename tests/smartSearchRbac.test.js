@@ -164,7 +164,7 @@ describe('Smart Search sanitization & server RBAC scopes', () => {
 
     const staff = resolveSearchScope({ id: 'st1', role: ROLES.STAFF, branch_slug: 'bgc', is_active: true })
     assert.deepEqual(staff.branchSlugs, ['bgc'])
-    assert.equal(staff.canBookings, true)
+    assert.equal(staff.canBookings, false)
     assert.equal(staff.canCustomers, false)
     assert.equal(staff.canAssignedTasksOnly, false)
     assert.equal(staff.canAllPlanning, true)

@@ -98,14 +98,20 @@ export default function EmployeesHubPage() {
   }
 
   const loadingPanel = <Skeleton className="h-64 rounded-2xl" />
+  const shellTitle = canPeople ? 'Employees & Attendance' : canRegisterTab ? 'Attendance & Register' : 'Time Clock'
+  const shellDescription = canPeople
+    ? 'Live floor attendance, period register, employee profiles, RBAC permissions, and shift/pay policies in one workspace.'
+    : canRegisterTab
+      ? 'Live branch attendance roster and period register overrides for your assigned branches.'
+      : 'Clock in at your branch and check your weekly shift schedule.'
 
   return (
     <OpsPageShell
       className="hakum-employees hakum-attendance"
       eyebrow="Human Resource"
-      title="Employees & Attendance"
+      title={shellTitle}
       icon={Users}
-      description="Live floor attendance, period register, employee profiles, RBAC permissions, and shift/pay policies in one workspace."
+      description={shellDescription}
       meta={
         <>
           <CalendarDays className="size-4 shrink-0 text-primary" aria-hidden />

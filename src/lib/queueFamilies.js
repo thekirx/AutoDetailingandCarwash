@@ -4,7 +4,7 @@
  * Floor Board may still split wash vs detailing for network overview.
  */
 
-import { serviceKindFromPayCategory } from './serviceKinds.js'
+import { isBookingBoardService } from './serviceKinds.js'
 
 export const QUEUE_FAMILY_WASH = 'wash'
 export const QUEUE_FAMILY_DETAILING = 'detailing'
@@ -40,8 +40,11 @@ export function queueFamilyForProfile() {
 }
 
 export function ticketQueueFamily(ticket) {
-  const kind = serviceKindFromPayCategory(ticket?.service_pay_category || ticket?.pay_category)
-  return kind === 'detailing' ? QUEUE_FAMILY_DETAILING : QUEUE_FAMILY_WASH
+  const detailing = isBookingBoardService({
+    slug: ticket?.service_slug,
+    pay_category: ticket?.service_pay_category || ticket?.pay_category,
+  })
+  return detailing ? QUEUE_FAMILY_DETAILING : QUEUE_FAMILY_WASH
 }
 
 export function filterTicketsByFamily(tickets = [], family = QUEUE_FAMILY_WASH) {

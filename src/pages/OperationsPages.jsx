@@ -37,7 +37,7 @@ import {
   QUEUE_FAMILY_DETAILING,
   ticketQueueFamily,
 } from '../lib/queueFamilies'
-import { allowRoute, canAccessPos, canEditQueueTicket, canManagePeople, canSeeAllBranches, canViewPlanning, canViewQueueBoard, canViewQueueOperations, canViewRedoLane, isAdmin, isAssistantSuperAdmin, isInvestor, isSalesRole, ROLES, isSuperAdmin } from '../auth/permissions'
+import { allowRoute, canAccessFloorBoard, canAccessPos, canEditQueueTicket, canManagePeople, canSeeAllBranches, canViewPlanning, canViewQueueBoard, canViewQueueOperations, canViewRedoLane, isAdmin, isAssistantSuperAdmin, isInvestor, isSalesRole, ROLES, isSuperAdmin } from '../auth/permissions'
 import ReferralRank from '../components/bookings/ReferralRank'
 import {
   DEFAULT_COMPENSATION_RULES,
@@ -45,6 +45,7 @@ import {
   buildCompensationPostPlan,
 } from '../lib/compensation'
 import { collectPaged } from '../lib/crmInsights'
+import { formatCustomerContactDisplay } from '../lib/bookingContacts'
 import CustomerNotesPanel from '../components/CustomerNotesPanel'
 import QueueTicketEditModal from '../components/QueueTicketEditModal'
 import QueueTicketEditor from '../components/QueueTicketEditor'
@@ -460,10 +461,10 @@ function useOperationsSnapshot(branchFilter = 'all', family = 'wash') {
 }
 
 export function OperationsDashboardPage() {
-  const { profile, canViewQueueOperations } = useAuth()
-  if (!canViewQueueOperations && !isInvestor(profile)) return <Navigate to="/operations/access-denied" replace />
+  const { profile } = useAuth()
+  if (!canAccessFloorBoard(profile)) return <Navigate to="/operations/access-denied" replace />
   if (requiresTeamLeadBranchSetup(profile)) return <BranchSetupError />
-  // Network floor for BossMich / ASA with all-branch scope
+  // Network floor for BossMich
   if (canSeeAllBranches(profile)) return <SuperAdminFloorBoard />
   return <ScopedFloorDashboard />
 }
@@ -1468,7 +1469,7 @@ function OperationsQueueBoardPage() {
                           <span className={cn('bk-card-plate-tag', !ticket.vehicle_plate && 'is-tbd')}>
                             {ticket.vehicle_plate ? String(ticket.vehicle_plate).toUpperCase() : 'PLATE TBD'}
                           </span>
-                          <div className="mt-1 text-xs text-muted-foreground">{ticket.customer_phone || 'No phone'}</div>
+                          <div className="mt-1 text-xs text-muted-foreground">{formatCustomerContactDisplay(ticket.customer_phone, profile)}</div>
                         </TableCell>
                         <TableCell className="text-foreground">{bookingCarText(ticket) || '—'}</TableCell>
                         <TableCell className="q-col-service font-medium text-primary">

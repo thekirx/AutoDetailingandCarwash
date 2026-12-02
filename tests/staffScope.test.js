@@ -22,14 +22,14 @@ import {
 describe('Staff capability matrix', () => {
   const p = { role: ROLES.STAFF, branch_slug: 'bacoor', branch_slugs: ['bacoor'] }
 
-  it('keeps Attendance, Floor, Queue, Crew read-only; month KPI is Ops Lead / SA only', () => {
+  it('keeps Attendance, Tasks, Forms, Advances scoped; Floor Insight is Super Admin only', () => {
     assert.equal(canViewAssignedTasks(p), true)
     assert.equal(allowRoute(p, 'my-tasks'), true)
     assert.equal(allowRoute(p, 'attendance'), true)
     assert.equal(redirectForRole(ROLES.STAFF), '/operations/attendance')
     assert.equal(canViewQueueOperations(p), true)
     assert.equal(canEditQueueOperations(p), false)
-    assert.equal(allowRoute(p, 'dashboard'), true)
+    assert.equal(allowRoute(p, 'dashboard'), false)
     assert.equal(allowRoute(p, 'queue'), false)
     assert.equal(allowRoute(p, 'queue-new'), false)
     assert.equal(allowRoute(p, 'crew'), false)
@@ -45,16 +45,12 @@ describe('Staff capability matrix', () => {
     assert.equal(canManageCrew(p), false)
     assert.equal(allowRoute(p, 'planning'), true)
     assert.equal(allowRoute(p, 'history'), false)
-    assert.deepEqual(
-      getStaffMore(p).map((item) => item.to),
-      ['/operations/dashboard'],
-    )
+    assert.deepEqual(getStaffMore(p), [])
     assert.deepEqual(
       getOperationsNav(p).map((i) => i.to),
       [
         '/operations/attendance',
         '/operations/my-advances',
-        '/operations/dashboard',
         '/operations/my-tasks',
         '/operations/planning',
       ],

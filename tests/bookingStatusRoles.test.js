@@ -57,13 +57,13 @@ test('detailer cannot send to payment — only the Team Lead can', () => {
   )
 })
 
-test('detailer is denied branch reassignment (sales / SA / ASA only)', () => {
+test('detailer is denied branch reassignment (sales / SA / ASA / OL only)', () => {
   const src = read('server/bookingStatus.mjs')
   const gate = src.slice(src.indexOf('canAssignBranch'))
   assert.match(
     gate,
-    /staff\.role === 'sales'[\s\S]{0,200}staff\.role === 'BossMich'[\s\S]{0,200}staff\.role === 'assistant_super_admin'/,
-    'branch reassignment must stay limited to sales / SA / ASA',
+    /staff\.role === 'sales'[\s\S]{0,220}staff\.role === 'BossMich'[\s\S]{0,220}staff\.role === 'assistant_super_admin'[\s\S]{0,220}staff\.role === 'operations_lead'/,
+    'branch reassignment must stay limited to sales / SA / ASA / OL',
   )
   assert.doesNotMatch(gate, /role === 'detailer'/)
 })

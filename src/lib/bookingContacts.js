@@ -3,6 +3,32 @@
  * `booking_contacts` returns them only to roles that can open customer records.
  */
 import { collectInChunks } from './crmInsights.js'
+import { hasGrant, isAssistantSuperAdmin, ROLES } from '../auth/permissions.js'
+
+const CONTACT_READ_ROLES = new Set([
+  ROLES.ADMIN,
+  ROLES.TEAM_LEAD,
+  ROLES.SUPER_ADMIN,
+  ROLES.MARKETING,
+  ROLES.SALES,
+  ROLES.OPERATIONS_LEAD,
+])
+
+/** Mirrors SQL `public.can_read_customer_contacts()` so masked phones show "Restricted" instead of "No phone". */
+export function canReadCustomerContacts(profile) {
+  if (!profile) return true
+  if (CONTACT_READ_ROLES.has(profile.role)) return true
+  if (isAssistantSuperAdmin(profile)) {
+    return hasGrant(profile, 'crm') || hasGrant(profile, 'queue_all') || hasGrant(profile, 'pos')
+  }
+  return false
+}
+
+export function formatCustomerContactDisplay(phone, profile, { fallback = 'No phone' } = {}) {
+  const clean = String(phone || '').trim()
+  if (clean) return clean
+  return canReadCustomerContacts(profile) ? fallback : 'Restricted'
+}
 
 /** Copy of `rows` with customer_phone / customer_email filled in ('' / null when not allowed). */
 export function mergeBookingContacts(rows, contacts) {
