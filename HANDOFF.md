@@ -1,9 +1,9 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
-**Last Verified:** 2026-12-02 (`Asia/Manila`)  
+**Last Verified:** 2026-12-03 (`Asia/Manila`)  
 **Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`)  
-**Live Deployment:** Commit `8dc2d66c` on Vercel (`dpl_GEtM9QUfSJC1MFz9ragZcY6PUytT` `READY`)  
-**Database Baseline:** Supabase migrations applied through `20261202100000` (`handoff_fixes`)  
+**Live Deployment:** Commit `b4ee0b83` on Vercel (`dpl_Gt4fJNmBGqFFkRmw6aiSEbY6qxoD` `READY`)  
+**Database Baseline:** Supabase migrations applied through `20261203100000` (`pos_sale_breakdown_sync`)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
 **Vercel Project:** `hakum-auto-cares-projects/hakumauto` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`)  
