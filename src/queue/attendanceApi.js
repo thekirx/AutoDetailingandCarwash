@@ -21,6 +21,14 @@ import { getCurrentProfile } from './queueApi'
 import { formatQueueActionError, getBranchScope, getCrewAttendanceModel, NO_BRANCH_SCOPE } from './queueLogic'
 
 const ATTENDANCE_ROLES_KEY = 'attendance_roles'
+const DIRECTORY_RPC_ROLES = new Set(['BossMich', 'assistant_super_admin', 'operations_lead', 'admin', 'team_lead'])
+
+async function fetchDirectoryFallback(branchSlug) {
+  const me = await getCurrentProfile().catch(() => null)
+  if (!me || !DIRECTORY_RPC_ROLES.has(me.role)) return []
+  const { data: dirRows, error: dirErr } = await supabase.rpc('attendance_staff_directory', { p_branch: branchSlug })
+  return !dirErr && Array.isArray(dirRows) ? dirRows : []
+}
 
 function getTodayDateSafe() {
   return getLocalCalendarDate()
@@ -188,8 +196,7 @@ export async function fetchAttendanceMatrix({ branchSlug, period, anchor }) {
 
   let peopleList = mergeAttendancePeople(primary || [], assignedRes.data || [])
   if (!peopleList.length) {
-    const { data: dirRows, error: dirErr } = await supabase.rpc('attendance_staff_directory', { p_branch: branchSlug })
-    if (!dirErr && Array.isArray(dirRows)) peopleList = dirRows
+    peopleList = await fetchDirectoryFallback(branchSlug)
   }
 
   // Defense in depth: re-filter after merge if roles config raced
@@ -365,8 +372,8 @@ export async function fetchCrewFloorSnapshot(branchSlug) {
   if (staffRes.error) throw formatQueueActionError(staffRes.error)
   let pool = staffRes.data || []
   if (!pool.length) {
-    const { data: dirRows, error: dirErr } = await supabase.rpc('attendance_staff_directory', { p_branch: branchSlug })
-    if (!dirErr && Array.isArray(dirRows)) pool = dirRows.filter((r) => r.role === 'staff')
+    const dirRows = await fetchDirectoryFallback(branchSlug)
+    pool = dirRows.filter((r) => r.role === 'staff')
   }
   return getCrewAttendanceModel({
     staffPool: pool,
