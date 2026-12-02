@@ -478,6 +478,7 @@ export default function BookingBoardPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [saving, setSaving] = useState(false)
+  const saveBusyRef = useRef(false)
   const [boardFilter, setBoardFilter] = useState(() => urlStatus || 'all')
   const [archiveTarget, setArchiveTarget] = useState(null)
   const [archiveBusy, setArchiveBusy] = useState(false)
@@ -1121,6 +1122,7 @@ export default function BookingBoardPage() {
 
   async function saveBooking(event) {
     event.preventDefault()
+    if (saveBusyRef.current) return
     if (editing ? formReadOnly : !canCreate) return
     const make = form.vehicle_make.trim()
     const model = form.vehicle_model.trim()
@@ -1158,6 +1160,7 @@ export default function BookingBoardPage() {
       toast.error(referralError)
       return
     }
+    saveBusyRef.current = true
     setSaving(true)
     const payload = {
       customer_name: form.customer_name.trim(),
@@ -1207,6 +1210,7 @@ export default function BookingBoardPage() {
         }).catch(() => null)
       }
     }
+    saveBusyRef.current = false
     setSaving(false)
     if (error) {
       toast.error(error.message)

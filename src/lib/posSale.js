@@ -215,6 +215,7 @@ export function summarizePosBreakdown(cart = [], { booking = null } = {}) {
     promoMinor,
     subtotalMinor: summary.totalMinor + summary.discountMinor + summary.memberMinor + promoMinor,
     prePromoTicketMinor: summary.ticketMinor + promoMinor,
+    preDiscountAddOnMinor: summary.addOnMinor + summary.discountMinor + summary.memberMinor,
   }
 }
 

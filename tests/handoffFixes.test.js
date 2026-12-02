@@ -58,4 +58,18 @@ describe('handoff.pdf Slice 4 fixes (SQL, contacts, finished ticket size reason,
     assert.match(layout, /aria-label="Close navigation menu"/)
     assert.match(css, /\.command-rail\[data-mobile="true"\]/)
   })
+
+  it('Public booking, Detailing board save, and POS checkout include synchronous double-submit refs', () => {
+    const publicBook = read('src/pages/CustomerBookPage.jsx')
+    const bookingBoard = read('src/pages/BookingBoardPage.jsx')
+    assert.match(publicBook, /submitBusyRef/)
+    assert.match(bookingBoard, /saveBusyRef/)
+  })
+
+  it('SQL migration 20261203100000 syncs sales.subtotal_minor = total_minor + discount_minor and archives duplicate NKA9234 QA rows', () => {
+    const sql = read('supabase/migrations/20261203100000_pos_sale_breakdown_sync.sql')
+    assert.match(sql, /CREATE OR REPLACE FUNCTION public\.complete_pos_sale/i)
+    assert.match(sql, /subtotal_minor = total_minor \+ v_discount/)
+    assert.match(sql, /is_archived = true/)
+  })
 })

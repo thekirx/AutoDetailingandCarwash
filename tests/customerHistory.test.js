@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  HISTORY_ROLES,
   buildHistoryTimeline,
   classifyHistoryQuery,
   filterHistoryTimeline,
@@ -90,6 +91,8 @@ describe('history RBAC + nav', () => {
     assert.equal(canAccessHistory({ role: ROLES.TEAM_LEAD }), true)
     assert.equal(canAccessHistory({ role: ROLES.MARKETING }), true)
     assert.equal(canAccessHistory({ role: ROLES.ADMIN }), true)
+    assert.equal(canAccessHistory({ role: ROLES.OPERATIONS_LEAD }), true)
+    assert.equal(HISTORY_ROLES.includes(ROLES.OPERATIONS_LEAD), true)
     assert.equal(canAccessHistory({ role: ROLES.STAFF }), false)
   })
 

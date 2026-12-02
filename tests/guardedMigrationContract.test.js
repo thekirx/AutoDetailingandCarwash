@@ -60,6 +60,7 @@ const GUARDED = [
   '20261201110000_keep_paid_visit_total.sql',
   '20261201120000_lock_finished_tickets.sql',
   '20261202100000_handoff_fixes.sql',
+  '20261203100000_pos_sale_breakdown_sync.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */

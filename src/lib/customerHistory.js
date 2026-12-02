@@ -8,6 +8,7 @@ export const HISTORY_ROLES = Object.freeze([
   'assistant_super_admin',
   'sales',
   'team_lead',
+  'operations_lead',
   'marketing',
   'admin',
 ])

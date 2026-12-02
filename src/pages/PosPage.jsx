@@ -156,6 +156,7 @@ function PosCounterPage() {
   // State, not a ref: the save effect must wait until the restored draft has rendered.
   const [draftBranch, setDraftBranch] = useState('')
   const [saving, setSaving] = useState(false)
+  const checkoutBusyRef = useRef(false)
   const [compToggles, setCompToggles] = useState({ freeShirt: false, cardPayment: false, crewAssisted: true, detailerAssigned: false })
   const [compRules, setCompRules] = useState(DEFAULT_COMPENSATION_RULES)
   const [paymentOptions, setPaymentOptions] = useState(() => PAYMENT_METHODS.map((m) => ({ ...m })))
@@ -1365,6 +1366,7 @@ function PosCounterPage() {
   }
 
   async function checkout() {
+    if (checkoutBusyRef.current) return
     if (!canCharge) {
       toast.error('Operations Lead can correct or return a ticket. An Admin takes the payment.')
       return
@@ -1410,6 +1412,7 @@ function PosCounterPage() {
       toast.error(gate.error)
       return
     }
+    checkoutBusyRef.current = true
     setSaving(true)
     const handoff = activeHandoff
 
@@ -1417,7 +1420,8 @@ function PosCounterPage() {
     // so the ticket, the sale and the customer's history all name the same person.
     const committed = await commitCustomer()
     if (!committed.ok) {
-      setSaving(false)
+      checkoutBusyRef.current = false
+    setSaving(false)
       return
     }
     const resolvedCustomerId = committed.customerId || customerId
@@ -1426,7 +1430,8 @@ function PosCounterPage() {
       const shape = birthdayCodeShapeError(typedBirthdayCode)
       if (shape || !resolvedCustomerId) {
         toast.error(shape || 'Link the customer before using a birthday code.')
-        setSaving(false)
+        checkoutBusyRef.current = false
+    setSaving(false)
         return
       }
       const { data: matches, error: matchErr } = await supabase.rpc('birthday_code_matches', {
@@ -1435,7 +1440,8 @@ function PosCounterPage() {
       })
       if (matchErr || !matches) {
         toast.error(matchErr?.message || BIRTHDAY_CODE_MISMATCH)
-        setSaving(false)
+        checkoutBusyRef.current = false
+    setSaving(false)
         return
       }
     }
@@ -1461,7 +1467,8 @@ function PosCounterPage() {
     if (typedVoucher) {
       if (!handoff?.booking_id) {
         toast.error('Put the voucher on a queue ticket. This sale has no ticket.')
-        setSaving(false)
+        checkoutBusyRef.current = false
+    setSaving(false)
         return
       }
       const { data: applied, error: voucherErr } = await supabase.rpc('apply_booking_promo_voucher', {
@@ -1470,7 +1477,8 @@ function PosCounterPage() {
       })
       if (voucherErr || applied?.ok === false) {
         toast.error(voucherErr?.message || applied?.error || 'Voucher was not accepted')
-        setSaving(false)
+        checkoutBusyRef.current = false
+    setSaving(false)
         return
       }
       const next = Math.max(0, Math.floor(Number(applied?.final_price_minor) || 0))
@@ -1518,7 +1526,8 @@ function PosCounterPage() {
         })
         if (!nextSplit.ok) {
           toast.success(`Voucher applied. Ticket is now ${formatMoney(next)}. Check the cash and GCash split, then charge.`)
-          setSaving(false)
+          checkoutBusyRef.current = false
+    setSaving(false)
           return
         }
       }
@@ -1540,20 +1549,20 @@ function PosCounterPage() {
         discountReason: [
           saleCart.some((l) => l.adhoc_discount_applied && !l.referral_reward_id) ? discountReason : '',
           saleCart.some((l) => l.referral_reward_id) ? REFERRAL_DISCOUNT_REASON : '',
+          cartBreakdown.memberMinor > 0 ? 'Membership discount' : '',
+          cartBreakdown.promoMinor > 0 ? 'Promo voucher' : '',
         ]
           .filter((part) => String(part || '').trim())
           .join(' · '),
-        discountMinor: saleCart.reduce((sum, line) => {
-          const list = Math.max(Math.floor(Number(line.list_price_minor ?? line.unit_price_minor) || 0), 0)
-          const unit = Math.max(Math.floor(Number(line.unit_price_minor) || 0), 0)
-          return sum + Math.max(0, list - unit) * Math.max(1, Number(line.quantity) || 1)
-        }, 0),
+        discountMinor:
+          cartBreakdown.discountMinor + cartBreakdown.memberMinor + cartBreakdown.promoMinor,
         cart: saleCart,
         activeHandoff: handoff,
         notes: noteParts.join(' · '),
       }),
     })
     if (error) {
+      checkoutBusyRef.current = false
       setSaving(false)
       toast.error(error.message)
       return
@@ -1577,10 +1586,11 @@ function PosCounterPage() {
       }
     }
     const postSaleTasks = []
-    if (handoff?.booking_id) {
+    const promoBookingIds = [...new Set([handoff?.booking_id, ...saleCart.map((l) => l.booking_id)].filter(Boolean))]
+    for (const promoBookingId of promoBookingIds) {
       postSaleTasks.push(
         supabase.rpc('consume_booking_promo_voucher', {
-          p_booking_id: handoff.booking_id,
+          p_booking_id: promoBookingId,
           p_sale_id: data?.sale_id || null,
         }).then(({ error: promoErr, data: promoData }) => {
           if (promoErr) toast.warning(promoErr.message || 'Voucher use not counted')
@@ -1666,6 +1676,7 @@ function PosCounterPage() {
         if (ceramicErr) toast.warning(`Sale saved — ceramic salary draft failed: ${ceramicErr.message}`)
       }
     }
+    checkoutBusyRef.current = false
     setSaving(false)
     toast.success(
       handoff
@@ -2248,7 +2259,7 @@ function PosCounterPage() {
               {cartSummary.ticketCount ? (
                 <div className="flex items-baseline justify-between gap-3 text-xs">
                   <dt className="text-muted-foreground">Queue ticket ({cartSummary.ticketCount})</dt>
-                  <dd className="tabular-nums">{formatMoney(cartSummary.ticketMinor)}</dd>
+                  <dd className="tabular-nums">{formatMoney(cartBreakdown.prePromoTicketMinor)}</dd>
                 </div>
               ) : null}
               {cartSummary.addOnCount ? (
@@ -2256,7 +2267,7 @@ function PosCounterPage() {
                   <dt className="text-muted-foreground">
                     {activeHandoff ? 'Add-ons' : 'Items'} ({cartSummary.addOnCount})
                   </dt>
-                  <dd className="tabular-nums">{formatMoney(cartSummary.addOnMinor)}</dd>
+                  <dd className="tabular-nums">{formatMoney(cartBreakdown.preDiscountAddOnMinor)}</dd>
                 </div>
               ) : null}
               {cartSummary.discountMinor > 0 ? (

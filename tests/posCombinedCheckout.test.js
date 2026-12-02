@@ -186,9 +186,19 @@ describe('POS combined checkout — roles and shell', () => {
     assert.equal(displayPosLineListMinor(svc2), 50000)
     assert.equal(bd.promoMinor, 5000)
     assert.equal(bd.discountMinor, 5000)
+    assert.equal(bd.prePromoTicketMinor, 80000)
+    assert.equal(bd.preDiscountAddOnMinor, 50000)
+    assert.equal(bd.prePromoTicketMinor + bd.preDiscountAddOnMinor, bd.subtotalMinor)
     assert.equal(bd.subtotalMinor, 130000)
     assert.equal(bd.totalMinor, 120000)
     assert.equal(bd.subtotalMinor - bd.discountMinor - bd.memberMinor - bd.promoMinor, bd.totalMinor)
+
+    const posSource = readFileSync(join(root, 'src/pages/PosPage.jsx'), 'utf8')
+    assert.match(posSource, /cartBreakdown\.prePromoTicketMinor/)
+    assert.match(posSource, /cartBreakdown\.preDiscountAddOnMinor/)
+    assert.match(posSource, /cartBreakdown\.promoMinor/)
+    assert.match(posSource, /consume_booking_promo_voucher/)
+    assert.match(posSource, /checkoutBusyRef/)
 
     // Stale promo_discount_minor after Modify reset price_minor === final_price_minor must read as 0.
     assert.equal(

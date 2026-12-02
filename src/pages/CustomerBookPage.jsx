@@ -276,6 +276,7 @@ export default function CustomerBookPage() {
               )
 
   const autoAppliedVoucherRef = useRef('')
+  const submitBusyRef = useRef(false)
   useEffect(() => {
     const wantedVoucher = normalizePromoCode(params.get('voucher') || '')
     if (!wantedVoucher || appliedVoucher || basePriceMinor <= 0 || autoAppliedVoucherRef.current === wantedVoucher) return
@@ -352,6 +353,7 @@ export default function CustomerBookPage() {
 
   async function submit(e) {
     e.preventDefault()
+    if (submitBusyRef.current) return
     if (stepId !== 'review') {
       if (stepReady) next()
       return
@@ -369,6 +371,7 @@ export default function CustomerBookPage() {
       setError('Pick a package for this service.')
       return
     }
+    submitBusyRef.current = true
     setBusy(true)
     setError('')
     try {
@@ -394,6 +397,7 @@ export default function CustomerBookPage() {
       setError(err.message)
       toast.error(err.message)
     } finally {
+      submitBusyRef.current = false
       setBusy(false)
     }
   }
