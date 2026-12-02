@@ -2,6 +2,7 @@
 
 **Last Verified:** 2026-12-02 (`Asia/Manila`)  
 **Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`)  
+**Live Deployment:** Commit `8dc2d66c` on Vercel (`dpl_GEtM9QUfSJC1MFz9ragZcY6PUytT` `READY`)  
 **Database Baseline:** Supabase migrations applied through `20261202100000` (`handoff_fixes`)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
@@ -137,7 +138,7 @@ Defined in [`.env.example`](.env.example):
 
 ## 6. Verification & QA Evidence
 
-> Live DB (`20261202100000_handoff_fixes.sql`) applied and verified with rolled-back multi-service/override/directory checks on `lybxhpzzqqyqswvuwpxv`. Local `lint`, `audit:api-auth`, `check`, `test`, `build`, and preview `test:browser` passed against the final Dec 2 working tree.
+> Live DB (`20261202100000_handoff_fixes.sql`) and Vercel app (`8dc2d66c`, `dpl_GEtM9QUfSJC1MFz9ragZcY6PUytT` `READY`, `0` runtime errors) verified cleanly across local + live suites below.
 
 | Suite / Command | Scope & Target | Verified Result |
 | --- | --- | --- |
@@ -145,15 +146,13 @@ Defined in [`.env.example`](.env.example):
 | `npm run audit:api-auth` | All `44` `/api/*` logical handlers | Passed (`0` unauthenticated / unscoped findings) |
 | `npm run check` | `check:planning`, `check:portal`, `check:settings-auth`, `check:customer`, `check:live-queue` | All `5` checks passed (`ok`) |
 | `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2949 / 2949` passed (`642` suites, `0` failed, mocked `pushAuth` DB/sender) |
-| `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Emits bundle + `60` static route shells + `dist/sitemap.xml` |
+| `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Built in `41.74s`, `530` PWA precache entries, `60` static route shells + `dist/sitemap.xml` |
 | `npm run test:browser` | Playwright/Puppeteer public & flow checks against local `vite preview --port 4173` | `41 / 41` passed (`6` suites, `0` failed) |
-| `verify-db-refusals` *(scratch check)* | Live Supabase RLS + trigger + override refusals (`crew1`, `sales`, `marketing`, `detailer`, `completed`, `for_payment` jump) | `6 / 6` passed on baseline (`b017afaa` prior) |
-| `verify-sidebar-820` *(scratch check)* | Live `https://hakumauto.vercel.app` at `820px` collapsed & `1280px` expanded | Passed on baseline; local Dec 2 also carries mobile portal `.command-daylight` drawer fix |
-| `node scripts/e2e-revision-qa.mjs` | Live `https://hakumauto.vercel.app` checklist assertions across roles | `14 / 14` passed on baseline |
-| `node scripts/e2e-live-mutations.mjs` | Live `https://hakumauto.vercel.app` + Supabase full `QATEST9` ticket lifecycle | `19 / 19` passed on baseline (`requires DEMO_LOGIN_KEY` in env) |
-| `node scripts/e2e-nav-walk.mjs` | Live `https://hakumauto.vercel.app` across all `11` staff roles (`More` expanded) | `127 / 127` passed on baseline (`0` backend `4xx`) |
-| `node scripts/e2e-main-domain-and-system-verify.mjs` | Live `https://www.hakumautocare.com` & `https://hakumauto.vercel.app` auth, SEO JSON-LD, security gates, CMS | `12 / 12` passed on baseline |
-| Vercel Runtime Errors | `get_runtime_errors` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`) | `0` runtime errors on baseline |
+| `Rolled-back live SQL verification` | Multi-service paid handoff isolation, Return-to-Queue single `queue_events` + resend (`23505`-free), `attendance_staff_directory` RBAC | Passed on live `lybxhpzzqqyqswvuwpxv` inside `ROLLBACK` (`ZZQ1001–ZZQ1003` untouched) |
+| `node scripts/e2e-sidebar-820.mjs` | Live `https://hakumauto.vercel.app` at `820px` collapsed & `1280px` expanded | Passed (`6` primary modules + `More`, `0` overflow/clipping) |
+| `node scripts/e2e-revision-qa.mjs` | Live `https://hakumauto.vercel.app` checklist assertions across roles | `14 / 14` passed (`0` errors) |
+| `node scripts/e2e-nav-walk.mjs` | Live `https://hakumauto.vercel.app` (`55169407` full 11 roles + `8dc2d66c` targeted 8 roles) | `127 / 127` full + `39 / 39` (`backendFindings: []`, `0` 4xx/5xx) |
+| Vercel Runtime Errors | `get_runtime_errors` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`) | `0` runtime errors |
 
 ---
 
@@ -206,7 +205,7 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 ---
 
 ## 9. Handoff Acceptance Checklist
-- [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately (`b017afaa` + Dec 2 local patch set pending review/push).
+- [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately (`8dc2d66c` live on Vercel + `20261202100000` live on Supabase).
 - [ ] All `33` client revision items verified & signed off. Current status: [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md).
 - [x] Production (`https://www.hakumautocare.com`), Vercel preview (`https://hakumauto.vercel.app`), and live Supabase (`lybxhpzzqqyqswvuwpxv`) verified post-deploy with zero runtime errors.
 - [x] Local workstation quota fallback (`FreeLLMAPI v0.16.55`, `freellmapi-start`, `claude-free`, `gemini-free`) installed, key-configured, and verified live without disturbing paid configs or Antigravity settings.
