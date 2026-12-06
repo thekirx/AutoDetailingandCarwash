@@ -7,7 +7,7 @@
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/thekirx/AutoDetailingandCarwash.git",
-      "revision": "37387aaa8f33cabe106bf905bb78320bd1d25ec1"
+      "revision": "c76c30192dc0085b4b0aad7c1ab815956b57406a"
     },
     "views": [
       {
@@ -153,13 +153,14 @@
       "id": "server-handlers",
       "type": "backend",
       "label": "44 Serverless Handlers",
-      "sublabel": "server/*.mjs + Audit Guards",
+      "sublabel": "server/*.mjs + Leaf Stores",
       "emphasis": true,
       "pos": [845, 361],
       "size": [196, 60],
       "sources": [
-        { "path": "server/sendFinanceQuote.mjs", "line": 10, "end_line": 35, "label": "Staff-checked email quote" },
-        { "path": "server/webPush.mjs", "line": 12, "end_line": 55, "label": "VAPID & push dispatch" }
+        { "path": "server/staffAuth.mjs", "line": 11, "end_line": 55, "label": "resolveActiveStaff & requireActiveStaff" },
+        { "path": "server/vapidConfig.mjs", "line": 1, "end_line": 39, "label": "Leaf VAPID diagnostics" },
+        { "path": "server/notificationConfigStore.mjs", "line": 1, "end_line": 22, "label": "Leaf notification config loader" }
       ]
     },
     {
@@ -168,10 +169,7 @@
       "label": "Server Auth & Staff Scope",
       "sublabel": "JWT + Active Staff Profile",
       "pos": [845, 476],
-      "size": [196, 58],
-      "sources": [
-        { "path": "server/staffAuth.mjs", "line": 11, "end_line": 55, "label": "resolveActiveStaff & requireActiveStaff" }
-      ]
+      "size": [196, 58]
     },
     {
       "id": "supabase-storage",
@@ -203,10 +201,7 @@
       "label": "Supabase Auth",
       "sublabel": "JWT Sessions (Staff & Customer)",
       "pos": [1165, 476],
-      "size": [196, 58],
-      "sources": [
-        { "path": "server/staffAuth.mjs", "line": 20, "end_line": 25, "label": "JWT verification call" }
-      ]
+      "size": [196, 58]
     },
     {
       "id": "push-service",
@@ -214,10 +209,7 @@
       "label": "Web Push (VAPID)",
       "sublabel": "Staff Alerts & Customer Push",
       "pos": [275, 601],
-      "size": [196, 56],
-      "sources": [
-        { "path": "server/webPush.mjs", "line": 5, "end_line": 35, "label": "web-push VAPID config" }
-      ]
+      "size": [196, 56]
     },
     {
       "id": "brandtxt-sms",
@@ -225,10 +217,7 @@
       "label": "BusyBee BrandTxt SMS",
       "sublabel": "Outbound Customer Reminders",
       "pos": [555, 601],
-      "size": [196, 56],
-      "sources": [
-        { "path": "server/busybee.mjs", "line": 8, "end_line": 33, "label": "BrandTxt REST egress" }
-      ]
+      "size": [196, 56]
     },
     {
       "id": "resend-email",
@@ -236,10 +225,7 @@
       "label": "Resend Email API",
       "sublabel": "Finance PDF Quotations",
       "pos": [1430, 361],
-      "size": [196, 58],
-      "sources": [
-        { "path": "server/sendFinanceQuote.mjs", "line": 1, "end_line": 10, "label": "Resend REST quote delivery" }
-      ]
+      "size": [196, 58]
     }
   ],
   "boundaries": [

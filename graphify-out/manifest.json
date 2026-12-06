@@ -840,10 +840,10 @@
     "semantic_hash": "76bc4bedf9ca18f7cb449aa7980c2406"
   },
   "server/webPush.mjs": {
-    "mtime": 1795331509.9686973,
-    "seen": 1796526003.6642182,
-    "ast_hash": "109c204c5be77f6c7397964df9a5c9f2",
-    "semantic_hash": "109c204c5be77f6c7397964df9a5c9f2"
+    "mtime": 1796529139.1933925,
+    "seen": 1796529569.4407473,
+    "ast_hash": "0df04aa0f0d9350ecb2324e64437a07d",
+    "semantic_hash": ""
   },
   "src/App.jsx": {
     "mtime": 1795729805.197553,
@@ -858,16 +858,16 @@
     "semantic_hash": "60a2c962357c41fc7c0a68be908da93b"
   },
   "src/auth/OpsRoleGate.jsx": {
-    "mtime": 1790167868.2962575,
-    "seen": 1790169746.8515637,
-    "ast_hash": "b0f8acec2efaa9ba679b025d1a956e6d",
-    "semantic_hash": "b0f8acec2efaa9ba679b025d1a956e6d"
+    "mtime": 1796528959.3257997,
+    "seen": 1796529569.440768,
+    "ast_hash": "ac5e2b152905a55b45451aa36d1cdfa9",
+    "semantic_hash": ""
   },
   "src/auth/ProtectedRoute.jsx": {
-    "mtime": 1790167868.3100512,
-    "seen": 1790169746.8515668,
-    "ast_hash": "d51bfe29127da59e045aa87bf365cf36",
-    "semantic_hash": "d51bfe29127da59e045aa87bf365cf36"
+    "mtime": 1796528959.3914566,
+    "seen": 1796529569.4407725,
+    "ast_hash": "48e41d6388e5fd3d578a787f58c861ad",
+    "semantic_hash": ""
   },
   "src/auth/authRedirect.js": {
     "mtime": 1794984129.758074,
@@ -972,10 +972,10 @@
     "semantic_hash": "e3405d5ebf26eadef823d7edf0bc4599"
   },
   "src/components/LoadingScreen.jsx": {
-    "mtime": 1790167868.3100512,
-    "seen": 1790169746.8516212,
-    "ast_hash": "3579139ab27cc3e394be373ab6e4ecad",
-    "semantic_hash": "3579139ab27cc3e394be373ab6e4ecad"
+    "mtime": 1796529039.213367,
+    "seen": 1796529569.4408875,
+    "ast_hash": "68c35972137c1fe681e21d3c3369e694",
+    "semantic_hash": ""
   },
   "src/components/NotificationBell.jsx": {
     "mtime": 1792590006.9467576,
@@ -7554,8 +7554,8 @@
     "semantic_hash": "5d79865b118b62e8393ea06d65f3acc0"
   },
   "docs/architecture/daily-sheet.lifecycle.html": {
-    "mtime": 1796528017.5516963,
-    "seen": 1796528219.407736,
+    "mtime": 1796528266.6303258,
+    "seen": 1796529569.4476945,
     "ast_hash": "2dce95f9d3d0fd6f80658be3d3aeecbe",
     "semantic_hash": ""
   },
@@ -10170,8 +10170,8 @@
     "semantic_hash": ""
   },
   "docs/architecture/payroll-period.workflow.html": {
-    "mtime": 1796528002.4141116,
-    "seen": 1796528219.4077604,
+    "mtime": 1796528273.4281864,
+    "seen": 1796529569.4477215,
     "ast_hash": "2781480c59a815777d282e51ffea3973",
     "semantic_hash": ""
   },
@@ -10986,16 +10986,16 @@
     "semantic_hash": "feaa16f1564039d6720facdfac73273a"
   },
   "server/notificationConfigApi.mjs": {
-    "mtime": 1795729803.8798764,
-    "seen": 1796526003.661937,
-    "ast_hash": "29f21893cbb3fa98e0dea5666b6f1f59",
-    "semantic_hash": "29f21893cbb3fa98e0dea5666b6f1f59"
+    "mtime": 1796529138.9941907,
+    "seen": 1796529569.4405134,
+    "ast_hash": "3e3594cc478138547f65fed5d7fcff68",
+    "semantic_hash": ""
   },
   "server/notificationDiagnostics.mjs": {
-    "mtime": 1795609412.784134,
-    "seen": 1796526003.6619403,
-    "ast_hash": "40e5d374614e8a76ea56a77ae2070599",
-    "semantic_hash": "40e5d374614e8a76ea56a77ae2070599"
+    "mtime": 1796529139.0822933,
+    "seen": 1796529569.4405236,
+    "ast_hash": "ea481bb2e56beea72e0d535172e8fc0d",
+    "semantic_hash": ""
   },
   "src/lib/notificationConfig.js": {
     "mtime": 1795434640.5504968,
@@ -11574,9 +11574,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/archify-baseline.json": {
-    "mtime": 1796527835.0459926,
-    "seen": 1796528219.4008422,
-    "ast_hash": "5e11dcf694a0b2d552b87280bcc99bb7",
+    "mtime": 1796529307.7040884,
+    "seen": 1796529569.4391644,
+    "ast_hash": "9c1d820e7ecfdf5f4434d70d5469ccfd",
     "semantic_hash": ""
   },
   "docs/architecture/archify-map.json": {
@@ -11586,27 +11586,27 @@
     "semantic_hash": ""
   },
   "docs/architecture/daily-sheet.lifecycle.delivery.json": {
-    "mtime": 1796528017.780331,
-    "seen": 1796528219.4008782,
-    "ast_hash": "a75783ac77522c4599691cf487c1f1ce",
+    "mtime": 1796528266.8446991,
+    "seen": 1796529569.4392142,
+    "ast_hash": "e09b73ce06777e3bde260e42764bb9e7",
     "semantic_hash": ""
   },
   "docs/architecture/hakum-platform.architecture.delivery.json": {
-    "mtime": 1796527533.9079216,
-    "seen": 1796528219.4009006,
-    "ast_hash": "57c2ac78ec8074b3a20631c0fb207c15",
+    "mtime": 1796529215.4848585,
+    "seen": 1796529569.4392436,
+    "ast_hash": "1c988d95589a4745f3cf7b497c86d0bb",
     "semantic_hash": ""
   },
   "docs/architecture/hakum-platform.architecture.json": {
-    "mtime": 1796527530.9462893,
-    "seen": 1796528219.4009047,
-    "ast_hash": "9677961b7af71f260ffbe77d5fe59825",
+    "mtime": 1796529213.021876,
+    "seen": 1796529569.439249,
+    "ast_hash": "aa7f4fd105c521016f8ee9b642231366",
     "semantic_hash": ""
   },
   "docs/architecture/payroll-period.workflow.delivery.json": {
-    "mtime": 1796528002.639743,
-    "seen": 1796528219.4009085,
-    "ast_hash": "ce4a50c3eeb63c629dc8f06809131074",
+    "mtime": 1796528273.6693144,
+    "seen": 1796529569.4392548,
+    "ast_hash": "8b201abd64acf471ab6ef88e19067e53",
     "semantic_hash": ""
   },
   "scripts/check-archify.mjs": {
@@ -11622,15 +11622,33 @@
     "semantic_hash": ""
   },
   "docs/architecture/hakum-platform.architecture.html": {
-    "mtime": 1796527533.6651435,
-    "seen": 1796528219.4077518,
-    "ast_hash": "cbbe80cb454aeb12e6197d4277211d77",
+    "mtime": 1796529215.2317743,
+    "seen": 1796529569.4477124,
+    "ast_hash": "a2e850407f6ab55e03afdc83fb678db6",
     "semantic_hash": ""
   },
   "Hakum_QA_Checklist_2026-12-02.pdf": {
     "mtime": 1796248303.5301108,
     "seen": 1796528219.4087174,
     "ast_hash": "fc6b536943618dcf23b858d05f3439ff",
+    "semantic_hash": ""
+  },
+  "server/notificationConfigStore.mjs": {
+    "mtime": 1796528895.6106384,
+    "seen": 1796529569.4405181,
+    "ast_hash": "005df5c0ab066be50920a4e174e0a1e0",
+    "semantic_hash": ""
+  },
+  "server/vapidConfig.mjs": {
+    "mtime": 1796528895.5379472,
+    "seen": 1796529569.440736,
+    "ast_hash": "577857d63c00db6de8613d9b8bd459fa",
+    "semantic_hash": ""
+  },
+  "src/auth/AuthLoadingScreen.jsx": {
+    "mtime": 1796529039.1513996,
+    "seen": 1796529569.4407573,
+    "ast_hash": "4dca9216a97f726075bf80f8ec75c33a",
     "semantic_hash": ""
   },
   "package-lock.json": {
