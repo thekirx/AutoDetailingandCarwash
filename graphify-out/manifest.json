@@ -102,10 +102,10 @@
     "semantic_hash": "81bd7b0af60d5948f04d7c1e1c81d318"
   },
   "package.json": {
-    "mtime": 1796128673.5715628,
-    "seen": 1796526003.6300733,
-    "ast_hash": "e86cc0a2d1739d4adf150c98d9949f87",
-    "semantic_hash": "e86cc0a2d1739d4adf150c98d9949f87"
+    "mtime": 1796527852.073974,
+    "seen": 1796528219.4009895,
+    "ast_hash": "9c679856a38564d0db42576997b3f289",
+    "semantic_hash": ""
   },
   "schema.sql": {
     "mtime": 1784346020.6516685,
@@ -4950,10 +4950,10 @@
     "semantic_hash": "f92d3ddd7a5e79aff697780083c21537"
   },
   "CLAUDE.md": {
-    "mtime": 1790254452.711448,
-    "seen": 1794750478.519179,
-    "ast_hash": "13f0731d10591390881d31e85508ee2e",
-    "semantic_hash": "13f0731d10591390881d31e85508ee2e"
+    "mtime": 1796527852.2812245,
+    "seen": 1796528219.407014,
+    "ast_hash": "41da04b592b683f9175d3c3b2bbfc410",
+    "semantic_hash": ""
   },
   "CONTEXT.md": {
     "mtime": 1795257999.9519024,
@@ -5460,8 +5460,8 @@
     "semantic_hash": "15f02bb7c5d31ebef4bfe4608a3c1b74"
   },
   "docs/GRAPHIFY_MEMORY.md": {
-    "mtime": 1796525417.8468149,
-    "seen": 1796526003.8297892,
+    "mtime": 1796526961.0156837,
+    "seen": 1796528219.4074528,
     "ast_hash": "cbf7780ebf8fa628f6e625f7d5e1435a",
     "semantic_hash": "cbf7780ebf8fa628f6e625f7d5e1435a"
   },
@@ -6798,8 +6798,8 @@
     "semantic_hash": "110781606345c63312e09a10c1b55485"
   },
   "docs/GRAPHIFY.md": {
-    "mtime": 1796525401.1700218,
-    "seen": 1796526003.8297756,
+    "mtime": 1796526960.8256068,
+    "seen": 1796528219.4074216,
     "ast_hash": "436a64c181eec624b1a024295030146c",
     "semantic_hash": "436a64c181eec624b1a024295030146c"
   },
@@ -6828,14 +6828,14 @@
     "semantic_hash": "4c274d0ee0c9c4fcecbd32c987d9191a"
   },
   "docs/GRAPHIFY_GAPS.md": {
-    "mtime": 1796525401.2272387,
-    "seen": 1796526003.8297863,
+    "mtime": 1796526960.9724734,
+    "seen": 1796528219.4074464,
     "ast_hash": "aba2fa7e38f40577a6067c151580b2cc",
     "semantic_hash": "aba2fa7e38f40577a6067c151580b2cc"
   },
   "docs/GRAPHIFY_SEAMS.md": {
-    "mtime": 1796525401.2051923,
-    "seen": 1796526003.8297944,
+    "mtime": 1796526961.0662212,
+    "seen": 1796528219.4074678,
     "ast_hash": "0979da97c18d37a3e75567d9ed508529",
     "semantic_hash": "0979da97c18d37a3e75567d9ed508529"
   },
@@ -6852,8 +6852,8 @@
     "semantic_hash": "067cfe81c6b53d24987b042d2ff8abc6"
   },
   "docs/GRAPHIFY_FRONTEND.md": {
-    "mtime": 1796525401.2633393,
-    "seen": 1796526003.829784,
+    "mtime": 1796526960.9075222,
+    "seen": 1796528219.4074404,
     "ast_hash": "7da6427c7503966118cefff7c2ce4588",
     "semantic_hash": "7da6427c7503966118cefff7c2ce4588"
   },
@@ -7428,10 +7428,10 @@
     "semantic_hash": "6d223e04cf532c341189117afdea3717"
   },
   "docs/architecture/daily-sheet.lifecycle.json": {
-    "mtime": 1790868730.6518092,
-    "seen": 1794750478.5139344,
-    "ast_hash": "7f862baa1441568dea7c76f6d8df330b",
-    "semantic_hash": "7f862baa1441568dea7c76f6d8df330b"
+    "mtime": 1796528015.7981758,
+    "seen": 1796528219.4008832,
+    "ast_hash": "dca07f59670773781c377c1d2e12118e",
+    "semantic_hash": ""
   },
   "docs/architecture/daily-sheet.lifecycle.visual-check.json": {
     "mtime": 1790868748.6298466,
@@ -7554,10 +7554,10 @@
     "semantic_hash": "5d79865b118b62e8393ea06d65f3acc0"
   },
   "docs/architecture/daily-sheet.lifecycle.html": {
-    "mtime": 1790868744.4936578,
-    "seen": 1794750478.5198977,
-    "ast_hash": "71a0afd262d19dd863ddabbcf286212d",
-    "semantic_hash": "71a0afd262d19dd863ddabbcf286212d"
+    "mtime": 1796528017.5516963,
+    "seen": 1796528219.407736,
+    "ast_hash": "2dce95f9d3d0fd6f80658be3d3aeecbe",
+    "semantic_hash": ""
   },
   "docs/architecture/daily-sheet.lifecycle.visual-check.html": {
     "mtime": 1790868748.6298466,
@@ -10164,16 +10164,16 @@
     "semantic_hash": "b7462a7daaabc91bed40d2e46636e7ea"
   },
   "docs/architecture/payroll-period.workflow.json": {
-    "mtime": 1793279149.9796154,
-    "seen": 1794750478.513953,
-    "ast_hash": "cabd14eaa0d5fd83c3920c0c5399affa",
-    "semantic_hash": "cabd14eaa0d5fd83c3920c0c5399affa"
+    "mtime": 1796527974.400189,
+    "seen": 1796528219.4009125,
+    "ast_hash": "b2ce001ffd8f741d43ef3b1023ec2639",
+    "semantic_hash": ""
   },
   "docs/architecture/payroll-period.workflow.html": {
-    "mtime": 1793279165.0494463,
-    "seen": 1794750478.5199208,
-    "ast_hash": "40b34241eb0a0e00783aa76c3cd97e4d",
-    "semantic_hash": "40b34241eb0a0e00783aa76c3cd97e4d"
+    "mtime": 1796528002.4141116,
+    "seen": 1796528219.4077604,
+    "ast_hash": "2781480c59a815777d282e51ffea3973",
+    "semantic_hash": ""
   },
   "server/pointsShop.mjs": {
     "mtime": 1795436838.1600893,
@@ -11196,8 +11196,8 @@
     "semantic_hash": "5944660f81d4aae4af78a815f847b4cc"
   },
   "docs/REVISION_QA_CHECKLIST.md": {
-    "mtime": 1796525116.3480928,
-    "seen": 1796526003.8298066,
+    "mtime": 1796526961.114174,
+    "seen": 1796528219.4076958,
     "ast_hash": "99b8a5db57b74e11bcbb6162e8333a7f",
     "semantic_hash": "99b8a5db57b74e11bcbb6162e8333a7f"
   },
@@ -11566,5 +11566,77 @@
     "seen": 1796526003.8298683,
     "ast_hash": "e3f76be00d7155642ff04281e28595f8",
     "semantic_hash": "e3f76be00d7155642ff04281e28595f8"
+  },
+  "archify.config.json": {
+    "mtime": 1796527109.330038,
+    "seen": 1796528219.4008179,
+    "ast_hash": "122cca8eaefdc2eb07798fd039b0bda7",
+    "semantic_hash": ""
+  },
+  "docs/architecture/archify-baseline.json": {
+    "mtime": 1796527835.0459926,
+    "seen": 1796528219.4008422,
+    "ast_hash": "5e11dcf694a0b2d552b87280bcc99bb7",
+    "semantic_hash": ""
+  },
+  "docs/architecture/archify-map.json": {
+    "mtime": 1796527660.0462732,
+    "seen": 1796528219.4008472,
+    "ast_hash": "27f6481a76fd01551aeaff53a1c026d3",
+    "semantic_hash": ""
+  },
+  "docs/architecture/daily-sheet.lifecycle.delivery.json": {
+    "mtime": 1796528017.780331,
+    "seen": 1796528219.4008782,
+    "ast_hash": "a75783ac77522c4599691cf487c1f1ce",
+    "semantic_hash": ""
+  },
+  "docs/architecture/hakum-platform.architecture.delivery.json": {
+    "mtime": 1796527533.9079216,
+    "seen": 1796528219.4009006,
+    "ast_hash": "57c2ac78ec8074b3a20631c0fb207c15",
+    "semantic_hash": ""
+  },
+  "docs/architecture/hakum-platform.architecture.json": {
+    "mtime": 1796527530.9462893,
+    "seen": 1796528219.4009047,
+    "ast_hash": "9677961b7af71f260ffbe77d5fe59825",
+    "semantic_hash": ""
+  },
+  "docs/architecture/payroll-period.workflow.delivery.json": {
+    "mtime": 1796528002.639743,
+    "seen": 1796528219.4009085,
+    "ast_hash": "ce4a50c3eeb63c629dc8f06809131074",
+    "semantic_hash": ""
+  },
+  "scripts/check-archify.mjs": {
+    "mtime": 1796527974.504923,
+    "seen": 1796528219.4011264,
+    "ast_hash": "efebc4f1d0006e57e58a0f18d3a47eab",
+    "semantic_hash": ""
+  },
+  "tests/archifySetup.test.js": {
+    "mtime": 1796527865.128896,
+    "seen": 1796528219.405409,
+    "ast_hash": "b322235f9c3af56d438479cb2c20a17e",
+    "semantic_hash": ""
+  },
+  "docs/architecture/hakum-platform.architecture.html": {
+    "mtime": 1796527533.6651435,
+    "seen": 1796528219.4077518,
+    "ast_hash": "cbbe80cb454aeb12e6197d4277211d77",
+    "semantic_hash": ""
+  },
+  "Hakum_QA_Checklist_2026-12-02.pdf": {
+    "mtime": 1796248303.5301108,
+    "seen": 1796528219.4087174,
+    "ast_hash": "fc6b536943618dcf23b858d05f3439ff",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1790250684.6460457,
+    "seen": 1796528219.4088655,
+    "ast_hash": "000e2c3fa1ee8471ba63d6edd12e905a",
+    "semantic_hash": ""
   }
 }

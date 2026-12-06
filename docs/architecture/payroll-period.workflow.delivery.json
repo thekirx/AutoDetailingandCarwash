@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "b3377c90-572a-4c5d-a79d-9f59da21e72f",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\payroll-period.workflow.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\payroll-period.workflow.html",
+  "specification": {
+    "sha256": "e6c7513e9c0c71220748714929486b1f9f944d014ea854e9847875e0153bf914",
+    "bytes": 2184
+  },
+  "artifact": {
+    "sha256": "ee0a6ddfc13ae00e5c12b3bd1eb5a429cdd628c0eb1b707f543275d40f9db367",
+    "bytes": 938315
+  }
+}

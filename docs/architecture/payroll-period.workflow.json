@@ -3,6 +3,7 @@
   "diagram_type": "workflow",
   "meta": {
     "title": "Office payroll period",
+    "output": "docs/architecture/payroll-period.workflow.html",
     "quality_profile": "showcase"
   },
   "lanes": [

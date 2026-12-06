@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a4288fd8-fac4-49f7-afcc-e5fa9c74fc24",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\hakum-platform.architecture.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\hakum-platform.architecture.html",
+  "specification": {
+    "sha256": "cf91074d5c9eb809747adbcb545de73667396df2bfe9e75e3f6eaf12a6b8cc9b",
+    "bytes": 12963
+  },
+  "artifact": {
+    "sha256": "6b6153ed6937af01171d22ea25ed56dc61e13ede53f3a1ba74a07a3d149f0991",
+    "bytes": 986109
+  }
+}

@@ -1,27 +1,24 @@
 {
-  "schema_version": 1,
+  "schema_version": 3,
   "diagram_type": "lifecycle",
   "meta": {
     "title": "Daily Sheet Status Lifecycle",
     "output": "docs/architecture/daily-sheet.lifecycle.html",
-    "quality_profile": "showcase",
-    "viewBox": [980, 566]
+    "quality_profile": "showcase"
   },
-  "lanes": [
-    { "id": "main", "label": "Sheet status" },
-    { "id": "recovery", "label": "Fix + resubmit" }
-  ],
+  "mainPath": ["draft", "submitted", "approved"],
   "states": [
-    { "id": "draft", "type": "start", "label": "Draft", "sublabel": "BA fills sheet", "lane": "main", "col": 0, "step": "01", "tag": "save" },
-    { "id": "submitted", "type": "waiting", "label": "Submitted", "sublabel": "awaiting SA/ASA", "lane": "main", "col": 1, "step": "02", "tag": "locked" },
-    { "id": "review", "type": "decision", "label": "Review", "sublabel": "approve or return", "lane": "main", "col": 2, "step": "03", "tag": "gate" },
-    { "id": "approved", "type": "success", "label": "Approved", "sublabel": "expenses posted", "lane": "main", "col": 3, "step": "04", "tag": "release pay" },
-    { "id": "returned", "type": "failure", "label": "Returned", "sublabel": "BA edits", "lane": "recovery", "col": 0, "tag": "editable" }
+    { "id": "draft", "type": "start", "label": "Draft", "sublabel": "BA fills sheet", "step": "01", "tag": "save" },
+    { "id": "submitted", "type": "decision", "label": "Submitted", "sublabel": "awaiting SA/ASA", "step": "02", "tag": "locked" },
+    { "id": "approved", "type": "success", "label": "Approved", "sublabel": "expenses posted", "step": "03", "tag": "release pay" },
+    { "id": "returned", "type": "failure", "label": "Returned", "sublabel": "BA edits", "tag": "editable" }
   ],
   "transitions": [
-    { "from": "review", "to": "returned", "label": "return", "variant": "security", "labelDy": 24 },
-    { "from": "returned", "to": "submitted", "label": "resubmit", "variant": "dashed" },
-    { "from": "approved", "to": "returned", "label": "SA reopen", "variant": "security" }
+    { "id": "draft-submitted", "from": "draft", "to": "submitted", "label": "submit", "variant": "emphasis" },
+    { "id": "submitted-approved", "from": "submitted", "to": "approved", "label": "approve", "variant": "emphasis" },
+    { "id": "submitted-returned", "from": "submitted", "to": "returned", "label": "return", "variant": "security" },
+    { "id": "returned-submitted", "from": "returned", "to": "submitted", "label": "resubmit", "variant": "dashed" },
+    { "id": "approved-returned", "from": "approved", "to": "returned", "label": "SA reopen", "variant": "security" }
   ],
   "cards": [
     { "dot": "cyan", "title": "Main path", "items": ["Draft → Submitted → Approved", "Submit is blocked until every check passes"] },

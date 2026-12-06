@@ -19,4 +19,5 @@ Rules:
 - Principal full-stack sessions also follow `principal-fullstack-workflow` + finish-goal (no fake-ready).
 - **SMS policy:** BusyBee outbound **customer reminders/status only** — no inbound replies, **no owner daily SMS** (Finance accept → web push). Do not treat `OWNER_SMS_PHONE` as a readiness gate.
 - Optional exploratory browser agent: `docs/qa/JEV-BROWSER-AGENT.md` (`~/tools/jev-ultrafast`) — not a substitute for Puppeteer FLOPS/money e2e.
-- CLI: `node %USERPROFILE%\.agents\skills\archify\bin\archify.mjs doctor`
+- Setup & verification: `archify.config.json`, `docs/architecture/hakum-platform.architecture.{json,html}`, `docs/architecture/archify-map.json`, `docs/architecture/archify-baseline.json`.
+- Commands: `npm run archify:check`, `npm run archify:analyze`, `npm run archify:audit`, `npm run archify:doctor`.

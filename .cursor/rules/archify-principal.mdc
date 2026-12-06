@@ -36,15 +36,14 @@ Do not call architecture docs “done” without Archify `deliver` exit 0 (and n
 - **No owner daily close SMS** (legacy `ENABLE_OWNER_SMS=1` QA-only)
 - Never treat owner handset env as a readiness gate
 
-## CLI (global skill install)
+## CLI & repository setup
 
-```bash
-node "$HOME/.agents/skills/archify/bin/archify.mjs" doctor
-node "$HOME/.agents/skills/archify/bin/archify.mjs" validate <type> <spec.json> --quality showcase --json
-node "$HOME/.agents/skills/archify/bin/archify.mjs" deliver <type> <spec.json> <out.html> --quality showcase --json
-```
-
-On Windows PowerShell, use `$env:USERPROFILE\.agents\skills\archify\bin\archify.mjs`.
+- Master IR + HTML: `docs/architecture/hakum-platform.architecture.{json,html}` (uses `docs/architecture/archify-map.json`)
+- Static code-analysis config + baseline: `archify.config.json` & `docs/architecture/archify-baseline.json` (workbench output in gitignored `.archify/code-analysis/`)
+- Fast verification: `npm run archify:check` (`doctor` + validate all `docs/architecture/*.json` + provenance `check`)
+- Deep code-analysis gate (`--new-only`): `npm run archify:audit`
+- Rebuild interactive Atlas / workbench: `npm run archify:analyze`
+- Low-level wrapper: `npm run archify -- <command>` (global install `~/.agents/skills/archify/bin/archify.mjs`)
 
 ## Optional: Jev browser agent
 

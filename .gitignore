@@ -8,6 +8,7 @@ dev-dist
 .DS_Store
 .superpowers/
 .worktrees/
+.archify/
 supabase/.temp
 
 # Local scratch copies — keep them on disk, never in the repo

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "include": [
+    "src/**/*.{js,mjs,jsx,ts,tsx}",
+    "api/**/*.{js,mjs}",
+    "server/**/*.{js,mjs}",
+    "tests/**/*.{js,mjs}"
+  ],
+  "exclude": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/dev-dist/**",
+    "**/coverage/**",
+    "**/.git/**",
+    "**/.vercel/**",
+    "**/.archify/**",
+    "**/graphify-out/**",
+    "**/docs/**",
+    "**/public/**",
+    "**/e2e-evidence/**",
+    "**/scripts/**",
+    "**/*.d.ts"
+  ],
+  "typescript": {
+    "sdk": "bundled",
+    "requireProjectSdk": false
+  },
+  "roles": {
+    "test": [
+      "**/tests/**",
+      "**/*.test.*",
+      "**/*.spec.*"
+    ],
+    "generated": [
+      "**/dist/**",
+      "**/dev-dist/**",
+      "**/coverage/**"
+    ]
+  },
+  "boundaries": {
+    "layers": {
+      "api-gateways": [
+        "api/**"
+      ],
+      "server-handlers": [
+        "server/**"
+      ],
+      "frontend-pages": [
+        "src/App.jsx",
+        "src/main.jsx",
+        "src/layouts/**",
+        "src/pages/**"
+      ],
+      "frontend-components": [
+        "src/components/**"
+      ],
+      "frontend-auth": [
+        "src/auth/**"
+      ],
+      "frontend-domain": [
+        "src/lib/**",
+        "src/queue/**",
+        "src/data/**",
+        "src/hooks/**",
+        "src/services/**"
+      ]
+    },
+    "rules": [
+      {
+        "from": "api-gateways",
+        "allow": [
+          "server-handlers"
+        ],
+        "reason": "Vercel /api gateways act strictly as thin dispatchers into server/*.mjs handlers"
+      },
+      {
+        "from": "server-handlers",
+        "disallow": [
+          "frontend-pages",
+          "frontend-components",
+          "api-gateways"
+        ],
+        "reason": "Server handlers may share isomorphic auth/domain helpers but never import React pages, UI components, or Vercel wrappers"
+      },
+      {
+        "from": "frontend-domain",
+        "disallow": [
+          "frontend-pages",
+          "frontend-components",
+          "api-gateways",
+          "server-handlers"
+        ],
+        "reason": "Shared domain logic stays decoupled from React views and Node-only server handlers"
+      },
+      {
+        "from": "frontend-auth",
+        "disallow": [
+          "frontend-pages",
+          "api-gateways",
+          "server-handlers"
+        ],
+        "reason": "RBAC and auth context stay independent of page screens and server runtime modules"
+      },
+      {
+        "from": "frontend-components",
+        "disallow": [
+          "api-gateways",
+          "server-handlers"
+        ],
+        "reason": "Client UI components talk to /api/* over fetch and never import Node server handlers"
+      }
+    ]
+  }
+}

@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Hakum Auto Care Platform Architecture",
+    "output": "docs/architecture/hakum-platform.architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/thekirx/AutoDetailingandCarwash.git",
+      "revision": "37387aaa8f33cabe106bf905bb78320bd1d25ec1"
+    },
+    "views": [
+      {
+        "id": "customer-flow",
+        "label": "Public, Concierge & Customer Portal",
+        "focus": ["customers", "edge-routing", "public-portal", "chatbot-host", "postgres-db"],
+        "note": "Public site, deterministic chatbot concierge, booking wizard, and /account loyalty."
+      },
+      {
+        "id": "ops-money-flow",
+        "label": "Staff Command Shell, POS & Daily Sheet",
+        "focus": ["staff", "ops-shell", "rbac-gate", "pos-domain", "postgres-db", "api-gateways"],
+        "note": "Role-gated Command Shell (6 primary modules + More), Queue/POS RPCs, and Daily Sheet close."
+      },
+      {
+        "id": "notifications-egress",
+        "label": "Notifications, Push & SMS Egress",
+        "focus": ["api-gateways", "server-handlers", "staff-auth", "push-service", "brandtxt-sms", "resend-email"],
+        "note": "Serverless gateway -> requireActiveStaff -> outbound Web Push, BusyBee SMS (customer only), and Resend."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "customers",
+      "type": "external",
+      "label": "Customers & Walk-Ins",
+      "sublabel": "Mobile Web, PWA & Kiosks",
+      "icon": "person",
+      "pos": [40, 246],
+      "size": [172, 60]
+    },
+    {
+      "id": "staff",
+      "type": "external",
+      "label": "Hakum Operations Crew",
+      "sublabel": "SA, ASA, BA, Ops Lead, TL, Crew",
+      "icon": "briefcase",
+      "pos": [40, 134],
+      "size": [172, 60],
+      "drilldowns": [
+        { "href": "shop-day-flops.workflow.html", "label": "Shop-Day FLOPS Role Flow", "diagram_type": "workflow" },
+        { "href": "thumb-down-complaint.workflow.html", "label": "Complaint Escalation Flow", "diagram_type": "workflow" }
+      ]
+    },
+    {
+      "id": "edge-routing",
+      "type": "cloud",
+      "label": "Vercel Edge CDN & Rewrites",
+      "sublabel": "Clean URLs + Bot SSR",
+      "pos": [275, 190],
+      "size": [182, 60],
+      "sources": [
+        { "path": "vercel.json", "line": 1, "end_line": 60, "label": "Edge redirects & rewrites" }
+      ]
+    },
+    {
+      "id": "rbac-gate",
+      "type": "security",
+      "label": "SPA RBAC & Route Gates",
+      "sublabel": "permissions.js + ProtectedRoute",
+      "pos": [555, 44],
+      "size": [196, 56],
+      "sources": [
+        { "path": "src/auth/permissions.js", "line": 10, "end_line": 53, "label": "Roles & ASA grants" },
+        { "path": "src/App.jsx", "line": 3, "end_line": 7, "label": "Route gate wrappers" }
+      ]
+    },
+    {
+      "id": "ops-shell",
+      "type": "frontend",
+      "label": "Operations Shells",
+      "sublabel": "Command 6 Modules + FloorApp",
+      "emphasis": true,
+      "pos": [555, 134],
+      "size": [196, 60],
+      "sources": [
+        { "path": "src/layouts/OperationsLayout.jsx", "line": 551, "end_line": 574, "label": "Primary 6 modules + More" },
+        { "path": "src/App.jsx", "line": 56, "end_line": 80, "label": "Lazy ops pages" }
+      ],
+      "drilldowns": [
+        { "href": "daily-sheet.workflow.html", "label": "Daily Sheet Close Workflow", "diagram_type": "workflow" },
+        { "href": "daily-sheet.lifecycle.html", "label": "Daily Sheet State Lifecycle", "diagram_type": "lifecycle" },
+        { "href": "branch-inventory.dataflow.html", "label": "Branch Stock Dataflow", "diagram_type": "dataflow" }
+      ]
+    },
+    {
+      "id": "public-portal",
+      "type": "frontend",
+      "label": "Public SPA & Customer App",
+      "sublabel": "React 19, /shop, /book, /account",
+      "emphasis": true,
+      "pos": [555, 246],
+      "size": [196, 60],
+      "sources": [
+        { "path": "src/App.jsx", "line": 17, "end_line": 53, "label": "Public & customer routes" }
+      ],
+      "drilldowns": [
+        { "href": "birthday-code.workflow.html", "label": "Birthday Perk Flow", "diagram_type": "workflow" }
+      ]
+    },
+    {
+      "id": "chatbot-host",
+      "type": "frontend",
+      "label": "Hakum Concierge Chatbot",
+      "sublabel": "Deterministic Live Catalog",
+      "pos": [275, 361],
+      "size": [196, 58],
+      "sources": [
+        { "path": "src/components/HakumChatbotHost.jsx", "line": 17, "end_line": 45, "label": "Route-aware host" },
+        { "path": "supabase/migrations/20261125180000_chatbot_widget_settings.sql", "line": 17, "end_line": 50, "label": "Owner settings seed" }
+      ]
+    },
+    {
+      "id": "pos-domain",
+      "type": "frontend",
+      "label": "Queue, POS & Daily Sheet Logic",
+      "sublabel": "Minor Units & Split Rules",
+      "pos": [845, 134],
+      "size": [196, 60],
+      "sources": [
+        { "path": "src/queue/queueLogic.js", "line": 23, "end_line": 45, "label": "Queue workflow constants" },
+        { "path": "src/lib/posSale.js", "line": 9, "end_line": 55, "label": "POS sale payload builder" }
+      ],
+      "drilldowns": [
+        { "href": "payroll-period.workflow.html", "label": "Payroll Period Workflow", "diagram_type": "workflow" },
+        { "href": "cash-advance-code.workflow.html", "label": "Cash Advance Code Flow", "diagram_type": "workflow" }
+      ]
+    },
+    {
+      "id": "api-gateways",
+      "type": "backend",
+      "label": "10 Vercel /api Gateways",
+      "sublabel": "createGateway (?operation=)",
+      "pos": [845, 246],
+      "size": [196, 60],
+      "sources": [
+        { "path": "api/bookings.js", "line": 1, "end_line": 22, "label": "Gateway operation map" },
+        { "path": "server/apiGateway.mjs", "line": 9, "end_line": 30, "label": "Gateway dispatcher" }
+      ]
+    },
+    {
+      "id": "server-handlers",
+      "type": "backend",
+      "label": "44 Serverless Handlers",
+      "sublabel": "server/*.mjs + Audit Guards",
+      "emphasis": true,
+      "pos": [845, 361],
+      "size": [196, 60],
+      "sources": [
+        { "path": "server/sendFinanceQuote.mjs", "line": 10, "end_line": 35, "label": "Staff-checked email quote" },
+        { "path": "server/webPush.mjs", "line": 12, "end_line": 55, "label": "VAPID & push dispatch" }
+      ]
+    },
+    {
+      "id": "staff-auth",
+      "type": "security",
+      "label": "Server Auth & Staff Scope",
+      "sublabel": "JWT + Active Staff Profile",
+      "pos": [845, 476],
+      "size": [196, 58],
+      "sources": [
+        { "path": "server/staffAuth.mjs", "line": 11, "end_line": 55, "label": "resolveActiveStaff & requireActiveStaff" }
+      ]
+    },
+    {
+      "id": "supabase-storage",
+      "type": "database",
+      "label": "Supabase Storage (6 Buckets)",
+      "sublabel": "Public Media + Private Receipts",
+      "pos": [1165, 44],
+      "size": [196, 56],
+      "sources": [
+        { "path": "docs/GRAPHIFY_RLS.md", "line": 50, "end_line": 59, "label": "Bucket RLS policies" }
+      ]
+    },
+    {
+      "id": "postgres-db",
+      "type": "database",
+      "label": "Postgres (RLS + 158 RPCs)",
+      "sublabel": "100 Tables, 52 Triggers, DEFINER",
+      "emphasis": true,
+      "pos": [1165, 206],
+      "size": [196, 84],
+      "sources": [
+        { "path": "supabase/migrations/20261203100000_pos_sale_breakdown_sync.sql", "line": 23, "end_line": 55, "label": "complete_pos_sale ledger sync" },
+        { "path": "supabase/migrations/20261125180000_chatbot_widget_settings.sql", "line": 1, "end_line": 19, "label": "app_settings seed" }
+      ]
+    },
+    {
+      "id": "supabase-auth",
+      "type": "security",
+      "label": "Supabase Auth",
+      "sublabel": "JWT Sessions (Staff & Customer)",
+      "pos": [1165, 476],
+      "size": [196, 58],
+      "sources": [
+        { "path": "server/staffAuth.mjs", "line": 20, "end_line": 25, "label": "JWT verification call" }
+      ]
+    },
+    {
+      "id": "push-service",
+      "type": "messagebus",
+      "label": "Web Push (VAPID)",
+      "sublabel": "Staff Alerts & Customer Push",
+      "pos": [275, 601],
+      "size": [196, 56],
+      "sources": [
+        { "path": "server/webPush.mjs", "line": 5, "end_line": 35, "label": "web-push VAPID config" }
+      ]
+    },
+    {
+      "id": "brandtxt-sms",
+      "type": "external",
+      "label": "BusyBee BrandTxt SMS",
+      "sublabel": "Outbound Customer Reminders",
+      "pos": [555, 601],
+      "size": [196, 56],
+      "sources": [
+        { "path": "server/busybee.mjs", "line": 8, "end_line": 33, "label": "BrandTxt REST egress" }
+      ]
+    },
+    {
+      "id": "resend-email",
+      "type": "external",
+      "label": "Resend Email API",
+      "sublabel": "Finance PDF Quotations",
+      "pos": [1430, 361],
+      "size": [196, 58],
+      "sources": [
+        { "path": "server/sendFinanceQuote.mjs", "line": 1, "end_line": 10, "label": "Resend REST quote delivery" }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Vercel Production (SPA + 10 Hobby Functions)",
+      "wraps": [
+        "edge-routing",
+        "rbac-gate",
+        "ops-shell",
+        "public-portal",
+        "chatbot-host",
+        "pos-domain",
+        "api-gateways",
+        "server-handlers",
+        "staff-auth"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Authenticated Server Dispatch Gate",
+      "wraps": ["api-gateways", "server-handlers", "staff-auth"]
+    },
+    {
+      "kind": "region",
+      "label": "Supabase Cloud (lybxhpzzqqyqswvuwpxv)",
+      "wraps": ["supabase-storage", "postgres-db", "supabase-auth"]
+    }
+  ],
+  "connections": [
+    { "id": "cust-edge", "from": "customers", "to": "edge-routing", "label": "HTTPS / PWA", "variant": "emphasis" },
+    { "id": "staff-edge", "from": "staff", "to": "edge-routing", "label": "HTTPS /ops", "variant": "emphasis" },
+    { "id": "edge-ops", "from": "edge-routing", "to": "ops-shell", "label": "Staff Bundle" },
+    { "id": "edge-public", "from": "edge-routing", "to": "public-portal", "label": "SPA Bundle" },
+    { "id": "ops-rbac", "from": "ops-shell", "to": "rbac-gate", "label": "allowRoute()", "variant": "security", "fromSide": "top", "toSide": "bottom" },
+    { "id": "ops-domain", "from": "ops-shell", "to": "pos-domain", "label": "Cart & Queue", "fromSide": "right", "toSide": "left" },
+    { "id": "public-bot", "from": "public-portal", "to": "chatbot-host", "label": "Public Only", "fromSide": "left", "toSide": "top" },
+    { "id": "public-api", "from": "public-portal", "to": "api-gateways", "label": "Portal API", "fromSide": "right", "toSide": "left" },
+    { "id": "domain-db", "from": "pos-domain", "to": "postgres-db", "label": "Money RPCs", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "public-storage", "from": "postgres-db", "to": "supabase-storage", "label": "Media & Proofs", "fromSide": "top", "toSide": "bottom", "variant": "dashed" },
+    { "id": "gw-handlers", "from": "api-gateways", "to": "server-handlers", "label": "Dispatch", "fromSide": "bottom", "toSide": "top" },
+    { "id": "handlers-auth", "from": "server-handlers", "to": "staff-auth", "label": "requireActiveStaff()", "variant": "security", "fromSide": "bottom", "toSide": "top" },
+    { "id": "staffauth-supa", "from": "staff-auth", "to": "supabase-auth", "label": "getUser(token)", "variant": "security", "fromSide": "right", "toSide": "left" },
+    { "id": "handlers-db", "from": "server-handlers", "to": "postgres-db", "label": "Service Role SQL" },
+    { "id": "handlers-push", "from": "server-handlers", "to": "push-service", "label": "Web Push", "variant": "dashed" },
+    { "id": "handlers-sms", "from": "server-handlers", "to": "brandtxt-sms", "label": "Customer SMS", "variant": "dashed" },
+    { "id": "handlers-email", "from": "server-handlers", "to": "resend-email", "label": "Quote Email", "variant": "dashed", "fromSide": "right", "toSide": "left" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Clients & Concierge",
+      "items": [
+        "Command Shell enforces 6 primary top-level modules + collapsible More; Crew/TL/Detailer/Sales use FloorAppShell",
+        "HakumChatbotHost stays hidden on /operations/*, /admin/*, /app, and /queue/*/tv kiosks"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Security & Money Path",
+      "items": [
+        "Floor payments & daily close execute via SECURITY DEFINER RPCs (complete_pos_sale, save/submit/review_daily_sheet)",
+        "100 public tables all have RLS enabled (299 total public + storage policies); /api/* 44/44 audited"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Outbound Notifications",
+      "items": [
+        "BusyBee BrandTxt sends outbound customer booking/status/maintenance SMS only (no owner daily SMS)",
+        "Daily Sheet submission/review triggers Web Push notifications via VAPID without paid SMS blasts"
+      ]
+    }
+  ]
+}

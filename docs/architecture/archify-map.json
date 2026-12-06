@@ -1,0 +1,9 @@
+{
+  "api-gateways": ["api"],
+  "server-handlers": ["server"],
+  "rbac-gate": ["src-auth"],
+  "chatbot-host": ["src-components"],
+  "public-portal": ["src", "src-pages"],
+  "ops-shell": ["src-layouts", "src-hooks"],
+  "pos-domain": ["src-lib", "src-queue", "src-data"]
+}
