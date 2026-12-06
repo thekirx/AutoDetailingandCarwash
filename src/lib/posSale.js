@@ -176,7 +176,8 @@ export function summarizePosCart(cart = []) {
     const qty = Math.max(1, Number(line.quantity) || 1)
     const unit = Math.max(0, Math.floor(Number(line.unit_price_minor) || 0))
     const list = Math.max(0, Math.floor(Number(line.list_price_minor ?? unit) || 0))
-    const saved = Math.max(0, list - unit) * qty
+    const lineWalkInPromo = !line.from_handoff ? Math.max(0, Math.floor(Number(line.promo_discount_minor) || 0)) : 0
+    const saved = Math.max(0, Math.max(0, list - unit) * qty - lineWalkInPromo)
     if (line.from_handoff) {
       out.ticketMinor += unit * qty
       out.ticketCount += qty
@@ -241,11 +242,14 @@ export function addLineToPosCart(cart = [], pricedLine = {}) {
     return {
       ok: true,
       duplicate: false,
-      cart: current.map((line) =>
-        line.key === pricedLine.key
-          ? { ...line, quantity: Math.min(POS_MAX_LINE_QUANTITY, Math.max(1, Number(line.quantity) || 1) + 1) }
-          : line,
-      ),
+      cart: current.map((line) => {
+        if (line.key !== pricedLine.key) return line
+        const baseLine = clearLineWalkInPromo(line)
+        return {
+          ...baseLine,
+          quantity: Math.min(POS_MAX_LINE_QUANTITY, Math.max(1, Number(baseLine.quantity) || 1) + 1),
+        }
+      }),
     }
   }
   return { ok: true, duplicate: false, cart: [...current, pricedLine] }
@@ -309,12 +313,42 @@ function discountLineForVoucher(line, share, meta) {
   }
 }
 
+function clearLineWalkInPromo(line) {
+  if (!line || line.from_handoff || !line.promo_voucher_code) return line
+  const restored = Math.max(
+    0,
+    Math.floor(Number(line.pre_promo_unit_price_minor ?? line.list_price_minor ?? line.unit_price_minor) || 0),
+  )
+  return {
+    ...line,
+    unit_price_minor: restored,
+    price_minor: restored,
+    pre_promo_unit_price_minor: undefined,
+    promo_voucher_id: undefined,
+    promo_voucher_code: undefined,
+    promo_voucher_title: undefined,
+    promo_discount_minor: 0,
+  }
+}
+
+function resolveWalkInVoucherTargetOff(pool, voucher = {}) {
+  const kind = String(voucher?.discount_kind || '').trim().toLowerCase()
+  if (kind === 'free') return pool
+  if (kind === 'fixed' || kind === 'amount') {
+    return Math.min(pool, Math.max(0, Math.floor(Number(voucher?.discount_amount_minor) || 0)))
+  }
+  if (kind === 'percent') {
+    const pct = Math.max(0, Math.min(100, Number(voucher?.discount_percent) || 0))
+    return Math.min(pool, Math.max(0, Math.round(pool * (pct / 100))))
+  }
+  return Math.min(pool, Math.max(0, Math.floor(Number(voucher?.discount_minor) || 0)))
+}
+
 /** Apply a server-validated promo voucher discount to eligible walk-in POS cart lines. */
 export function applyPosPromoVoucherToCart(cart = [], voucher = {}) {
   const lines = Array.isArray(cart) ? cart : []
-  const discountMinor = Math.max(0, Math.floor(Number(voucher?.discount_minor) || 0))
   const code = String(voucher?.code || '').trim().toUpperCase()
-  if (!code || discountMinor <= 0) {
+  if (!code) {
     return { ok: false, error: 'Voucher discount amount is zero.', cart: lines }
   }
   const eligibleIds = Array.isArray(voucher?.eligible_service_ids) && voucher.eligible_service_ids.length
@@ -331,7 +365,10 @@ export function applyPosPromoVoucherToCart(cart = [], voucher = {}) {
     return { ok: false, error: 'No eligible service lines in the order for this voucher.', cart: lines }
   }
 
-  const targetOff = Math.min(discountMinor, pool)
+  const targetOff = resolveWalkInVoucherTargetOff(pool, voucher)
+  if (targetOff <= 0) {
+    return { ok: false, error: 'Voucher discount amount is zero.', cart: lines }
+  }
   const meta = { voucherId: voucher?.voucher_id || voucher?.id || null, code, title: voucher?.title || '' }
   let remaining = targetOff
   const next = clean.map((line, idx) => {
@@ -356,23 +393,7 @@ export function applyPosPromoVoucherToCart(cart = [], voucher = {}) {
 
 /** Clear any walk-in POS promo voucher preview from cart lines (handoff vouchers live on bookings). */
 export function clearPosPromoVoucherFromCart(cart = []) {
-  return (cart || []).map((line) => {
-    if (line.from_handoff || !line.promo_voucher_code) return line
-    const restored = Math.max(
-      0,
-      Math.floor(Number(line.pre_promo_unit_price_minor ?? line.list_price_minor ?? line.unit_price_minor) || 0),
-    )
-    return {
-      ...line,
-      unit_price_minor: restored,
-      price_minor: restored,
-      pre_promo_unit_price_minor: undefined,
-      promo_voucher_id: undefined,
-      promo_voucher_code: undefined,
-      promo_voucher_title: undefined,
-      promo_discount_minor: 0,
-    }
-  })
+  return (cart || []).map((line) => clearLineWalkInPromo(line))
 }
 
 export function removePosCartLine(cart = [], lineKey) {
@@ -400,7 +421,11 @@ export function setPosCartLineQuantity(cart = [], lineKey, nextQuantity) {
   if (!Number.isFinite(wanted) || wanted <= 0) return removePosCartLine(cart, lineKey)
   if (!canChangePosCartLineQuantity(target)) return [...(cart || [])]
   const qty = Math.min(POS_MAX_LINE_QUANTITY, wanted)
-  return (cart || []).map((line) => (line.key === lineKey ? { ...line, quantity: qty } : line))
+  return (cart || []).map((line) => {
+    if (line.key !== lineKey) return line
+    const baseLine = clearLineWalkInPromo(line)
+    return { ...baseLine, quantity: qty }
+  })
 }
 
 /** Stepper helper — step is +1 / -1 from the order panel. */
@@ -424,7 +449,7 @@ export function applyAdHocDiscount(cart = [], { percent = 0, amountMinor = 0, re
   if (!pct && !flat) {
     return { ok: false, error: 'Enter a discount percent or amount', cart: cart || [] }
   }
-  let next = (cart || []).map((line) => ({ ...line }))
+  let next = clearPosPromoVoucherFromCart(cart || []).map((line) => ({ ...line }))
   let discountedMinor = 0
   if (pct > 0) {
     next = next.map((line) => {

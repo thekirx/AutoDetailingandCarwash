@@ -413,3 +413,156 @@ test('F7: crew assignment is allowed in waiting, in_progress, final_checking, an
     false,
   )
 })
+
+// ============================================================================
+// /find-bugs Regression Hardening — POS voucher mixed cart, stacking & qty sync
+// ============================================================================
+
+test('F5 edge: mixed walk-in cart applies category-restricted percent voucher ONLY to eligible pool', () => {
+  const mixedCart = [
+    {
+      key: 'service-wash-1-medium',
+      id: 'svc-wash',
+      item_type: 'service',
+      catalog_kind: 'service',
+      pay_category: 'wash',
+      name: 'Carwash',
+      quantity: 1,
+      list_price_minor: 35000,
+      unit_price_minor: 35000,
+      price_minor: 35000,
+      from_handoff: false,
+    },
+    {
+      key: 'service-ceramic-1-medium',
+      id: 'svc-ceramic',
+      item_type: 'service',
+      catalog_kind: 'detailing',
+      pay_category: 'detailing',
+      name: 'Ultimate Ceramic Coating',
+      quantity: 1,
+      list_price_minor: 1950000,
+      unit_price_minor: 1950000,
+      price_minor: 1950000,
+      from_handoff: false,
+    },
+  ]
+  // Server preview received combined service subtotal (1,985,000) and returned 10% = 198,500
+  // alongside discount_kind='percent', discount_percent=10, eligible_service_ids=['svc-ceramic'].
+  const applied = applyPosPromoVoucherToCart(mixedCart, {
+    voucher_id: 'v-det',
+    code: 'VK24YK',
+    title: '10% Off Detailing',
+    discount_kind: 'percent',
+    discount_percent: 10,
+    discount_minor: 198500,
+    eligible_service_ids: ['svc-ceramic'],
+  })
+  assert.equal(applied.ok, true)
+  // Must discount ONLY 10% of Ceramic (195,000), NOT 10% of Carwash+Ceramic (198,500)
+  assert.equal(applied.appliedMinor, 195000)
+  assert.equal(applied.cart[0].unit_price_minor, 35000)
+  assert.equal(applied.cart[1].unit_price_minor, 1755000)
+
+  const breakdown = summarizePosBreakdown(applied.cart)
+  assert.equal(breakdown.subtotalMinor, 1985000)
+  assert.equal(breakdown.promoMinor, 195000)
+  assert.equal(breakdown.totalMinor, 1790000)
+  assert.equal(breakdown.totalMinor + breakdown.promoMinor, breakdown.subtotalMinor)
+})
+
+test('F5 edge: regular POS discount and walk-in voucher never double-count in summarizePosBreakdown', () => {
+  const baseCart = [
+    {
+      key: 'service-wash-1-medium',
+      id: 'svc-wash',
+      item_type: 'service',
+      name: 'Carwash',
+      quantity: 1,
+      list_price_minor: 35000,
+      unit_price_minor: 35000,
+      price_minor: 35000,
+      from_handoff: false,
+    },
+  ]
+
+  // Case A: regular 10% ad-hoc discount FIRST, then 10% walk-in voucher SECOND
+  const adhocFirst = applyAdHocDiscount(baseCart, { percent: 10, reason: 'Senior citizen' })
+  assert.equal(adhocFirst.ok, true)
+  const thenVoucher = applyPosPromoVoucherToCart(adhocFirst.cart, {
+    voucher_id: 'v-10',
+    code: 'SAVE10',
+    discount_kind: 'percent',
+    discount_percent: 10,
+    discount_minor: 3150,
+    eligible_service_ids: ['svc-wash'],
+  })
+  assert.equal(thenVoucher.ok, true)
+  const bA = summarizePosBreakdown(thenVoucher.cart)
+  assert.equal(bA.discountMinor, 3500)
+  assert.equal(bA.promoMinor, 3150)
+  assert.equal(bA.totalMinor, 28350)
+  assert.equal(bA.subtotalMinor, 35000)
+
+  // Case B: walk-in voucher FIRST, then regular 10% ad-hoc discount SECOND
+  const voucherFirst = applyPosPromoVoucherToCart(baseCart, {
+    voucher_id: 'v-10',
+    code: 'SAVE10',
+    discount_kind: 'percent',
+    discount_percent: 10,
+    discount_minor: 3500,
+    eligible_service_ids: ['svc-wash'],
+  })
+  assert.equal(voucherFirst.ok, true)
+  const thenAdhoc = applyAdHocDiscount(voucherFirst.cart, { percent: 10, reason: 'Senior citizen' })
+  assert.equal(thenAdhoc.ok, true)
+  const bB = summarizePosBreakdown(thenAdhoc.cart)
+  assert.equal(bB.promoMinor, 0)
+  assert.equal(bB.discountMinor, 3500)
+  assert.equal(bB.totalMinor, 31500)
+  assert.equal(bB.subtotalMinor, 35000)
+  assert.equal(thenAdhoc.cart[0].promo_voucher_code, undefined)
+})
+
+test('F5 edge: changing qty or re-adding a walk-in vouchered service clears stale promo discount and keeps subtotal exact', () => {
+  const baseLine = {
+    key: 'service-wash-1-medium',
+    id: 'svc-wash',
+    item_type: 'service',
+    name: 'Carwash',
+    quantity: 1,
+    list_price_minor: 35000,
+    unit_price_minor: 35000,
+    price_minor: 35000,
+    from_handoff: false,
+  }
+  const vouchered = applyPosPromoVoucherToCart([baseLine], {
+    voucher_id: 'v-50',
+    code: 'FLAT50',
+    discount_kind: 'fixed',
+    discount_amount_minor: 5000,
+    discount_minor: 5000,
+    eligible_service_ids: ['svc-wash'],
+  })
+  assert.equal(vouchered.ok, true)
+
+  // Stepper bumps qty 1 -> 2
+  const stepped = setPosCartLineQuantity(vouchered.cart, baseLine.key, 2)
+  assert.equal(stepped[0].quantity, 2)
+  assert.equal(stepped[0].unit_price_minor, 35000)
+  assert.equal(stepped[0].promo_discount_minor, 0)
+  const bStepped = summarizePosBreakdown(stepped)
+  assert.equal(bStepped.totalMinor, 70000)
+  assert.equal(bStepped.subtotalMinor, 70000)
+  assert.equal(bStepped.promoMinor, 0)
+
+  // Tapping the same non-detailing service again from catalog also clears stale promo cleanly
+  const reAdded = addLineToPosCart(vouchered.cart, baseLine)
+  assert.equal(reAdded.ok, true)
+  assert.equal(reAdded.cart[0].quantity, 2)
+  assert.equal(reAdded.cart[0].unit_price_minor, 35000)
+  assert.equal(reAdded.cart[0].promo_discount_minor, 0)
+  const bReAdded = summarizePosBreakdown(reAdded.cart)
+  assert.equal(bReAdded.subtotalMinor, 70000)
+  assert.equal(bReAdded.totalMinor, 70000)
+})

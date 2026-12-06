@@ -1008,9 +1008,9 @@
     "semantic_hash": "2587623e292493eebebffab423d8dbae"
   },
   "src/components/QueueTicketEditor.jsx": {
-    "mtime": 1796539668.3310966,
-    "seen": 1796539912.1178124,
-    "ast_hash": "5970c3cbc1ac4c2d9c828d6daab2c3ac",
+    "mtime": 1796558289.6962008,
+    "seen": 1796558555.9293478,
+    "ast_hash": "6b52293595735332a7bd3844e7d0ef1a",
     "semantic_hash": ""
   },
   "src/components/ServiceKindPicker.jsx": {
@@ -1842,9 +1842,9 @@
     "semantic_hash": "c2a0d9d9cf84b6b4dad370e7df91903b"
   },
   "src/lib/posSale.js": {
-    "mtime": 1796539713.2784908,
-    "seen": 1796539912.1189451,
-    "ast_hash": "154a2058d4a04409e3716fa4e204ed7b",
+    "mtime": 1796558289.8318565,
+    "seen": 1796558555.930205,
+    "ast_hash": "b18e1a2beb663dda09e70878b22fcc35",
     "semantic_hash": ""
   },
   "src/lib/posSellables.js": {
@@ -2286,9 +2286,9 @@
     "semantic_hash": "69a172c54b4701fc8405c1abe6b2ee56"
   },
   "src/pages/PosPage.jsx": {
-    "mtime": 1796539713.4030433,
-    "seen": 1796539912.1195462,
-    "ast_hash": "5247fbf220390f2b838c7b08c28b4e5a",
+    "mtime": 1796558290.0627818,
+    "seen": 1796558555.9306705,
+    "ast_hash": "120ab887a7c1feb97138f548061574c8",
     "semantic_hash": ""
   },
   "src/pages/ProductsManagePage.jsx": {
@@ -2382,8 +2382,8 @@
     "semantic_hash": "db68ff9163b0e0a8b371b460a75bb34e"
   },
   "src/pages/crew/CrewAttendancePanels.jsx": {
-    "mtime": 1796541699.8690727,
-    "seen": 1796541852.4458823,
+    "mtime": 1796557723.7779386,
+    "seen": 1796558261.8164954,
     "ast_hash": "4a7f51ec6b430de3fb77f7ea7c4e39fe",
     "semantic_hash": ""
   },
@@ -5460,8 +5460,8 @@
     "semantic_hash": "15f02bb7c5d31ebef4bfe4608a3c1b74"
   },
   "docs/GRAPHIFY_MEMORY.md": {
-    "mtime": 1796541625.505941,
-    "seen": 1796541852.4506824,
+    "mtime": 1796557724.152189,
+    "seen": 1796558261.8185318,
     "ast_hash": "368c4dc58208a39e9b8319e758046296",
     "semantic_hash": ""
   },
@@ -6798,8 +6798,8 @@
     "semantic_hash": "110781606345c63312e09a10c1b55485"
   },
   "docs/GRAPHIFY.md": {
-    "mtime": 1796541625.4838717,
-    "seen": 1796541852.4506555,
+    "mtime": 1796557724.0693293,
+    "seen": 1796558261.8185198,
     "ast_hash": "9978542c58f5c3be494f72778548f86e",
     "semantic_hash": ""
   },
@@ -10650,9 +10650,9 @@
     "semantic_hash": "645ef7962d32750cb0efcbda9422495c"
   },
   "HANDOFF.md": {
-    "mtime": 1796541625.4038014,
-    "seen": 1796541852.4502065,
-    "ast_hash": "fe5867a767945867d9b7effb6675f42e",
+    "mtime": 1796558374.223015,
+    "seen": 1796558555.9338799,
+    "ast_hash": "22229c9d9fc6ccf3f982158b2043354f",
     "semantic_hash": ""
   },
   "docs/seo-ai-visibility.md": {
@@ -11196,9 +11196,9 @@
     "semantic_hash": "5944660f81d4aae4af78a815f847b4cc"
   },
   "docs/REVISION_QA_CHECKLIST.md": {
-    "mtime": 1796541625.4325662,
-    "seen": 1796541852.450989,
-    "ast_hash": "b2d9306b48b10169f27afd04ba0bec93",
+    "mtime": 1796558374.1901429,
+    "seen": 1796558555.9344711,
+    "ast_hash": "eb84ded18314d1cbd590147ca45d264a",
     "semantic_hash": ""
   },
   "scripts/e2e-db-rbac-refusals.mjs": {
@@ -11574,9 +11574,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/archify-baseline.json": {
-    "mtime": 1796540104.2204022,
-    "seen": 1796541852.4420261,
-    "ast_hash": "d3ef7d602d4619b3f59bef4aeb74d949",
+    "mtime": 1796558446.5974598,
+    "seen": 1796558555.9279013,
+    "ast_hash": "83bdcb6c144a7dea8ddddc62a92b838d",
     "semantic_hash": ""
   },
   "docs/architecture/archify-map.json": {
@@ -11658,15 +11658,15 @@
     "semantic_hash": ""
   },
   "tests/qaMinimalFixes.test.js": {
-    "mtime": 1796540973.7661226,
-    "seen": 1796541852.449602,
-    "ast_hash": "053c7113287291fd4482b5c6da8f41fb",
+    "mtime": 1796557948.204713,
+    "seen": 1796558261.8180802,
+    "ast_hash": "bfe50637ef33e1af3269606361689017",
     "semantic_hash": ""
   },
   "docs/QA_MINIMAL_PLAN_CHECKLIST.md": {
-    "mtime": 1796541625.4618666,
-    "seen": 1796541852.4509842,
-    "ast_hash": "251915a18a5dc9ddbd27f4c38f076018",
+    "mtime": 1796558374.1417637,
+    "seen": 1796558555.9344673,
+    "ast_hash": "bcdc0da99920e6cace271b61c5041331",
     "semantic_hash": ""
   },
   "Hakum_QA_Minimal.pdf": {

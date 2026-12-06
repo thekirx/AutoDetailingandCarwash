@@ -958,21 +958,41 @@ function PosCounterPage() {
     setAppliedPosVoucher(null)
   }
 
+  async function tryApplyBookingPromoVoucher(bookingIds, code) {
+    let lastError = 'Voucher was not accepted'
+    for (const candidateId of bookingIds) {
+      const { data: applied, error: voucherErr } = await supabase.rpc('apply_booking_promo_voucher', {
+        p_booking_id: candidateId,
+        p_code: code,
+      })
+      if (!voucherErr && applied?.ok !== false) {
+        return { ok: true, applied, bookingId: candidateId }
+      }
+      lastError = voucherErr?.message || applied?.error || lastError
+      if (!/only\.|already has a voucher/i.test(lastError)) break
+    }
+    return { ok: false, error: lastError }
+  }
+
   async function applyHandoffVoucher(code, currentCart, currentHandoff, silentSuccess) {
-    const { data: applied, error: voucherErr } = await supabase.rpc('apply_booking_promo_voucher', {
-      p_booking_id: currentHandoff.booking_id,
-      p_code: code,
-    })
-    if (voucherErr || applied?.ok === false) {
-      toast.error(voucherErr?.message || applied?.error || 'Voucher was not accepted')
+    const candidateIds = [
+      ...new Set([
+        currentHandoff.booking_id,
+        ...(currentCart || []).filter((l) => l.from_handoff && l.booking_id).map((l) => l.booking_id),
+      ].filter(Boolean)),
+    ]
+    const attempt = await tryApplyBookingPromoVoucher(candidateIds, code)
+    if (!attempt.ok) {
+      toast.error(attempt.error)
       return { ok: false, cart: currentCart, handoff: currentHandoff }
     }
+    const { applied, bookingId: matchedBookingId } = attempt
     const next = Math.max(0, Math.floor(Number(applied?.final_price_minor) || 0))
     const promoAppliedMinor = Math.max(0, Math.floor(Number(applied?.discount_minor) || 0))
     let matchedOneLine = false
     const nextCart = (currentCart || []).map((line) => {
       if (!line.from_handoff) return line
-      const isTargetLine = line.booking_id ? line.booking_id === currentHandoff.booking_id : !matchedOneLine
+      const isTargetLine = line.booking_id ? line.booking_id === matchedBookingId : !matchedOneLine
       if (!isTargetLine) return line
       matchedOneLine = true
       return {
@@ -993,9 +1013,13 @@ function PosCounterPage() {
       amount_minor: ticketTotal,
       bookings: {
         ...(currentHandoff.bookings || {}),
-        final_price_minor: next,
-        promo_voucher_id: applied?.voucher_id || true,
-        promo_discount_minor: promoAppliedMinor,
+        ...(matchedBookingId === currentHandoff.booking_id
+          ? {
+              final_price_minor: next,
+              promo_voucher_id: applied?.voucher_id || true,
+              promo_discount_minor: promoAppliedMinor,
+            }
+          : {}),
       },
     }
     setCart(nextCart)
@@ -1099,6 +1123,7 @@ function PosCounterPage() {
       return
     }
     setCart(result.cart)
+    if (appliedPosVoucher?.mode === 'walkin') setAppliedPosVoucher(null)
     writeAudit({
       action: 'pos.discount',
       entityType: 'pos_cart',

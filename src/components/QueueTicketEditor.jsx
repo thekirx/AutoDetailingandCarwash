@@ -520,7 +520,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
       )}
 
       {useWizard ? (
-        <ol className="mb-4 grid grid-cols-3 gap-2" aria-label="Ticket wizard steps">
+        <ol className={`mb-4 grid gap-2 ${wizardSteps.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} aria-label="Ticket wizard steps">
           {wizardSteps.map((item, index) => {
             const state = index === safeWizardStep ? 'current' : index < safeWizardStep ? 'done' : 'todo'
             return (
