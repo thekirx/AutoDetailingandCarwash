@@ -5,7 +5,7 @@
  */
 import { busybeeBalance } from './busybee.mjs'
 import { loadAutomationState, sanitizeAutomationState } from './automationState.mjs'
-import { diagnoseVapidConfig } from './webPush.mjs'
+import { diagnoseVapidConfig } from './vapidConfig.mjs'
 import { emptyPlatformCounts, summarizeSubscriptionsByPlatform } from '../src/lib/pushPlatform.js'
 import { DEFAULT_NOTIFICATION_CONFIG } from '../src/lib/notificationConfig.js'
 
