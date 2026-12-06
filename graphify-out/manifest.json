@@ -1008,10 +1008,10 @@
     "semantic_hash": "2587623e292493eebebffab423d8dbae"
   },
   "src/components/QueueTicketEditor.jsx": {
-    "mtime": 1796216236.0477586,
-    "seen": 1796526003.6681223,
-    "ast_hash": "64693a80ab42c919bfc86810cd703c66",
-    "semantic_hash": "64693a80ab42c919bfc86810cd703c66"
+    "mtime": 1796539668.3310966,
+    "seen": 1796539912.1178124,
+    "ast_hash": "5970c3cbc1ac4c2d9c828d6daab2c3ac",
+    "semantic_hash": ""
   },
   "src/components/ServiceKindPicker.jsx": {
     "mtime": 1791255016.1538239,
@@ -1386,10 +1386,10 @@
     "semantic_hash": "0c596033712bb0e4b4d466dec64f7482"
   },
   "src/lib/attendanceGeo.js": {
-    "mtime": 1791868960.4385614,
-    "seen": 1794750478.51547,
-    "ast_hash": "d1a8eaa93b33e5e09d9f15568ededd64",
-    "semantic_hash": "d1a8eaa93b33e5e09d9f15568ededd64"
+    "mtime": 1796538460.550446,
+    "seen": 1796539316.7448475,
+    "ast_hash": "6702e6f8d813ee7848b84f8f40f6fb10",
+    "semantic_hash": ""
   },
   "src/lib/attendanceInsights.js": {
     "mtime": 1793521601.781513,
@@ -1842,10 +1842,10 @@
     "semantic_hash": "c2a0d9d9cf84b6b4dad370e7df91903b"
   },
   "src/lib/posSale.js": {
-    "mtime": 1796248762.7993054,
-    "seen": 1796526003.6964252,
-    "ast_hash": "e1e542d800ca6b6415cc1ce0d0a7234a",
-    "semantic_hash": "e1e542d800ca6b6415cc1ce0d0a7234a"
+    "mtime": 1796539713.2784908,
+    "seen": 1796539912.1189451,
+    "ast_hash": "154a2058d4a04409e3716fa4e204ed7b",
+    "semantic_hash": ""
   },
   "src/lib/posSellables.js": {
     "mtime": 1792590006.9962895,
@@ -2256,10 +2256,10 @@
     "semantic_hash": "7944b54241199ec1a2d1ca534c7c3dda"
   },
   "src/pages/OperationsPages.jsx": {
-    "mtime": 1796216285.2401066,
-    "seen": 1796526003.7053096,
-    "ast_hash": "890c47f97fc31f72f6626821e370080b",
-    "semantic_hash": "890c47f97fc31f72f6626821e370080b"
+    "mtime": 1796539231.7574058,
+    "seen": 1796539316.7454581,
+    "ast_hash": "367db503e005030d24619b679555fdf5",
+    "semantic_hash": ""
   },
   "src/pages/OpsIndexRedirect.jsx": {
     "mtime": 1787279067.6995091,
@@ -2286,10 +2286,10 @@
     "semantic_hash": "69a172c54b4701fc8405c1abe6b2ee56"
   },
   "src/pages/PosPage.jsx": {
-    "mtime": 1796250899.4569855,
-    "seen": 1796526003.7055337,
-    "ast_hash": "0442f010f4427e2524e1ab82d1023baa",
-    "semantic_hash": "0442f010f4427e2524e1ab82d1023baa"
+    "mtime": 1796539713.4030433,
+    "seen": 1796539912.1195462,
+    "ast_hash": "5247fbf220390f2b838c7b08c28b4e5a",
+    "semantic_hash": ""
   },
   "src/pages/ProductsManagePage.jsx": {
     "mtime": 1795619035.2741194,
@@ -2382,10 +2382,10 @@
     "semantic_hash": "db68ff9163b0e0a8b371b460a75bb34e"
   },
   "src/pages/crew/CrewAttendancePanels.jsx": {
-    "mtime": 1796128674.7833712,
-    "seen": 1796526003.7069623,
-    "ast_hash": "db160528f02fe77e908ede338cd8dfae",
-    "semantic_hash": "db160528f02fe77e908ede338cd8dfae"
+    "mtime": 1796539232.1853366,
+    "seen": 1796539316.7455363,
+    "ast_hash": "69cfe640a314ceb3ab2f81dbc5073a22",
+    "semantic_hash": ""
   },
   "src/pages/finance/FinanceCategoriesTab.jsx": {
     "mtime": 1795619039.412577,
@@ -2514,22 +2514,22 @@
     "semantic_hash": "18b75ee1ad2c0ed70572f9923c6f8fe6"
   },
   "src/queue/attendanceApi.js": {
-    "mtime": 1796219092.0800095,
-    "seen": 1796526003.7101326,
-    "ast_hash": "1d7600e21c409b3ac79783e16e9472bd",
-    "semantic_hash": "1d7600e21c409b3ac79783e16e9472bd"
+    "mtime": 1796539232.3015716,
+    "seen": 1796539316.7456462,
+    "ast_hash": "97f511cf9e3283ddd4d03d052cdec163",
+    "semantic_hash": ""
   },
   "src/queue/queueApi.js": {
-    "mtime": 1796216266.684739,
-    "seen": 1796526003.7101433,
-    "ast_hash": "6a9e7f6c19b1c2d7234e4778cc7546f0",
-    "semantic_hash": "6a9e7f6c19b1c2d7234e4778cc7546f0"
+    "mtime": 1796539232.4034953,
+    "seen": 1796539316.745654,
+    "ast_hash": "c139e12e8824c7795fb5a431d8de2a6b",
+    "semantic_hash": ""
   },
   "src/queue/queueLogic.js": {
-    "mtime": 1796216238.0205393,
-    "seen": 1796526003.710146,
-    "ast_hash": "a813ff878e5073b254688677ab035c26",
-    "semantic_hash": "a813ff878e5073b254688677ab035c26"
+    "mtime": 1796538685.5704887,
+    "seen": 1796539316.7456563,
+    "ast_hash": "f8b4201cc1fa4be88d669b4e925b0b27",
+    "semantic_hash": ""
   },
   "src/queue/staffTaskLogic.js": {
     "mtime": 1787150511.0529919,
@@ -8550,10 +8550,10 @@
     "semantic_hash": "1de1fa29e24f8951951426fd1cdc404d"
   },
   "tests/guardedMigrationContract.test.js": {
-    "mtime": 1796248824.1025622,
-    "seen": 1796526003.7953763,
-    "ast_hash": "95e00be6d4a44bdd22d14d0cf4b04d9b",
-    "semantic_hash": "95e00be6d4a44bdd22d14d0cf4b04d9b"
+    "mtime": 1796539463.8688574,
+    "seen": 1796539530.0311058,
+    "ast_hash": "4942b82cca1a3c76172d1af3e6bb76ee",
+    "semantic_hash": ""
   },
   "tests/paymentMethodBucketing.test.js": {
     "mtime": 1792590007.116213,
@@ -11649,6 +11649,30 @@
     "mtime": 1796529039.1513996,
     "seen": 1796529569.4407573,
     "ast_hash": "4dca9216a97f726075bf80f8ec75c33a",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261206100000_qa_minimal_fixes.sql": {
+    "mtime": 1796538901.1100948,
+    "seen": 1796539316.7465014,
+    "ast_hash": "5ecf8bcd1809ec5877870fa4d745178c",
+    "semantic_hash": ""
+  },
+  "tests/qaMinimalFixes.test.js": {
+    "mtime": 1796538635.5229678,
+    "seen": 1796539316.7472556,
+    "ast_hash": "bf447534da08f864bb3968e18b781a8a",
+    "semantic_hash": ""
+  },
+  "docs/QA_MINIMAL_PLAN_CHECKLIST.md": {
+    "mtime": 1796538348.060513,
+    "seen": 1796539316.747877,
+    "ast_hash": "09b462a22f611b3449d9834abce91690",
+    "semantic_hash": ""
+  },
+  "Hakum_QA_Minimal.pdf": {
+    "mtime": 1796537359.0647907,
+    "seen": 1796539316.7484908,
+    "ast_hash": "3a815581f52b50fcead758e1280d2e34",
     "semantic_hash": ""
   },
   "package-lock.json": {

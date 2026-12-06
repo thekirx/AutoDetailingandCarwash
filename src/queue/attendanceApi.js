@@ -7,9 +7,11 @@ import {
   geoAlertReasonText,
   geoClientFlags,
   isInsideGeofence,
+  isoToLocalHhmm,
   haversineMeters,
   mergeAttendancePeople,
   canClockAttendance,
+  resolveOverrideAttendanceStatus,
   shouldEnforceGeofence,
 } from '../lib/attendanceGeo.js'
 import {
@@ -301,11 +303,22 @@ export async function adminOverrideAttendance({
   profile,
   checkedInAt,
   checkedOutAt,
+  shiftStart,
 }) {
   const currentProfile = await getCurrentProfile({ required: true })
-  const present = status === 'present' || status === 'late'
   const hasIn = checkedInAt !== undefined
   const hasOut = checkedOutAt !== undefined
+  const effectiveStatus =
+    status === 'absent'
+      ? 'absent'
+      : checkedInAt && shiftStart
+        ? resolveOverrideAttendanceStatus({
+            mode: 'clocked_in',
+            timeIn: isoToLocalHhmm(checkedInAt),
+            shiftStart,
+          })
+        : status
+  const present = effectiveStatus === 'present' || effectiveStatus === 'late'
   const { data, error } = await supabase
     .from('staff_attendance')
     .upsert(
@@ -313,9 +326,9 @@ export async function adminOverrideAttendance({
         staff_id: staffId,
         branch_slug: branchSlug,
         attendance_date: date,
-        status,
-        checked_in_at: hasIn ? checkedInAt || null : present ? new Date().toISOString() : null,
-        checked_out_at: hasOut ? checkedOutAt || null : present ? null : new Date().toISOString(),
+        status: effectiveStatus,
+        checked_in_at: present ? (hasIn ? checkedInAt || null : new Date().toISOString()) : null,
+        checked_out_at: present ? (hasOut ? checkedOutAt || null : null) : null,
         source: 'admin',
         marked_by: currentProfile.id,
         notes: notes || `Override by ${profile?.full_name || currentProfile.id}`,

@@ -1060,5 +1060,42 @@ export function getPlateLookupStatus(plateNumber, hasMatch) {
     : 'No record found. This will be added as a new customer/vehicle record.'
 }
 
+/** F3: Team Leader New Car intake omits Vehicle Year; other roles keep optional Year. */
+export function showVehicleYearInQueueIntake(profile) {
+  const effective = String(profile?.temp_role || profile?.role || '').trim()
+  return effective !== 'team_lead'
+}
+
+/** F4: Existing active queue tickets open in a guided 3-step wizard inside the modal. */
+export function shouldUseQueueTicketWizard({ variant = 'page', finished = false } = {}) {
+  return variant === 'modal' && !finished
+}
+
+export function getQueueTicketWizardSteps({ showEditActions = false, finished = false } = {}) {
+  const steps = [
+    { key: 'details', label: 'Details & Crew', title: 'Ticket details, services & crew' },
+    { key: 'notes', label: 'Notes', title: 'Customer notes & voucher' },
+  ]
+  if (showEditActions && !finished) {
+    steps.push({ key: 'actions', label: 'Actions', title: 'Status & next step' })
+  }
+  return steps
+}
+
+/** F7: Crew reassignment works across open floor statuses including returned final_checking and redo. */
+export function canAssignCrewAtStatus(status) {
+  return ['waiting', 'in_progress', 'final_checking', 'redo'].includes(String(status || ''))
+}
+
+/** Only waiting auto-promotes to in_progress on Save crew; final_checking & redo keep their lane. */
+export function shouldAutoStartOnCrewAssign(status) {
+  return String(status || '') === 'waiting'
+}
+
+/** Returned POS tickets in final_checking can be resent directly to POS without re-entering In Progress. */
+export function canResendReturnedTicketDirectly(status, { canManageQueue = false, canPushToPayment = false } = {}) {
+  return Boolean(canManageQueue && canPushToPayment && String(status || '') === 'final_checking')
+}
+
 /** Day-scoped temp role (e.g. crew → team_lead). Re-export for queue/clock callers. */
 export { resolveEffectiveRole } from '../lib/ownerRevisionsPhase7.js'

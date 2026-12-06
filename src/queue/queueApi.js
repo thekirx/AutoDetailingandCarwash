@@ -28,6 +28,7 @@ import {
   parsePesoInputToMinor,
   requiresTeamLeadBranchSetup,
   resolveBranchFilter,
+  shouldAutoStartOnCrewAssign,
   validateCancellationReason,
   validateCrewUsername,
 } from './queueLogic'
@@ -1760,7 +1761,8 @@ export async function assignStaff(ticket, staffIds) {
   }
   if (ids.length) notifyOpsEvent('crew_assigned', ticket.booking_id)
   // Legacy: assigning crew on waiting auto-promotes to in_progress.
-  if (ids.length && ticket?.status === 'waiting') {
+  // Returned final_checking & redo tickets stay in their lane until TL explicitly starts or resends.
+  if (ids.length && shouldAutoStartOnCrewAssign(ticket?.status)) {
     await updateTicketStatus(ticket, 'in_progress')
   }
 }

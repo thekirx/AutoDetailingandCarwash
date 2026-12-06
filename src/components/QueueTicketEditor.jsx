@@ -5,10 +5,14 @@ import {
   ArrowRight,
   BadgeCheck,
   CarFront,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Layers,
   LoaderCircle,
   Send,
   ShieldAlert,
+  StickyNote,
   Undo2,
   UserPlus,
 } from 'lucide-react'
@@ -23,12 +27,16 @@ import CustomerNotesPanel from './CustomerNotesPanel'
 import ReasonConfirmDialog from './ops/ReasonConfirmDialog'
 import { supabase } from '../lib/supabase'
 import {
+  canAssignCrewAtStatus,
+  canResendReturnedTicketDirectly,
   formatQueueNumber,
   getAdminOverrideTargets,
   getQueueTicketActionFlags,
+  getQueueTicketWizardSteps,
   isSuspiciousTiming,
   normalizeVehicleType,
   parsePesoInputToMinor,
+  shouldUseQueueTicketWizard,
   STATUS_LABELS,
   crewRequiredForPayCategory,
 } from '../queue/queueLogic'
@@ -195,8 +203,13 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
   const [priceOpen, setPriceOpen] = useState(false)
   const [voucherCode, setVoucherCode] = useState('')
   const [promoApplied, setPromoApplied] = useState(null)
+  const [wizardStep, setWizardStep] = useState(0)
   const crewPanelRef = useRef(null)
   const bayServices = useMemo(() => filterPosBayCatalog(services), [services])
+
+  useEffect(() => {
+    setWizardStep(0)
+  }, [bookingId])
 
   const load = useCallback(async () => {
     if (!bookingId) return
@@ -352,6 +365,13 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
     return row && !row.is_busy_today
   })
   const startBlockedByCrew = Boolean(actions.canStart && needCrewToStart && !freeSelectedCrew.length)
+  const useWizard = shouldUseQueueTicketWizard({ variant, finished })
+  const wizardSteps = getQueueTicketWizardSteps({ showEditActions, finished })
+  const safeWizardStep = Math.min(wizardStep, Math.max(0, wizardSteps.length - 1))
+  const activeStepKey = useWizard ? wizardSteps[safeWizardStep]?.key : null
+  const showStepDetails = !useWizard || activeStepKey === 'details'
+  const showStepNotes = !useWizard || activeStepKey === 'notes'
+  const showStepActions = !useWizard || activeStepKey === 'actions'
 
   const savePrice = () => {
     const amountMinor = parsePesoInputToMinor(price)
@@ -499,7 +519,37 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         </p>
       )}
 
-      {overrideTargets.length ? (
+      {useWizard ? (
+        <ol className="mb-4 grid grid-cols-3 gap-2" aria-label="Ticket wizard steps">
+          {wizardSteps.map((item, index) => {
+            const state = index === safeWizardStep ? 'current' : index < safeWizardStep ? 'done' : 'todo'
+            return (
+              <li key={item.key}>
+                <button
+                  type="button"
+                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                    state === 'current'
+                      ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
+                      : state === 'done'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        : 'border-border bg-muted/20 text-muted-foreground hover:border-primary/40 hover:text-foreground'
+                  }`}
+                  onClick={() => setWizardStep(index)}
+                  disabled={Boolean(saving)}
+                  aria-current={state === 'current' ? 'step' : undefined}
+                >
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-background/80 text-[11px] font-bold" aria-hidden>
+                    {state === 'done' ? <CheckCircle2 size={14} /> : index + 1}
+                  </span>
+                  <span className="truncate">{item.label}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      ) : null}
+
+      {overrideTargets.length && showStepActions ? (
         <Panel title="Admin Override" icon={Undo2} className="mb-3">
           <p className="text-sm text-muted-foreground">
             Move this ticket back to an earlier lane. Leaving For Payment cancels the pending POS handoff.
@@ -521,10 +571,10 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         </Panel>
       ) : null}
 
-      <div className={variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
+      <div className={useWizard ? 'grid gap-3' : variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
         {showEditActions && !finished ? (
-          <div ref={crewPanelRef} className={variant === 'modal' ? 'queue-ticket-crew' : 'order-1'}>
-            {variant === 'modal' ? (
+          <div ref={crewPanelRef} className={`${useWizard ? 'order-2' : variant === 'modal' ? 'queue-ticket-crew' : 'order-1'}${!showStepDetails ? ' hidden' : ''}`}>
+            {variant === 'modal' && !useWizard ? (
               <details
                 className="queue-ticket-crew-fold rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm"
                 open={startBlockedByCrew || undefined}
@@ -552,26 +602,34 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
             ) : (
               <Panel title="1 · Assign crew" icon={UserPlus}>
                 <p className="mb-3 text-sm text-muted-foreground">
-                  {needCrewToStart
-                    ? 'Required before Start Service. Only staff timed in today (present or late). Busy crew stay locked.'
-                    : 'Optional for packages. Only staff timed in today (present or late).'}
+                  {ticket.status === 'final_checking'
+                    ? 'Assign or update present crew on this ticket (returned POS orders can also resend straight to payment without re-entering In Progress).'
+                    : needCrewToStart
+                      ? 'Required before Start Service. Only staff timed in today (present or late). Busy crew stay locked.'
+                      : 'Optional for packages. Only staff timed in today (present or late).'}
                 </p>
-                <CrewPicker
-                  staff={staff}
-                  selectedStaff={selectedStaff}
-                  setSelectedStaff={setSelectedStaff}
-                  assignments={assignments}
-                  staffById={staffById}
-                  saving={saving}
-                  onSave={() => runAction('assign', () => assignStaff(ticket, selectedStaff))}
-                />
+                {canAssignCrewAtStatus(ticket.status) ? (
+                  <CrewPicker
+                    staff={staff}
+                    selectedStaff={selectedStaff}
+                    setSelectedStaff={setSelectedStaff}
+                    assignments={assignments}
+                    staffById={staffById}
+                    saving={saving}
+                    onSave={() => runAction('assign', () => assignStaff(ticket, selectedStaff))}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Crew assignments are locked while this ticket is {STATUS_LABELS[ticket.status] || ticket.status}.
+                  </p>
+                )}
               </Panel>
             )}
           </div>
         ) : null}
 
         {showEditActions && !finished ? (
-          <div className={variant === 'modal' ? 'queue-ticket-actions' : 'order-2'}>
+          <div className={variant === 'modal' ? 'queue-ticket-actions' : 'order-2'} hidden={!showStepActions}>
             <Panel title="2 · Status actions" icon={ArrowRight} className={variant === 'modal' ? 'shadow-none' : ''}>
               <div className={variant === 'modal' ? 'queue-action-stack' : 'grid gap-2.5'}>
                 {['waiting', 'confirmed', 'redo'].includes(ticket.status) ? (
@@ -584,9 +642,18 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                       {startBlockedByCrew ? 'Select crew above, then Start' : 'Start Service'}
                     </ActionButton>
                     {startBlockedByCrew ? (
-                      <p className="text-xs text-amber-800 dark:text-amber-100">
-                        Tick at least one present crew member in Assign crew, then Start.
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-100">
+                        <span>Tick at least one present crew member in Assign crew, then Start.</span>
+                        {useWizard ? (
+                          <button
+                            type="button"
+                            className="font-semibold text-primary underline underline-offset-2"
+                            onClick={() => setWizardStep(0)}
+                          >
+                            Go to Step 1 · Assign crew
+                          </button>
+                        ) : null}
+                      </div>
                     ) : null}
                   </>
                 ) : null}
@@ -601,7 +668,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                       {finalCheckActionLabel(canOpenPos)}
                     </ActionButton>
                   ) : null}
-                  {canPushToPayment && ticket.status === 'final_checking' ? (
+                  {canResendReturnedTicketDirectly(ticket.status, { canManageQueue, canPushToPayment }) ? (
                     <ActionButton
                       tone="primary"
                       disabled={Boolean(saving) || !actions.canSendToPayment}
@@ -648,7 +715,8 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           </div>
         ) : null}
 
-        <Panel title="Ticket details" icon={CarFront} className={variant === 'modal' ? 'queue-ticket-identity-details' : 'order-3'}>
+        {showStepDetails ? (
+        <Panel title="Ticket details" icon={CarFront} className={useWizard ? 'order-1' : variant === 'modal' ? 'queue-ticket-identity-details' : 'order-3'}>
           {variant === 'modal' ? (
             <dl className="queue-ticket-facts">
               <Fact label="Customer" value={ticket.customer_name} />
@@ -674,32 +742,34 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
               {ticket.redo_reason && <Info label="Redo reason" value={ticket.redo_reason} />}
             </div>
           )}
-          <div className="mt-4 border-t border-border pt-4">
-            {!ticket.customer_id ? (
-              <p className="mb-3 rounded-xl border border-primary/30 bg-primary/5 px-3 py-3 text-sm">
-                No Hakum account on this ticket. Ask them to sign up
-                {ticket.customer_phone ? (
-                  <>
-                    {' '}
-                    at{' '}
-                    <a className="font-semibold underline" href={`/signup?phone=${encodeURIComponent(ticket.customer_phone)}`}>
-                      hakumautocare.com/signup
-                    </a>
-                  </>
-                ) : (
-                  ' at hakumautocare.com/signup'
-                )}
-                {' '}
-                so this visit stays on their history.
-              </p>
-            ) : null}
-            <CustomerNotesPanel
-              customerId={ticket.customer_id || null}
-              plate={ticket.vehicle_plate || ''}
-              vehicleId={ticket.vehicle_id || null}
-              branch={ticket.branch || ''}
-            />
-          </div>
+          {!useWizard ? (
+            <div className="mt-4 border-t border-border pt-4">
+              {!ticket.customer_id ? (
+                <p className="mb-3 rounded-xl border border-primary/30 bg-primary/5 px-3 py-3 text-sm">
+                  No Hakum account on this ticket. Ask them to sign up
+                  {ticket.customer_phone ? (
+                    <>
+                      {' '}
+                      at{' '}
+                      <a className="font-semibold underline" href={`/signup?phone=${encodeURIComponent(ticket.customer_phone)}`}>
+                        hakumautocare.com/signup
+                      </a>
+                    </>
+                  ) : (
+                    ' at hakumautocare.com/signup'
+                  )}
+                  {' '}
+                  so this visit stays on their history.
+                </p>
+              ) : null}
+              <CustomerNotesPanel
+                customerId={ticket.customer_id || null}
+                plate={ticket.vehicle_plate || ''}
+                vehicleId={ticket.vehicle_id || null}
+                branch={ticket.branch || ''}
+              />
+            </div>
+          ) : null}
           {canChangeTicket && canEditServicePrice ? (
             <div className="mt-4 grid gap-3 rounded-2xl border border-border bg-muted/20 p-3 sm:grid-cols-[1fr_auto] sm:items-end">
               <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -755,8 +825,47 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
             </p>
           )}
         </Panel>
+        ) : null}
 
-        <Panel title="Services on this visit" icon={Layers} className={variant === 'modal' ? 'queue-ticket-services' : 'order-4'}>
+        {useWizard && showStepNotes ? (
+          <Panel title="Customer & ticket notes" icon={StickyNote}>
+            {ticket.notes ? (
+              <p className="mb-3 rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-sm text-foreground">
+                <span className="block text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
+                  Internal ticket note
+                </span>
+                {ticket.notes}
+              </p>
+            ) : null}
+            {!ticket.customer_id ? (
+              <p className="mb-3 rounded-xl border border-primary/30 bg-primary/5 px-3 py-3 text-sm">
+                No Hakum account on this ticket. Ask them to sign up
+                {ticket.customer_phone ? (
+                  <>
+                    {' '}
+                    at{' '}
+                    <a className="font-semibold underline" href={`/signup?phone=${encodeURIComponent(ticket.customer_phone)}`}>
+                      hakumautocare.com/signup
+                    </a>
+                  </>
+                ) : (
+                  ' at hakumautocare.com/signup'
+                )}
+                {' '}
+                so this visit stays on their history.
+              </p>
+            ) : null}
+            <CustomerNotesPanel
+              customerId={ticket.customer_id || null}
+              plate={ticket.vehicle_plate || ''}
+              vehicleId={ticket.vehicle_id || null}
+              branch={ticket.branch || ''}
+            />
+          </Panel>
+        ) : null}
+
+        {showStepDetails ? (
+        <Panel title="Services on this visit" icon={Layers} className={useWizard ? 'order-3' : variant === 'modal' ? 'queue-ticket-services' : 'order-4'}>
           <p className="mb-3 text-sm text-muted-foreground">
             Line items billed for this car today.
             {canAddQueueService(profile)
@@ -889,9 +998,10 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
             </p>
           ) : null}
         </Panel>
+        ) : null}
 
         {showEditActions && (!finished || promoApplied) ? (
-          <Panel title="Voucher code" icon={BadgeCheck} className={variant === 'modal' ? '' : 'order-4'}>
+          <Panel title="Voucher code" icon={BadgeCheck} className={`${variant === 'modal' ? '' : 'order-4'}${!showStepNotes ? ' hidden' : ''}`}>
             {promoApplied ? (
               <p className="text-sm text-foreground">
                 Applied <span className="font-mono font-semibold">{promoApplied.code}</span>
@@ -939,9 +1049,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         {canChangeTicket && canEditServicePrice ? (
           <details
             className={
-              variant === 'modal'
+              `${variant === 'modal'
                 ? 'queue-ticket-price rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5'
-                : 'order-5 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5'
+                : 'order-5 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5'}${!showStepActions ? ' hidden' : ''}`
             }
             open={priceOpen}
             onToggle={(event) => setPriceOpen(event.currentTarget.open)}
@@ -989,6 +1099,44 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           </details>
         ) : null}
       </div>
+
+      {useWizard ? (
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
+          {safeWizardStep > 0 ? (
+            <button
+              type="button"
+              className="floor-touch-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary/50 disabled:opacity-40"
+              onClick={() => setWizardStep(safeWizardStep - 1)}
+              disabled={Boolean(saving)}
+            >
+              <ChevronLeft size={16} aria-hidden />
+              Back
+            </button>
+          ) : (
+            <span />
+          )}
+          {safeWizardStep < wizardSteps.length - 1 ? (
+            <button
+              type="button"
+              className="floor-touch-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-40"
+              onClick={() => setWizardStep(safeWizardStep + 1)}
+              disabled={Boolean(saving)}
+            >
+              Next · {wizardSteps[safeWizardStep + 1].label}
+              <ChevronRight size={16} aria-hidden />
+            </button>
+          ) : onClose ? (
+            <button
+              type="button"
+              className="floor-touch-btn inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-muted/30 px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary/50 disabled:opacity-40"
+              onClick={onClose}
+              disabled={Boolean(saving)}
+            >
+              Done
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       {variant === 'modal' && showEditActions ? (
         <p className="mt-3 text-center text-xs text-muted-foreground">

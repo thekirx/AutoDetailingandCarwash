@@ -69,6 +69,7 @@ import {
   parseQueueLaneParam,
   queueByBranchCounts,
   requiresTeamLeadBranchSetup,
+  showVehicleYearInQueueIntake,
   canOverrideQueueBranches,
   ticketElapsedMinutes,
   DASHBOARD_DATE_PRESETS,
@@ -1621,6 +1622,7 @@ export function NewQueueTicketPage() {
   // below does not re-run (and refetch) on every render.
   const scopeList = useMemo(() => getBranchScopeList(profile), [profile])
   const canChooseBranch = canOverrideQueueBranches(profile) || (Array.isArray(scopeList) && scopeList.length > 1)
+  const showVehicleYear = showVehicleYearInQueueIntake(profile)
   const [services, setServices] = useState([])
   const [branches, setBranches] = useState([])
   const [, setPlateMatch] = useState(null)
@@ -1985,7 +1987,9 @@ export function NewQueueTicketPage() {
                   onSizeSuggest={applyCatalogSize}
                   variant="floor"
                 />
-                <FormField label="Year" value={form.vehicle_year} onChange={update('vehicle_year')} type="number" min="1886" max="2200" />
+                {showVehicleYear ? (
+                  <FormField label="Year" value={form.vehicle_year} onChange={update('vehicle_year')} type="number" min="1886" max="2200" />
+                ) : null}
                 <FormField label="Color" value={form.vehicle_color} onChange={update('vehicle_color')} />
                 <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
                   Car size (pricing)
@@ -2030,7 +2034,7 @@ export function NewQueueTicketPage() {
               <dl className="ntw-review sm:col-span-2">
                 {[
                   ['Plate', form.vehicle_plate || '—', 0],
-                  ['Vehicle', [form.vehicle_year, form.vehicle_make, form.vehicle_model, form.vehicle_color].filter(Boolean).join(' ') || '—', 0],
+                  ['Vehicle', [showVehicleYear ? form.vehicle_year : '', form.vehicle_make, form.vehicle_model, form.vehicle_color].filter(Boolean).join(' ') || '—', 0],
                   ['Car size', sizeLabel || '—', 0],
                   ['Customer', customerName || 'Added at payment by the Branch Admin', 0],
                   ['Services', selectedServiceNames.join(', ') || '—', 1],

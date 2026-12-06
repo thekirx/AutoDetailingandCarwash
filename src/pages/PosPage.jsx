@@ -8,7 +8,44 @@ import { listBranches, getLoyaltyProgramSettings } from '@/lib/adminApi'
 import { writeAudit } from '@/lib/audit'
 import { createCoalescedReload } from '@/lib/coalesceReload'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
-import { applyAdHocDiscount, applyReferralRewardToCart, assertBranchAdminCart, buildPosSalePayload, buildVisitHandoffCartLines, canChangePosCartLineQuantity, canRedeemLoyaltyAward, canRemovePosCartLine, cashTenderCoversTotal, clearPosDraft, detachHandoffFromCart, displayPosLineListMinor, isAllowedPosPaymentMethod, isValidPaymentRef, keepQueueHandoffWhenAdding, modifyServiceOptions, normalizePosLineItemType, openHandoffInCart, posCartBlocksCheckout, priceCartForMembership, readPosDraft, referralRewardLineError, sanitizeBranchAdminCart, splitCashGcash, stepPosCartLineQuantity, summarizePosBreakdown, summarizePosCart, validatePosSaleCart, validateVisitHandoffIntegrity, writePosDraft, POS_MAX_LINE_QUANTITY, REFERRAL_DISCOUNT_REASON } from '@/lib/posSale'
+import {
+  addLineToPosCart,
+  applyAdHocDiscount,
+  applyPosPromoVoucherToCart,
+  applyReferralRewardToCart,
+  assertBranchAdminCart,
+  buildPosSalePayload,
+  buildVisitHandoffCartLines,
+  canChangePosCartLineQuantity,
+  canRedeemLoyaltyAward,
+  canRemovePosCartLine,
+  cashTenderCoversTotal,
+  clearPosDraft,
+  clearPosPromoVoucherFromCart,
+  detachHandoffFromCart,
+  displayPosLineListMinor,
+  isAllowedPosPaymentMethod,
+  isValidPaymentRef,
+  keepQueueHandoffWhenAdding,
+  modifyServiceOptions,
+  normalizePosLineItemType,
+  openHandoffInCart,
+  posCartBlocksCheckout,
+  priceCartForMembership,
+  readPosDraft,
+  referralRewardLineError,
+  sanitizeBranchAdminCart,
+  setPosCartLineQuantity,
+  splitCashGcash,
+  stepPosCartLineQuantity,
+  summarizePosBreakdown,
+  summarizePosCart,
+  validatePosSaleCart,
+  validateVisitHandoffIntegrity,
+  writePosDraft,
+  POS_MAX_LINE_QUANTITY,
+  REFERRAL_DISCOUNT_REASON,
+} from '@/lib/posSale'
 import { PRICING_SIZES, resolveServicePriceMinor, formatSizePriceRange, availablePricingSizes, serviceHasSizePricing } from '@/lib/servicePricing'
 import { productSizeRows } from '@/lib/productSizes'
 import { filterPosBayCatalog, filterPosDetailingCatalog, serviceKindFromPayCategory } from '@/lib/serviceKinds'
@@ -151,6 +188,8 @@ function PosCounterPage() {
   const [loyaltyPoints, setLoyaltyPoints] = useState(0)
   const [visitCount, setVisitCount] = useState(0)
   const [voucherCode, setVoucherCode] = useState('')
+  const [voucherApplying, setVoucherApplying] = useState(false)
+  const [appliedPosVoucher, setAppliedPosVoucher] = useState(null)
   const [loyaltyMilestones, setLoyaltyMilestones] = useState([])
   const [catalogReady, setCatalogReady] = useState(false)
   // State, not a ref: the save effect must wait until the restored draft has rendered.
@@ -501,6 +540,7 @@ function PosCounterPage() {
           item_type: 'service',
           catalog_kind: kind === 'package' ? 'package' : 'service',
           id: s.id,
+          slug: s.slug,
           name: s.name,
           pay_category: s.pay_category,
           price_minor,
@@ -529,6 +569,7 @@ function PosCounterPage() {
           item_type: 'service',
           catalog_kind: 'detailing',
           id: s.id,
+          slug: s.slug,
           name: s.name,
           pay_category: s.pay_category,
           price_minor,
@@ -914,6 +955,133 @@ function PosCounterPage() {
     setSplitGcashText('')
     setCashTendered('')
     setVoucherCode('')
+    setAppliedPosVoucher(null)
+  }
+
+  async function applyHandoffVoucher(code, currentCart, currentHandoff, silentSuccess) {
+    const { data: applied, error: voucherErr } = await supabase.rpc('apply_booking_promo_voucher', {
+      p_booking_id: currentHandoff.booking_id,
+      p_code: code,
+    })
+    if (voucherErr || applied?.ok === false) {
+      toast.error(voucherErr?.message || applied?.error || 'Voucher was not accepted')
+      return { ok: false, cart: currentCart, handoff: currentHandoff }
+    }
+    const next = Math.max(0, Math.floor(Number(applied?.final_price_minor) || 0))
+    const promoAppliedMinor = Math.max(0, Math.floor(Number(applied?.discount_minor) || 0))
+    let matchedOneLine = false
+    const nextCart = (currentCart || []).map((line) => {
+      if (!line.from_handoff) return line
+      const isTargetLine = line.booking_id ? line.booking_id === currentHandoff.booking_id : !matchedOneLine
+      if (!isTargetLine) return line
+      matchedOneLine = true
+      return {
+        ...line,
+        unit_price_minor: next,
+        list_price_minor: next,
+        price_minor: next,
+        promo_voucher_id: applied?.voucher_id || true,
+        promo_voucher_code: applied?.code || code,
+        promo_discount_minor: promoAppliedMinor,
+      }
+    })
+    const ticketTotal = nextCart
+      .filter((line) => line.from_handoff)
+      .reduce((sum, line) => sum + line.unit_price_minor * Math.max(1, Number(line.quantity) || 1), 0)
+    const nextHandoff = {
+      ...currentHandoff,
+      amount_minor: ticketTotal,
+      bookings: {
+        ...(currentHandoff.bookings || {}),
+        final_price_minor: next,
+        promo_voucher_id: applied?.voucher_id || true,
+        promo_discount_minor: promoAppliedMinor,
+      },
+    }
+    setCart(nextCart)
+    setVoucherCode('')
+    setActiveHandoff(nextHandoff)
+    setAppliedPosVoucher({
+      code: applied?.code || code,
+      title: applied?.title || '',
+      discount_minor: promoAppliedMinor,
+      voucher_id: applied?.voucher_id || null,
+      mode: 'handoff',
+    })
+    if (!silentSuccess) toast.success(`Voucher ${applied?.code || code} applied (−${formatMoney(promoAppliedMinor)}).`)
+    return { ok: true, cart: nextCart, handoff: nextHandoff, finalMinor: next, discountMinor: promoAppliedMinor }
+  }
+
+  async function applyWalkInVoucher(code, currentCart, currentHandoff, silentSuccess) {
+    const eligibleLines = (currentCart || []).filter(
+      (line) =>
+        !line.from_handoff &&
+        normalizePosLineItemType(line.item_type) === 'service' &&
+        !line.is_loyalty_award &&
+        !line.is_birthday_award &&
+        !line.is_membership_included &&
+        line.id,
+    )
+    if (!eligibleLines.length) {
+      toast.error('Add an eligible service before applying a voucher code.')
+      return { ok: false, cart: currentCart, handoff: currentHandoff }
+    }
+    const serviceIds = [...new Set(eligibleLines.map((l) => l.id))]
+    const serviceSubtotalMinor = eligibleLines.reduce(
+      (sum, l) =>
+        sum +
+        Math.max(0, Math.floor(Number(l.pre_promo_unit_price_minor ?? l.unit_price_minor) || 0)) *
+          Math.max(1, Number(l.quantity) || 1),
+      0,
+    )
+    const { data: preview, error: previewErr } = await supabase.rpc('preview_pos_promo_voucher', {
+      p_code: code,
+      p_service_ids: serviceIds,
+      p_subtotal_minor: serviceSubtotalMinor,
+      p_customer_id: customerId || null,
+    })
+    if (previewErr || preview?.ok === false) {
+      toast.error(previewErr?.message || preview?.error || 'Voucher was not accepted')
+      return { ok: false, cart: currentCart, handoff: currentHandoff }
+    }
+    const res = applyPosPromoVoucherToCart(currentCart, preview)
+    if (!res.ok) {
+      toast.error(res.error || 'Voucher could not be applied to this order.')
+      return { ok: false, cart: currentCart, handoff: currentHandoff }
+    }
+    setCart(res.cart)
+    setVoucherCode('')
+    setAppliedPosVoucher({
+      code: preview.code || code,
+      title: preview.title || '',
+      discount_minor: res.appliedMinor,
+      voucher_id: preview.voucher_id || null,
+      mode: 'walkin',
+    })
+    if (!silentSuccess) toast.success(`Voucher ${preview.code || code} applied (−${formatMoney(res.appliedMinor)}).`)
+    return { ok: true, cart: res.cart, handoff: currentHandoff, discountMinor: res.appliedMinor }
+  }
+
+  async function applyPosVoucher(rawCode, { currentCart = cart, currentHandoff = activeHandoff, silentSuccess = false } = {}) {
+    const code = String(rawCode ?? voucherCode ?? '').trim().toUpperCase()
+    if (!code) {
+      toast.error('Enter a voucher code first.')
+      return { ok: false, cart: currentCart, handoff: currentHandoff }
+    }
+    setVoucherApplying(true)
+    try {
+      return currentHandoff?.booking_id
+        ? await applyHandoffVoucher(code, currentCart, currentHandoff, silentSuccess)
+        : await applyWalkInVoucher(code, currentCart, currentHandoff, silentSuccess)
+    } finally {
+      setVoucherApplying(false)
+    }
+  }
+
+  function removeWalkInVoucher() {
+    setCart((current) => clearPosPromoVoucherFromCart(current))
+    setAppliedPosVoucher(null)
+    toast.message('Voucher removed from order')
   }
 
   function applyCartDiscount() {
@@ -998,17 +1166,19 @@ function PosCounterPage() {
       membershipContext,
     )[0]
     setCart((current) => {
-      const existing = current.find((line) => line.key === priced.key)
-      if (existing) {
-        return current.map((line) => (line.key === priced.key ? { ...line, quantity: line.quantity + 1 } : line))
+      const added = addLineToPosCart(current, priced)
+      if (!added.ok) {
+        toast.info(added.error)
+        return current
       }
-      return [...current, priced]
+      return added.cart
     })
   }
 
   /** Take the ticket off the order; merch rung up so far stays as a walk-in sale. */
   function detachHandoff() {
     setActiveHandoff(null)
+    setAppliedPosVoucher(null)
     setHandoffIntegrityError('')
     setCart((current) => detachHandoffFromCart(current))
     clearCustomerLink()
@@ -1464,56 +1634,20 @@ function PosCounterPage() {
     if (cart.some((l) => l.is_birthday_award)) noteParts.push('Includes birthday free service')
     const typedVoucher = voucherCode.trim()
     let saleCart = cart
+    let effectiveHandoff = handoff
     if (typedVoucher) {
-      if (!handoff?.booking_id) {
-        toast.error('Put the voucher on a queue ticket. This sale has no ticket.')
+      const voucherRes = await applyPosVoucher(typedVoucher, {
+        currentCart: saleCart,
+        currentHandoff: effectiveHandoff,
+        silentSuccess: true,
+      })
+      if (!voucherRes.ok) {
         checkoutBusyRef.current = false
-    setSaving(false)
+        setSaving(false)
         return
       }
-      const { data: applied, error: voucherErr } = await supabase.rpc('apply_booking_promo_voucher', {
-        p_booking_id: handoff.booking_id,
-        p_code: typedVoucher,
-      })
-      if (voucherErr || applied?.ok === false) {
-        toast.error(voucherErr?.message || applied?.error || 'Voucher was not accepted')
-        checkoutBusyRef.current = false
-    setSaving(false)
-        return
-      }
-      const next = Math.max(0, Math.floor(Number(applied?.final_price_minor) || 0))
-      const promoAppliedMinor = Math.max(0, Math.floor(Number(applied?.discount_minor) || 0))
-      let matchedOneLine = false
-      saleCart = cart.map((line) => {
-        if (!line.from_handoff) return line
-        const isTargetLine = line.booking_id
-          ? line.booking_id === handoff.booking_id
-          : !matchedOneLine
-        if (!isTargetLine) return line
-        matchedOneLine = true
-        return { ...line, unit_price_minor: next, list_price_minor: next, price_minor: next, promo_discount_minor: promoAppliedMinor }
-      })
-      // The database already updated the ticket total. Match it here, so fixing the split
-      // or retrying the payment doesn't compare the new price with the old total.
-      const ticketTotal = saleCart
-        .filter((line) => line.from_handoff)
-        .reduce((sum, line) => sum + line.unit_price_minor * Math.max(1, Number(line.quantity) || 1), 0)
-      setCart(saleCart)
-      setVoucherCode('')
-      setActiveHandoff((current) =>
-        current?.id === handoff.id
-          ? {
-              ...current,
-              amount_minor: ticketTotal,
-              bookings: {
-                ...(current.bookings || {}),
-                final_price_minor: next,
-                promo_voucher_id: applied?.voucher_id || true,
-                promo_discount_minor: promoAppliedMinor,
-              },
-            }
-          : current,
-      )
+      saleCart = voucherRes.cart
+      effectiveHandoff = voucherRes.handoff
       const nextCartTotal = saleCart.reduce(
         (sum, l) => sum + Math.max(0, Math.floor(Number(l.unit_price_minor) || 0)) * Math.max(1, Number(l.quantity) || 1),
         0,
@@ -1525,17 +1659,27 @@ function PosCounterPage() {
           gcashMinor: splitGcashMinor ?? 0,
         })
         if (!nextSplit.ok) {
-          toast.success(`Voucher applied. Ticket is now ${formatMoney(next)}. Check the cash and GCash split, then charge.`)
+          toast.success(`Voucher applied. Order total is now ${formatMoney(nextCartTotal)}. Check the cash and GCash split, then charge.`)
           checkoutBusyRef.current = false
-    setSaving(false)
+          setSaving(false)
           return
         }
       }
     }
-    if (cart.some((l) => l.is_membership_included)) noteParts.push('Includes membership service')
-    if (cart.some((l) => l.membership_discount_applied) && activeMembership?.name) {
+    const finalBreakdown = summarizePosBreakdown(saleCart, {
+      booking: effectiveHandoff?.bookings || null,
+    })
+    const walkInVoucherLine = saleCart.find((l) => !l.from_handoff && l.promo_voucher_code && Number(l.promo_discount_minor) > 0)
+    const appliedPromoCode =
+      walkInVoucherLine?.promo_voucher_code ||
+      saleCart.find((l) => l.promo_voucher_code)?.promo_voucher_code ||
+      appliedPosVoucher?.code ||
+      ''
+    if (saleCart.some((l) => l.is_membership_included)) noteParts.push('Includes membership service')
+    if (saleCart.some((l) => l.membership_discount_applied) && activeMembership?.name) {
       noteParts.push(`Member ${activeMembership.name} ${activeMembership.discount_percent}% off`)
     }
+    if (appliedPromoCode) noteParts.push(`Voucher ${appliedPromoCode}`)
     const activeCompKeys = Object.entries(compToggles).filter(([, v]) => v).map(([k]) => k)
     if (activeCompKeys.length) noteParts.push(`comp:${activeCompKeys.join(',')}`)
     const { data, error } = await supabase.rpc('complete_pos_sale', {
@@ -1549,15 +1693,15 @@ function PosCounterPage() {
         discountReason: [
           saleCart.some((l) => l.adhoc_discount_applied && !l.referral_reward_id) ? discountReason : '',
           saleCart.some((l) => l.referral_reward_id) ? REFERRAL_DISCOUNT_REASON : '',
-          cartBreakdown.memberMinor > 0 ? 'Membership discount' : '',
-          cartBreakdown.promoMinor > 0 ? 'Promo voucher' : '',
+          finalBreakdown.memberMinor > 0 ? 'Membership discount' : '',
+          finalBreakdown.promoMinor > 0 ? (appliedPromoCode ? `Promo voucher (${appliedPromoCode})` : 'Promo voucher') : '',
         ]
           .filter((part) => String(part || '').trim())
           .join(' · '),
         discountMinor:
-          cartBreakdown.discountMinor + cartBreakdown.memberMinor + cartBreakdown.promoMinor,
+          finalBreakdown.discountMinor + finalBreakdown.memberMinor + finalBreakdown.promoMinor,
         cart: saleCart,
-        activeHandoff: handoff,
+        activeHandoff: effectiveHandoff,
         notes: noteParts.join(' · '),
       }),
     })
@@ -1567,14 +1711,14 @@ function PosCounterPage() {
       toast.error(error.message)
       return
     }
-    if (handoff?.booking_id) {
+    if (effectiveHandoff?.booking_id) {
       try {
         const token = await getAccessTokenFresh()
         if (token) {
           const res = await fetch('/api/notify-booking', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ booking_id: handoff.booking_id, status: 'completed' }),
+            body: JSON.stringify({ booking_id: effectiveHandoff.booking_id, status: 'completed' }),
           })
           if (!res.ok) {
             const body = await res.json().catch(() => ({}))
@@ -1586,7 +1730,7 @@ function PosCounterPage() {
       }
     }
     const postSaleTasks = []
-    const promoBookingIds = [...new Set([handoff?.booking_id, ...saleCart.map((l) => l.booking_id)].filter(Boolean))]
+    const promoBookingIds = [...new Set([effectiveHandoff?.booking_id, ...saleCart.map((l) => l.booking_id)].filter(Boolean))]
     for (const promoBookingId of promoBookingIds) {
       postSaleTasks.push(
         supabase.rpc('consume_booking_promo_voucher', {
@@ -1595,6 +1739,21 @@ function PosCounterPage() {
         }).then(({ error: promoErr, data: promoData }) => {
           if (promoErr) toast.warning(promoErr.message || 'Voucher use not counted')
           else if (promoData && promoData.ok === false && promoData.error !== 'No voucher on this ticket.') {
+            toast.warning(promoData.error || 'Voucher use not counted')
+          }
+        }),
+      )
+    }
+    if (walkInVoucherLine && data?.sale_id) {
+      postSaleTasks.push(
+        supabase.rpc('consume_pos_sale_promo_voucher', {
+          p_code: walkInVoucherLine.promo_voucher_code,
+          p_sale_id: data.sale_id,
+          p_customer_id: resolvedCustomerId || null,
+          p_discount_minor: finalBreakdown.promoMinor,
+        }).then(({ error: promoErr, data: promoData }) => {
+          if (promoErr) toast.warning(promoErr.message || 'Voucher use not counted')
+          else if (promoData && promoData.ok === false) {
             toast.warning(promoData.error || 'Voucher use not counted')
           }
         }),
@@ -1762,6 +1921,20 @@ function PosCounterPage() {
               aria-label={`One more ${line.name}`}
             >
               <Plus />
+            </Button>
+          </div>
+        ) : canRemovePosCartLine(line) ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="text-xs font-medium text-muted-foreground tabular-nums">1×</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-9 rounded-full"
+              onClick={() => setCart((c) => setPosCartLineQuantity(c, line.key, 0))}
+              aria-label={`Remove ${line.name}`}
+            >
+              <Trash2 className="size-4" />
             </Button>
           </div>
         ) : (
@@ -2209,18 +2382,50 @@ function PosCounterPage() {
 
           {cart.length ? (
             <>
+            {canCharge && cartBreakdown.promoMinor > 0 ? (
+              <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200">
+                <span>
+                  Voucher{' '}
+                  <strong className="font-mono">
+                    {appliedPosVoucher?.code || cart.find((l) => l.promo_voucher_code)?.promo_voucher_code || 'applied'}
+                  </strong>{' '}
+                  · −{formatMoney(cartBreakdown.promoMinor)}
+                </span>
+                {appliedPosVoucher?.mode === 'walkin' || cart.some((l) => !l.from_handoff && l.promo_voucher_code) ? (
+                  <Button type="button" variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={removeWalkInVoucher}>
+                    Remove
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
             {canCharge ? (
-            <label className="block text-xs font-medium">
-              Voucher code
-              <Input
-                value={voucherCode}
-                onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
-                placeholder="Optional"
-                autoComplete="off"
-                className="mt-1 min-h-11 uppercase"
-                aria-label="Voucher code"
-              />
-            </label>
+              cartBreakdown.promoMinor > 0 ? null : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="pos-voucher-code" className="text-xs font-medium">Voucher code</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="pos-voucher-code"
+                      aria-label="Voucher code"
+                      value={voucherCode}
+                      onChange={(e) => setVoucherCode(e.target.value.toUpperCase())}
+                      onKeyDown={(e) => { if (e.key === 'Enter' && voucherCode.trim()) { e.preventDefault(); applyPosVoucher(voucherCode) } }}
+                      placeholder="Optional (e.g. VKWT5E)"
+                      autoComplete="off"
+                      className="min-h-11 uppercase"
+                      disabled={voucherApplying || saving}
+                    />
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="min-h-11 shrink-0 px-4"
+                      disabled={voucherApplying || saving || !voucherCode.trim()}
+                      onClick={() => applyPosVoucher(voucherCode)}
+                    >
+                      {voucherApplying ? 'Applying…' : 'Apply'}
+                    </Button>
+                  </div>
+                </div>
+              )
             ) : null}
             <dl aria-label="Itemized breakdown" className="space-y-1.5 rounded-xl bg-muted/40 px-4 py-3 text-sm">
               <div className="pb-1 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">

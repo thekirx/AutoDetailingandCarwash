@@ -53,9 +53,15 @@ import {
 import {
   buildAttendanceHeatmap,
   buildAttendanceTableRows,
-  combineLocalDateAndTime,
+  computeOvertimeMinutes,
+  DEFAULT_SHIFT_END,
+  DEFAULT_SHIFT_START,
+  formatOvertimeBadge,
+  formatShiftTime12h,
   geoAlertReasonText,
   isoToLocalHhmm,
+  resolveOverrideAttendanceStatus,
+  resolveOverrideClockPayload,
   shiftTimeToLabel,
 } from '@/lib/attendanceGeo'
 import {
@@ -176,6 +182,10 @@ export function CrewAttendancePanel({
   const [compRules, setCompRules] = useState(DEFAULT_COMPENSATION_RULES)
   const [clockError, setClockError] = useState('')
   const [locationAlerts, setLocationAlerts] = useState([])
+  const [branchSchedule, setBranchSchedule] = useState({
+    shift_start: DEFAULT_SHIFT_START,
+    shift_end: DEFAULT_SHIFT_END,
+  })
   const seesLocationAlerts = (showFloor || showRegister) && (isSuperAdmin(profile) || isAssistantSuperAdmin(profile) || profile?.role === ROLES.ADMIN)
   const canOverride = canOverrideAttendance(profile)
   const scope = useMemo(() => getBranchScopeList(profile), [profile])
@@ -194,7 +204,7 @@ export function CrewAttendancePanel({
     }
     setLoading(true)
     try {
-      const [matrixRes, floorRes, rulesRes, alertRows, bdayRes] = await Promise.all([
+      const [matrixRes, floorRes, rulesRes, alertRows, bdayRes, branchMeta] = await Promise.all([
         fetchAttendanceMatrix({ branchSlug, period: matrixPeriod }),
         showFloor ? fetchCrewFloorSnapshot(branchSlug).catch(() => null) : Promise.resolve(null),
         showPayPreview || seesOwnPayEstimate(profile)
@@ -207,7 +217,12 @@ export function CrewAttendancePanel({
             return data
           }).catch(() => null)
           : Promise.resolve(null),
+        fetchBranchAttendanceSettings(branchSlug).catch(() => null),
       ])
+      setBranchSchedule({
+        shift_start: branchMeta?.shift_start ? shiftTimeToLabel(branchMeta.shift_start) : DEFAULT_SHIFT_START,
+        shift_end: branchMeta?.shift_end ? shiftTimeToLabel(branchMeta.shift_end) : DEFAULT_SHIFT_END,
+      })
       setStaffBirthdays(Array.isArray(bdayRes?.people) ? bdayRes.people : [])
       const { staff: staffRows, attendance: attRows, range } = matrixRes
       setStaff(staffRows)
@@ -384,32 +399,49 @@ export function CrewAttendancePanel({
     if (!canOverride) return
     const cell = payload.cell || { date: payload.date, status: payload.status, row: payload.row }
     const record = cell.row || payload
+    const isAbsent = cell.status === 'absent'
+    const existingOut = !isAbsent && record.checked_out_at ? isoToLocalHhmm(record.checked_out_at) : ''
+    const existingIn = record.checked_in_at ? isoToLocalHhmm(record.checked_in_at) : ''
     setOverride({
       staffId: payload.staffId,
       name: payload.name,
       cell: { date: cell.date, status: cell.status },
-      status: cell.status || 'present',
-      timeIn: isoToLocalHhmm(record.checked_in_at),
-      timeOut: isoToLocalHhmm(record.checked_out_at),
+      mode: isAbsent ? 'absent' : 'clocked_in',
+      timeIn: existingIn || isoToLocalHhmm(new Date().toISOString()),
+      recordTimeOut: Boolean(existingOut),
+      timeOut: existingOut,
     })
   }
 
   const saveOverride = async () => {
     if (!override) return
-    const status = override.status || 'present'
+    const resolved = resolveOverrideClockPayload({
+      mode: override.mode,
+      date: override.cell.date,
+      timeIn: override.timeIn,
+      timeOut: override.timeOut,
+      recordTimeOut: override.recordTimeOut,
+      shiftStart: branchSchedule.shift_start,
+      shiftEnd: branchSchedule.shift_end,
+    })
+    if (!resolved.ok) {
+      toast.error(resolved.error)
+      return
+    }
     setBusy('override')
     try {
-      const present = status === 'present' || status === 'late'
       await adminOverrideAttendance({
         staffId: override.staffId,
         branchSlug,
         date: override.cell.date,
-        status,
+        status: resolved.status,
         profile,
-        checkedInAt: present ? combineLocalDateAndTime(override.cell.date, override.timeIn) : null,
-        checkedOutAt: combineLocalDateAndTime(override.cell.date, override.timeOut),
+        shiftStart: branchSchedule.shift_start,
+        checkedInAt: resolved.checkedInAt,
+        checkedOutAt: resolved.checkedOutAt,
       })
-      toast.success(`Set ${override.name} → ${status}`)
+      const otNote = resolved.overtimeMinutes > 0 ? ` (${formatOvertimeBadge(resolved.overtimeMinutes)})` : ''
+      toast.success(`Set ${override.name} → ${resolved.status}${otNote}`)
       setOverride(null)
       await load()
     } catch (err) {
@@ -1023,52 +1055,112 @@ export function CrewAttendancePanel({
               {override?.cell.status ? ` · current: ${override.cell.status}` : ' · no record'}
             </DialogDescription>
           </DialogHeader>
-          {override ? (
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label>Status</Label>
-                <div className="flex flex-wrap gap-2">
-                  {['present', 'late', 'absent'].map((status) => (
-                    <Button
-                      key={status}
-                      type="button"
-                      variant={override.status === status ? 'default' : 'outline'}
-                      className="min-h-10 capitalize"
-                      onClick={() => setOverride((o) => ({ ...o, status }))}
-                    >
-                      {status}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2">
+          {override ? (() => {
+            const derivedStatus = resolveOverrideAttendanceStatus({
+              mode: override.mode,
+              timeIn: override.timeIn,
+              shiftStart: branchSchedule.shift_start,
+            })
+            const overtimeMins =
+              override.mode !== 'absent' && override.recordTimeOut && override.timeOut
+                ? computeOvertimeMinutes(override.timeOut, branchSchedule.shift_end)
+                : 0
+            const overtimeBadge = formatOvertimeBadge(overtimeMins)
+            return (
+              <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-2">
-                  <Label htmlFor="ov-in">Time in</Label>
-                  <Input
-                    id="ov-in"
-                    type="time"
-                    className="min-h-11"
-                    value={override.timeIn}
-                    disabled={override.status === 'absent'}
-                    onChange={(e) => setOverride((o) => ({ ...o, timeIn: e.target.value }))}
-                  />
+                  <Label>Attendance</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { id: 'clocked_in', label: 'Clocked in' },
+                      { id: 'absent', label: 'Absent' },
+                    ].map((opt) => (
+                      <Button
+                        key={opt.id}
+                        type="button"
+                        variant={override.mode === opt.id ? 'default' : 'outline'}
+                        className="min-h-10"
+                        onClick={() =>
+                          setOverride((o) => ({
+                            ...o,
+                            mode: opt.id,
+                            ...(opt.id === 'absent' ? { recordTimeOut: false, timeOut: '' } : {}),
+                          }))
+                        }
+                      >
+                        {opt.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="ov-out">Time out</Label>
-                  <Input
-                    id="ov-out"
-                    type="time"
-                    className="min-h-11"
-                    value={override.timeOut}
-                    onChange={(e) => setOverride((o) => ({ ...o, timeOut: e.target.value }))}
-                  />
-                </div>
+
+                {override.mode !== 'absent' ? (
+                  <>
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="ov-in">Time in (Manila)</Label>
+                        <AttendanceStatusBadge status={derivedStatus} />
+                      </div>
+                      <Input
+                        id="ov-in"
+                        type="time"
+                        className="min-h-11"
+                        value={override.timeIn}
+                        onChange={(e) => setOverride((o) => ({ ...o, timeIn: e.target.value }))}
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Status is set automatically from shift start ({formatShiftTime12h(branchSchedule.shift_start)} + 5m grace): on time = Present, later = Late.
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-border/70 bg-muted/20 px-3.5 py-2.5 text-xs text-muted-foreground">
+                      Scheduled shift end: <strong className="text-foreground">{formatShiftTime12h(branchSchedule.shift_end)} Manila</strong>. Leave Time out blank at clock-in; finishes after {formatShiftTime12h(branchSchedule.shift_end)} are recorded as overtime.
+                    </div>
+
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm font-medium text-foreground">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-primary"
+                        checked={Boolean(override.recordTimeOut)}
+                        onChange={(e) =>
+                          setOverride((o) => ({
+                            ...o,
+                            recordTimeOut: e.target.checked,
+                            timeOut: e.target.checked ? o.timeOut || branchSchedule.shift_end : '',
+                          }))
+                        }
+                      />
+                      Record time out / overtime
+                    </label>
+
+                    {override.recordTimeOut ? (
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <Label htmlFor="ov-out">Time out (Manila)</Label>
+                          {overtimeBadge ? (
+                            <Badge variant="secondary" className="font-mono text-xs">
+                              {overtimeBadge}
+                            </Badge>
+                          ) : null}
+                        </div>
+                        <Input
+                          id="ov-out"
+                          type="time"
+                          className="min-h-11"
+                          value={override.timeOut}
+                          onChange={(e) => setOverride((o) => ({ ...o, timeOut: e.target.value }))}
+                        />
+                      </div>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Absent clears both Time in and Time out for this shift.
+                  </p>
+                )}
               </div>
-              <p className="text-xs text-muted-foreground">
-                Leave a time blank to clear that clock. Absent clears time in.
-              </p>
-            </div>
-          ) : null}
+            )
+          })() : null}
           <DialogFooter className="gap-2 sm:gap-0">
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setOverride(null)}>
               Cancel
@@ -1088,7 +1180,7 @@ export function CrewSettingsPanel({ profile }) {
   const canRoles = canEditAttendanceRoles(profile)
   const canPayRules = isAdmin(profile)
   const [slug, setSlug] = useState(profile?.branch_slug || '')
-  const [form, setForm] = useState({ geofence_radius_m: 20, shift_start: '08:00', shift_end: '18:00' })
+  const [form, setForm] = useState({ geofence_radius_m: 20, shift_start: DEFAULT_SHIFT_START, shift_end: DEFAULT_SHIFT_END })
   const [meta, setMeta] = useState(null)
   const [saving, setSaving] = useState(false)
   const [roleDraft, setRoleDraft] = useState([...DEFAULT_ATTENDANCE_ROLES])
@@ -1103,8 +1195,8 @@ export function CrewSettingsPanel({ profile }) {
     setMeta(row)
     setForm({
       geofence_radius_m: row?.geofence_radius_m ?? 20,
-      shift_start: shiftTimeToLabel(row?.shift_start) || '08:00',
-      shift_end: shiftTimeToLabel(row?.shift_end) || '18:00',
+      shift_start: shiftTimeToLabel(row?.shift_start) || DEFAULT_SHIFT_START,
+      shift_end: shiftTimeToLabel(row?.shift_end) || DEFAULT_SHIFT_END,
     })
   }, [])
 

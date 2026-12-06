@@ -191,6 +191,66 @@ export function summarizePosCart(cart = []) {
   return out
 }
 
+/** True when a POS cart/catalog line is a detailing service (1 selection per job). */
+export function isDetailingPosLine(line = {}) {
+  if (!line) return false
+  if (normalizePosLineItemType(line.item_type) !== 'service') return false
+  if (String(line.catalog_kind || '').trim().toLowerCase() === 'detailing') return true
+  if (serviceKindFromPayCategory(line.pay_category) === 'detailing') return true
+  const slug = String(line.slug || '').trim().toLowerCase()
+  if (
+    slug.includes('ceramic') ||
+    slug.includes('ppf') ||
+    slug.includes('paint-maintenance') ||
+    slug.includes('nano-ceramic')
+  ) {
+    return true
+  }
+  return false
+}
+
+/**
+ * Add a catalog line to the POS cart.
+ * Detailing services (e.g. Ceramic Coating) are strictly single-select per job:
+ * clicking the same detailing service again (any size) is rejected instead of incrementing quantity.
+ */
+export function addLineToPosCart(cart = [], pricedLine = {}) {
+  const current = Array.isArray(cart) ? cart : []
+  if (isDetailingPosLine(pricedLine) && !pricedLine.is_loyalty_award && !pricedLine.is_birthday_award) {
+    const duplicate = current.find(
+      (line) =>
+        isDetailingPosLine(line) &&
+        ((pricedLine.id && line.id === pricedLine.id) || line.key === pricedLine.key),
+    )
+    if (duplicate) {
+      return {
+        ok: false,
+        duplicate: true,
+        cart: current,
+        error: `${pricedLine.name || 'This detailing service'} is already selected on this job (one per detailing service).`,
+      }
+    }
+    return {
+      ok: true,
+      duplicate: false,
+      cart: [...current, { ...pricedLine, quantity: 1 }],
+    }
+  }
+  const existing = current.find((line) => line.key === pricedLine.key)
+  if (existing) {
+    return {
+      ok: true,
+      duplicate: false,
+      cart: current.map((line) =>
+        line.key === pricedLine.key
+          ? { ...line, quantity: Math.min(POS_MAX_LINE_QUANTITY, Math.max(1, Number(line.quantity) || 1) + 1) }
+          : line,
+      ),
+    }
+  }
+  return { ok: true, duplicate: false, cart: [...current, pricedLine] }
+}
+
 /** Pre-promo unit list price for display so itemized rows sum to pre-discount Subtotal. */
 export function displayPosLineListMinor(line = {}) {
   const list = Math.max(0, Math.floor(Number(line?.list_price_minor ?? line?.unit_price_minor) || 0))
@@ -204,19 +264,115 @@ export function summarizePosBreakdown(cart = [], { booking = null } = {}) {
   const cartPromo = (cart || []).reduce(
     (sum, line) =>
       sum +
-      (line?.from_handoff
-        ? Math.max(0, Math.floor(Number(line.promo_discount_minor) || 0)) * Math.max(1, Number(line.quantity) || 1)
-        : 0),
+      Math.max(0, Math.floor(Number(line?.promo_discount_minor) || 0)) *
+        (line?.from_handoff ? Math.max(1, Number(line?.quantity) || 1) : 1),
     0,
   )
   const promoMinor = cartPromo > 0 ? cartPromo : activeBookingPromoDiscountMinor(booking)
+  const walkInPromoMinor = (cart || []).reduce(
+    (sum, line) => sum + (!line?.from_handoff ? Math.max(0, Math.floor(Number(line?.promo_discount_minor) || 0)) : 0),
+    0,
+  )
+  const handoffPromoMinor = Math.max(0, promoMinor - walkInPromoMinor)
   return {
     ...summary,
     promoMinor,
     subtotalMinor: summary.totalMinor + summary.discountMinor + summary.memberMinor + promoMinor,
-    prePromoTicketMinor: summary.ticketMinor + promoMinor,
-    preDiscountAddOnMinor: summary.addOnMinor + summary.discountMinor + summary.memberMinor,
+    prePromoTicketMinor: summary.ticketMinor + handoffPromoMinor,
+    preDiscountAddOnMinor: summary.addOnMinor + summary.discountMinor + summary.memberMinor + walkInPromoMinor,
   }
+}
+
+function isWalkInVoucherEligibleLine(line, eligibleIds) {
+  if (line.from_handoff || normalizePosLineItemType(line.item_type) !== 'service') return false
+  if (line.is_loyalty_award || line.is_birthday_award || line.is_membership_included) return false
+  if (eligibleIds && line.id && !eligibleIds.has(line.id)) return false
+  const qty = Math.max(1, Number(line.quantity) || 1)
+  return Math.max(0, Math.floor(Number(line.unit_price_minor) || 0)) * qty > 0
+}
+
+function discountLineForVoucher(line, share, meta) {
+  const qty = Math.max(1, Number(line.quantity) || 1)
+  const baseUnit = Math.max(0, Math.floor(Number(line.unit_price_minor) || 0))
+  const lineTotal = baseUnit * qty
+  const newUnit = Math.max(0, Math.floor((lineTotal - share) / qty))
+  return {
+    ...line,
+    list_price_minor: Math.max(Math.floor(Number(line.list_price_minor ?? baseUnit) || 0), 0),
+    pre_promo_unit_price_minor: baseUnit,
+    unit_price_minor: newUnit,
+    price_minor: newUnit,
+    promo_voucher_id: meta.voucherId,
+    promo_voucher_code: meta.code,
+    promo_voucher_title: meta.title,
+    promo_discount_minor: Math.max(0, lineTotal - newUnit * qty),
+  }
+}
+
+/** Apply a server-validated promo voucher discount to eligible walk-in POS cart lines. */
+export function applyPosPromoVoucherToCart(cart = [], voucher = {}) {
+  const lines = Array.isArray(cart) ? cart : []
+  const discountMinor = Math.max(0, Math.floor(Number(voucher?.discount_minor) || 0))
+  const code = String(voucher?.code || '').trim().toUpperCase()
+  if (!code || discountMinor <= 0) {
+    return { ok: false, error: 'Voucher discount amount is zero.', cart: lines }
+  }
+  const eligibleIds = Array.isArray(voucher?.eligible_service_ids) && voucher.eligible_service_ids.length
+    ? new Set(voucher.eligible_service_ids)
+    : null
+
+  const clean = clearPosPromoVoucherFromCart(lines)
+  const eligibleIndexes = clean.reduce((acc, line, idx) => (isWalkInVoucherEligibleLine(line, eligibleIds) ? [...acc, idx] : acc), [])
+  const pool = eligibleIndexes.reduce(
+    (sum, idx) => sum + Math.max(0, Math.floor(Number(clean[idx].unit_price_minor) || 0)) * Math.max(1, Number(clean[idx].quantity) || 1),
+    0,
+  )
+  if (!eligibleIndexes.length || pool <= 0) {
+    return { ok: false, error: 'No eligible service lines in the order for this voucher.', cart: lines }
+  }
+
+  const targetOff = Math.min(discountMinor, pool)
+  const meta = { voucherId: voucher?.voucher_id || voucher?.id || null, code, title: voucher?.title || '' }
+  let remaining = targetOff
+  const next = clean.map((line, idx) => {
+    const pos = eligibleIndexes.indexOf(idx)
+    if (pos === -1) return line
+    const lineTotal = Math.max(0, Math.floor(Number(line.unit_price_minor) || 0)) * Math.max(1, Number(line.quantity) || 1)
+    const share = pos === eligibleIndexes.length - 1
+      ? Math.min(remaining, lineTotal)
+      : Math.min(remaining, Math.round((lineTotal / pool) * targetOff))
+    remaining -= share
+    return discountLineForVoucher(line, share, meta)
+  })
+
+  const appliedMinor = next.reduce((sum, l) => sum + Math.max(0, Math.floor(Number(l.promo_discount_minor) || 0)), 0)
+  return {
+    ok: appliedMinor > 0,
+    cart: next,
+    appliedMinor,
+    error: appliedMinor > 0 ? '' : 'Voucher did not reduce the order total.',
+  }
+}
+
+/** Clear any walk-in POS promo voucher preview from cart lines (handoff vouchers live on bookings). */
+export function clearPosPromoVoucherFromCart(cart = []) {
+  return (cart || []).map((line) => {
+    if (line.from_handoff || !line.promo_voucher_code) return line
+    const restored = Math.max(
+      0,
+      Math.floor(Number(line.pre_promo_unit_price_minor ?? line.list_price_minor ?? line.unit_price_minor) || 0),
+    )
+    return {
+      ...line,
+      unit_price_minor: restored,
+      price_minor: restored,
+      pre_promo_unit_price_minor: undefined,
+      promo_voucher_id: undefined,
+      promo_voucher_code: undefined,
+      promo_voucher_title: undefined,
+      promo_discount_minor: 0,
+    }
+  })
 }
 
 export function removePosCartLine(cart = [], lineKey) {
@@ -228,21 +384,21 @@ export function removePosCartLine(cart = [], lineKey) {
 /** Cashier-facing quantity cap — a counter mis-tap should not ring up 500 coffees. */
 export const POS_MAX_LINE_QUANTITY = 99
 
-/** Queue handoff lines keep their quantity — the Team Lead owns the booking. */
+/** Queue handoff lines and single-select detailing services keep qty = 1. */
 export function canChangePosCartLineQuantity(line) {
-  return canRemovePosCartLine(line)
+  return canRemovePosCartLine(line) && !isDetailingPosLine(line)
 }
 
 /**
  * Set one line's quantity from the order panel steppers.
- * Dropping to zero removes the line; handoff lines are left alone.
+ * Dropping to zero removes the line; handoff lines are left alone; detailing lines cap at 1.
  */
 export function setPosCartLineQuantity(cart = [], lineKey, nextQuantity) {
   const target = (cart || []).find((x) => x.key === lineKey)
   if (!target) return [...(cart || [])]
-  if (!canChangePosCartLineQuantity(target)) return [...(cart || [])]
   const wanted = Math.floor(Number(nextQuantity))
   if (!Number.isFinite(wanted) || wanted <= 0) return removePosCartLine(cart, lineKey)
+  if (!canChangePosCartLineQuantity(target)) return [...(cart || [])]
   const qty = Math.min(POS_MAX_LINE_QUANTITY, wanted)
   return (cart || []).map((line) => (line.key === lineKey ? { ...line, quantity: qty } : line))
 }
@@ -599,8 +755,13 @@ export function validatePosLinePrice(line = {}, catalog = {}) {
   if (line.from_handoff) return { ok: true }
   const list = resolveCatalogListMinor(line, catalog)
   const unit = Math.floor(Number(line.unit_price_minor) || 0)
-  if (unit > list) return { ok: false, error: `${line.name || 'Item'} is priced above the catalog` }
-  if (unit < list && String(line.adhoc_discount_reason || '').trim().length < 3) {
+    if (unit > list) return { ok: false, error: `${line.name || 'Item'} is priced above the catalog` }
+  if (
+    unit < list &&
+    String(line.adhoc_discount_reason || '').trim().length < 3 &&
+    !(line.promo_voucher_code && Number(line.promo_discount_minor) > 0) &&
+    !line.membership_discount_applied
+  ) {
     return { ok: false, error: 'Discount needs a reason (3+ characters)' }
   }
   return { ok: true }
@@ -630,6 +791,19 @@ export function validatePosSaleCart(cart = [], opts = {}) {
   if (birthday.length > 1) return { ok: false, error: 'One birthday award per sale' }
   if (birthday.length && !birthdayPerk) {
     return { ok: false, error: 'No birthday perk available for this customer.' }
+  }
+  const seenDetailingIds = new Set()
+  for (const line of cart || []) {
+    if (!isDetailingPosLine(line) || line.is_loyalty_award || line.is_birthday_award) continue
+    if (Math.max(1, Number(line.quantity) || 1) > 1) {
+      return { ok: false, error: `${line.name || 'Detailing service'} can only be selected once per job.` }
+    }
+    if (line.id) {
+      if (seenDetailingIds.has(line.id)) {
+        return { ok: false, error: `${line.name || 'Detailing service'} can only be selected once per job.` }
+      }
+      seenDetailingIds.add(line.id)
+    }
   }
   if (!isHandoff) {
     for (const line of cart || []) {

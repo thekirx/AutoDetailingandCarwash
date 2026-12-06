@@ -142,6 +142,129 @@ export function isoToLocalHhmm(iso) {
   return `${String(h).padStart(2, '0')}:${minute}`
 }
 
+export const DEFAULT_SHIFT_START = '08:00'
+export const DEFAULT_SHIFT_END = '20:00'
+
+export function parseHhmmMinutes(hhmm) {
+  const m = String(hhmm || '').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/)
+  if (!m) return null
+  const hh = Number(m[1])
+  const mm = Number(m[2])
+  if (!Number.isInteger(hh) || !Number.isInteger(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return null
+  return hh * 60 + mm
+}
+
+export function formatShiftTime12h(hhmm) {
+  const mins = parseHhmmMinutes(hhmm)
+  if (mins == null) return '—'
+  const hh24 = Math.floor(mins / 60)
+  const mm = mins % 60
+  const period = hh24 >= 12 ? 'PM' : 'AM'
+  const hh12 = hh24 % 12 || 12
+  return `${hh12}:${String(mm).padStart(2, '0')} ${period}`
+}
+
+/**
+ * Deterministic attendance status for a clock-in time against branch shift start (Manila).
+ * Prevents recording the same arrival time (e.g. 12:30 PM) as both Present and Late.
+ */
+export function resolveOverrideAttendanceStatus({
+  mode = 'clocked_in',
+  timeIn = '',
+  shiftStart = DEFAULT_SHIFT_START,
+  graceMinutes = 5,
+} = {}) {
+  const normalizedMode = String(mode || '').trim().toLowerCase()
+  if (normalizedMode === 'absent') return 'absent'
+  const inMins = parseHhmmMinutes(timeIn)
+  const startMins = parseHhmmMinutes(shiftStart || DEFAULT_SHIFT_START)
+  if (inMins != null && startMins != null) {
+    return inMins > startMins + Number(graceMinutes || 0) ? 'late' : 'present'
+  }
+  return normalizedMode === 'late' ? 'late' : 'present'
+}
+
+/** Overtime minutes past scheduled shift end (default 20:00 / 8:00 PM Manila). */
+export function computeOvertimeMinutes(timeOutHhmm, shiftEndHhmm = DEFAULT_SHIFT_END) {
+  const outMins = parseHhmmMinutes(timeOutHhmm)
+  const endMins = parseHhmmMinutes(shiftEndHhmm || DEFAULT_SHIFT_END)
+  if (outMins == null || endMins == null) return 0
+  return Math.max(0, outMins - endMins)
+}
+
+export function formatOvertimeBadge(overtimeMinutes) {
+  const mins = Math.max(0, Math.floor(Number(overtimeMinutes) || 0))
+  if (!mins) return ''
+  const h = Math.floor(mins / 60)
+  const m = mins % 60
+  if (h && m) return `+${h}h ${m}m overtime`
+  if (h) return `+${h}h overtime`
+  return `+${m}m overtime`
+}
+
+/**
+ * Build validated attendance override payload:
+ * - Absent always clears checked_in_at and checked_out_at.
+ * - Clock-in derives status from timeIn vs shiftStart and leaves checked_out_at null
+ *   unless recordTimeOut is explicitly enabled.
+ */
+export function resolveOverrideClockPayload({
+  mode = 'clocked_in',
+  date,
+  timeIn = '',
+  timeOut = '',
+  recordTimeOut = false,
+  shiftStart = DEFAULT_SHIFT_START,
+  shiftEnd = DEFAULT_SHIFT_END,
+  graceMinutes = 5,
+} = {}) {
+  const status = resolveOverrideAttendanceStatus({ mode, timeIn, shiftStart, graceMinutes })
+  if (status === 'absent') {
+    return {
+      ok: true,
+      status: 'absent',
+      checkedInAt: null,
+      checkedOutAt: null,
+      overtimeMinutes: 0,
+    }
+  }
+  const inMins = parseHhmmMinutes(timeIn)
+  if (inMins == null) {
+    return { ok: false, error: 'Enter a valid Time in before saving.' }
+  }
+  const checkedInAt = combineLocalDateAndTime(date, timeIn)
+  if (!checkedInAt) {
+    return { ok: false, error: 'Invalid date or Time in.' }
+  }
+  if (!recordTimeOut || !String(timeOut || '').trim()) {
+    return {
+      ok: true,
+      status,
+      checkedInAt,
+      checkedOutAt: null,
+      overtimeMinutes: 0,
+    }
+  }
+  const outMins = parseHhmmMinutes(timeOut)
+  if (outMins == null) {
+    return { ok: false, error: 'Enter a valid Time out or uncheck Record time out.' }
+  }
+  if (outMins < inMins) {
+    return { ok: false, error: 'Time out must be after Time in.' }
+  }
+  const checkedOutAt = combineLocalDateAndTime(date, timeOut)
+  if (!checkedOutAt) {
+    return { ok: false, error: 'Invalid date or Time out.' }
+  }
+  return {
+    ok: true,
+    status,
+    checkedInAt,
+    checkedOutAt,
+    overtimeMinutes: computeOvertimeMinutes(timeOut, shiftEnd),
+  }
+}
+
 /** Compare shift HH:MM against now in Asia/Manila (ops TZ), not browser local. */
 export function isLateVsShift(shiftStart, now = new Date()) {
   if (!shiftStart) return false
