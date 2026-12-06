@@ -22,7 +22,7 @@
 
 - [Hakum Legacy Port Guide README](Hakum_Legacy_Port_Guide_README.md) (3 shared connections)
 - [Hakum Auto Care Legacy SPA](Hakum_Auto_Care_Legacy_SPA.md) (2 shared connections)
-- [Detailer](Detailer.md) (1 shared connections)
+- [Hakum Design System](Hakum_Design_System.md) (1 shared connections)
 - [Team Lead](Team_Lead.md) (1 shared connections)
 - [busybee-sms Edge Function](busybee-sms_Edge_Function.md) (1 shared connections)
 

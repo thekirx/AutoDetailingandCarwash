@@ -13,11 +13,10 @@
 
 ## Relationships
 
-- [VehicleMakeModelFields](VehicleMakeModelFields.md) (3 shared connections)
-- [phVehicles.js](phVehicles.js.md) (2 shared connections)
-- [flattenVehicleCatalog](flattenVehicleCatalog.md) (1 shared connections)
+- [phVehicles.js](phVehicles.js.md) (3 shared connections)
+- [VehicleMakeModelFields.jsx](VehicleMakeModelFields.jsx.md) (3 shared connections)
 - [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
-- [ref_node_assert](ref_node_assert.md) (1 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (1 shared connections)
 
 ## Source Files
 

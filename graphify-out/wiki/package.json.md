@@ -1,50 +1,50 @@
 # package.json
 
-> 27 nodes · cohesion 0.09
+> 32 nodes · cohesion 0.09
 
 ## Key Concepts
 
 - **package.json** (47 connections) — `package.json`
+- **devDependencies** (15 connections) — `package.json`
 - **eslint.config.js** (5 connections) — `eslint.config.js`
-- **clsx** (2 connections) — `package.json`
-- **cmdk** (2 connections) — `package.json`
-- **@eslint/js** (2 connections) — `package.json`
-- **eslint-plugin-react** (2 connections) — `package.json`
-- **eslint-plugin-react-hooks** (2 connections) — `package.json`
-- **eslint-plugin-react-refresh** (2 connections) — `package.json`
-- **globals** (2 connections) — `package.json`
-- **leaflet** (2 connections) — `package.json`
-- **react-big-calendar** (2 connections) — `package.json`
-- **tailwind-merge** (2 connections) — `package.json`
-- **@tailwindcss/vite** (2 connections) — `package.json`
-- **vite** (2 connections) — `package.json`
-- **vite-plugin-pwa** (2 connections) — `package.json`
-- **@vitejs/plugin-react** (2 connections) — `package.json`
-- **name** (1 connections) — `package.json`
-- **private** (1 connections) — `package.json`
-- **type** (1 connections) — `package.json`
-- **version** (1 connections) — `package.json`
-- **eslint** (1 connections) — `package.json`
-- **gsap** (1 connections) — `package.json`
-- **shadcn** (1 connections) — `package.json`
-- **tailwindcss** (1 connections) — `package.json`
-- **tw-animate-css** (1 connections) — `package.json`
-- *... and 2 more nodes in this community*
+- **@eslint/js** (3 connections) — `package.json`
+- **eslint-plugin-react** (3 connections) — `package.json`
+- **eslint-plugin-react-hooks** (3 connections) — `package.json`
+- **eslint-plugin-react-refresh** (3 connections) — `package.json`
+- **globals** (3 connections) — `package.json`
+- **@tailwindcss/vite** (3 connections) — `package.json`
+- **vite** (3 connections) — `package.json`
+- **@vitejs/plugin-react** (3 connections) — `package.json`
+- **eslint@^9.25.0** (2 connections) — `package.json`
+- **@eslint/js@^9.25.0** (2 connections) — `package.json`
+- **eslint-plugin-react@^7.37.5** (2 connections) — `package.json`
+- **eslint-plugin-react-hooks@^5.2.0** (2 connections) — `package.json`
+- **eslint-plugin-react-refresh@^0.4.19** (2 connections) — `package.json`
+- **globals@^16.0.0** (2 connections) — `package.json`
+- **puppeteer@^25.8.0** (2 connections) — `package.json`
+- **tailwindcss@^4.1.0** (2 connections) — `package.json`
+- **@tailwindcss/vite@^4.1.0** (2 connections) — `package.json`
+- **@types/react@^19.1.0** (2 connections) — `package.json`
+- **@types/react-dom@^19.1.0** (2 connections) — `package.json`
+- **vite@^6.3.0** (2 connections) — `package.json`
+- **@vitejs/plugin-react@^4.4.0** (2 connections) — `package.json`
+- **eslint** (2 connections) — `package.json`
+- *... and 7 more nodes in this community*
 
 ## Relationships
 
-- [react](react.md) (6 shared connections)
-- [@supabase/supabase-js](@supabase-supabase-js.md) (5 shared connections)
-- [cn](cn.md) (4 shared connections)
+- [dependencies](dependencies.md) (13 shared connections)
 - [PPFVisualizer.jsx](PPFVisualizer.jsx.md) (3 shared connections)
-- [main.jsx](main.jsx.md) (3 shared connections)
-- [CrewAttendancePanels.jsx](CrewAttendancePanels.jsx.md) (1 shared connections)
-- [opsForms.js](opsForms.js.md) (1 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (1 shared connections)
-- [notifyOpsEvent.mjs](notifyOpsEvent.mjs.md) (1 shared connections)
-- [demoAccounts.js](demoAccounts.js.md) (1 shared connections)
-- [generate-brand-meta-assets.mjs](generate-brand-meta-assets.mjs.md) (1 shared connections)
-- [dependencies](dependencies.md) (1 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (3 shared connections)
+- [Command Menu & UI Primitives](Command_Menu_&_UI_Primitives.md) (2 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (2 shared connections)
+- [main.jsx](main.jsx.md) (2 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (2 shared connections)
+- [puppeteer](puppeteer.md) (2 shared connections)
+- [generate-brand-meta-assets.mjs](generate-brand-meta-assets.mjs.md) (2 shared connections)
+- [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
+- [FinanceHomeTab.jsx](FinanceHomeTab.jsx.md) (1 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (1 shared connections)
 
 ## Source Files
 
@@ -53,7 +53,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 61 (100%)
+- EXTRACTED: 82 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

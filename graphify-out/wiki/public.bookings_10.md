@@ -1,11 +1,10 @@
 # public.bookings
 
-> 2 nodes · cohesion 1.00
+> 1 nodes · cohesion 1.00
 
 ## Key Concepts
 
-- **public.bookings** (1 connections)
-- **public.staff_profiles** (1 connections)
+- **public.bookings** (0 connections)
 
 ## Relationships
 
@@ -13,7 +12,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 1 (100%)
+- EXTRACTED: 0 (0%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

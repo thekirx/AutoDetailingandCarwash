@@ -1,76 +1,61 @@
 # opsForms.js
 
-> 102 nodes · cohesion 0.05
+> 24 nodes · cohesion 0.14
 
 ## Key Concepts
 
-- **opsForms.js** (49 connections) — `src/lib/opsForms.js`
-- **normalizeFields()** (26 connections) — `src/lib/opsForms.js`
-- **opsForms.test.js** (26 connections) — `tests/opsForms.test.js`
-- **normalizeFormSettings()** (19 connections) — `src/lib/opsForms.js`
-- **formWizard.test.js** (19 connections) — `tests/formWizard.test.js`
-- **BrandedOpsForm.jsx** (17 connections) — `src/components/BrandedOpsForm.jsx`
-- **BrandedOpsForm()** (17 connections) — `src/components/BrandedOpsForm.jsx`
-- **PublicFormPage.jsx** (16 connections) — `src/pages/PublicFormPage.jsx`
-- **validatePayload()** (14 connections) — `src/lib/opsForms.js`
-- **WizardBody()** (13 connections) — `src/components/BrandedOpsForm.jsx`
-- **templateFields()** (13 connections) — `src/lib/opsForms.js`
-- **5. Tests** (12 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
-- **formWizard.js** (12 connections) — `src/lib/formWizard.js`
-- **isCreatableFormKind()** (11 connections) — `src/lib/opsForms.js`
-- **withLiveBranchOptions()** (11 connections) — `src/lib/opsForms.js`
-- **4.3 `src/components/BrandedOpsForm.jsx`** (10 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
-- **validateStep()** (10 connections) — `src/lib/formWizard.js`
-- **planningPart6.js** (10 connections) — `src/lib/planningPart6.js`
-- **slugifyEventTitle()** (10 connections) — `src/lib/planningPart6Events.js`
-- **PublicFormPage()** (10 connections) — `src/pages/PublicFormPage.jsx`
-- **4. File-by-file changes** (9 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
-- **Wizard form template — implementation plan** (9 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
-- **draftFromTemplate()** (9 connections) — `src/lib/opsForms.js`
-- **submitStaff()** (9 connections) — `src/pages/planning/PlanningFormsSmartPanel.jsx`
-- **4.1 `src/lib/opsForms.js`** (8 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
-- *... and 77 more nodes in this community*
+- **opsForms.js** (60 connections) — `src/lib/opsForms.js`
+- **opsForms.test.js** (31 connections) — `tests/opsForms.test.js`
+- **formKindLabel()** (11 connections) — `src/lib/opsForms.js`
+- **extractSubmissionBranch()** (10 connections) — `src/lib/opsForms.js`
+- **4.6 `src/pages/planning/PlanningFormsSmartPanel.jsx` (the Forms tab)** (7 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
+- **isCreatableFormKind()** (7 connections) — `src/lib/opsForms.js`
+- **extractComplaintBranch()** (5 connections) — `src/lib/opsForms.js`
+- **formKindSingular()** (4 connections) — `src/lib/opsForms.js`
+- **isCustomFormKind()** (4 connections) — `src/lib/opsForms.js`
+- **defaultFormSettings()** (3 connections) — `src/lib/opsForms.js`
+- **isDetailingFormKind()** (3 connections) — `src/lib/opsForms.js`
+- **isFixedFormKind()** (3 connections) — `src/lib/opsForms.js`
+- **notifyComplaintIfNeeded()** (3 connections) — `src/pages/planning/PlanningFormsSmartPanel.jsx`
+- **COMPLAINT_CATEGORIES** (2 connections) — `src/lib/opsForms.js`
+- **DEFAULT_FORM_LOGO** (2 connections) — `src/lib/opsForms.js`
+- **FIELD_TYPES** (2 connections) — `src/lib/opsForms.js`
+- **FIXED_FORM_TEMPLATES** (2 connections) — `src/lib/opsForms.js`
+- **formQrImageUrl()** (2 connections) — `src/lib/opsForms.js`
+- **isFormSlugLocked()** (2 connections) — `src/lib/opsForms.js`
+- **slugifyFormName()** (2 connections) — `src/lib/opsForms.js`
+- **WIZARD_FORM_TEMPLATE** (2 connections) — `src/lib/opsForms.js`
+- **qrcode** (1 connections) — `qrcode`
+- **FORM_STATUSES** (1 connections) — `src/lib/opsForms.js`
+- **FORM_TEMPLATES** (1 connections) — `src/lib/opsForms.js`
 
 ## Relationships
 
-- [CrmPage.jsx](CrmPage.jsx.md) (63 shared connections)
-- [ref_node_assert](ref_node_assert.md) (10 shared connections)
-- [Button](Button.md) (7 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (6 shared connections)
-- [myCashAdvances.test.js](myCashAdvances.test.js.md) (5 shared connections)
-- [CustomerAccountPage.jsx](CustomerAccountPage.jsx.md) (4 shared connections)
-- [EventSharePage.jsx](EventSharePage.jsx.md) (3 shared connections)
-- [TeamLeadQueuePage.jsx](TeamLeadQueuePage.jsx.md) (3 shared connections)
-- [react](react.md) (2 shared connections)
-- [ContentAdminPage](ContentAdminPage.md) (2 shared connections)
-- [App.jsx](App.jsx.md) (2 shared connections)
-- [notifyOpsEvent.mjs](notifyOpsEvent.mjs.md) (2 shared connections)
+- [PlanningFormsSmartPanel](PlanningFormsSmartPanel.md) (20 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (14 shared connections)
+- [normalizeFormSettings](normalizeFormSettings.md) (13 shared connections)
+- [formResults.js](formResults.js.md) (13 shared connections)
+- [planningPart6.js](planningPart6.js.md) (5 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (5 shared connections)
+- [formResultsStore.mjs](formResultsStore.mjs.md) (4 shared connections)
+- [Customer App Native Shell](Customer_App_Native_Shell.md) (4 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (4 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (3 shared connections)
+- [templateFields](templateFields.md) (2 shared connections)
+- [4. File-by-file changes](4._File-by-file_changes.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
-- `docs/forms/WIZARD-TEMPLATE.md`
-- `package.json`
 - `qrcode`
-- `scripts/e2e-part6-planning.mjs`
-- `src/components/BrandedOpsForm.jsx`
-- `src/components/FormQrCard.jsx`
-- `src/lib/formWizard.js`
 - `src/lib/opsForms.js`
-- `src/lib/planningPart6.js`
-- `src/lib/planningPart6Events.js`
-- `src/pages/PublicFormPage.jsx`
-- `src/pages/finance/FinanceExpenseReportsTab.jsx`
 - `src/pages/planning/PlanningFormsSmartPanel.jsx`
-- `src/pages/planning/PlanningPart6Panels.jsx`
-- `tests/formWizard.test.js`
 - `tests/opsForms.test.js`
-- `tests/planningPart6.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 334 (87%)
-- INFERRED: 48 (13%)
+- EXTRACTED: 123 (94%)
+- INFERRED: 8 (6%)
 - AMBIGUOUS: 0 (0%)
 
 ---

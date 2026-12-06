@@ -18,8 +18,8 @@
 
 ## Relationships
 
-- [react](react.md) (1 shared connections)
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (1 shared connections)
+- [Finance Data & Sales Summary](Finance_Data_&_Sales_Summary.md) (1 shared connections)
+- [Finance and Reports](Finance_and_Reports.md) (1 shared connections)
 - [salesSummary.js](salesSummary.js.md) (1 shared connections)
 
 ## Source Files

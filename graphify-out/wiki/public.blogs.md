@@ -1,15 +1,15 @@
 # public.blogs
 
-> 6 nodes · cohesion 0.47
+> 6 nodes · cohesion 0.53
 
 ## Key Concepts
 
-- **public.blogs** (5 connections) — `supabase/migrations/20260810200000_blogs_content_blocks.sql`
-- **20260810200000_blogs_content_blocks.sql** (3 connections) — `supabase/migrations/20260810200000_blogs_content_blocks.sql`
-- **blogs_published_idx** (2 connections) — `supabase/migrations/20260810200000_blogs_content_blocks.sql`
-- **blogs_status_idx** (2 connections) — `supabase/migrations/20260810200000_blogs_content_blocks.sql`
-- **auth** (1 connections)
-- **auth.users** (1 connections)
+- **public.blogs** (4 connections)
+- **20261119120000_wordpress_blog_seo_and_scheduling.sql** (4 connections) — `supabase/migrations/20261119120000_wordpress_blog_seo_and_scheduling.sql`
+- **blogs_category_idx** (2 connections) — `supabase/migrations/20261119120000_wordpress_blog_seo_and_scheduling.sql`
+- **blogs_region_idx** (2 connections) — `supabase/migrations/20261119120000_wordpress_blog_seo_and_scheduling.sql`
+- **blogs_tags_gin_idx** (2 connections) — `supabase/migrations/20261119120000_wordpress_blog_seo_and_scheduling.sql`
+- **public.sync_cms_content_row()** (2 connections) — `supabase/migrations/20261119120000_wordpress_blog_seo_and_scheduling.sql`
 
 ## Relationships
 
@@ -17,11 +17,11 @@
 
 ## Source Files
 
-- `supabase/migrations/20260810200000_blogs_content_blocks.sql`
+- `supabase/migrations/20261119120000_wordpress_blog_seo_and_scheduling.sql`
 
 ## Audit Trail
 
-- EXTRACTED: 7 (100%)
+- EXTRACTED: 8 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

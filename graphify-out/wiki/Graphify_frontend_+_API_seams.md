@@ -1,34 +1,39 @@
 # Graphify frontend + API seams
 
-> 11 nodes · cohesion 0.18
+> 13 nodes · cohesion 0.15
 
 ## Key Concepts
 
 - **Graphify frontend + API seams** (6 connections) — `docs/GRAPHIFY_FRONTEND.md`
-- **Route map (`src/App.jsx`)** (5 connections) — `docs/GRAPHIFY_FRONTEND.md`
+- **Route map (`src/App.jsx`)** (6 connections) — `docs/GRAPHIFY_FRONTEND.md`
+- **`/api/*` gateway** (4 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **`allowRoute` keys → permission functions** (2 connections) — `docs/GRAPHIFY_FRONTEND.md`
-- **`/api/*` gateway** (2 connections) — `docs/GRAPHIFY_FRONTEND.md`
-- **GRAPHIFY_FRONTEND.md** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
+- **Customer Concierge Chatbot (Movable, Deterministic — No AI)** (2 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **Customer (ProtectedRoute role=customer)** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **Detailer vs Queue viewer (resolved)** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **Kiosk** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **Public** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **Public content note** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
 - **Staff (`/operations/*` + OpsRoleGate)** (1 connections) — `docs/GRAPHIFY_FRONTEND.md`
+- **Vercel Routing and CleanUrls Config** (1 connections) — `docs/GRAPHIFY_SEAMS.md`
+- **Server /api/* Endpoints** (1 connections) — `docs/GRAPHIFY_WORKFLOWS.md`
 
 ## Relationships
 
-- [permissions.js](permissions.js.md) (1 shared connections)
-- [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (2 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (1 shared connections)
+- [Principal Graphify Doc Index](Principal_Graphify_Doc_Index.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/GRAPHIFY_FRONTEND.md`
+- `docs/GRAPHIFY_SEAMS.md`
+- `docs/GRAPHIFY_WORKFLOWS.md`
 
 ## Audit Trail
 
-- EXTRACTED: 10 (83%)
-- INFERRED: 2 (17%)
+- EXTRACTED: 11 (69%)
+- INFERRED: 5 (31%)
 - AMBIGUOUS: 0 (0%)
 
 ---

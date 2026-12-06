@@ -1,6 +1,6 @@
 # Roles and Users Inventory
 
-> 41 nodes · cohesion 0.06
+> 42 nodes · cohesion 0.06
 
 ## Key Concepts
 
@@ -14,6 +14,7 @@
 - **Public Queue SECURITY DEFINER Views** (3 connections) — `audit/advisors-snapshot.md`
 - **Migration Ledger** (3 connections) — `audit/migration-ledger.md`
 - **Live Supabase Project lybxhpzzqqyqswvuwpxv** (3 connections) — `audit/README.md`
+- **Role Detailer** (3 connections) — `audit/roles-users.md`
 - **Customer Isolation Hardening Hypothesis** (3 connections) — `audits/customer-deep/02-defects-and-fixes.md`
 - **Open Audit Items** (2 connections) — `audit/open-items.md`
 - **QA Live Smoke Script** (2 connections) — `audit/README.md`
@@ -28,17 +29,13 @@
 - **B-04 ASA CRM Content Ungated** (1 connections) — `audit/bugs-fixed.md`
 - **B-05 ASA Console Reviews Queue Ungated** (1 connections) — `audit/bugs-fixed.md`
 - **B-06 ASA Denied Home Redirect** (1 connections) — `audit/bugs-fixed.md`
-- **B-07 Complaints Inbox Read-Only** (1 connections) — `audit/bugs-fixed.md`
-- *... and 16 more nodes in this community*
+- *... and 17 more nodes in this community*
 
 ## Relationships
 
-- [Roles Matrix](Roles_Matrix.md) (2 shared connections)
-- [Shop Day Money Path](Shop_Day_Money_Path.md) (2 shared connections)
-- [Master Readiness Checklist](Master_Readiness_Checklist.md) (1 shared connections)
-- [Detailing SKUs Stay on Bookings](Detailing_SKUs_Stay_on_Bookings.md) (1 shared connections)
-- [Team Lead](Team_Lead.md) (1 shared connections)
-- [Detailer](Detailer.md) (1 shared connections)
+- [User Stories & Role Matrix](User_Stories_&_Role_Matrix.md) (7 shared connections)
+- [RPT-P0-1 Reports Silent Errors](RPT-P0-1_Reports_Silent_Errors.md) (1 shared connections)
+- [My Tasks](My_Tasks.md) (1 shared connections)
 
 ## Source Files
 
@@ -56,7 +53,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 50 (91%)
+- EXTRACTED: 52 (91%)
 - INFERRED: 5 (9%)
 - AMBIGUOUS: 0 (0%)
 

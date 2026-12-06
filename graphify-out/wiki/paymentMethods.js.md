@@ -1,53 +1,64 @@
 # paymentMethods.js
 
-> 18 nodes · cohesion 0.20
+> 47 nodes · cohesion 0.06
 
 ## Key Concepts
 
-- **paymentMethods.js** (38 connections) — `src/lib/paymentMethods.js`
-- **paymentMethodBucketing.test.js** (12 connections) — `tests/paymentMethodBucketing.test.js`
+- **paymentMethods.js** (39 connections) — `src/lib/paymentMethods.js`
+- **probe-daily-sheets.mjs** (17 connections) — `scripts/probe-daily-sheets.mjs`
+- **dailySheetCashBucketParity.test.js** (14 connections) — `tests/dailySheetCashBucketParity.test.js`
+- **probe-payment-method-drift.mjs** (12 connections) — `scripts/probe-payment-method-drift.mjs`
+- **saleMoneySelect()** (10 connections) — `src/lib/paymentMethods.js`
 - **sheetFormulas.test.js** (10 connections) — `tests/sheetFormulas.test.js`
-- **paymentBucket()** (9 connections) — `src/lib/paymentMethods.js`
-- **aggregateSalesFinancials()** (8 connections) — `src/lib/paymentMethods.js`
-- **saleTenderPortions()** (8 connections) — `src/lib/paymentMethods.js`
+- **Daily sheet formulas** (8 connections) — `docs/daily-sheet/FORMULAS.md`
+- **paymentBucket()** (8 connections) — `src/lib/paymentMethods.js`
+- **aggregateSalesFinancials()** (7 connections) — `src/lib/paymentMethods.js`
+- **saleTenderPortions()** (7 connections) — `src/lib/paymentMethods.js`
 - **classifyFloorSaleBucket()** (6 connections) — `src/lib/paymentMethods.js`
 - **drawerPaymentBucket()** (5 connections) — `src/lib/paymentMethods.js`
 - **paymentMethodLabel()** (5 connections) — `src/lib/paymentMethods.js`
+- **Checklist — frontend and backend** (4 connections) — `docs/daily-sheet/FORMULAS.md`
 - **normalizePaymentMethod()** (4 connections) — `src/lib/paymentMethods.js`
+- **FORMULAS.md** (2 connections) — `docs/daily-sheet/FORMULAS.md`
 - **posBucketToFloor()** (2 connections) — `src/lib/paymentMethods.js`
 - **saleRowToPosInput()** (2 connections) — `src/lib/paymentMethods.js`
-- **ALIASES** (1 connections) — `src/lib/paymentMethods.js`
-- **DETAILING_POS_BUCKETS** (1 connections) — `src/lib/paymentMethods.js`
-- **PAYMENT_BUCKETS** (1 connections) — `src/lib/paymentMethods.js`
-- **PAYMENT_OPTIONS** (1 connections) — `src/lib/paymentMethods.js`
-- **SALE_TENDER_COLUMNS** (1 connections) — `src/lib/paymentMethods.js`
-- **sale()** (1 connections) — `tests/paymentMethodBucketing.test.js`
+- **Expenses and profit** (1 connections) — `docs/daily-sheet/FORMULAS.md`
+- **Honest limits** (1 connections) — `docs/daily-sheet/FORMULAS.md`
+- **How jobs are grouped** (1 connections) — `docs/daily-sheet/FORMULAS.md`
+- **Sales** (1 connections) — `docs/daily-sheet/FORMULAS.md`
+- **What is left to collect** (1 connections) — `docs/daily-sheet/FORMULAS.md`
+- **COMPARE** (1 connections) — `scripts/probe-daily-sheets.mjs`
+- **db** (1 connections) — `scripts/probe-daily-sheets.mjs`
+- *... and 22 more nodes in this community*
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (11 shared connections)
-- [dailySheet.js](dailySheet.js.md) (10 shared connections)
-- [react](react.md) (6 shared connections)
-- [salesSummary.js](salesSummary.js.md) (5 shared connections)
-- [bacoorDailyReport.js](bacoorDailyReport.js.md) (3 shared connections)
+- [dailySheet.js](dailySheet.js.md) (15 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (13 shared connections)
+- [salesSummary.js](salesSummary.js.md) (8 shared connections)
+- [kpiPart8.js](kpiPart8.js.md) (4 shared connections)
+- [posSellables.js](posSellables.js.md) (3 shared connections)
 - [queueApi.js](queueApi.js.md) (3 shared connections)
-- [compensation.js](compensation.js.md) (3 shared connections)
-- [masterTestPlanVerification.test.js](masterTestPlanVerification.test.js.md) (3 shared connections)
-- [probe-payment-method-drift.mjs](probe-payment-method-drift.mjs.md) (2 shared connections)
-- [Button](Button.md) (2 shared connections)
-- [financeBooks.js](financeBooks.js.md) (2 shared connections)
-- [audit-db-deep.mjs](audit-db-deep.mjs.md) (1 shared connections)
+- [hakumRedesignLibs.test.js](hakumRedesignLibs.test.js.md) (3 shared connections)
+- [requestBriefE2e.test.js](requestBriefE2e.test.js.md) (3 shared connections)
+- [@supabase/supabase-js](@supabase-supabase-js.md) (2 shared connections)
+- [audit-db-deep.mjs](audit-db-deep.mjs.md) (2 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (2 shared connections)
+- [DailySheetPanel.jsx](DailySheetPanel.jsx.md) (2 shared connections)
 
 ## Source Files
 
+- `docs/daily-sheet/FORMULAS.md`
+- `scripts/probe-daily-sheets.mjs`
+- `scripts/probe-payment-method-drift.mjs`
 - `src/lib/paymentMethods.js`
-- `tests/paymentMethodBucketing.test.js`
+- `tests/dailySheetCashBucketParity.test.js`
 - `tests/sheetFormulas.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 84 (99%)
-- INFERRED: 1 (1%)
+- EXTRACTED: 126 (97%)
+- INFERRED: 4 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

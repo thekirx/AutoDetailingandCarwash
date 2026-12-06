@@ -1,6 +1,6 @@
 # Hakum — live workflows, DB enums, API (Graphify gap fill)
 
-Verified **2026-11-16** against live Postgres + `src/` + `vite.config.js` + `server/`. Pair with `docs/GRAPHIFY_MEMORY.md` (tables/RPCs) and `docs/OPS/MONEY-CONTRACT.md` (money law).
+Verified **2026-12-06** (`321` migrations through `20261203100000`) against live Postgres + `src/` + `vite.config.js` + `server/`. Pair with `docs/GRAPHIFY_MEMORY.md` (tables/RPCs) and `docs/OPS/MONEY-CONTRACT.md` (money law).
 
 ## Gap this file closes
 
@@ -30,7 +30,7 @@ Detailing SKUs: `ceramic-coating`, `paint-maintenance`, `nano-ceramic-tint`, `pa
 
 ### Queue (same-day) — `src/queue/queueLogic.js`
 
-Active floor: `waiting` → `in_progress` → `final_checking`. Ops also shows `redo`. Public kiosk uses active only.
+Active floor: `waiting` → `in_progress` → `final_checking`. Ops also shows `redo` (**Failed QA**, action button **Mark Redo** — legacy `"Mark failed QA"` removed). Crew assignment requires clocked-in bay staff for non-exempt SKUs (`CREW_EXEMPT_PAY_CATEGORIES = ['ppf', 'detailing']` shared by `queueLogic.js` and `20261202100000_handoff_fixes.sql`), and `bookings` duplicates on detailing are blocked by `guard_duplicate_detailing_booking()`. Finished tickets enforce lock rules (only Super Admin modifies paid/cancelled tickets; size edits on finished tickets require a reason). Public kiosk uses active only.
 
 ```
 pending → confirmed | waiting | cancelled
@@ -89,13 +89,13 @@ App source of truth: `src/auth/permissions.js`. Do not authorize from `user_meta
 ```
 Queue/Bookings ticket
   → send_queue_ticket_to_payment | walk-in cart
-  → complete_pos_sale (payload jsonb) → sales (paid) + sale_line_items
+  → complete_pos_sale (payload jsonb) → sales (subtotal_minor = total_minor + discount_minor) + sale_line_items
   → loyalty RPCs as configured
-POS End of shift → submit_shift_close (status submitted)
-  → Finance review_shift_close (accepted | rejected | locked)
-  → notify SA/ASA
-  → run_payroll floor (blocked if pending_floor_optional=false and close not accepted)
+POS Daily Sheet → save_daily_sheet → submit_daily_sheet (status submitted)
+  → Finance review_daily_sheet (approved | returned; reopen_daily_sheet by SA)
+  → approved salary & expense lines post once to expenses (daily_sheet_line_id) → Finance P&L
 ```
+Legacy `run_payroll`, `submit_shift_close`, `review_shift_close`, and `complete_payment` are retired (`EXECUTE` revoked).
 
 Payment methods (floor): `cash` | `gcash` | `card` (`src/lib/paymentMethods.js`). Legacy `online`/`bank` → card.
 
@@ -139,7 +139,9 @@ Floor money still goes **PostgREST RPC**, not these routes.
 | content-media | yes | Site/blog |
 | vehicle-photos | yes | CRM/cars |
 | booking-updates | no | Ticket photos |
+| daily-sheet-receipts | no | Daily Sheet receipts |
 | plan-proofs | no | Planner `{uid}/{cardId}/file` |
+| pos-announce-clips | no | POS queue audio clips |
 
 Upsert needs INSERT+SELECT+UPDATE on storage policies.
 

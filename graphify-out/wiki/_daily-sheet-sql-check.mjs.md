@@ -16,7 +16,7 @@
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (4 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (4 shared connections)
 
 ## Source Files
 

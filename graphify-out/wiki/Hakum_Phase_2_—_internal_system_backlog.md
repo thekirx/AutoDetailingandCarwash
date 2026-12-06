@@ -17,9 +17,9 @@
 ## Relationships
 
 - [TeamLeadQueuePage.jsx](TeamLeadQueuePage.jsx.md) (1 shared connections)
-- [QueueTicketEditor.jsx](QueueTicketEditor.jsx.md) (1 shared connections)
-- [permissions.js](permissions.js.md) (1 shared connections)
-- [customerPortal.mjs](customerPortal.mjs.md) (1 shared connections)
+- [queueApi.js](queueApi.js.md) (1 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (1 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 # branchHours.js
 
-> 9 nodes · cohesion 0.39
+> 10 nodes · cohesion 0.33
 
 ## Key Concepts
 
@@ -10,13 +10,14 @@
 - **formatTime()** (3 connections) — `src/lib/branchHours.js`
 - **minutesFromTime()** (3 connections) — `src/lib/branchHours.js`
 - **nextOpenDay()** (3 connections) — `src/lib/branchHours.js`
+- **isoToDayOfWeek()** (2 connections) — `src/lib/branchHours.js`
 - **DAY_NAMES** (1 connections) — `src/lib/branchHours.js`
 - **dayOfWeekToIso()** (1 connections) — `src/lib/branchHours.js`
 - **isoWeekday()** (1 connections) — `src/lib/branchHours.js`
 
 ## Relationships
 
-- [src/lib/adminApi.js](src-lib-adminApi.js.md) (2 shared connections)
+- [Branch & Vehicle Admin APIs](Branch_&_Vehicle_Admin_APIs.md) (2 shared connections)
 
 ## Source Files
 
@@ -24,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 16 (100%)
+- EXTRACTED: 17 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

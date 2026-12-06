@@ -1,10 +1,11 @@
 # September 2026 test data (Bacoor + Batangas)
 
-> 9 nodes · cohesion 0.22
+> 10 nodes · cohesion 0.20
 
 ## Key Concepts
 
 - **September 2026 test data (Bacoor + Batangas)** (9 connections) — `docs/qa/SEPTEMBER-2026-SEED.md`
+- **SEPTEMBER-2026-SEED.md** (2 connections) — `docs/qa/SEPTEMBER-2026-SEED.md`
 - **Bugs found while seeding (fixed in production)** (1 connections) — `docs/qa/SEPTEMBER-2026-SEED.md`
 - **Commands** (1 connections) — `docs/qa/SEPTEMBER-2026-SEED.md`
 - **Customer portal note** (1 connections) — `docs/qa/SEPTEMBER-2026-SEED.md`
@@ -16,7 +17,7 @@
 
 ## Relationships
 
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (1 shared connections)
+- [daily-sheet/README.md](daily-sheet-README.md.md) (1 shared connections)
 
 ## Source Files
 
@@ -24,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 9 (100%)
+- EXTRACTED: 10 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

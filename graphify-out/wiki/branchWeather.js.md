@@ -1,35 +1,32 @@
 # branchWeather.js
 
-> 10 nodes · cohesion 0.42
+> 9 nodes · cohesion 0.42
 
 ## Key Concepts
 
-- **branchWeather.js** (8 connections) — `src/lib/branchWeather.js`
-- **fetchBranchWeather()** (7 connections) — `src/lib/branchWeather.js`
-- **BranchWeather.jsx** (6 connections) — `src/components/customer/BranchWeather.jsx`
-- **branchWeather.test.js** (6 connections) — `tests/branchWeather.test.js`
-- **BranchWeather()** (5 connections) — `src/components/customer/BranchWeather.jsx`
-- **coordsForWeather()** (3 connections) — `src/lib/branchWeather.js`
+- **branchWeather.js** (9 connections) — `src/lib/branchWeather.js`
+- **branchWeather.test.js** (7 connections) — `tests/branchWeather.test.js`
+- **fetchBranchWeather()** (6 connections) — `src/lib/branchWeather.js`
+- **resolveWeatherTarget()** (3 connections) — `src/lib/branchWeather.js`
 - **weatherForecastLine()** (3 connections) — `src/lib/branchWeather.js`
 - **weatherLabelFromCode()** (3 connections) — `src/lib/branchWeather.js`
 - **weatherCacheKey()** (2 connections) — `src/lib/branchWeather.js`
+- **coordsForWeather()** (1 connections) — `src/lib/branchWeather.js`
 - **WMO** (1 connections) — `src/lib/branchWeather.js`
 
 ## Relationships
 
-- [CustomerAccountPage.jsx](CustomerAccountPage.jsx.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
-- [react](react.md) (1 shared connections)
+- [CustomerQueuePage.jsx](CustomerQueuePage.jsx.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
 
 ## Source Files
 
-- `src/components/customer/BranchWeather.jsx`
 - `src/lib/branchWeather.js`
 - `tests/branchWeather.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 25 (100%)
+- EXTRACTED: 20 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

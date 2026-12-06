@@ -13,8 +13,8 @@
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (5 shared connections)
-- [permissions.js](permissions.js.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (2 shared connections)
 
 ## Source Files
 

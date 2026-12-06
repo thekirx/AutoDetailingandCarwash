@@ -1,71 +1,68 @@
 # queueApi.js
 
-> 67 nodes · cohesion 0.07
+> 54 nodes · cohesion 0.11
 
 ## Key Concepts
 
-- **queueApi.js** (156 connections) — `src/queue/queueApi.js`
-- **kpiPart8.js** (28 connections) — `src/lib/kpiPart8.js`
-- **fetchSuperAdminFloorBoard()** (27 connections) — `src/queue/queueApi.js`
-- **floorBoardLanes.js** (22 connections) — `src/lib/floorBoardLanes.js`
-- **fetchOperationsSnapshot()** (15 connections) — `src/queue/queueApi.js`
-- **part8.test.js** (15 connections) — `tests/part8.test.js`
-- **floorBoardLanes.test.js** (12 connections) — `tests/floorBoardLanes.test.js`
-- **kpiPart8.test.js** (12 connections) — `tests/kpiPart8.test.js`
-- **averageCycleMinutes()** (11 connections) — `src/lib/kpiPart8.js`
-- **failedQaCount()** (10 connections) — `src/lib/kpiPart8.js`
-- **finishedForAverage()** (10 connections) — `src/lib/kpiPart8.js`
-- **kpiStatHover()** (10 connections) — `src/lib/kpiPart8.js`
-- **fetchTeamLeadDayBoard()** (10 connections) — `src/queue/queueApi.js`
-- **e2e-part8.mjs** (9 connections) — `scripts/e2e-part8.mjs`
-- **aggregateByService()** (9 connections) — `src/lib/kpiPart8.js`
+- **queueApi.js** (170 connections) — `src/queue/queueApi.js`
+- **QueueTicketEditor.jsx** (67 connections) — `src/components/QueueTicketEditor.jsx`
+- **QueueTicketEditor()** (50 connections) — `src/components/QueueTicketEditor.jsx`
+- **formatQueueActionError()** (34 connections) — `src/queue/queueLogic.js`
+- **getCurrentProfile()** (19 connections) — `src/queue/queueApi.js`
+- **createQueueTicket()** (13 connections) — `src/queue/queueApi.js`
+- **updateTicketStatus()** (12 connections) — `src/queue/queueApi.js`
+- **isSameDayQueueKind()** (11 connections) — `src/lib/serviceKinds.js`
+- **updateTicketService()** (11 connections) — `src/queue/queueApi.js`
+- **normalizeVehicleType()** (11 connections) — `src/queue/queueLogic.js`
+- **adminOverrideTicketStatus()** (10 connections) — `src/queue/queueApi.js`
+- **assignStaff()** (10 connections) — `src/queue/queueApi.js`
+- **sendTicketToPayment()** (10 connections) — `src/queue/queueApi.js`
+- **updateTicketVehicleType()** (10 connections) — `src/queue/queueApi.js`
+- **crewRequiredForPayCategory()** (10 connections) — `src/queue/queueLogic.js`
+- **isFinishedTicket()** (9 connections) — `src/auth/permissions.js`
+- **addServiceToVisit()** (9 connections) — `src/queue/queueApi.js`
 - **addStaffMember()** (9 connections) — `src/queue/queueApi.js`
-- **fetchPresentAssignableStaff()** (9 connections) — `src/queue/queueApi.js`
-- **fetchTicket()** (9 connections) — `src/queue/queueApi.js`
-- **getCrewAttendanceModel()** (9 connections) — `src/queue/queueLogic.js`
-- **averageWaitMinutes()** (8 connections) — `src/lib/kpiPart8.js`
-- **bookingCycleMinutes()** (8 connections) — `src/lib/kpiPart8.js`
-- **bookingWaitMinutes()** (8 connections) — `src/lib/kpiPart8.js`
-- **getTodayDate()** (8 connections) — `src/queue/queueApi.js`
-- **splitFloorBoardLanes()** (7 connections) — `src/lib/floorBoardLanes.js`
-- **failedQaInRange()** (7 connections) — `src/lib/kpiPart8.js`
-- *... and 42 more nodes in this community*
+- **getQueueTicketActionFlags()** (9 connections) — `src/queue/queueLogic.js`
+- **canChangeTicketAtStatus()** (8 connections) — `src/auth/permissions.js`
+- **ReasonConfirmDialog()** (8 connections) — `src/components/ops/ReasonConfirmDialog.jsx`
+- **cancelQueueTicket()** (8 connections) — `src/queue/queueApi.js`
+- **markTicketRedo()** (8 connections) — `src/queue/queueApi.js`
+- **getAdminOverrideTargets()** (8 connections) — `src/queue/queueLogic.js`
+- **isSuspiciousTiming()** (8 connections) — `src/queue/queueLogic.js`
+- *... and 29 more nodes in this community*
 
 ## Relationships
 
-- [PosPage.jsx](PosPage.jsx.md) (33 shared connections)
-- [QueueTicketEditor.jsx](QueueTicketEditor.jsx.md) (30 shared connections)
-- [CrmPage.jsx](CrmPage.jsx.md) (27 shared connections)
-- [ref_node_assert](ref_node_assert.md) (20 shared connections)
+- [Branch Scope & Notifications](Branch_Scope_&_Notifications.md) (35 shared connections)
+- [queueLogic.js](queueLogic.js.md) (25 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (21 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (21 shared connections)
+- [Queue vs Detailing Domain Split](Queue_vs_Detailing_Domain_Split.md) (20 shared connections)
+- [resolveBranchFilter](resolveBranchFilter.md) (20 shared connections)
 - [TeamLeadQueuePage.jsx](TeamLeadQueuePage.jsx.md) (14 shared connections)
-- [react](react.md) (14 shared connections)
-- [queueLogic.js](queueLogic.js.md) (13 shared connections)
-- [ownerRevisionsPhase7.js](ownerRevisionsPhase7.js.md) (10 shared connections)
-- [masterTestPlanVerification.test.js](masterTestPlanVerification.test.js.md) (10 shared connections)
-- [Button](Button.md) (9 shared connections)
-- [serviceKinds.js](serviceKinds.js.md) (8 shared connections)
-- [attendanceApi.js](attendanceApi.js.md) (6 shared connections)
+- [attendanceApi.js](attendanceApi.js.md) (14 shared connections)
+- [BookingBoardPage](BookingBoardPage.md) (12 shared connections)
+- [CRM Notes & Ops Chrome](CRM_Notes_&_Ops_Chrome.md) (11 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (10 shared connections)
+- [teamLeadStatusScenarios.test.js](teamLeadStatusScenarios.test.js.md) (10 shared connections)
 
 ## Source Files
 
-- `scripts/e2e-part8.mjs`
-- `src/lib/auditDetail.js`
-- `src/lib/crmInsights.js`
-- `src/lib/financeData.js`
-- `src/lib/floorBoardLanes.js`
-- `src/lib/floorBoardRoster.js`
-- `src/lib/kpiPart8.js`
-- `src/lib/vehicleCatalog.js`
+- `src/auth/permissions.js`
+- `src/components/QueueTicketEditor.jsx`
+- `src/components/ops/ReasonConfirmDialog.jsx`
+- `src/lib/serviceKinds.js`
+- `src/lib/servicePricing.js`
+- `src/lib/uiDeadControls.js`
+- `src/queue/attendanceApi.js`
+- `src/queue/paymentSync.js`
 - `src/queue/queueApi.js`
 - `src/queue/queueLogic.js`
-- `tests/floorBoardLanes.test.js`
-- `tests/kpiPart8.test.js`
-- `tests/part8.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 417 (99%)
-- INFERRED: 6 (1%)
+- EXTRACTED: 472 (98%)
+- INFERRED: 9 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

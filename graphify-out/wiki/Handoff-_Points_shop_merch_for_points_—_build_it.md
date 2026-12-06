@@ -21,7 +21,7 @@
 
 ## Relationships
 
-- [maintenanceSchedulesApi.mjs](maintenanceSchedulesApi.mjs.md) (1 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (1 shared connections)
 
 ## Source Files
 

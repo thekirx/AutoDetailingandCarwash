@@ -1,6 +1,6 @@
 # Graphify seams — machine facts principals re-ask for
 
-Verified live **2026-11-16**. Names only — never paste secret values. Complements `GRAPHIFY_MEMORY.md` / `GRAPHIFY_WORKFLOWS.md` / `GRAPHIFY_DB_DETAIL.md`. Gap analysis: `GRAPHIFY_GAPS.md`.
+Verified live **2026-12-06** (`321` migrations through `20261203100000`). Names only — never paste secret values. Complements `GRAPHIFY_MEMORY.md` / `GRAPHIFY_WORKFLOWS.md` / `GRAPHIFY_DB_DETAIL.md`. Gap analysis: `GRAPHIFY_GAPS.md`.
 
 ## Env names (from `.env.example`)
 
@@ -23,7 +23,7 @@ Ops still required outside git: Auth SMTP templates, Vercel↔local name parity,
 
 ## Vercel / Vite `/api` entrypoints
 
-Disk `api/*.js` gateways (`10` total, under Hobby `12` cap): `bookings`, `customer`, `data-center`, `demo-login`, `finance`, `health`, `notifications`, `public-inquiry`, `seo`, `staff`. Impl lives mainly in `server/*.mjs`; Vite `attachHakumApis` mirrors in dev. `npm run audit:api-auth` scans `40` handlers.
+Disk `api/*.js` gateways (`10` total, under Hobby `12` cap): `bookings`, `busybee-relay`, `customer`, `data-center`, `demo-login`, `finance`, `notifications`, `public-inquiry`, `seo`, `staff`. Impl lives mainly in `server/*.mjs`; Vite `attachHakumApis` mirrors in dev. `npm run audit:api-auth` scans `44` handlers.
 
 Note on Vercel `vercel.json`: `"cleanUrls": true` is paired with SPA fallback `"destination": "/index"` (not `"/index.html"`), plus bot SSR rewrites to `/api/seo` and `"/(api|operations|app|account)/(.*)"` `X-Robots-Tag: noindex, nofollow`.
 
@@ -50,11 +50,11 @@ Full RPC args + triggers + FK map: `docs/GRAPHIFY_DB_FULL.md`.
 Hub RLS + storage: `docs/GRAPHIFY_RLS.md`.
 Frontend routes / allowRoute: `docs/GRAPHIFY_FRONTEND.md`.
 
-## Full public RPC inventory (74)
+## Full public RPC/function inventory (158)
 
-`acknowledge_queue_assignment`, `admin_override_queue_status`, `archive_branch`, `archive_instead_of_delete`, `asa_has_grant`, `assert_pos_sale_integrity`, `assign_daily_queue_number`, `assign_persistent_queue_number`, `award_loyalty_stamps`, `can_access_ops_roadmap`, `can_edit_planning`, `can_edit_queue_branch`, `can_manage_branch`, `can_read_queue_assignment`, `can_view_queue_branch`, `claim_birthday_perk`, `complete_payment`, `complete_pos_sale`, `complete_pos_sale_impl`, `complete_queue_assignment`, `create_branch`, `create_completion_sms_event`, `current_user_branch`, `current_user_branch_slug`, `current_user_branch_slugs`, `current_user_role`, `enforce_staff_attendance_geofence`, `get_branch_throughput`, `get_crew_kpi`, `get_my_queue_work`, `get_public_ops_form`, `guard_branch_stock_ba_increase`, `guard_plan_card_assignee_self_update`, `handle_queue_timestamps`, `haversine_meters`, `is_admin`, `is_assistant_super_admin`, `is_inquiry_reader`, `is_staff`, `is_super_admin`, `is_team_lead`, `link_booking_to_masterlist`, `list_birthday_customers`, `log_queue_status_change`, `normalize_plate_number`, `ops_lab_audit_catalog_trg`, `ops_lab_audit_items_trg`, `ops_lab_write_audit`, `reactivate_branch`, `redeem_pos_loyalty_awards`, `resolve_ops_lab_notify_user_ids`, `review_expense_report`, `review_shift_close`, `run_payroll`, `send_queue_ticket_to_payment`, `set_branch_hours`, `set_updated_at`, `staff_is_assigned_to_booking`, `staff_is_assigned_to_booking_vehicle`, `stamp_ops_form_resolved_at`, `start_assignments_on_booking_progress`, `start_late_queue_assignment`, `submit_expense_report`, `submit_public_ops_form`, `submit_shift_close`, `sync_customer_full_name`, `sync_product_stock_group`, `sync_queue_assignments`, `transition_expense`, `trg_assign_booking_queue_number`, `trg_products_sync_stock_group`, `update_branch`, `user_has_branch_access`, `write_audit_event`.
+Full alphabetical table of all **158** public functions/RPCs (with arguments, return types, and SECURITY DEFINER/INVOKER classification) is in `docs/GRAPHIFY_DB_FULL.md`.
 
-Live counts: **74** functions, **146** FKs, **245** RLS policies, **25** user triggers.
+Live counts: **158** functions/RPCs, **185** FKs, **283** public + **16** storage RLS policies (**299** total), **52** user triggers, **100** public tables, **14** views.
 
 ## Hub FK pairs (top fan-in)
 
@@ -67,14 +67,16 @@ Live counts: **74** functions, **146** FKs, **245** RLS policies, **25** user tr
 - `expense_report_lines` → `expense_reports`, `expense_categories`, `expenses`
 - Ops Lab: `ops_lab_*` / `ops_roadmap_*` → `staff_profiles`
 
-## Storage buckets (live)
+## Storage buckets (6 live)
 
 | Bucket | Public |
 |--------|--------|
 | `content-media` | yes |
 | `vehicle-photos` | yes |
 | `booking-updates` | no |
+| `daily-sheet-receipts` | no |
 | `plan-proofs` | no |
+| `pos-announce-clips` | no |
 
 ## Refresh recipe
 

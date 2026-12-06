@@ -1,6 +1,6 @@
 # generate-owner-stories.py
 
-> 39 nodes · cohesion 0.08
+> 40 nodes · cohesion 0.08
 
 ## Key Concepts
 
@@ -21,6 +21,7 @@
 - **reportlab_lib_units** (3 connections)
 - **reportlab_platypus** (3 connections)
 - **role_card()** (3 connections) — `scripts/generate-owner-stories.py`
+- **4.4 CSS — `src/styles.css`, in the "Branded public / preview ops forms" block (around the `.hakum-form-*` rules, ~line 5175)** (2 connections) — `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
 - **html** (2 connections)
 - **reportlab_lib_enums** (2 connections)
 - **write_db_full()** (2 connections) — `scripts/generate-graphify-full-dumps.py`
@@ -28,15 +29,15 @@
 - **write_money()** (2 connections) — `scripts/generate-graphify-full-dumps.py`
 - **write_rls()** (2 connections) — `scripts/generate-graphify-full-dumps.py`
 - **add_tab()** (2 connections) — `scripts/generate-owner-stories.py`
-- **story()** (2 connections) — `scripts/generate-owner-stories.py`
-- *... and 14 more nodes in this community*
+- *... and 15 more nodes in this community*
 
 ## Relationships
 
-- [opsForms.js](opsForms.js.md) (1 shared connections)
+- [4. File-by-file changes](4._File-by-file_changes.md) (1 shared connections)
 
 ## Source Files
 
+- `docs/forms/WIZARD-TEMPLATE-IMPLEMENTATION.md`
 - `scripts/build-michi-changes-pdf.py`
 - `scripts/build-sir-michi-questions-pdf.py`
 - `scripts/build-sir-questions-pdf.py`
@@ -45,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 60 (97%)
+- EXTRACTED: 61 (97%)
 - INFERRED: 2 (3%)
 - AMBIGUOUS: 0 (0%)
 

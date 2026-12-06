@@ -6,7 +6,7 @@
 
 - **apply-size-diff-from-dump.mjs** (9 connections) — `scripts/apply-size-diff-from-dump.mjs`
 - **diff-vehicle-sizes.mjs** (9 connections) — `scripts/diff-vehicle-sizes.mjs`
-- **node:fs** (2 connections) — `node:fs`
+- **node:fs** (3 connections) — `node:fs`
 - **changes** (1 connections) — `scripts/apply-size-diff-from-dump.mjs`
 - **live** (1 connections) — `scripts/apply-size-diff-from-dump.mjs`
 - **seed** (1 connections) — `scripts/apply-size-diff-from-dump.mjs`
@@ -20,9 +20,9 @@
 
 ## Relationships
 
-- [flattenVehicleCatalog](flattenVehicleCatalog.md) (2 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
-- [phVehicles.js](phVehicles.js.md) (2 shared connections)
+- [phVehicles.js](phVehicles.js.md) (4 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (1 shared connections)
 
 ## Source Files
 
@@ -32,7 +32,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 18 (100%)
+- EXTRACTED: 19 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

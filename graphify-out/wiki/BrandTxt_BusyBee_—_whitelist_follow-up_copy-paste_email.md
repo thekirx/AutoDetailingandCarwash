@@ -12,7 +12,7 @@
 
 ## Relationships
 
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (1 shared connections)
+- [daily-sheet/README.md](daily-sheet-README.md.md) (1 shared connections)
 
 ## Source Files
 

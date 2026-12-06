@@ -1,71 +1,64 @@
 # CustomerBookPage.jsx
 
-> 60 nodes · cohesion 0.06
+> 44 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- **CustomerBookPage.jsx** (73 connections) — `src/pages/CustomerBookPage.jsx`
-- **PublicUtilityPage.jsx** (57 connections) — `src/pages/PublicUtilityPage.jsx`
-- **CustomerBookPage()** (41 connections) — `src/pages/CustomerBookPage.jsx`
-- **BookingPage()** (25 connections) — `src/pages/PublicUtilityPage.jsx`
-- **normalizePricingSize()** (24 connections) — `src/lib/servicePricing.js`
-- **usePublicBranches()** (17 connections) — `src/lib/branches.js`
-- **ReferralSourceFields.jsx** (15 connections) — `src/components/bookings/ReferralSourceFields.jsx`
+- **CustomerBookPage.jsx** (91 connections) — `src/pages/CustomerBookPage.jsx`
+- **CustomerBookPage()** (42 connections) — `src/pages/CustomerBookPage.jsx`
 - **loyaltyPoints.test.js** (13 connections) — `tests/loyaltyPoints.test.js`
-- **bookedDetailingServiceId()** (11 connections) — `src/lib/detailingPackages.js`
-- **ReferralSourceFields()** (10 connections) — `src/components/bookings/ReferralSourceFields.jsx`
-- **serviceStartingPrices.js** (10 connections) — `src/lib/serviceStartingPrices.js`
-- **packagesForService()** (9 connections) — `src/lib/detailingPackages.js`
-- **useReferralStaff()** (8 connections) — `src/components/bookings/ReferralSourceFields.jsx`
+- **bookingFamilies.js** (11 connections) — `src/lib/bookingFamilies.js`
+- **bookingFamilies.test.js** (10 connections) — `tests/bookingFamilies.test.js`
 - **detailingPackages.js** (8 connections) — `src/lib/detailingPackages.js`
-- **useStartingPrices()** (8 connections) — `src/lib/serviceStartingPrices.js`
-- **formatStartingPrice()** (7 connections) — `src/lib/serviceStartingPrices.js`
-- **branchCityName()** (6 connections) — `src/lib/branches.js`
-- **splitBookedService()** (5 connections) — `src/lib/detailingPackages.js`
+- **assessmentServiceFor()** (6 connections) — `src/lib/bookingFamilies.js`
+- **familyPickItems()** (6 connections) — `src/lib/bookingFamilies.js`
+- **groupBookingFamilies()** (6 connections) — `src/lib/bookingFamilies.js`
+- **bookingFamilyOf()** (5 connections) — `src/lib/bookingFamilies.js`
+- **isMaintenanceService()** (5 connections) — `src/lib/bookingFamilies.js`
+- **bookedDetailingServiceId()** (5 connections) — `src/lib/detailingPackages.js`
+- **packagesForService()** (5 connections) — `src/lib/detailingPackages.js`
 - **loyaltyPoints.js** (5 connections) — `src/lib/loyaltyPoints.js`
-- **seedBookingFromVehicle()** (5 connections) — `src/lib/uiDeadControls.js`
-- **defaultPointsAward()** (4 connections) — `src/lib/loyaltyPoints.js`
-- **pointsLabel()** (4 connections) — `src/lib/loyaltyPoints.js`
-- **applyVoucherDirect()** (4 connections) — `src/pages/CustomerBookPage.jsx`
-- **submit()** (4 connections) — `src/pages/CustomerBookPage.jsx`
-- **ServicesPage()** (4 connections) — `src/pages/PublicPages.jsx`
-- *... and 35 more nodes in this community*
+- **bookingFamilySteps()** (4 connections) — `src/lib/bookingFamilies.js`
+- **splitBookedService()** (3 connections) — `src/lib/detailingPackages.js`
+- **defaultPointsAward()** (3 connections) — `src/lib/loyaltyPoints.js`
+- **pointsLabel()** (3 connections) — `src/lib/loyaltyPoints.js`
+- **pickCoated()** (3 connections) — `src/pages/CustomerBookPage.jsx`
+- **src_assets_services_carwash** (2 connections)
+- **COATED_CHOICES** (2 connections) — `src/lib/bookingFamilies.js`
+- **lowestPriceMinor()** (2 connections) — `src/lib/bookingFamilies.js`
+- **LANDING_DETAILING_PACKAGES** (2 connections) — `src/lib/detailingPackages.js`
+- **applyVehicle()** (2 connections) — `src/pages/CustomerBookPage.jsx`
+- **applyVoucherDirect()** (2 connections) — `src/pages/CustomerBookPage.jsx`
+- *... and 19 more nodes in this community*
 
 ## Relationships
 
-- [CustomerMorePage.jsx](CustomerMorePage.jsx.md) (28 shared connections)
-- [customerPortal.mjs](customerPortal.mjs.md) (27 shared connections)
-- [BookingBoardPage.jsx](BookingBoardPage.jsx.md) (17 shared connections)
-- [PublicPages.jsx](PublicPages.jsx.md) (17 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (15 shared connections)
-- [serviceKinds.js](serviceKinds.js.md) (12 shared connections)
-- [Button](Button.md) (10 shared connections)
-- [bookingReminders.mjs](bookingReminders.mjs.md) (10 shared connections)
-- [react](react.md) (9 shared connections)
-- [CustomerAccountPage.jsx](CustomerAccountPage.jsx.md) (9 shared connections)
-- [customerAuth.js](customerAuth.js.md) (9 shared connections)
-- [QueueTicketEditor.jsx](QueueTicketEditor.jsx.md) (9 shared connections)
+- [CustomerQueuePage.jsx](CustomerQueuePage.jsx.md) (19 shared connections)
+- [Queue vs Detailing Domain Split](Queue_vs_Detailing_Domain_Split.md) (9 shared connections)
+- [PublicUtilityPage.jsx](PublicUtilityPage.jsx.md) (8 shared connections)
+- [Customer App Native Shell](Customer_App_Native_Shell.md) (8 shared connections)
+- [referralSource.js](referralSource.js.md) (7 shared connections)
+- [CRM Notes & Ops Chrome](CRM_Notes_&_Ops_Chrome.md) (6 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (6 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (6 shared connections)
+- [customerAuth.js](customerAuth.js.md) (5 shared connections)
+- [Customer Navigation & Probes](Customer_Navigation_&_Probes.md) (5 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (5 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
 
 ## Source Files
 
-- `src/components/bookings/ReferralSourceFields.jsx`
-- `src/lib/branches.js`
+- `src/lib/bookingFamilies.js`
 - `src/lib/detailingPackages.js`
 - `src/lib/loyaltyPoints.js`
-- `src/lib/referralSource.js`
-- `src/lib/servicePricing.js`
-- `src/lib/serviceStartingPrices.js`
-- `src/lib/uiDeadControls.js`
-- `src/pages/BookingBoardPage.jsx`
 - `src/pages/CustomerBookPage.jsx`
-- `src/pages/PublicPages.jsx`
-- `src/pages/PublicUtilityPage.jsx`
+- `tests/bookingFamilies.test.js`
 - `tests/loyaltyPoints.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 327 (100%)
-- INFERRED: 1 (0%)
+- EXTRACTED: 186 (98%)
+- INFERRED: 4 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

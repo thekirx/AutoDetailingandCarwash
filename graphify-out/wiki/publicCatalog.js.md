@@ -21,12 +21,13 @@
 
 ## Relationships
 
-- [bacoorDailyReport.js](bacoorDailyReport.js.md) (4 shared connections)
 - [publicHomeContent.js](publicHomeContent.js.md) (3 shared connections)
+- [posSellables.js](posSellables.js.md) (3 shared connections)
 - [homepageOfferSections.test.js](homepageOfferSections.test.js.md) (2 shared connections)
-- [ServiceDetailPage.jsx](ServiceDetailPage.jsx.md) (2 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (2 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
+- [Public BReDesign & Branches](Public_BReDesign_&_Branches.md) (2 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
+- [requestBriefE2e.test.js](requestBriefE2e.test.js.md) (1 shared connections)
 
 ## Source Files
 

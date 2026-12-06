@@ -24,8 +24,9 @@
 
 ## Relationships
 
-- [demoAccounts.js](demoAccounts.js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (2 shared connections)
+- [puppeteer](puppeteer.md) (1 shared connections)
 - [ref_node_child_process](ref_node_child_process.md) (1 shared connections)
 
 ## Source Files

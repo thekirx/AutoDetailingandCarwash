@@ -25,7 +25,7 @@
 
 ## Relationships
 
-- [Roles Matrix](Roles_Matrix.md) (1 shared connections)
+- [Role Branch Admin](Role_Branch_Admin.md) (1 shared connections)
 - [Full-System Audit Pack 2026-08-01](Full-System_Audit_Pack_2026-08-01.md) (1 shared connections)
 - [Admin Full-System Pack](Admin_Full-System_Pack.md) (1 shared connections)
 

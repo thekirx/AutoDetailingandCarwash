@@ -1,11 +1,10 @@
 # Graphify gap audit — principal fullstack view
 
-> 6 nodes · cohesion 0.33
+> 5 nodes · cohesion 0.40
 
 ## Key Concepts
 
-- **Graphify gap audit — principal fullstack view** (5 connections) — `docs/GRAPHIFY_GAPS.md`
-- **GRAPHIFY_GAPS.md** (1 connections) — `docs/GRAPHIFY_GAPS.md`
+- **Graphify gap audit — principal fullstack view** (6 connections) — `docs/GRAPHIFY_GAPS.md`
 - **Completeness checklist** (1 connections) — `docs/GRAPHIFY_GAPS.md`
 - **Honest scores (knowledge memory)** (1 connections) — `docs/GRAPHIFY_GAPS.md`
 - **Refresh** (1 connections) — `docs/GRAPHIFY_GAPS.md`
@@ -13,7 +12,8 @@
 
 ## Relationships
 
-- No strong cross-community connections detected
+- [Principal Graphify Doc Index](Principal_Graphify_Doc_Index.md) (1 shared connections)
+- [HakumChatbot.jsx](HakumChatbot.jsx.md) (1 shared connections)
 
 ## Source Files
 
@@ -21,8 +21,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 5 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 5 (83%)
+- INFERRED: 1 (17%)
 - AMBIGUOUS: 0 (0%)
 
 ---

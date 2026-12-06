@@ -1,36 +1,39 @@
 # react-router-dom
 
-> God node · 108 connections · `package.json`
+> God node · 131 connections · `package.json`
 
-**Community:** [PosPage.jsx](PosPage.jsx.md)
+**Community:** [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md)
 
 ## Connections by Relation
 
+### declares
+- react-router-dom@^7.6.0 `EXTRACTED`
+
 ### imports
-- [package.json](package.json.md) `EXTRACTED`
+- package.json `EXTRACTED`
 
 ### imports_from
-- [PosPage.jsx](PosPage.jsx.md) `EXTRACTED`
+- App.jsx `EXTRACTED`
 - OperationsPages.jsx `EXTRACTED`
-- [App.jsx](App.jsx.md) `EXTRACTED`
-- [BookingBoardPage.jsx](BookingBoardPage.jsx.md) `EXTRACTED`
-- [CrewAttendancePanels.jsx](CrewAttendancePanels.jsx.md) `EXTRACTED`
-- FinancePage.jsx `EXTRACTED`
-- [CrmPage.jsx](CrmPage.jsx.md) `EXTRACTED`
+- PosPage.jsx `EXTRACTED`
+- BookingBoardPage.jsx `EXTRACTED`
+- CrewAttendancePanels.jsx `EXTRACTED`
 - PeopleManagePage.jsx `EXTRACTED`
-- KpiPage.jsx `EXTRACTED`
-- MembershipsPage.jsx `EXTRACTED`
-- [OperationsLayout.jsx](OperationsLayout.jsx.md) `EXTRACTED`
-- [CustomerAccountPage.jsx](CustomerAccountPage.jsx.md) `EXTRACTED`
+- OperationsLayout.jsx `EXTRACTED`
+- FinancePage.jsx `EXTRACTED`
+- CrmPage.jsx `EXTRACTED`
+- FormResultsBoardPage.jsx `EXTRACTED`
 - ProductsManagePage.jsx `EXTRACTED`
+- PlanningFormsSmartPanel.jsx `EXTRACTED`
+- MembershipsPage.jsx `EXTRACTED`
+- CustomerBookPage.jsx `EXTRACTED`
+- KpiPage.jsx `EXTRACTED`
+- NotificationsPage.jsx `EXTRACTED`
 - BranchesManagePage.jsx `EXTRACTED`
-- [CustomerMorePage.jsx](CustomerMorePage.jsx.md) `EXTRACTED`
+- CustomerAccountPage.jsx `EXTRACTED`
 - MonthlyPayrollPage.jsx `EXTRACTED`
 - ServicesManagePage.jsx `EXTRACTED`
-- [CustomerBookPage.jsx](CustomerBookPage.jsx.md) `EXTRACTED`
-- NotificationsPage.jsx `EXTRACTED`
-- PlanningBoardPage.jsx `EXTRACTED`
-- *…and 87 more `imports_from` connection(s) not listed (lowest-degree first to go)*
+- *…and 109 more `imports_from` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

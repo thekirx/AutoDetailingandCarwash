@@ -1,17 +1,16 @@
 # september2026Plan.mjs
 
-> 39 nodes · cohesion 0.07
+> 38 nodes · cohesion 0.07
 
 ## Key Concepts
 
-- **september2026Plan.mjs** (28 connections) — `scripts/seed/september2026Plan.mjs`
+- **september2026Plan.mjs** (29 connections) — `scripts/seed/september2026Plan.mjs`
 - **buildSeptemberPlan()** (17 connections) — `scripts/seed/september2026Plan.mjs`
 - **septemberSeed.test.js** (14 connections) — `tests/septemberSeed.test.js`
 - **SEED_TAG** (4 connections) — `scripts/seed/september2026Plan.mjs`
 - **SEPTEMBER_DAYS** (4 connections) — `scripts/seed/september2026Plan.mjs`
 - **manilaDay()** (3 connections) — `scripts/seed/september2026Plan.mjs`
 - **plusMonths()** (3 connections) — `scripts/seed/september2026Plan.mjs`
-- **SEED_BRANCHES** (3 connections) — `scripts/seed/september2026Plan.mjs`
 - **addSale()** (2 connections) — `scripts/seed/september2026Plan.mjs`
 - **bookingRow()** (2 connections) — `scripts/seed/september2026Plan.mjs`
 - **newCustomer()** (2 connections) — `scripts/seed/september2026Plan.mjs`
@@ -29,14 +28,16 @@
 - **DISCOUNT_REASONS** (1 connections) — `scripts/seed/september2026Plan.mjs`
 - **FIRST** (1 connections) — `scripts/seed/september2026Plan.mjs`
 - **LAST** (1 connections) — `scripts/seed/september2026Plan.mjs`
-- *... and 14 more nodes in this community*
+- **LETTER** (1 connections) — `scripts/seed/september2026Plan.mjs`
+- *... and 13 more nodes in this community*
 
 ## Relationships
 
-- [paintMaintenance.js](paintMaintenance.js.md) (5 shared connections)
-- [seed-september-2026.mjs](seed-september-2026.mjs.md) (5 shared connections)
-- [verify-september-2026.mjs](verify-september-2026.mjs.md) (5 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
+- [maintenanceSchedulesApi.mjs](maintenanceSchedulesApi.mjs.md) (5 shared connections)
+- [seed-september-2026.mjs](seed-september-2026.mjs.md) (4 shared connections)
+- [verify-september-2026.mjs](verify-september-2026.mjs.md) (4 shared connections)
+- [fullTimelinePlan.mjs](fullTimelinePlan.mjs.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
 
 ## Source Files
 
@@ -45,7 +46,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 67 (100%)
+- EXTRACTED: 66 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

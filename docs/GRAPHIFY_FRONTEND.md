@@ -17,7 +17,9 @@
 ### Kiosk
 `/queue/:branch`, `/queue/:branch/tv` (narrow `SECURITY DEFINER` RPCs: `get_public_queue_counts`, `get_public_queue_floor`, `get_public_home_stats`).
 
-### Staff (`/operations/*` + OpsRoleGate)
+### Staff (`/operations/*` + OpsRoleGate + Command Shell)
+
+Command Shell (`src/layouts/OperationsLayout.jsx`) renders **6 primary top-level modules** (`PRIMARY_COMMAND_MODULE_PATHS`: `/operations/dashboard` `Floor Insight`, `/operations/queue` `Carwash Queue`, `/operations/bookings` `Detailing`, `/operations/planning` `Team P`, `/operations/pos` `POS`, `/operations/finance` `Financials`), tucking all role-allowed secondary pages (e.g. `operations_lead` `Employees` `/operations/employees?tab=attendance|people`, `Rewards`, `History`, `Settings`, `Content`) inside a collapsible `More` group with mobile Daylight portal rendering. `/api/customer-history` authorizes `HISTORY_ROLES` including `operations_lead`. Customer PII displays `Restricted` for non-contact roles, and synchronous double-submit refs guard `CustomerBookPage`, `BookingBoardPage`, and `PosPage`.
 | Path | allowRoute key |
 |------|----------------|
 | people | people |
@@ -61,7 +63,7 @@ Detailer is on queue **viewer** capabilities for floor visibility / Failed QA co
 
 ## `/api/*` gateway
 
-Vite `attachHakumApis` + Vercel `api/{bookings,customer,data-center,demo-login,finance,health,notifications,public-inquiry,seo,staff}.js` (`10` functions under Hobby `12` cap) → `server/*.mjs`.
+Vite `attachHakumApis` + Vercel `api/{bookings,busybee-relay,customer,data-center,demo-login,finance,notifications,public-inquiry,seo,staff}.js` (`10` functions under Hobby `12` cap; `audit:api-auth` scans `44` handlers) → `server/*.mjs`.
 
 Paths: provision-customer/staff (`server/staffAuth.mjs`), update-staff, smart-search, customer-portal/signup/auth-lookup/history, public-book/inquiry (`partnership`, `complaint`, `tint_finder`, `ops_form`, `shop_inquiry`), plate-lookup, booking-status, maintenance-schedules, push-subscribe/send-push, notify-* (booking, ops-form, planner, pos, shift-close, ops-lab), lifecycle-sms, busybee, notification-*, notification-templates, notification-broadcast-kinds, birthday-greetings, send-finance-quote, data-center, `seo` (`sitemap`, `rss`, `home-meta`, `branches-meta`, `branch-meta`, `branch-service-meta`, `service-meta`, `blog-meta`, `event-meta`, `indexnow-key`). Public `/shop` calls RPC `get_public_shop_catalog()`.
 

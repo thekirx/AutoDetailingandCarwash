@@ -21,10 +21,10 @@
 
 ## Relationships
 
-- [dailySheet.js](dailySheet.js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [dailySheet.js](dailySheet.js.md) (2 shared connections)
+- [paymentMethods.js](paymentMethods.js.md) (2 shared connections)
 - [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
-- [paymentMethods.js](paymentMethods.js.md) (1 shared connections)
 - [_september-shots.mjs](_september-shots.mjs.md) (1 shared connections)
 
 ## Source Files

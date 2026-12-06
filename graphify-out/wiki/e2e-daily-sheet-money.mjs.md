@@ -18,9 +18,9 @@
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
 - [dailySheet.js](dailySheet.js.md) (2 shared connections)
-- [e2e-real-customer-status-sms.mjs](e2e-real-customer-status-sms.mjs.md) (1 shared connections)
+- [E2E Cutover Verification](E2E_Cutover_Verification.md) (1 shared connections)
 - [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
 - [demoAccounts.js](demoAccounts.js.md) (1 shared connections)
 

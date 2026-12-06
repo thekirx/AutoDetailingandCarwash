@@ -1,76 +1,66 @@
 # birthdayPerk.js
 
-> 81 nodes · cohesion 0.06
+> 41 nodes · cohesion 0.10
 
 ## Key Concepts
 
 - **birthdayPerk.js** (38 connections) — `src/lib/birthdayPerk.js`
-- **birthdayGreetings.mjs** (37 connections) — `server/birthdayGreetings.mjs`
-- **lifecycleSms.mjs** (32 connections) — `server/lifecycleSms.mjs`
-- **notificationTemplates.js** (30 connections) — `src/lib/notificationTemplates.js`
-- **notificationTemplates.test.js** (29 connections) — `tests/notificationTemplates.test.js`
-- **isBirthdayToday()** (18 connections) — `src/lib/birthdayPerk.js`
-- **sendLifecycleSms()** (16 connections) — `server/lifecycleSms.mjs`
-- **staffBirthdayGreetings.mjs** (14 connections) — `server/staffBirthdayGreetings.mjs`
-- **birthdayQueryDays()** (14 connections) — `src/lib/birthdayPerk.js`
-- **applyTemplateText()** (14 connections) — `src/lib/notificationTemplates.js`
-- **notificationTemplatesDb.mjs** (13 connections) — `server/notificationTemplatesDb.mjs`
-- **loadTemplateMap()** (12 connections) — `server/notificationTemplatesDb.mjs`
-- **isSmsNotificationsEnabled()** (12 connections) — `server/notifyBooking.mjs`
-- **sendBirthdayQueueStart()** (11 connections) — `server/birthdayGreetings.mjs`
-- **templateEnabled()** (11 connections) — `server/notificationTemplatesDb.mjs`
+- **BirthdayGreeting.jsx** (21 connections) — `src/components/customer/BirthdayGreeting.jsx`
+- **isBirthdayToday()** (12 connections) — `src/lib/birthdayPerk.js`
 - **BIRTHDAY_GIFT_LABEL** (11 connections) — `src/lib/birthdayPerk.js`
 - **staffBirthday.js** (11 connections) — `src/lib/staffBirthday.js`
 - **staffBirthday.test.js** (11 connections) — `tests/staffBirthday.test.js`
-- **ensureBirthdayPerk()** (10 connections) — `server/birthdayGreetings.mjs`
-- **rateVisitReminders.mjs** (10 connections) — `server/rateVisitReminders.mjs`
+- **ReferralCard.jsx** (10 connections) — `src/components/customer/ReferralCard.jsx`
 - **parseDateOnly()** (10 connections) — `src/lib/birthdayPerk.js`
-- **grantBirthdayIfDue()** (9 connections) — `server/birthdayGreetings.mjs`
-- **sendBirthdayGreeting()** (9 connections) — `server/birthdayGreetings.mjs`
-- **lifecycleSms.test.js** (9 connections) — `tests/lifecycleSms.test.js`
-- **qa-sms-shop-gate.mjs** (8 connections) — `scripts/qa-sms-shop-gate.mjs`
-- *... and 56 more nodes in this community*
+- **birthdayCard.test.js** (10 connections) — `tests/birthdayCard.test.js`
+- **formatPerkDate()** (9 connections) — `src/lib/birthdayPerk.js`
+- **BirthdayGreetingSheet()** (8 connections) — `src/components/customer/BirthdayGreeting.jsx`
+- **birthdayCardState()** (8 connections) — `src/lib/birthdayPerk.js`
+- **ReferralCard()** (7 connections) — `src/components/customer/ReferralCard.jsx`
+- **What already exists (don't rebuild it)** (5 connections) — `docs/handoff/birthday-profile-referral/HANDOFF.md`
+- **BIRTHDAY_GIFT_TITLE** (5 connections) — `src/lib/birthdayPerk.js`
+- **BirthdayHomeCard()** (4 connections) — `src/components/customer/BirthdayGreeting.jsx`
+- **BirthdayPass()** (4 connections) — `src/components/customer/BirthdayGreeting.jsx`
+- **share()** (4 connections) — `src/components/customer/ReferralCard.jsx`
+- **birthdayCodeShapeError()** (4 connections) — `src/lib/birthdayPerk.js`
+- **birthdayGreetedKey()** (4 connections) — `src/lib/birthdayPerk.js`
+- **isBirthdayPerkActive()** (4 connections) — `src/lib/birthdayPerk.js`
+- **normalizeBirthdayCode()** (4 connections) — `src/lib/birthdayPerk.js`
+- **referralStatusLine()** (4 connections) — `src/lib/referral.js`
+- **staffNeedsBirthday()** (4 connections) — `src/lib/staffBirthday.js`
+- **copy()** (3 connections) — `src/components/customer/ReferralCard.jsx`
+- *... and 16 more nodes in this community*
 
 ## Relationships
 
-- [notifyBooking.mjs](notifyBooking.mjs.md) (24 shared connections)
-- [@supabase/supabase-js](@supabase-supabase-js.md) (24 shared connections)
-- [ref_node_assert](ref_node_assert.md) (21 shared connections)
-- [CustomerLoyaltyPage.jsx](CustomerLoyaltyPage.jsx.md) (16 shared connections)
-- [customerPortal.mjs](customerPortal.mjs.md) (13 shared connections)
-- [maintenanceSchedulesApi.mjs](maintenanceSchedulesApi.mjs.md) (13 shared connections)
-- [notifyOpsEvent.mjs](notifyOpsEvent.mjs.md) (10 shared connections)
-- [busybee.mjs](busybee.mjs.md) (7 shared connections)
-- [customerSignup.mjs](customerSignup.mjs.md) (6 shared connections)
-- [referral.mjs](referral.mjs.md) (5 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (5 shared connections)
-- [CustomerMorePage.jsx](CustomerMorePage.jsx.md) (4 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (22 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (10 shared connections)
+- [Customer Navigation & Probes](Customer_Navigation_&_Probes.md) (7 shared connections)
+- [CustomerSignUpPage.jsx](CustomerSignUpPage.jsx.md) (7 shared connections)
+- [Customer App Native Shell](Customer_App_Native_Shell.md) (6 shared connections)
+- [PosPage.jsx](PosPage.jsx.md) (6 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (5 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (3 shared connections)
+- [referral.test.js](referral.test.js.md) (3 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (3 shared connections)
+- [usePageMeta](usePageMeta.md) (2 shared connections)
+- [hakumChatbotEngine.js](hakumChatbotEngine.js.md) (2 shared connections)
 
 ## Source Files
 
-- `@supabase/supabase-js`
 - `docs/handoff/birthday-profile-referral/HANDOFF.md`
-- `node:fs/promises`
-- `scripts/qa-sms-self-test.mjs`
-- `scripts/qa-sms-shop-gate.mjs`
-- `server/birthdayGreetings.mjs`
-- `server/lifecycleSms.mjs`
-- `server/notificationTemplatesDb.mjs`
-- `server/notifyBooking.mjs`
-- `server/rateVisitReminders.mjs`
-- `server/staffBirthdayGreetings.mjs`
+- `src/components/customer/BirthdayGreeting.jsx`
+- `src/components/customer/ReferralCard.jsx`
 - `src/lib/birthdayPerk.js`
-- `src/lib/notificationTemplates.js`
-- `src/lib/rewardsCatalog.js`
+- `src/lib/referral.js`
 - `src/lib/staffBirthday.js`
-- `tests/lifecycleSms.test.js`
-- `tests/notificationTemplates.test.js`
+- `tests/birthdayCard.test.js`
 - `tests/staffBirthday.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 372 (98%)
-- INFERRED: 8 (2%)
+- EXTRACTED: 162 (98%)
+- INFERRED: 4 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

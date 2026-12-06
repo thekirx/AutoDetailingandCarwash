@@ -12,8 +12,8 @@
 
 ## Relationships
 
-- [@supabase/supabase-js](@supabase-supabase-js.md) (2 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
 
 ## Source Files
 

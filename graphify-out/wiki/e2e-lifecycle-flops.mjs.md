@@ -26,12 +26,14 @@
 
 ## Relationships
 
-- [demoAccounts.js](demoAccounts.js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
-- [serviceKinds.js](serviceKinds.js.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (2 shared connections)
 - [posSale.js](posSale.js.md) (2 shared connections)
-- [customerPortal.mjs](customerPortal.mjs.md) (1 shared connections)
-- [react](react.md) (1 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (1 shared connections)
+- [queueApi.js](queueApi.js.md) (1 shared connections)
+- [salesSummary.js](salesSummary.js.md) (1 shared connections)
+- [puppeteer](puppeteer.md) (1 shared connections)
+- [Queue vs Detailing Domain Split](Queue_vs_Detailing_Domain_Split.md) (1 shared connections)
 - [dailySheet.js](dailySheet.js.md) (1 shared connections)
 - [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
 

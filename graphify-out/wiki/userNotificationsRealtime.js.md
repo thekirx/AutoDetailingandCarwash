@@ -4,9 +4,9 @@
 
 ## Key Concepts
 
-- **userNotificationsRealtime.js** (7 connections) — `src/lib/userNotificationsRealtime.js`
+- **userNotificationsRealtime.js** (9 connections) — `src/lib/userNotificationsRealtime.js`
 - **userNotificationsRealtime.test.js** (7 connections) — `tests/userNotificationsRealtime.test.js`
-- **subscribeUserNotificationRealtime()** (5 connections) — `src/lib/userNotificationsRealtime.js`
+- **subscribeUserNotificationRealtime()** (6 connections) — `src/lib/userNotificationsRealtime.js`
 - **fanout()** (2 connections) — `src/lib/userNotificationsRealtime.js`
 - **__resetUserNotificationRealtimeForTests()** (2 connections) — `src/lib/userNotificationsRealtime.js`
 - **__userNotificationRealtimeDebug()** (2 connections) — `src/lib/userNotificationsRealtime.js`
@@ -15,8 +15,9 @@
 
 ## Relationships
 
-- [CustomerMorePage.jsx](CustomerMorePage.jsx.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
+- [pwaUpdatesAndNotifications.test.js](pwaUpdatesAndNotifications.test.js.md) (3 shared connections)
+- [Branch Scope & Notifications](Branch_Scope_&_Notifications.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
 
 ## Source Files
 
@@ -25,8 +26,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 15 (94%)
-- INFERRED: 1 (6%)
+- EXTRACTED: 18 (95%)
+- INFERRED: 1 (5%)
 - AMBIGUOUS: 0 (0%)
 
 ---

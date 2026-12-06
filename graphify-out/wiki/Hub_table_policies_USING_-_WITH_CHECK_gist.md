@@ -1,13 +1,12 @@
 # Hub table policies (USING / WITH CHECK gist)
 
-> 11 nodes · cohesion 0.18
+> 10 nodes · cohesion 0.20
 
 ## Key Concepts
 
 - **Hub table policies (USING / WITH CHECK gist)** (7 connections) — `docs/GRAPHIFY_RLS.md`
 - **Graphify hub RLS + storage policies (live)** (4 connections) — `docs/GRAPHIFY_RLS.md`
 - **Authz bridge (FE ↔ DB)** (3 connections) — `docs/GRAPHIFY_RLS.md`
-- **GRAPHIFY_RLS.md** (1 connections) — `docs/GRAPHIFY_RLS.md`
 - **bookings** (1 connections) — `docs/GRAPHIFY_RLS.md`
 - **plan_cards / queue_assignments / settings** (1 connections) — `docs/GRAPHIFY_RLS.md`
 - **sales / sale_line_items / pos_handoffs** (1 connections) — `docs/GRAPHIFY_RLS.md`
@@ -18,8 +17,9 @@
 
 ## Relationships
 
-- [App.jsx](App.jsx.md) (1 shared connections)
-- [permissions.js](permissions.js.md) (1 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (1 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (1 shared connections)
+- [Principal Graphify Doc Index](Principal_Graphify_Doc_Index.md) (1 shared connections)
 
 ## Source Files
 

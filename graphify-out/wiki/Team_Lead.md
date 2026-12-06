@@ -1,15 +1,14 @@
 # Team Lead
 
-> 53 nodes · cohesion 0.06
+> 52 nodes · cohesion 0.06
 
 ## Key Concepts
 
-- **Team Lead** (31 connections) — `docs/guides/roles/team-lead.md`
+- **Team Lead** (30 connections) — `docs/guides/roles/team-lead.md`
 - **Shop day (morning to checkout)** (10 connections) — `docs/user-stories/pdf/process-shop.html`
 - **Shop day (morning to checkout)** (10 connections) — `docs/user-stories/pdf/process-shop.pdf`
 - **Sales** (9 connections) — `docs/user-stories/pdf/role-sales.html`
 - **Detailing Bookings** (7 connections) — `docs/user-stories/pdf/role-sales.html`
-- **Role Sales** (6 connections) — `audit/roles-users.md`
 - **Checkout** (6 connections) — `docs/user-stories/pdf/process-shop.html`
 - **Clock-in attendance** (6 connections) — `docs/user-stories/pdf/process-shop.html`
 - **Clock-in attendance** (6 connections) — `docs/user-stories/pdf/process-shop.pdf`
@@ -29,31 +28,29 @@
 - **Attendance geofence** (3 connections) — `docs/user-stories/pdf/process-shop.html`
 - **Sales** (3 connections) — `docs/user-stories/pdf/process-shop.html`
 - **Branch Admin** (3 connections) — `docs/user-stories/pdf/process-shop.pdf`
-- *... and 28 more nodes in this community*
+- **Crew** (3 connections) — `docs/user-stories/pdf/process-shop.pdf`
+- *... and 27 more nodes in this community*
 
 ## Relationships
 
-- [Branch Admin](Branch_Admin.md) (10 shared connections)
-- [Shop Day Money Path](Shop_Day_Money_Path.md) (4 shared connections)
-- [Detailer](Detailer.md) (3 shared connections)
-- [Operations Lead](Operations_Lead.md) (3 shared connections)
+- [Branch Admin](Branch_Admin.md) (9 shared connections)
+- [User Stories & Role Matrix](User_Stories_&_Role_Matrix.md) (4 shared connections)
+- [Hakum Design System](Hakum_Design_System.md) (3 shared connections)
 - [Pay rules (pool, late, detailing, advances)](Pay_rules_pool,_late,_detailing,_advances.md) (3 shared connections)
-- [Owner](Owner.md) (2 shared connections)
-- [Roles and Users Inventory](Roles_and_Users_Inventory.md) (1 shared connections)
-- [Roles Matrix](Roles_Matrix.md) (1 shared connections)
-- [Assistant Super Admin](Assistant_Super_Admin.md) (1 shared connections)
+- [Owner](Owner_2.md) (2 shared connections)
+- [Role QA Progress Log](Role_QA_Progress_Log.md) (1 shared connections)
 - [Bookings and Maintenance](Bookings_and_Maintenance.md) (1 shared connections)
-- [Team Lead Capability Set](Team_Lead_Capability_Set.md) (1 shared connections)
 - [My Tasks](My_Tasks.md) (1 shared connections)
+- [Team Lead Capability Set](Team_Lead_Capability_Set.md) (1 shared connections)
+- [Owner](Owner.md) (1 shared connections)
+- [Assign Detailer](Assign_Detailer.md) (1 shared connections)
 
 ## Source Files
 
-- `audit/roles-users.md`
 - `docs/audits/2026-09-role-qa/UI-CONSISTENCY.md`
 - `docs/audits/2026-09-role-qa/WORKFLOWS.md`
 - `docs/audits/2026-09-role-qa/roles/staff.md`
 - `docs/audits/2026-09-role-qa/roles/team_lead.md`
-- `docs/guides/roles/branch-admin.md`
 - `docs/guides/roles/team-lead.md`
 - `docs/user-stories/pdf/overview.html`
 - `docs/user-stories/pdf/process-shop.html`
@@ -67,8 +64,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 91 (78%)
-- INFERRED: 26 (22%)
+- EXTRACTED: 85 (77%)
+- INFERRED: 26 (23%)
 - AMBIGUOUS: 0 (0%)
 
 ---

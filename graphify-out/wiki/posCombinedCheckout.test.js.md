@@ -1,61 +1,51 @@
 # posCombinedCheckout.test.js
 
-> 24 nodes · cohesion 0.14
+> 19 nodes · cohesion 0.13
 
 ## Key Concepts
 
-- **posCombinedCheckout.test.js** (25 connections) — `tests/posCombinedCheckout.test.js`
-- **posInsights.js** (19 connections) — `src/lib/posInsights.js`
-- **posInsights.test.js** (16 connections) — `tests/posInsights.test.js`
-- **resolvePosShellTab()** (9 connections) — `src/lib/posInsights.js`
-- **PosOpenTickets()** (9 connections) — `src/pages/pos/PosPanels.jsx`
-- **formatQueueTicket()** (8 connections) — `src/lib/posInsights.js`
-- **summarizePendingHandoffs()** (7 connections) — `src/lib/posInsights.js`
-- **summarizeTodayPos()** (5 connections) — `src/lib/posInsights.js`
-- **formatWaitMinutes()** (4 connections) — `src/lib/posInsights.js`
-- **posVisibleShellTabs()** (4 connections) — `src/lib/posInsights.js`
-- **waitMinutes()** (4 connections) — `src/lib/posInsights.js`
-- **summarizePosCart()** (4 connections) — `src/lib/posSale.js`
-- **POS_SETTINGS_TAB** (3 connections) — `src/lib/posInsights.js`
-- **POS_SHELL_TABS** (3 connections) — `src/lib/posInsights.js`
-- **POS_WORKFLOW_STEPS** (3 connections) — `src/lib/posInsights.js`
-- **POS_LONG_WAIT_MIN** (2 connections) — `src/lib/posInsights.js`
-- **useMinuteClock()** (2 connections) — `src/pages/pos/PosPanels.jsx`
-- **LEGACY_POS_TABS** (1 connections) — `src/lib/posInsights.js`
-- **POS_READ_ONLY_TABS** (1 connections) — `src/lib/posInsights.js`
+- **posCombinedCheckout.test.js** (29 connections) — `tests/posCombinedCheckout.test.js`
+- **Hakum Auto Care — Revision & QA Checklist** (8 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **buildHandoffCartLine()** (7 connections) — `src/lib/posSale.js`
+- **summarizePosBreakdown()** (7 connections) — `src/lib/posSale.js`
+- **activeBookingPromoDiscountMinor()** (5 connections) — `src/lib/posSale.js`
+- **displayPosLineListMinor()** (5 connections) — `src/lib/posSale.js`
+- **summarizePosCart()** (5 connections) — `src/lib/posSale.js`
+- **4. POS & Payment** (4 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **Shallow Modules** (3 connections) — `ARCHITECTURAL_ANALYSIS_REPORT.md`
+- **2. Carwash Queue & Service Workflow** (2 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **7. Final Verification & System Polish** (2 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **1. Navigation & UI Cleanup** (1 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **3. Quality Assurance & Redo** (1 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **5. Notes & Feedback** (1 connections) — `docs/REVISION_QA_CHECKLIST.md`
+- **6. Detailing** (1 connections) — `docs/REVISION_QA_CHECKLIST.md`
 - **coffee** (1 connections) — `tests/posCombinedCheckout.test.js`
 - **root** (1 connections) — `tests/posCombinedCheckout.test.js`
 - **ticketLine** (1 connections) — `tests/posCombinedCheckout.test.js`
 - **walkInService** (1 connections) — `tests/posCombinedCheckout.test.js`
-- **root** (1 connections) — `tests/posInsights.test.js`
 
 ## Relationships
 
 - [PosPage.jsx](PosPage.jsx.md) (13 shared connections)
-- [ref_node_assert](ref_node_assert.md) (10 shared connections)
-- [CrmPage.jsx](CrmPage.jsx.md) (9 shared connections)
-- [PosCounterPage](PosCounterPage.md) (8 shared connections)
-- [posSale.js](posSale.js.md) (7 shared connections)
-- [dailySheet.js](dailySheet.js.md) (3 shared connections)
-- [posTicketCustomer.js](posTicketCustomer.js.md) (1 shared connections)
-- [Button](Button.md) (1 shared connections)
-- [OperationsLayout.jsx](OperationsLayout.jsx.md) (1 shared connections)
-- [ROLES](ROLES.md) (1 shared connections)
-- [assertBranchAdminCart](assertBranchAdminCart.md) (1 shared connections)
-- [permissions.js](permissions.js.md) (1 shared connections)
+- [posSale.js](posSale.js.md) (12 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
+- [posInsights.js](posInsights.js.md) (3 shared connections)
+- [E2E Cutover Verification](E2E_Cutover_Verification.md) (2 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (2 shared connections)
+- [build-hakum-map.mjs](build-hakum-map.mjs.md) (1 shared connections)
+- [Hakum Auto Care — All-Users Strict E2E Verification Checklist](Hakum_Auto_Care_—_All-Users_Strict_E2E_Verification_Checklist.md) (1 shared connections)
 
 ## Source Files
 
-- `src/lib/posInsights.js`
+- `ARCHITECTURAL_ANALYSIS_REPORT.md`
+- `docs/REVISION_QA_CHECKLIST.md`
 - `src/lib/posSale.js`
-- `src/pages/pos/PosPanels.jsx`
 - `tests/posCombinedCheckout.test.js`
-- `tests/posInsights.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 94 (99%)
-- INFERRED: 1 (1%)
+- EXTRACTED: 55 (89%)
+- INFERRED: 7 (11%)
 - AMBIGUOUS: 0 (0%)
 
 ---

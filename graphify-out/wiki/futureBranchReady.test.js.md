@@ -1,52 +1,64 @@
 # futureBranchReady.test.js
 
-> 14 nodes · cohesion 0.25
+> 31 nodes · cohesion 0.10
 
 ## Key Concepts
 
 - **futureBranchReady.test.js** (23 connections) — `tests/futureBranchReady.test.js`
-- **peopleDirectory.js** (11 connections) — `src/lib/peopleDirectory.js`
-- **peopleDirectory.test.js** (8 connections) — `tests/peopleDirectory.test.js`
-- **provisionStaff()** (7 connections) — `src/lib/adminApi.js`
-- **showBranchPicker()** (7 connections) — `src/lib/peopleDirectory.js`
-- **usesMultiBranch()** (6 connections) — `src/lib/peopleDirectory.js`
-- **validateProvisionStaffInput()** (5 connections) — `src/lib/opsValidation.js`
-- **filterDirectoryPeople()** (5 connections) — `src/lib/peopleDirectory.js`
-- **supervisorCandidates()** (4 connections) — `src/lib/peopleDirectory.js`
-- **onSubmit()** (4 connections) — `src/pages/PeopleManagePage.jsx`
-- **personDirectoryTab()** (3 connections) — `src/lib/peopleDirectory.js`
-- **PEOPLE_DIRECTORY_TABS** (2 connections) — `src/lib/peopleDirectory.js`
-- **BRANCH_PICKER_ROLES** (1 connections) — `src/lib/peopleDirectory.js`
-- **root** (1 connections) — `tests/futureBranchReady.test.js`
+- **opsValidation.js** (21 connections) — `src/lib/opsValidation.js`
+- **test-ops-crud.mjs** (18 connections) — `scripts/test-ops-crud.mjs`
+- **opsValidation.test.js** (11 connections) — `tests/opsValidation.test.js`
+- **main()** (7 connections) — `scripts/test-ops-crud.mjs`
+- **validateServiceInput()** (5 connections) — `src/lib/opsValidation.js`
+- **isStaffAssignableBranch()** (4 connections) — `src/lib/branchAssignable.js`
+- **validateBranchInput()** (4 connections) — `src/lib/opsValidation.js`
+- **validateLoyaltyProgramSettings()** (4 connections) — `src/lib/opsValidation.js`
+- **validateMembershipTierInput()** (4 connections) — `src/lib/opsValidation.js`
+- **validateProvisionStaffInput()** (4 connections) — `src/lib/opsValidation.js`
+- **validateStaffUpdate()** (4 connections) — `src/lib/opsValidation.js`
+- **branchAssignable.js** (3 connections) — `src/lib/branchAssignable.js`
+- **validateLoyaltyMilestoneInput()** (3 connections) — `src/lib/opsValidation.js`
+- **validateServiceLoyaltyWeight()** (3 connections) — `src/lib/opsValidation.js`
+- **Future-branch / RBAC / future-users (2026-10-05)** (2 connections) — `docs/qa/REMAINING-WORK-2026-10.md`
+- **cleanupSmoke()** (2 connections) — `scripts/test-ops-crud.mjs`
+- **fail()** (2 connections) — `scripts/test-ops-crud.mjs`
+- **ok()** (2 connections) — `scripts/test-ops-crud.mjs`
+- **asBool()** (2 connections) — `src/lib/opsValidation.js`
+- **admin** (1 connections) — `scripts/test-ops-crud.mjs`
+- **BRANCH_CODE** (1 connections) — `scripts/test-ops-crud.mjs`
+- **client** (1 connections) — `scripts/test-ops-crud.mjs`
+- **envPath** (1 connections) — `scripts/test-ops-crud.mjs`
+- **results** (1 connections) — `scripts/test-ops-crud.mjs`
+- *... and 6 more nodes in this community*
 
 ## Relationships
 
-- [CrmPage.jsx](CrmPage.jsx.md) (14 shared connections)
-- [ref_node_assert](ref_node_assert.md) (7 shared connections)
-- [opsValidation.js](opsValidation.js.md) (4 shared connections)
-- [src/lib/adminApi.js](src-lib-adminApi.js.md) (3 shared connections)
-- [assistantGrantsEditor.test.js](assistantGrantsEditor.test.js.md) (2 shared connections)
-- [PublicPages.jsx](PublicPages.jsx.md) (2 shared connections)
-- [provisionStaff.mjs](provisionStaff.mjs.md) (2 shared connections)
-- [Button](Button.md) (1 shared connections)
-- [writeAudit](writeAudit.md) (1 shared connections)
-- [ROLES](ROLES.md) (1 shared connections)
-- [BookingBoardPage.jsx](BookingBoardPage.jsx.md) (1 shared connections)
-- [getOperationsNav](getOperationsNav.md) (1 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (10 shared connections)
+- [Branch & Vehicle Admin APIs](Branch_&_Vehicle_Admin_APIs.md) (9 shared connections)
+- [provisionStaff.mjs](provisionStaff.mjs.md) (4 shared connections)
+- [Queue vs Detailing Domain Split](Queue_vs_Detailing_Domain_Split.md) (4 shared connections)
+- [E2E Cutover Verification](E2E_Cutover_Verification.md) (3 shared connections)
+- [PeopleManagePage.jsx](PeopleManagePage.jsx.md) (3 shared connections)
+- [rewardsCatalog.js](rewardsCatalog.js.md) (2 shared connections)
+- [PublicQueuePage.jsx](PublicQueuePage.jsx.md) (2 shared connections)
+- [Remaining work — principal PM audit (2026-10-05, re-audited 2026-10-07)](Remaining_work_—_principal_PM_audit_2026-10-05,_re-audited_2026-10-07.md) (1 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (1 shared connections)
+- [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
+- [Branch Scope & Notifications](Branch_Scope_&_Notifications.md) (1 shared connections)
 
 ## Source Files
 
-- `src/lib/adminApi.js`
+- `docs/qa/REMAINING-WORK-2026-10.md`
+- `scripts/test-ops-crud.mjs`
+- `src/lib/branchAssignable.js`
 - `src/lib/opsValidation.js`
-- `src/lib/peopleDirectory.js`
-- `src/pages/PeopleManagePage.jsx`
 - `tests/futureBranchReady.test.js`
-- `tests/peopleDirectory.test.js`
+- `tests/opsValidation.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 64 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 91 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

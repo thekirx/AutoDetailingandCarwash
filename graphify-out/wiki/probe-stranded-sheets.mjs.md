@@ -24,7 +24,7 @@
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (5 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
 - [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
 
 ## Source Files

@@ -1,11 +1,12 @@
 # Full-app readiness — checklist, progress, test plan
 
-> 17 nodes · cohesion 0.12
+> 18 nodes · cohesion 0.11
 
 ## Key Concepts
 
 - **Full-app readiness — checklist, progress, test plan** (10 connections) — `docs/qa/FULL-APP-READINESS-2026-10.md`
 - **Workflow checklist** (9 connections) — `docs/qa/FULL-APP-READINESS-2026-10.md`
+- **1. Sign up and sign in** (3 connections) — `docs/qa/FULL-APP-READINESS-2026-10.md`
 - **Progress board** (2 connections) — `docs/qa/FULL-APP-READINESS-2026-10.md`
 - **2. Team Lead — cars** (1 connections) — `docs/qa/FULL-APP-READINESS-2026-10.md`
 - **3. Branch Admin — pay and complete** (1 connections) — `docs/qa/FULL-APP-READINESS-2026-10.md`
@@ -24,9 +25,10 @@
 
 ## Relationships
 
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (1 shared connections)
-- [notifyBooking.mjs](notifyBooking.mjs.md) (1 shared connections)
-- [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
+- [customerSignup.mjs](customerSignup.mjs.md) (1 shared connections)
+- [provisionStaff.mjs](provisionStaff.mjs.md) (1 shared connections)
+- [daily-sheet/README.md](daily-sheet-README.md.md) (1 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (1 shared connections)
 
 ## Source Files
 
@@ -34,8 +36,8 @@
 
 ## Audit Trail
 
-- EXTRACTED: 18 (95%)
-- INFERRED: 1 (5%)
+- EXTRACTED: 18 (86%)
+- INFERRED: 3 (14%)
 - AMBIGUOUS: 0 (0%)
 
 ---

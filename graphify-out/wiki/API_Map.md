@@ -16,7 +16,7 @@
 ## Relationships
 
 - [Hakum Functionality and Readiness Audit](Hakum_Functionality_and_Readiness_Audit.md) (2 shared connections)
-- [Hakum SPA Shell](Hakum_SPA_Shell.md) (1 shared connections)
+- [Web Push Subscribe Store Send Loop](Web_Push_Subscribe_Store_Send_Loop.md) (1 shared connections)
 - [BusyBee API v2](BusyBee_API_v2.md) (1 shared connections)
 
 ## Source Files

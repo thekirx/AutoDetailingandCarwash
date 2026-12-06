@@ -1,68 +1,62 @@
 # e2e-real-customer-status-sms.mjs
 
-> 77 nodes · cohesion 0.03
+> 28 nodes · cohesion 0.10
 
 ## Key Concepts
 
 - **e2e-real-customer-status-sms.mjs** (34 connections) — `scripts/e2e-real-customer-status-sms.mjs`
-- **demoPassword()** (30 connections) — `src/lib/demoAccounts.js`
-- **seed-floor-accounts.mjs** (18 connections) — `scripts/seed-floor-accounts.mjs`
-- **test-ops-crud.mjs** (18 connections) — `scripts/test-ops-crud.mjs`
-- **e2e-queue-sms-pos.mjs** (15 connections) — `scripts/e2e-queue-sms-pos.mjs`
-- **probe-live-security-state.mjs** (11 connections) — `scripts/probe-live-security-state.mjs`
-- **probe-sheet-read-scope.mjs** (10 connections) — `scripts/probe-sheet-read-scope.mjs`
-- **e2e-planning.mjs** (9 connections) — `scripts/e2e-planning.mjs`
+- **normalizePlate()** (12 connections) — `src/queue/queueLogic.js`
 - **import-ceramic-coatings.mjs** (9 connections) — `scripts/import-ceramic-coatings.mjs`
-- **main()** (9 connections) — `scripts/seed-floor-accounts.mjs`
-- **main()** (7 connections) — `scripts/test-ops-crud.mjs`
 - **runStatusChain()** (6 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **sendCrmBlast()** (5 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **ensureCustomer()** (4 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **pollDlr()** (4 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **sleep()** (3 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **row()** (3 connections) — `src/lib/notificationTemplates.js`
-- **assert()** (2 connections) — `scripts/e2e-planning.mjs`
-- **asUser()** (2 connections) — `scripts/e2e-planning.mjs`
 - **ensureVehicle()** (2 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **fail()** (2 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **messageStatus()** (2 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **mockReq()** (2 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **mockRes()** (2 connections) — `scripts/e2e-real-customer-status-sms.mjs`
 - **pass()** (2 connections) — `scripts/e2e-real-customer-status-sms.mjs`
-- *... and 52 more nodes in this community*
+- **admin** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **createBooking()** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **CUSTOMER** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **DETAILING_STATUSES** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **failed** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **PACKAGE_STATUSES** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **results** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **VEHICLE** (1 connections) — `scripts/e2e-real-customer-status-sms.mjs`
+- **addMonths()** (1 connections) — `scripts/import-ceramic-coatings.mjs`
+- **admin** (1 connections) — `scripts/import-ceramic-coatings.mjs`
+- *... and 3 more nodes in this community*
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (16 shared connections)
-- [demoAccounts.js](demoAccounts.js.md) (9 shared connections)
-- [@supabase/supabase-js](@supabase-supabase-js.md) (8 shared connections)
-- [notifyBooking.mjs](notifyBooking.mjs.md) (6 shared connections)
-- [busybee.mjs](busybee.mjs.md) (3 shared connections)
-- [maintenanceSchedulesApi.mjs](maintenanceSchedulesApi.mjs.md) (3 shared connections)
-- [posSale.js](posSale.js.md) (2 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (4 shared connections)
+- [BusyBee SMS Relay & Probes](BusyBee_SMS_Relay_&_Probes.md) (3 shared connections)
+- [Broadcast Audience & Templates](Broadcast_Audience_&_Templates.md) (3 shared connections)
+- [E2E Cutover Verification](E2E_Cutover_Verification.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [queueLogic.js](queueLogic.js.md) (3 shared connections)
 - [customerSignup.mjs](customerSignup.mjs.md) (2 shared connections)
+- [@supabase/supabase-js](@supabase-supabase-js.md) (2 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (2 shared connections)
 - [TeamLeadQueuePage.jsx](TeamLeadQueuePage.jsx.md) (2 shared connections)
-- [assistantGrantsEditor.test.js](assistantGrantsEditor.test.js.md) (2 shared connections)
-- [provisionStaff.mjs](provisionStaff.mjs.md) (2 shared connections)
-- [opsValidation.js](opsValidation.js.md) (2 shared connections)
+- [queueApi.js](queueApi.js.md) (2 shared connections)
+- [customerAuth.js](customerAuth.js.md) (1 shared connections)
 
 ## Source Files
 
-- `scripts/e2e-planning.mjs`
-- `scripts/e2e-queue-sms-pos.mjs`
 - `scripts/e2e-real-customer-status-sms.mjs`
 - `scripts/import-ceramic-coatings.mjs`
-- `scripts/probe-live-security-state.mjs`
-- `scripts/probe-sheet-read-scope.mjs`
-- `scripts/seed-floor-accounts.mjs`
-- `scripts/test-ops-crud.mjs`
-- `src/lib/demoAccounts.js`
 - `src/lib/notificationTemplates.js`
+- `src/queue/queueLogic.js`
 
 ## Audit Trail
 
-- EXTRACTED: 171 (98%)
-- INFERRED: 4 (2%)
+- EXTRACTED: 67 (97%)
+- INFERRED: 2 (3%)
 - AMBIGUOUS: 0 (0%)
 
 ---

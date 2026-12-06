@@ -4,11 +4,11 @@
 
 ## Key Concepts
 
-- **public.send_queue_ticket_to_payment()** (4 connections) — `supabase/migrations/20260808150000_final_check_atomic_to_payment.sql`
-- **20260808150000_final_check_atomic_to_payment.sql** (1 connections) — `supabase/migrations/20260808150000_final_check_atomic_to_payment.sql`
+- **public.send_queue_ticket_to_payment()** (4 connections) — `supabase/migrations/20260707132730_queue_production_schema_cache_fix.sql`
+- **20260707132730_queue_production_schema_cache_fix.sql** (1 connections) — `supabase/migrations/20260707132730_queue_production_schema_cache_fix.sql`
 - **public.bookings** (1 connections)
-- **public.pos_handoffs** (1 connections)
-- **public.transactions** (1 connections)
+- **public.customers** (1 connections)
+- **public.services** (1 connections)
 
 ## Relationships
 
@@ -16,7 +16,7 @@
 
 ## Source Files
 
-- `supabase/migrations/20260808150000_final_check_atomic_to_payment.sql`
+- `supabase/migrations/20260707132730_queue_production_schema_cache_fix.sql`
 
 ## Audit Trail
 

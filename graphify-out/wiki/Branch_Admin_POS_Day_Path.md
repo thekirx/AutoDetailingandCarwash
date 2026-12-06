@@ -1,6 +1,6 @@
 # Branch Admin POS Day Path
 
-> 19 nodes · cohesion 0.12
+> 20 nodes · cohesion 0.12
 
 ## Key Concepts
 
@@ -17,6 +17,7 @@
 - **BA Cannot Run Payroll or Open Finance** (2 connections) — `docs/POS/07-ROLE-WORKFLOWS.md`
 - **Super Admin BossMich Full Path** (2 connections) — `docs/POS/07-ROLE-WORKFLOWS.md`
 - **TL Does Not Own Register** (2 connections) — `docs/POS/07-ROLE-WORKFLOWS.md`
+- **F2 BA Day Loop** (2 connections) — `docs/POS/09-FLOWCHARTS.md`
 - **Paid POS Provenance Lines** (1 connections) — `docs/audits/2026-09-money-path/DESIGN-CRITIQUE.md`
 - **Finance Xero-like Tab IA** (1 connections) — `docs/audits/2026-09-money-path/DESIGN-CRITIQUE.md`
 - **My Pay Confirmed vs Estimate** (1 connections) — `docs/audits/2026-09-money-path/FE-MAP.md`
@@ -27,20 +28,21 @@
 ## Relationships
 
 - [Money Path Principal Audit 2026-09](Money_Path_Principal_Audit_2026-09.md) (1 shared connections)
-- [complete_pos_sale RPC](complete_pos_sale_RPC.md) (1 shared connections)
 - [Hakum POS Documentation Index](Hakum_POS_Documentation_Index.md) (1 shared connections)
+- [complete_pos_sale and complete_pos_sale_impl](complete_pos_sale_and_complete_pos_sale_impl.md) (1 shared connections)
 
 ## Source Files
 
 - `docs/POS/07-ROLE-WORKFLOWS.md`
+- `docs/POS/09-FLOWCHARTS.md`
 - `docs/audits/2026-09-money-path/DESIGN-CRITIQUE.md`
 - `docs/audits/2026-09-money-path/FE-MAP.md`
 - `docs/audits/2026-09-role-qa/MATRIX.md`
 
 ## Audit Trail
 
-- EXTRACTED: 19 (79%)
-- INFERRED: 5 (21%)
+- EXTRACTED: 20 (80%)
+- INFERRED: 5 (20%)
 - AMBIGUOUS: 0 (0%)
 
 ---

@@ -15,8 +15,8 @@
 
 ## Relationships
 
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (1 shared connections)
-- [busybee.mjs](busybee.mjs.md) (1 shared connections)
+- [daily-sheet/README.md](daily-sheet-README.md.md) (1 shared connections)
+- [BusyBee SMS Relay & Probes](BusyBee_SMS_Relay_&_Probes.md) (1 shared connections)
 
 ## Source Files
 

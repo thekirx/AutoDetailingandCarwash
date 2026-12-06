@@ -33,7 +33,7 @@
 
 ## Relationships
 
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (3 shared connections)
+- [daily-sheet/README.md](daily-sheet-README.md.md) (3 shared connections)
 - [pending_floor_optional Hard Gate](pending_floor_optional_Hard_Gate.md) (1 shared connections)
 - [Branch Admin POS Day Path](Branch_Admin_POS_Day_Path.md) (1 shared connections)
 - [Hakum POS Documentation Index](Hakum_POS_Documentation_Index.md) (1 shared connections)

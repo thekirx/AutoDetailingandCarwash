@@ -1,10 +1,10 @@
 # scripts
 
-> 42 nodes · cohesion 0.05
+> 44 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- **scripts** (42 connections) — `package.json`
+- **scripts** (44 connections) — `package.json`
 - **archify** (1 connections) — `package.json`
 - **audit:api-auth** (1 connections) — `package.json`
 - **audit:db** (1 connections) — `package.json`
@@ -20,6 +20,7 @@
 - **dev** (1 connections) — `package.json`
 - **e2e:cutover** (1 connections) — `package.json`
 - **e2e:daily-sheet-money** (1 connections) — `package.json`
+- **e2e:db-refusals** (1 connections) — `package.json`
 - **e2e:integrity** (1 connections) — `package.json`
 - **e2e:lifecycle-flops** (1 connections) — `package.json`
 - **e2e:money-path** (1 connections) — `package.json`
@@ -28,8 +29,7 @@
 - **e2e:push-real** (1 connections) — `package.json`
 - **e2e:request** (1 connections) — `package.json`
 - **e2e:responsive** (1 connections) — `package.json`
-- **e2e:role-qa** (1 connections) — `package.json`
-- *... and 17 more nodes in this community*
+- *... and 19 more nodes in this community*
 
 ## Relationships
 
@@ -41,7 +41,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 42 (100%)
+- EXTRACTED: 44 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

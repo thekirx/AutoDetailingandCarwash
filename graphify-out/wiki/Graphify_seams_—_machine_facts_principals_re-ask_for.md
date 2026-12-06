@@ -1,12 +1,11 @@
 # Graphify seams — machine facts principals re-ask for
 
-> 9 nodes · cohesion 0.22
+> 8 nodes · cohesion 0.25
 
 ## Key Concepts
 
 - **Graphify seams — machine facts principals re-ask for** (8 connections) — `docs/GRAPHIFY_SEAMS.md`
 - **Vercel / Vite `/api` entrypoints** (2 connections) — `docs/GRAPHIFY_SEAMS.md`
-- **GRAPHIFY_SEAMS.md** (1 connections) — `docs/GRAPHIFY_SEAMS.md`
 - **Critical money RPC signatures (live)** (1 connections) — `docs/GRAPHIFY_SEAMS.md`
 - **Env names (from `.env.example`)** (1 connections) — `docs/GRAPHIFY_SEAMS.md`
 - **Full public RPC inventory (74)** (1 connections) — `docs/GRAPHIFY_SEAMS.md`
@@ -16,7 +15,8 @@
 
 ## Relationships
 
-- [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
+- [Principal Graphify Doc Index](Principal_Graphify_Doc_Index.md) (1 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (1 shared connections)
 
 ## Source Files
 

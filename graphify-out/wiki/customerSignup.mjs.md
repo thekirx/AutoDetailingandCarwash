@@ -1,66 +1,67 @@
 # customerSignup.mjs
 
-> 42 nodes · cohesion 0.11
+> 54 nodes · cohesion 0.07
 
 ## Key Concepts
 
 - **customerSignup.mjs** (41 connections) — `server/customerSignup.mjs`
-- **vehicleTransfer.js** (24 connections) — `src/lib/vehicleTransfer.js`
+- **vehicleTransfer.js** (27 connections) — `src/lib/vehicleTransfer.js`
 - **e2e-walkin-history-transfer.mjs** (23 connections) — `scripts/e2e-walkin-history-transfer.mjs`
+- **e2e-history-banner.mjs** (22 connections) — `scripts/e2e-history-banner.mjs`
 - **vehicleTransferAndHistory.test.js** (21 connections) — `tests/vehicleTransferAndHistory.test.js`
-- **signupCustomer()** (17 connections) — `server/customerSignup.mjs`
-- **phoneLoginEmail()** (13 connections) — `src/lib/customerAuth.js`
-- **claimTeamLeadAccount()** (10 connections) — `server/customerSignup.mjs`
+- **phoneLoginEmail()** (15 connections) — `src/lib/customerAuth.js`
+- **signupCustomer()** (14 connections) — `server/customerSignup.mjs`
+- **claimTeamLeadAccount()** (9 connections) — `server/customerSignup.mjs`
+- **canTransferVehicle()** (7 connections) — `src/lib/vehicleTransfer.js`
 - **Phase 03B — the program (backend + app). **Migration needs Kirk's OK before it is applied.**** (6 connections) — `docs/handoff/birthday-profile-referral/HANDOFF.md`
-- **claimWalkInHistory()** (6 connections) — `server/customerSignup.mjs`
-- **upsertGaragePlate()** (6 connections) — `server/customerSignup.mjs`
-- **applyPlatePlan()** (5 connections) — `server/customerSignup.mjs`
-- **historyFlagsFor()** (5 connections) — `server/customerSignup.mjs`
-- **resolveClaimPath()** (5 connections) — `src/lib/customerAccountLifecycle.js`
-- **normalizeOnboardingPhone()** (5 connections) — `src/lib/customerOnboarding.js`
+- **claimWalkInHistory()** (5 connections) — `server/customerSignup.mjs`
+- **handleCustomerSignupRequest()** (5 connections) — `server/customerSignup.mjs`
+- **upsertGaragePlate()** (5 connections) — `server/customerSignup.mjs`
 - **EXISTING_HISTORY_MESSAGE** (5 connections) — `src/lib/vehicleTransfer.js`
-- **garagePlatePlan()** (5 connections) — `src/lib/vehicleTransfer.js`
-- **handsetMatchPattern()** (5 connections) — `src/lib/vehicleTransfer.js`
-- **historySignupFlags()** (5 connections) — `src/lib/vehicleTransfer.js`
-- **phoneVariants()** (5 connections) — `src/lib/vehicleTransfer.js`
-- **plateInsertRecovery()** (5 connections) — `src/lib/vehicleTransfer.js`
-- **sameHandset()** (5 connections) — `src/lib/vehicleTransfer.js`
-- **findCustomerByPhone()** (4 connections) — `server/customerSignup.mjs`
-- **clearHistoryAccountNoticeFlags()** (4 connections) — `src/lib/vehicleTransfer.js`
+- **applyPlatePlan()** (4 connections) — `server/customerSignup.mjs`
+- **historyFlagsFor()** (4 connections) — `server/customerSignup.mjs`
+- **resolveClaimPath()** (4 connections) — `src/lib/customerAccountLifecycle.js`
+- **garagePlatePlan()** (4 connections) — `src/lib/vehicleTransfer.js`
+- **handsetMatchPattern()** (4 connections) — `src/lib/vehicleTransfer.js`
 - **HISTORY_ATTACH_WARNING** (4 connections) — `src/lib/vehicleTransfer.js`
-- **maintenanceOwnerPatch()** (4 connections) — `src/lib/vehicleTransfer.js`
-- *... and 17 more nodes in this community*
+- **historySignupFlags()** (4 connections) — `src/lib/vehicleTransfer.js`
+- **phoneVariants()** (4 connections) — `src/lib/vehicleTransfer.js`
+- **plateInsertRecovery()** (4 connections) — `src/lib/vehicleTransfer.js`
+- **sameHandset()** (4 connections) — `src/lib/vehicleTransfer.js`
+- **attachAuthToCrmRow()** (3 connections) — `server/customerSignup.mjs`
+- *... and 29 more nodes in this community*
 
 ## Relationships
 
-- [@supabase/supabase-js](@supabase-supabase-js.md) (11 shared connections)
-- [vehicleTransferApi.mjs](vehicleTransferApi.mjs.md) (11 shared connections)
-- [ref_node_assert](ref_node_assert.md) (11 shared connections)
-- [customerAuthLookup.mjs](customerAuthLookup.mjs.md) (8 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (19 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (15 shared connections)
+- [customerAuthLookup.mjs](customerAuthLookup.mjs.md) (11 shared connections)
 - [customerAuth.js](customerAuth.js.md) (7 shared connections)
-- [CustomerAccountPage.jsx](CustomerAccountPage.jsx.md) (7 shared connections)
-- [demoAccounts.js](demoAccounts.js.md) (6 shared connections)
-- [birthdayPerk.js](birthdayPerk.js.md) (6 shared connections)
-- [customerOnboarding.js](customerOnboarding.js.md) (4 shared connections)
-- [customerAccountLifecycle.test.js](customerAccountLifecycle.test.js.md) (4 shared connections)
-- [permissions.js](permissions.js.md) (3 shared connections)
-- [referral.mjs](referral.mjs.md) (2 shared connections)
+- [Customer App Native Shell](Customer_App_Native_Shell.md) (5 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (4 shared connections)
+- [customerAdminApi.mjs](customerAdminApi.mjs.md) (4 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (4 shared connections)
+- [CustomerSignUpPage.jsx](CustomerSignUpPage.jsx.md) (3 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (3 shared connections)
+- [lifecycleSms.mjs](lifecycleSms.mjs.md) (3 shared connections)
+- [@supabase/supabase-js](@supabase-supabase-js.md) (2 shared connections)
 
 ## Source Files
 
+- `docs/HAKUM_MASTER_TEST_PLAN.md`
 - `docs/handoff/birthday-profile-referral/HANDOFF.md`
+- `scripts/e2e-history-banner.mjs`
 - `scripts/e2e-walkin-history-transfer.mjs`
 - `server/customerSignup.mjs`
 - `src/lib/customerAccountLifecycle.js`
 - `src/lib/customerAuth.js`
-- `src/lib/customerOnboarding.js`
 - `src/lib/vehicleTransfer.js`
 - `tests/vehicleTransferAndHistory.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 173 (97%)
-- INFERRED: 5 (3%)
+- EXTRACTED: 186 (96%)
+- INFERRED: 7 (4%)
 - AMBIGUOUS: 0 (0%)
 
 ---

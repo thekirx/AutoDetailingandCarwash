@@ -14,9 +14,8 @@
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (5 shared connections)
-- [serviceKinds.js](serviceKinds.js.md) (1 shared connections)
-- [queueLogic.js](queueLogic.js.md) (1 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
+- [queueLogic.js](queueLogic.js.md) (2 shared connections)
 
 ## Source Files
 

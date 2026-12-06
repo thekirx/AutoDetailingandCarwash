@@ -1,66 +1,67 @@
 # queueLogic.js
 
-> 78 nodes · cohesion 0.04
+> 66 nodes · cohesion 0.05
 
 ## Key Concepts
 
-- **queueLogic.js** (175 connections) — `src/queue/queueLogic.js`
-- **queueLogic.test.js** (31 connections) — `tests/queueLogic.test.js`
-- **tlOpsBoardContract.test.js** (28 connections) — `tests/tlOpsBoardContract.test.js`
+- **queueLogic.js** (183 connections) — `src/queue/queueLogic.js`
+- **queueLogic.test.js** (30 connections) — `tests/queueLogic.test.js`
+- **formatQueueNumberForKind()** (23 connections) — `src/lib/serviceKinds.js`
 - **e2e-queue-part3.mjs** (13 connections) — `scripts/e2e-queue-part3.mjs`
+- **loadCustomerPortal()** (13 connections) — `server/customerPortal.mjs`
 - **buildPublicTvBoardModel()** (12 connections) — `src/queue/queueLogic.js`
 - **queueTvBoard.test.js** (11 connections) — `tests/queueTvBoard.test.js`
 - **STATUS_LABELS** (10 connections) — `src/queue/queueLogic.js`
+- **buildPublicFloorModel()** (8 connections) — `src/queue/queueLogic.js`
 - **buildVisitProgress()** (8 connections) — `src/queue/queueLogic.js`
-- **getQueueTicketActionFlags()** (8 connections) — `src/queue/queueLogic.js`
+- **getQueueCounts()** (8 connections) — `src/queue/queueLogic.js`
+- **Friction Points & Complexity** (7 connections) — `ARCHITECTURAL_ANALYSIS_REPORT.md`
 - **e2e-part4-crew-tasks.mjs** (7 connections) — `scripts/e2e-part4-crew-tasks.mjs`
-- **canOverrideQueueBranches()** (6 connections) — `src/queue/queueLogic.js`
+- **isActiveQueueStatus()** (7 connections) — `src/queue/queueLogic.js`
 - **buildPublicQueueModel()** (5 connections) — `src/queue/queueLogic.js`
-- **canCancelQueueStatus()** (5 connections) — `src/queue/queueLogic.js`
-- **getBookingBoardStatuses()** (5 connections) — `src/queue/queueLogic.js`
-- **hasValidTeamLeadBranch()** (5 connections) — `src/queue/queueLogic.js`
-- **operationsQueueHref()** (5 connections) — `src/queue/queueLogic.js`
-- **parseQueueLaneParam()** (5 connections) — `src/queue/queueLogic.js`
-- **aggregateDailySalesSummary()** (4 connections) — `src/queue/queueLogic.js`
 - **averageDwellByStatus()** (4 connections) — `src/queue/queueLogic.js`
 - **isStaffAssignmentBusy()** (4 connections) — `src/queue/queueLogic.js`
-- **queueByBranchCounts()** (4 connections) — `src/queue/queueLogic.js`
-- **posBranchScope.test.js** (4 connections) — `tests/posBranchScope.test.js`
-- **BOOKING_PRIMARY_ACTION_LABELS** (3 connections) — `src/queue/queueLogic.js`
-- **CANCEL_REASON_PRESETS** (3 connections) — `src/queue/queueLogic.js`
+- **mapBookingStatusToTvLane()** (4 connections) — `src/queue/queueLogic.js`
+- **tvBoardDensity()** (4 connections) — `src/queue/queueLogic.js`
+- **requireCustomer()** (3 connections) — `server/customerPortal.mjs`
+- **ACTIVE_QUEUE_STATUSES** (3 connections) — `src/queue/queueLogic.js`
 - **canEditQueueOperations()** (3 connections) — `src/queue/queueLogic.js`
-- *... and 53 more nodes in this community*
+- **canViewQueueOperations()** (3 connections) — `src/queue/queueLogic.js`
+- **formatTvVehicleLine()** (3 connections) — `src/queue/queueLogic.js`
+- **isOpsBoardStatus()** (3 connections) — `src/queue/queueLogic.js`
+- *... and 41 more nodes in this community*
 
 ## Relationships
 
-- [TeamLeadQueuePage.jsx](TeamLeadQueuePage.jsx.md) (24 shared connections)
-- [QueueTicketEditor.jsx](QueueTicketEditor.jsx.md) (22 shared connections)
-- [ref_node_assert](ref_node_assert.md) (21 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (18 shared connections)
-- [queueApi.js](queueApi.js.md) (13 shared connections)
-- [getOperationsNav](getOperationsNav.md) (13 shared connections)
-- [BookingBoardPage.jsx](BookingBoardPage.jsx.md) (11 shared connections)
-- [masterTestPlanVerification.test.js](masterTestPlanVerification.test.js.md) (11 shared connections)
-- [permissions.js](permissions.js.md) (10 shared connections)
-- [PublicPages.jsx](PublicPages.jsx.md) (10 shared connections)
-- [serviceKinds.js](serviceKinds.js.md) (8 shared connections)
-- [customerPortal.mjs](customerPortal.mjs.md) (6 shared connections)
+- [Branch Scope & Notifications](Branch_Scope_&_Notifications.md) (32 shared connections)
+- [queueApi.js](queueApi.js.md) (25 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (23 shared connections)
+- [TeamLeadQueuePage.jsx](TeamLeadQueuePage.jsx.md) (15 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (14 shared connections)
+- [BookingBoardPage](BookingBoardPage.md) (12 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (9 shared connections)
+- [Queue vs Detailing Domain Split](Queue_vs_Detailing_Domain_Split.md) (9 shared connections)
+- [tlOpsBoardContract.test.js](tlOpsBoardContract.test.js.md) (8 shared connections)
+- [CRM Notes & Ops Chrome](CRM_Notes_&_Ops_Chrome.md) (7 shared connections)
+- [commandCategories.test.js](commandCategories.test.js.md) (6 shared connections)
+- [resolveBranchFilter](resolveBranchFilter.md) (6 shared connections)
 
 ## Source Files
 
+- `ARCHITECTURAL_ANALYSIS_REPORT.md`
 - `scripts/e2e-part4-crew-tasks.mjs`
 - `scripts/e2e-queue-part3.mjs`
+- `server/customerPortal.mjs`
 - `src/auth/permissions.js`
+- `src/lib/serviceKinds.js`
 - `src/queue/queueLogic.js`
-- `tests/posBranchScope.test.js`
 - `tests/queueLogic.test.js`
 - `tests/queueTvBoard.test.js`
-- `tests/tlOpsBoardContract.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 337 (100%)
-- INFERRED: 0 (0%)
+- EXTRACTED: 329 (98%)
+- INFERRED: 8 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

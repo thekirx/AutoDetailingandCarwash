@@ -1,6 +1,6 @@
 # Graphify gap audit — principal fullstack view
 
-Updated **2026-11-25** alongside Daily Sheet cutover, 33-service catalog, Form Results Board, Full 5×5 Branch×Service Local SEO & AI Visibility Audit (`docs/seo-ai-visibility.md`), live DB-backed `/shop` & Legal Nov 2026 updates, live `20261121180000` & `20261121190000` security/catalog migrations, centralized `server/staffAuth.mjs` across `18` API modules, zero-PII unauthenticated lookup, `publicSeoCatalog.js`, Notifications Hub CRUD + Simulator, Web Push delivery sync, and the **Hakum Concierge Movable Deterministic Chatbot** (`HakumChatbot` / `hakumChatbotEngine.js` / `hakumChatbotLiveCatalog.js`, full customer app + product catalog coverage, Owner ON/OFF toggle in `/operations/settings/chatbot` & `public.get_public_chatbot_settings()`) (`GRAPHIFY_MEMORY`, `GRAPHIFY_WORKFLOWS`, `GRAPHIFY_SEAMS`, `GRAPHIFY_FRONTEND`).
+Updated **2026-12-06** (`321` live migrations through `20261203100000_pos_sale_breakdown_sync`, `4b787e62` + `33/33` Revision & QA Checklist verified live, `100` RLS-enabled public tables, `14` views, `158` RPCs/functions, `52` triggers, `185` FKs, `299` total RLS policies, `34` active services including `Polish`, `44/44` `/api/*` auth handlers, Command Shell `6` primary modules + `Employees` hub in `More` for `operations_lead`, `complete_pos_sale_impl` `subtotal_minor = total_minor + discount_minor` sync, `guard_duplicate_detailing_booking`, Archify v3.3.4, Graphify v0.9.127) (`GRAPHIFY_MEMORY`, `GRAPHIFY_WORKFLOWS`, `GRAPHIFY_SEAMS`, `GRAPHIFY_FRONTEND`).
 
 ## Verdict
 
@@ -14,9 +14,9 @@ Remaining items are **ops/dashboard** (SMTP, Vercel secret parity, observability
 | Domain narrative (queue/bookings/money/roles) | Done | MEMORY, WORKFLOWS, user stories |
 | Table / view inventory | Done | MEMORY |
 | Hub columns + policy names | Done | DB_DETAIL |
-| All 74 RPC signatures + security | Done | DB_FULL |
-| All 25 user triggers | Done | DB_FULL |
-| Full FK map (146) | Done | DB_FULL |
+| All 158 RPC signatures + security | Done | DB_FULL |
+| All 52 user triggers | Done | DB_FULL |
+| Full FK map (185) | Done | DB_FULL |
 | Enums + critical CHECKs | Done | DB_FULL + WORKFLOWS |
 | Hub RLS USING/WITH CHECK | Done | RLS |
 | Storage object policies | Done | RLS |

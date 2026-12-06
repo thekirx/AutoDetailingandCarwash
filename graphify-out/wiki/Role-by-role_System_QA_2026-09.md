@@ -1,6 +1,6 @@
 # Role-by-role System QA 2026-09
 
-> 19 nodes · cohesion 0.11
+> 20 nodes · cohesion 0.10
 
 ## Key Concepts
 
@@ -19,6 +19,7 @@
 - **Pending Landing Missing Fixed High** (1 connections) — `docs/audits/2026-09-money-path/find-bugs.md`
 - **Detailer Removed from QUEUE_VIEWER_ROLES** (1 connections) — `docs/audits/2026-09-role-qa/MATRIX.md`
 - **allowRoute** (1 connections) — `docs/audits/2026-09-role-qa/README.md`
+- **getOperationsNav** (1 connections) — `docs/audits/2026-09-role-qa/README.md`
 - **redirectForRole** (1 connections) — `docs/audits/2026-09-role-qa/README.md`
 - **UI Consistency Ops + Customer** (1 connections) — `docs/audits/2026-09-role-qa/UI-CONSISTENCY.md`
 - **Workflows Index Role QA** (1 connections) — `docs/audits/2026-09-role-qa/WORKFLOWS.md`
@@ -26,8 +27,7 @@
 
 ## Relationships
 
-- [Assistant Super Admin](Assistant_Super_Admin.md) (1 shared connections)
-- [Investor](Investor.md) (1 shared connections)
+- [Role QA Progress Log](Role_QA_Progress_Log.md) (1 shared connections)
 
 ## Source Files
 

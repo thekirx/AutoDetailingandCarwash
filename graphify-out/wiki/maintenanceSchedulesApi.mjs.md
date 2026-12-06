@@ -1,68 +1,68 @@
 # maintenanceSchedulesApi.mjs
 
-> 45 nodes · cohesion 0.08
+> 51 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- **maintenanceSchedulesApi.mjs** (33 connections) — `server/maintenanceSchedulesApi.mjs`
-- **notificationBroadcastApi.mjs** (30 connections) — `server/notificationBroadcastApi.mjs`
-- **sendWebPushToUsers()** (24 connections) — `server/webPush.mjs`
-- **notificationCopy.js** (23 connections) — `src/lib/notificationCopy.js`
-- **handleNotificationBroadcastRequest()** (19 connections) — `server/notificationBroadcastApi.mjs`
-- **handleMaintenanceSchedulesRequest()** (18 connections) — `server/maintenanceSchedulesApi.mjs`
-- **notificationSettingsApi.mjs** (18 connections) — `server/notificationSettingsApi.mjs`
-- **paintMaintenanceNotify.mjs** (13 connections) — `server/paintMaintenanceNotify.mjs`
-- **handleNotificationSettingsRequest()** (11 connections) — `server/notificationSettingsApi.mjs`
-- **messageMaxForChannel()** (10 connections) — `src/lib/notificationCopy.js`
+- **maintenanceSchedulesApi.mjs** (38 connections) — `server/maintenanceSchedulesApi.mjs`
+- **paintMaintenance.js** (38 connections) — `src/lib/paintMaintenance.js`
+- **e2e-maintenance-arrive.mjs** (22 connections) — `scripts/e2e-maintenance-arrive.mjs`
+- **paintMaintenance.test.js** (17 connections) — `tests/paintMaintenance.test.js`
+- **handleMaintenanceSchedulesRequest()** (13 connections) — `server/maintenanceSchedulesApi.mjs`
+- **paintMaintenanceNotify.mjs** (12 connections) — `server/paintMaintenanceNotify.mjs`
+- **paintMaintenanceSchedule.mjs** (12 connections) — `server/paintMaintenanceSchedule.mjs`
 - **sendPaintMaintenanceReminder()** (9 connections) — `server/paintMaintenanceNotify.mjs`
+- **applyPaintMaintenanceOnComplete()** (9 connections) — `server/paintMaintenanceSchedule.mjs`
+- **deliverUserNotifications()** (9 connections) — `server/webPush.mjs`
 - **renderNotificationMessage()** (9 connections) — `src/lib/notificationCopy.js`
-- **titleMaxForChannel()** (7 connections) — `src/lib/notificationCopy.js`
-- **safeNotificationPath()** (6 connections) — `server/notificationTargetUrl.mjs`
-- **BUSYBEE_SMS_SINGLE_MAX** (6 connections) — `src/lib/notificationCopy.js`
-- **clampNotificationCopy()** (6 connections) — `src/lib/notificationCopy.js`
+- **normalizeMaintPlate()** (9 connections) — `src/lib/paintMaintenance.js`
+- **processArrival()** (8 connections) — `server/maintenanceSchedulesApi.mjs`
+- **addMonthsDateOnly()** (8 connections) — `src/lib/paintMaintenance.js`
+- **PAINT_MAINTENANCE_SLUG** (8 connections) — `src/lib/paintMaintenance.js`
 - **buildMaintenanceArrivalBooking()** (6 connections) — `src/lib/paintMaintenance.js`
-- **processArrival()** (5 connections) — `server/maintenanceSchedulesApi.mjs`
-- **What already exists (reuse it)** (4 connections) — `docs/handoff/points-shop/HANDOFF.md`
-- **resolveBroadcastAudience()** (4 connections) — `server/broadcastAudience.mjs`
+- **openMaintenanceBookingForPlate()** (6 connections) — `src/lib/paintMaintenance.js`
+- **paintMaintenanceActionForSlug()** (6 connections) — `src/lib/paintMaintenance.js`
+- **coatedAtDateOnly()** (5 connections) — `src/lib/paintMaintenance.js`
+- **PAINT_MAINTENANCE_PROGRAM** (5 connections) — `src/lib/paintMaintenance.js`
+- **sortMaintenanceSchedules()** (5 connections) — `src/lib/paintMaintenance.js`
 - **canProcessMaintenanceArrival()** (4 connections) — `server/maintenanceSchedulesApi.mjs`
-- **notificationTargetUrl.mjs** (4 connections) — `server/notificationTargetUrl.mjs`
-- **resolveNotificationScope()** (4 connections) — `src/lib/notificationCopy.js`
-- **broadcastAudience.mjs** (3 connections) — `server/broadcastAudience.mjs`
-- **canSeeAllBranches()** (3 connections) — `server/maintenanceSchedulesApi.mjs`
-- *... and 20 more nodes in this community*
+- **DETAILING_SCHEDULE_TYPES** (4 connections) — `src/lib/paintMaintenance.js`
+- **isPaintMaintenanceSlug()** (4 connections) — `src/lib/paintMaintenance.js`
+- **resolveFrequencyMonthsFromSettings()** (4 connections) — `src/lib/paintMaintenance.js`
+- *... and 26 more nodes in this community*
 
 ## Relationships
 
-- [@supabase/supabase-js](@supabase-supabase-js.md) (48 shared connections)
-- [paintMaintenance.js](paintMaintenance.js.md) (15 shared connections)
-- [birthdayPerk.js](birthdayPerk.js.md) (13 shared connections)
-- [Button](Button.md) (11 shared connections)
-- [ref_node_assert](ref_node_assert.md) (10 shared connections)
-- [notifyOpsEvent.mjs](notifyOpsEvent.mjs.md) (8 shared connections)
-- [notifyBooking.mjs](notifyBooking.mjs.md) (8 shared connections)
-- [busybee.mjs](busybee.mjs.md) (6 shared connections)
-- [bookingReminders.mjs](bookingReminders.mjs.md) (5 shared connections)
-- [react](react.md) (4 shared connections)
-- [bookingFloorBoard.test.js](bookingFloorBoard.test.js.md) (3 shared connections)
-- [e2e-real-customer-status-sms.mjs](e2e-real-customer-status-sms.mjs.md) (3 shared connections)
+- [Web Push & Crypto Utils](Web_Push_&_Crypto_Utils.md) (12 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (12 shared connections)
+- [Automation Sweeps & Maintenance](Automation_Sweeps_&_Maintenance.md) (12 shared connections)
+- [BookingFloorBoard.jsx](BookingFloorBoard.jsx.md) (11 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (8 shared connections)
+- [Booking Repository & Portal](Booking_Repository_&_Portal.md) (7 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (6 shared connections)
+- [BookingBoardPage](BookingBoardPage.md) (6 shared connections)
+- [Broadcast Audience & Templates](Broadcast_Audience_&_Templates.md) (5 shared connections)
+- [Queue vs Detailing Domain Split](Queue_vs_Detailing_Domain_Split.md) (5 shared connections)
+- [september2026Plan.mjs](september2026Plan.mjs.md) (5 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (2 shared connections)
 
 ## Source Files
 
-- `docs/handoff/points-shop/HANDOFF.md`
-- `server/broadcastAudience.mjs`
+- `@supabase/supabase-js`
+- `scripts/e2e-maintenance-arrive.mjs`
+- `server/bookingRepo.mjs`
 - `server/maintenanceSchedulesApi.mjs`
-- `server/notificationBroadcastApi.mjs`
-- `server/notificationSettingsApi.mjs`
-- `server/notificationTargetUrl.mjs`
 - `server/paintMaintenanceNotify.mjs`
+- `server/paintMaintenanceSchedule.mjs`
 - `server/webPush.mjs`
 - `src/lib/notificationCopy.js`
 - `src/lib/paintMaintenance.js`
+- `tests/paintMaintenance.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 221 (97%)
-- INFERRED: 6 (3%)
+- EXTRACTED: 200 (99%)
+- INFERRED: 2 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

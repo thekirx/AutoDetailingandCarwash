@@ -1,59 +1,59 @@
 # useAuth()
 
-> God node · 129 connections · `src/auth/AuthProvider.jsx`
+> God node · 167 connections · `src/auth/AuthProvider.jsx`
 
-**Community:** [PosPage.jsx](PosPage.jsx.md)
+**Community:** [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md)
 
 ## Connections by Relation
 
 ### calls
-- [PosCounterPage()](PosCounterPage_2.md) `EXTRACTED`
+- [PosCounterPage()](PosCounterPage.md) `EXTRACTED`
 - BookingBoardPage() `EXTRACTED`
-- ProductsManagePage() `EXTRACTED`
-- PlanningFormsSmartPanel() `EXTRACTED`
-- MembershipsPage() `EXTRACTED`
-- PeopleManagePage() `EXTRACTED`
-- DailySheetPanel() `EXTRACTED`
-- FinancePage() `EXTRACTED`
-- MonthlyPayrollPage() `EXTRACTED`
-- ServicesManagePage() `EXTRACTED`
-- CrmPage() `EXTRACTED`
-- BranchesManagePage() `EXTRACTED`
-- BranchInventoryPage() `EXTRACTED`
-- KpiPage() `EXTRACTED`
-- CustomerAccountPage() `EXTRACTED`
 - QueueTicketEditor() `EXTRACTED`
-- ContentAdminPage() `EXTRACTED`
+- DailySheetPanel() `EXTRACTED`
 - CustomerBookPage() `EXTRACTED`
+- MonthlyPayrollPage() `EXTRACTED`
+- PeopleManagePage() `EXTRACTED`
+- FinancePage() `EXTRACTED`
+- ScopedFloorDashboard() `EXTRACTED`
+- PlanningFormsSmartPanel() `EXTRACTED`
 - OperationsQueueBoardPage() `EXTRACTED`
-- SmsPage() `EXTRACTED`
-- *…and 49 more `calls` connection(s) not listed (lowest-degree first to go)*
+- MembershipsPage() `EXTRACTED`
+- ServicesManagePage() `EXTRACTED`
+- FormResultsBoardPage() `EXTRACTED`
+- TeamLeadQueuePage() `EXTRACTED`
+- CrmPage() `EXTRACTED`
+- ProductsManagePage() `EXTRACTED`
+- ContentAdminPage() `EXTRACTED`
+- BranchesManagePage() `EXTRACTED`
+- KpiPage() `EXTRACTED`
+- *…and 71 more `calls` connection(s) not listed (lowest-degree first to go)*
 
 ### contains
 - AuthProvider.jsx `EXTRACTED`
 
 ### imports
-- [PosPage.jsx](PosPage.jsx.md) `EXTRACTED`
+- App.jsx `EXTRACTED`
 - OperationsPages.jsx `EXTRACTED`
-- [BookingBoardPage.jsx](BookingBoardPage.jsx.md) `EXTRACTED`
-- FinancePage.jsx `EXTRACTED`
-- [CrmPage.jsx](CrmPage.jsx.md) `EXTRACTED`
+- PosPage.jsx `EXTRACTED`
+- BookingBoardPage.jsx `EXTRACTED`
 - PeopleManagePage.jsx `EXTRACTED`
-- KpiPage.jsx `EXTRACTED`
-- MembershipsPage.jsx `EXTRACTED`
-- PlanningFormsSmartPanel.jsx `EXTRACTED`
-- [OperationsLayout.jsx](OperationsLayout.jsx.md) `EXTRACTED`
-- [CustomerAccountPage.jsx](CustomerAccountPage.jsx.md) `EXTRACTED`
+- OperationsLayout.jsx `EXTRACTED`
+- FinancePage.jsx `EXTRACTED`
+- CrmPage.jsx `EXTRACTED`
+- FormResultsBoardPage.jsx `EXTRACTED`
 - ProductsManagePage.jsx `EXTRACTED`
+- PlanningFormsSmartPanel.jsx `EXTRACTED`
+- MembershipsPage.jsx `EXTRACTED`
+- CustomerBookPage.jsx `EXTRACTED`
+- KpiPage.jsx `EXTRACTED`
+- NotificationsPage.jsx `EXTRACTED`
 - DailySheetPanel.jsx `EXTRACTED`
 - BranchesManagePage.jsx `EXTRACTED`
-- [CustomerMorePage.jsx](CustomerMorePage.jsx.md) `EXTRACTED`
+- CustomerAccountPage.jsx `EXTRACTED`
 - MonthlyPayrollPage.jsx `EXTRACTED`
 - ServicesManagePage.jsx `EXTRACTED`
-- [CustomerBookPage.jsx](CustomerBookPage.jsx.md) `EXTRACTED`
-- BranchInventoryPage.jsx `EXTRACTED`
-- NotificationsPage.jsx `EXTRACTED`
-- *…and 39 more `imports` connection(s) not listed (lowest-degree first to go)*
+- *…and 55 more `imports` connection(s) not listed (lowest-degree first to go)*
 
 ---
 

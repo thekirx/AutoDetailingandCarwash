@@ -1,6 +1,6 @@
 # Hakum — live columns + RLS policy names (Graphify gap fill)
 
-Verified 2026-09-15 via Supabase MCP. Complements `docs/GRAPHIFY_MEMORY.md` (table inventory) and `docs/GRAPHIFY_WORKFLOWS.md` (enums/API).
+Verified **2026-12-06** (`lybxhpzzqqyqswvuwpxv`, `321` migrations). Complements `docs/GRAPHIFY_MEMORY.md` (table inventory) and `docs/GRAPHIFY_WORKFLOWS.md` (enums/API).
 
 ## Key table columns
 

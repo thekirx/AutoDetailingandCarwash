@@ -27,8 +27,7 @@
 
 ## Relationships
 
-- [react](react.md) (1 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (1 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (2 shared connections)
 
 ## Source Files
 

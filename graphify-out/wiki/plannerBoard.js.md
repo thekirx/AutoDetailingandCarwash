@@ -1,58 +1,54 @@
 # plannerBoard.js
 
-> 44 nodes · cohesion 0.10
+> 21 nodes · cohesion 0.19
 
 ## Key Concepts
 
-- **plannerBoard.js** (36 connections) — `src/lib/plannerBoard.js`
-- **PlanningConfigurePanel()** (26 connections) — `src/pages/planning/PlanningConfigurePanel.jsx`
-- **PlanningConfigurePanel.jsx** (24 connections) — `src/pages/planning/PlanningConfigurePanel.jsx`
+- **plannerBoard.js** (38 connections) — `src/lib/plannerBoard.js`
 - **plannerBoard.test.js** (21 connections) — `tests/plannerBoard.test.js`
-- **nextPlanListPosition()** (9 connections) — `src/lib/plannerBoard.js`
-- **planCategoryRoles.js** (8 connections) — `src/lib/planCategoryRoles.js`
 - **visiblePlannerBoards()** (8 connections) — `src/lib/plannerBoard.js`
-- **normalizeVisibleRoles()** (7 connections) — `src/lib/planCategoryRoles.js`
-- **listCardCount()** (6 connections) — `src/lib/plannerBoard.js`
-- **plannerBoardNameError()** (6 connections) — `src/lib/plannerBoard.js`
+- **defaultPlanListId()** (6 connections) — `src/lib/plannerBoard.js`
 - **plannerTabsForAccess()** (6 connections) — `src/lib/plannerBoard.js`
-- **categoryVisibleToRole()** (5 connections) — `src/lib/planCategoryRoles.js`
-- **boardVisibleToProfile()** (5 connections) — `src/lib/plannerBoard.js`
+- **describeBoardVisibility()** (5 connections) — `src/lib/plannerBoard.js`
+- **hidesCashAdvancePlannerBoard()** (5 connections) — `src/lib/plannerBoard.js`
 - **pickPlannerBoard()** (5 connections) — `src/lib/plannerBoard.js`
-- **reorderPlanRows()** (5 connections) — `src/lib/plannerBoard.js`
+- **boardVisibleToProfile()** (4 connections) — `src/lib/plannerBoard.js`
 - **plannerListOptions()** (4 connections) — `src/lib/plannerBoard.js`
 - **plannerSwatchValue()** (4 connections) — `src/lib/plannerBoard.js`
 - **plannerTabFromSearch()** (4 connections) — `src/lib/plannerBoard.js`
-- **Swatches()** (4 connections) — `src/pages/planning/PlanningConfigurePanel.jsx`
-- **PLAN_CATEGORY_ROLE_OPTIONS** (3 connections) — `src/lib/planCategoryRoles.js`
 - **DEFAULT_PLAN_LISTS** (3 connections) — `src/lib/plannerBoard.js`
+- **isCashAdvancePlannerBoard()** (3 connections) — `src/lib/plannerBoard.js`
 - **isPlannerBoardVisible()** (3 connections) — `src/lib/plannerBoard.js`
 - **PLAN_BOARD_DETAIL_SELECT** (3 connections) — `src/lib/plannerBoard.js`
 - **PLAN_BOARDS_LIST_SELECT** (3 connections) — `src/lib/plannerBoard.js`
 - **PLANNER_SWATCHES** (3 connections) — `src/lib/plannerBoard.js`
-- *... and 19 more nodes in this community*
+- **PLANNER_TABS** (2 connections) — `src/lib/plannerBoard.js`
+- **CASH_ADVANCE_BOARD_HIDDEN_ROLES** (1 connections) — `src/lib/plannerBoard.js`
+- **PLANNER_TAB_IDS** (1 connections) — `src/lib/plannerBoard.js`
 
 ## Relationships
 
-- [PosPage.jsx](PosPage.jsx.md) (26 shared connections)
-- [ref_node_assert](ref_node_assert.md) (6 shared connections)
-- [bookingStatus.mjs](bookingStatus.mjs.md) (6 shared connections)
-- [masterTestPlanVerification.test.js](masterTestPlanVerification.test.js.md) (5 shared connections)
-- [react](react.md) (5 shared connections)
-- [Button](Button.md) (3 shared connections)
-- [Input](Input.md) (3 shared connections)
-- [permissions.js](permissions.js.md) (2 shared connections)
+- [PlanningBoardPage.jsx](PlanningBoardPage.jsx.md) (11 shared connections)
+- [PlanningConfigurePanel.jsx](PlanningConfigurePanel.jsx.md) (10 shared connections)
+- [PlanningConfigurePanel](PlanningConfigurePanel.md) (9 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (5 shared connections)
+- [PlanningBoardPage](PlanningBoardPage.md) (5 shared connections)
+- [bookingStatus.mjs](bookingStatus.mjs.md) (4 shared connections)
+- [TaskModal](TaskModal.md) (4 shared connections)
+- [requestBriefE2e.test.js](requestBriefE2e.test.js.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
+- [Hakum RBAC matrix (19 Oct 2026)](Hakum_RBAC_matrix_19_Oct_2026.md) (1 shared connections)
+- [C. Earlier notes in the same file — still open](C._Earlier_notes_in_the_same_file_—_still_open.md) (1 shared connections)
 
 ## Source Files
 
-- `src/lib/planCategoryRoles.js`
 - `src/lib/plannerBoard.js`
-- `src/pages/planning/PlanningConfigurePanel.jsx`
 - `tests/plannerBoard.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 149 (99%)
-- INFERRED: 1 (1%)
+- EXTRACTED: 91 (98%)
+- INFERRED: 2 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

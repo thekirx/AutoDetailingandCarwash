@@ -1,50 +1,50 @@
 # attendanceApi.js
 
-> 49 nodes · cohesion 0.09
+> 45 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- **attendanceApi.js** (44 connections) — `src/queue/attendanceApi.js`
-- **opsMoneyAttendanceSeam.test.js** (28 connections) — `tests/opsMoneyAttendanceSeam.test.js`
+- **attendanceApi.js** (46 connections) — `src/queue/attendanceApi.js`
 - **attendanceGeo.js** (26 connections) — `src/lib/attendanceGeo.js`
-- **getBranchScope()** (24 connections) — `src/queue/queueLogic.js`
 - **attendanceGeo.test.js** (14 connections) — `tests/attendanceGeo.test.js`
 - **e2e-attendance.mjs** (13 connections) — `scripts/e2e-attendance.mjs`
-- **geoTimeIn()** (12 connections) — `src/queue/attendanceApi.js`
 - **attendanceRoles.test.js** (11 connections) — `tests/attendanceRoles.test.js`
-- **isInsideGeofence()** (9 connections) — `src/lib/attendanceGeo.js`
 - **attendanceRoles.js** (9 connections) — `src/lib/attendanceRoles.js`
-- **fetchAttendanceMatrix()** (8 connections) — `src/queue/attendanceApi.js`
-- **buildAttendanceHeatmap()** (7 connections) — `src/lib/attendanceGeo.js`
-- **geoTimeOut()** (7 connections) — `src/queue/attendanceApi.js`
-- **updateAttendanceRoleSettings()** (7 connections) — `src/queue/attendanceApi.js`
-- **geoAlertReasonText()** (6 connections) — `src/lib/attendanceGeo.js`
-- **normalizeAttendanceRoles()** (6 connections) — `src/lib/attendanceRoles.js`
-- **fetchAttendanceRoleSettings()** (6 connections) — `src/queue/attendanceApi.js`
-- **fetchCrewFloorSnapshot()** (6 connections) — `src/queue/attendanceApi.js`
-- **attendanceDateRange()** (5 connections) — `src/lib/attendanceGeo.js`
-- **canClockAttendance()** (5 connections) — `src/lib/attendanceGeo.js`
+- **getCrewAttendanceModel()** (9 connections) — `src/queue/queueLogic.js`
+- **isInsideGeofence()** (8 connections) — `src/lib/attendanceGeo.js`
+- **fetchCrewFloorSnapshot()** (7 connections) — `src/queue/attendanceApi.js`
+- **buildAttendanceHeatmap()** (6 connections) — `src/lib/attendanceGeo.js`
+- **fetchAttendanceMatrix()** (6 connections) — `src/queue/attendanceApi.js`
+- **updateAttendanceRoleSettings()** (6 connections) — `src/queue/attendanceApi.js`
 - **haversineMeters()** (5 connections) — `src/lib/attendanceGeo.js`
-- **peopleInAttendanceRoles()** (5 connections) — `src/lib/attendanceRoles.js`
 - **applyNetworkAttendanceSettings()** (5 connections) — `src/queue/attendanceApi.js`
-- **fetchBranchAttendanceSettings()** (5 connections) — `src/queue/attendanceApi.js`
-- **buildAttendanceTableRows()** (4 connections) — `src/lib/attendanceGeo.js`
-- *... and 24 more nodes in this community*
+- **fetchAttendanceRoleSettings()** (5 connections) — `src/queue/attendanceApi.js`
+- **attendanceDateRange()** (4 connections) — `src/lib/attendanceGeo.js`
+- **geoAlertReasonText()** (4 connections) — `src/lib/attendanceGeo.js`
+- **DEFAULT_ATTENDANCE_ROLES** (4 connections) — `src/lib/attendanceRoles.js`
+- **normalizeAttendanceRoles()** (4 connections) — `src/lib/attendanceRoles.js`
+- **peopleInAttendanceRoles()** (4 connections) — `src/lib/attendanceRoles.js`
+- **fetchDirectoryFallback()** (4 connections) — `src/queue/attendanceApi.js`
+- **resetAttendanceRoleSettings()** (4 connections) — `src/queue/attendanceApi.js`
+- **attendanceStatusCount()** (3 connections) — `src/lib/attendanceGeo.js`
+- **buildAttendanceTableRows()** (3 connections) — `src/lib/attendanceGeo.js`
+- **combineLocalDateAndTime()** (3 connections) — `src/lib/attendanceGeo.js`
+- *... and 20 more nodes in this community*
 
 ## Relationships
 
-- [CrewAttendancePanels.jsx](CrewAttendancePanels.jsx.md) (39 shared connections)
-- [QueueTicketEditor.jsx](QueueTicketEditor.jsx.md) (14 shared connections)
-- [ref_node_assert](ref_node_assert.md) (10 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (10 shared connections)
-- [permissions.js](permissions.js.md) (8 shared connections)
-- [queueApi.js](queueApi.js.md) (6 shared connections)
-- [CrmPage.jsx](CrmPage.jsx.md) (5 shared connections)
-- [ROLES](ROLES.md) (4 shared connections)
+- [Command Menu & UI Primitives](Command_Menu_&_UI_Primitives.md) (24 shared connections)
+- [queueApi.js](queueApi.js.md) (14 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (8 shared connections)
+- [requestBriefE2e.test.js](requestBriefE2e.test.js.md) (7 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
+- [normalizeCompensationSettings](normalizeCompensationSettings.md) (5 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (4 shared connections)
 - [queueLogic.js](queueLogic.js.md) (4 shared connections)
-- [bacoorDailyReport.js](bacoorDailyReport.js.md) (4 shared connections)
-- [compensation.js](compensation.js.md) (4 shared connections)
-- [getOperationsNav](getOperationsNav.md) (3 shared connections)
+- [auditFixtures.js](auditFixtures.js.md) (2 shared connections)
+- [PlanningBoardPage.jsx](PlanningBoardPage.jsx.md) (2 shared connections)
+- [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
+- [dependencies](dependencies.md) (1 shared connections)
 
 ## Source Files
 
@@ -55,12 +55,11 @@
 - `src/queue/queueLogic.js`
 - `tests/attendanceGeo.test.js`
 - `tests/attendanceRoles.test.js`
-- `tests/opsMoneyAttendanceSeam.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 230 (100%)
-- INFERRED: 1 (0%)
+- EXTRACTED: 164 (99%)
+- INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 
 ---

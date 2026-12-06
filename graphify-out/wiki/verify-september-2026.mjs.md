@@ -1,11 +1,10 @@
 # verify-september-2026.mjs
 
-> 26 nodes · cohesion 0.08
+> 25 nodes · cohesion 0.08
 
 ## Key Concepts
 
 - **verify-september-2026.mjs** (43 connections) — `scripts/verify-september-2026.mjs`
-- **urgency** (2 connections) — `scripts/verify-september-2026.mjs`
 - **asaReviewed** (1 connections) — `scripts/verify-september-2026.mjs`
 - **AUDIT** (1 connections) — `scripts/verify-september-2026.mjs`
 - **board** (1 connections) — `scripts/verify-september-2026.mjs`
@@ -29,15 +28,16 @@
 - **salesOf** (1 connections) — `scripts/verify-september-2026.mjs`
 - **sheetIds** (1 connections) — `scripts/verify-september-2026.mjs`
 - **sheets** (1 connections) — `scripts/verify-september-2026.mjs`
-- *... and 1 more nodes in this community*
+- **sStatus** (1 connections) — `scripts/verify-september-2026.mjs`
 
 ## Relationships
 
 - [seed-september-2026.mjs](seed-september-2026.mjs.md) (8 shared connections)
-- [september2026Plan.mjs](september2026Plan.mjs.md) (5 shared connections)
-- [paintMaintenance.js](paintMaintenance.js.md) (3 shared connections)
-- [dailySheet.js](dailySheet.js.md) (2 shared connections)
-- [react](react.md) (1 shared connections)
+- [september2026Plan.mjs](september2026Plan.mjs.md) (4 shared connections)
+- [dailySheet.js](dailySheet.js.md) (3 shared connections)
+- [BookingFloorBoard.jsx](BookingFloorBoard.jsx.md) (2 shared connections)
+- [fullTimelinePlan.mjs](fullTimelinePlan.mjs.md) (1 shared connections)
+- [maintenanceSchedulesApi.mjs](maintenanceSchedulesApi.mjs.md) (1 shared connections)
 
 ## Source Files
 
@@ -45,7 +45,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 44 (100%)
+- EXTRACTED: 43 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

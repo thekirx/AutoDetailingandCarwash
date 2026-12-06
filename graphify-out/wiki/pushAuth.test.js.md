@@ -1,18 +1,21 @@
 # pushAuth.test.js
 
-> 4 nodes · cohesion 0.83
+> 7 nodes · cohesion 0.38
 
 ## Key Concepts
 
-- **pushAuth.test.js** (7 connections) — `tests/pushAuth.test.js`
+- **pushAuth.test.js** (10 connections) — `tests/pushAuth.test.js`
 - **call()** (4 connections) — `tests/pushAuth.test.js`
 - **mockReq()** (2 connections) — `tests/pushAuth.test.js`
 - **mockRes()** (2 connections) — `tests/pushAuth.test.js`
+- **fake** (1 connections) — `tests/pushAuth.test.js`
+- **makeFakeEnv()** (1 connections) — `tests/pushAuth.test.js`
+- **selfSrc** (1 connections) — `tests/pushAuth.test.js`
 
 ## Relationships
 
-- [@supabase/supabase-js](@supabase-supabase-js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
 
 ## Source Files
 
@@ -20,7 +23,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 10 (100%)
+- EXTRACTED: 13 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

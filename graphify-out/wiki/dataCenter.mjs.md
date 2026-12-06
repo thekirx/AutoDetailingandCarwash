@@ -33,13 +33,12 @@
 
 ## Relationships
 
-- [@supabase/supabase-js](@supabase-supabase-js.md) (14 shared connections)
-- [react](react.md) (5 shared connections)
-- [CrmPage.jsx](CrmPage.jsx.md) (5 shared connections)
-- [ref_node_assert](ref_node_assert.md) (5 shared connections)
-- [permissions.js](permissions.js.md) (2 shared connections)
-- [crmInsights.js](crmInsights.js.md) (1 shared connections)
-- [ROLES](ROLES.md) (1 shared connections)
+- [Vercel API Gateways](Vercel_API_Gateways.md) (16 shared connections)
+- [CrmInsightsPanel.jsx](CrmInsightsPanel.jsx.md) (6 shared connections)
+- [Auth Provider & Session Context](Auth_Provider_&_Session_Context.md) (5 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (5 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (2 shared connections)
+- [E2E Cutover Verification](E2E_Cutover_Verification.md) (1 shared connections)
 
 ## Source Files
 
@@ -49,7 +48,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 131 (99%)
+- EXTRACTED: 132 (99%)
 - INFERRED: 1 (1%)
 - AMBIGUOUS: 0 (0%)
 

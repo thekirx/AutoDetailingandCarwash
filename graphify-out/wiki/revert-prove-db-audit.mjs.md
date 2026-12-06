@@ -26,7 +26,7 @@
 
 ## Relationships
 
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
 - [ref_node_child_process](ref_node_child_process.md) (1 shared connections)
 
 ## Source Files

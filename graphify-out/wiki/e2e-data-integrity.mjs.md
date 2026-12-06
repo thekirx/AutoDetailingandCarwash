@@ -18,10 +18,9 @@
 
 ## Relationships
 
-- [permissions.js](permissions.js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
-- [getOperationsNav](getOperationsNav.md) (2 shared connections)
-- [ROLES](ROLES.md) (1 shared connections)
+- [RBAC & Architecture Review](RBAC_&_Architecture_Review.md) (5 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [E2E Cutover Verification](E2E_Cutover_Verification.md) (1 shared connections)
 - [@supabase/supabase-js](@supabase-supabase-js.md) (1 shared connections)
 - [20260721160000_admin_audit_log.sql](20260721160000_admin_audit_log.sql.md) (1 shared connections)
 

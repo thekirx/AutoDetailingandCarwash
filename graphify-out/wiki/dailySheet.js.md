@@ -1,71 +1,64 @@
 # dailySheet.js
 
-> 109 nodes · cohesion 0.05
+> 52 nodes · cohesion 0.08
 
 ## Key Concepts
 
-- **dailySheet.js** (105 connections) — `src/lib/dailySheet.js`
-- **DailySheetPanel.jsx** (84 connections) — `src/pages/pos/DailySheetPanel.jsx`
-- **DailySheetPanel()** (61 connections) — `src/pages/pos/DailySheetPanel.jsx`
-- **dailySheetApi.js** (42 connections) — `src/lib/dailySheetApi.js`
-- **PosSheetHistory.jsx** (36 connections) — `src/pages/pos/PosSheetHistory.jsx`
-- **PosTodayPanel.jsx** (35 connections) — `src/pages/pos/PosTodayPanel.jsx`
-- **computeSheetTotals()** (28 connections) — `src/lib/dailySheet.js`
-- **PosSheetHistory()** (25 connections) — `src/pages/pos/PosSheetHistory.jsx`
-- **PosTodayPanel()** (22 connections) — `src/pages/pos/PosTodayPanel.jsx`
+- **dailySheet.js** (108 connections) — `src/lib/dailySheet.js`
+- **computeSheetTotals()** (30 connections) — `src/lib/dailySheet.js`
 - **dailySheet.test.js** (22 connections) — `tests/dailySheet.test.js`
-- **sheetErrorMessage()** (19 connections) — `src/lib/dailySheetApi.js`
-- **canReviewDailySheet()** (18 connections) — `src/lib/dailySheet.js`
-- **amount()** (16 connections) — `src/lib/dailySheet.js`
-- **notifyOpsEvent()** (14 connections) — `src/lib/opsEventNotify.js`
-- **PosCashAdvancePanel.jsx** (14 connections) — `src/pages/pos/PosCashAdvancePanel.jsx`
-- **cashAdvanceBalances()** (13 connections) — `src/lib/cashAdvanceBalance.js`
-- **sheetChecklist()** (13 connections) — `src/lib/dailySheet.js`
-- **loadCashAdvanceLedger()** (13 connections) — `src/lib/dailySheetApi.js`
+- **PosSheetHistory()** (21 connections) — `src/pages/pos/PosSheetHistory.jsx`
+- **amount()** (15 connections) — `src/lib/dailySheet.js`
 - **dailySheetHistory.test.js** (13 connections) — `tests/dailySheetHistory.test.js`
-- **cashAdvanceBalance.js** (12 connections) — `src/lib/cashAdvanceBalance.js`
-- **saleMoneySelect()** (12 connections) — `src/lib/paymentMethods.js`
-- **filterSheets()** (11 connections) — `src/lib/dailySheet.js`
-- **loadSheetContext()** (11 connections) — `src/lib/dailySheetApi.js`
-- **PosCashAdvancePanel()** (11 connections) — `src/pages/pos/PosCashAdvancePanel.jsx`
-- **closeOfDaySlip()** (10 connections) — `src/lib/dailySheet.js`
-- *... and 84 more nodes in this community*
+- **sheetChecklist()** (12 connections) — `src/lib/dailySheet.js`
+- **floorMoneyBreakdown()** (11 connections) — `src/lib/dailySheet.js`
+- **filterSheets()** (10 connections) — `src/lib/dailySheet.js`
+- **suggestSalaries()** (10 connections) — `src/lib/dailySheet.js`
+- **dailySheetExports.test.js** (9 connections) — `tests/dailySheetExports.test.js`
+- **closeOfDaySlip()** (8 connections) — `src/lib/dailySheet.js`
+- **sheetHistoryRange()** (8 connections) — `src/lib/dailySheet.js`
+- **toSheetPayloadLines()** (8 connections) — `src/lib/dailySheet.js`
+- **groupSheetsByPeriod()** (7 connections) — `src/lib/dailySheet.js`
+- **sheetFormulas.js** (7 connections) — `src/lib/sheetFormulas.js`
+- **salaryLineNeedsReason()** (6 connections) — `src/lib/dailySheet.js`
+- **sheetPeriodLabel()** (6 connections) — `src/lib/dailySheet.js`
+- **moneyLeft()** (6 connections) — `src/lib/sheetFormulas.js`
+- **expensePaidFrom()** (5 connections) — `src/lib/dailySheet.js`
+- **weekStart()** (5 connections) — `src/lib/dailySheet.js`
+- **channelPaidFrom()** (5 connections) — `src/lib/sheetFormulas.js`
+- **sumChannel()** (5 connections) — `src/lib/sheetFormulas.js`
+- **linesOf()** (4 connections) — `src/lib/dailySheet.js`
+- **mergeSalarySuggestions()** (4 connections) — `src/lib/dailySheet.js`
+- *... and 27 more nodes in this community*
 
 ## Relationships
 
-- [react](react.md) (117 shared connections)
-- [PosPage.jsx](PosPage.jsx.md) (59 shared connections)
-- [Button](Button.md) (22 shared connections)
-- [ref_node_assert](ref_node_assert.md) (17 shared connections)
-- [permissions.js](permissions.js.md) (15 shared connections)
-- [financeBooks.js](financeBooks.js.md) (15 shared connections)
-- [CrewAttendancePanels.jsx](CrewAttendancePanels.jsx.md) (12 shared connections)
-- [cn](cn.md) (11 shared connections)
-- [paymentMethods.js](paymentMethods.js.md) (10 shared connections)
-- [Input](Input.md) (10 shared connections)
+- [FinanceHomeTab.jsx](FinanceHomeTab.jsx.md) (25 shared connections)
+- [salesSummary.js](salesSummary.js.md) (16 shared connections)
+- [paymentMethods.js](paymentMethods.js.md) (15 shared connections)
+- [FinancePLTab.jsx](FinancePLTab.jsx.md) (13 shared connections)
+- [DailySheetPanel.jsx](DailySheetPanel.jsx.md) (11 shared connections)
+- [PlanningBoardPage.jsx](PlanningBoardPage.jsx.md) (11 shared connections)
+- [dailySheetApprovalLadder.test.js](dailySheetApprovalLadder.test.js.md) (10 shared connections)
 - [seed-september-2026.mjs](seed-september-2026.mjs.md) (7 shared connections)
-- [salesSummary.js](salesSummary.js.md) (6 shared connections)
+- [Ops Pickers & Form Results](Ops_Pickers_&_Form_Results.md) (7 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (7 shared connections)
+- [fullTimelinePlan.mjs](fullTimelinePlan.mjs.md) (6 shared connections)
+- [formatMoney](formatMoney.md) (5 shared connections)
 
 ## Source Files
 
-- `src/lib/cashAdvanceBalance.js`
 - `src/lib/dailySheet.js`
-- `src/lib/dailySheetApi.js`
-- `src/lib/financeData.js`
-- `src/lib/opsEventNotify.js`
-- `src/lib/paymentMethods.js`
-- `src/pages/planning/PlanningFormsSmartPanel.jsx`
-- `src/pages/pos/DailySheetPanel.jsx`
-- `src/pages/pos/PosCashAdvancePanel.jsx`
+- `src/lib/sheetFormulas.js`
 - `src/pages/pos/PosSheetHistory.jsx`
-- `src/pages/pos/PosTodayPanel.jsx`
 - `tests/dailySheet.test.js`
+- `tests/dailySheetExports.test.js`
 - `tests/dailySheetHistory.test.js`
 
 ## Audit Trail
 
-- EXTRACTED: 660 (98%)
-- INFERRED: 11 (2%)
+- EXTRACTED: 274 (98%)
+- INFERRED: 7 (2%)
 - AMBIGUOUS: 0 (0%)
 
 ---

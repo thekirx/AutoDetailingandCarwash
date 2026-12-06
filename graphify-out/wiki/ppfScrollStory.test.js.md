@@ -15,7 +15,7 @@
 ## Relationships
 
 - [publicHomeContent.js](publicHomeContent.js.md) (2 shared connections)
-- [ref_node_assert](ref_node_assert.md) (2 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (2 shared connections)
 
 ## Source Files
 

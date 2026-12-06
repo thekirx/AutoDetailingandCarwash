@@ -4,8 +4,8 @@
 
 ## Key Concepts
 
-- **public.daily_sheet_server_totals()** (2 connections) — `supabase/migrations/20261019230000_sheet_money_left_channels.sql`
-- **20261019230000_sheet_money_left_channels.sql** (1 connections) — `supabase/migrations/20261019230000_sheet_money_left_channels.sql`
+- **public.daily_sheet_server_totals()** (2 connections) — `supabase/migrations/20261019210000_daily_sheet_expected_cash_paid_from.sql`
+- **20261019210000_daily_sheet_expected_cash_paid_from.sql** (1 connections) — `supabase/migrations/20261019210000_daily_sheet_expected_cash_paid_from.sql`
 - **public.daily_sheets** (1 connections)
 
 ## Relationships
@@ -14,7 +14,7 @@
 
 ## Source Files
 
-- `supabase/migrations/20261019230000_sheet_money_left_channels.sql`
+- `supabase/migrations/20261019210000_daily_sheet_expected_cash_paid_from.sql`
 
 ## Audit Trail
 

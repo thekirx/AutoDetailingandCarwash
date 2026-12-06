@@ -33,11 +33,10 @@
 
 ## Relationships
 
-- [demoAccounts.js](demoAccounts.js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
-- [_september-shots.mjs](_september-shots.mjs.md) (2 shared connections)
-- [_tl-responsive-validation.mjs](_tl-responsive-validation.mjs.md) (1 shared connections)
-- [cookieConsent.js](cookieConsent.js.md) (1 shared connections)
+- [_september-shots.mjs](_september-shots.mjs.md) (4 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (2 shared connections)
+- [puppeteer](puppeteer.md) (1 shared connections)
 - [installApp.js](installApp.js.md) (1 shared connections)
 
 ## Source Files

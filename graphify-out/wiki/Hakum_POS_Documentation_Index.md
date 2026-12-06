@@ -1,6 +1,6 @@
 # Hakum POS Documentation Index
 
-> 25 nodes · cohesion 0.09
+> 27 nodes · cohesion 0.08
 
 ## Key Concepts
 
@@ -8,6 +8,8 @@
 - **POS Gaps and Risks** (6 connections) — `docs/POS/08-GAPS-AND-RISKS.md`
 - **Locked POS Payroll Finance Money Contract** (5 connections) — `docs/POS/README.md`
 - **run_payroll Confirm With Advisory Lock** (4 connections) — `docs/audits/2026-09-money-path/BE-MAP.md`
+- **F1 System Context POS in Hakum** (4 connections) — `docs/POS/09-FLOWCHARTS.md`
+- **POS Flowcharts Mermaid Source of Truth** (4 connections) — `docs/POS/09-FLOWCHARTS.md`
 - **Finance Reviews Close Without Rewriting Sales** (3 connections) — `docs/PAYROLL/README.md`
 - **POS Captures Day Money** (2 connections) — `docs/PAYROLL/README.md`
 - **Strict POS Verdict** (2 connections) — `docs/POS/00-VERDICT.md`
@@ -15,9 +17,8 @@
 - **End of Shift Truth and Attestation** (2 connections) — `docs/POS/04-END-OF-SHIFT.md`
 - **POS to Payroll Connection** (2 connections) — `docs/POS/05-PAYROLL-CONNECTION.md`
 - **POS Settings Customizable vs Hardcoded** (2 connections) — `docs/POS/06-SETTINGS.md`
-- **Fully Customizable Claim is False** (2 connections) — `docs/POS/08-GAPS-AND-RISKS.md`
-- **F8 Settings vs Hardcoded Runtime** (2 connections) — `docs/POS/09-FLOWCHARTS.md`
-- **F9 Checkout Function Call Map** (2 connections) — `docs/POS/09-FLOWCHARTS.md`
+- **POS Flowcharts HTML Visual Viewer** (2 connections) — `docs/POS/09-FLOWCHARTS.html`
+- **POS Flowcharts PDF Print Share** (2 connections) — `docs/POS/09-FLOWCHARTS.pdf`
 - **Payroll Owns Period Pay From POS Proof** (2 connections) — `docs/POS/README.md`
 - **Client Must Not Call run_payroll as BA** (1 connections) — `docs/audits/2026-09-money-path/BE-MAP.md`
 - **Client Payroll Preview Never Authoritative Pay** (1 connections) — `docs/audits/2026-09-money-path/BE-MAP.md`
@@ -26,21 +27,20 @@
 - **POS Structure** (1 connections) — `docs/POS/01-STRUCTURE.md`
 - **POS Dataflow** (1 connections) — `docs/POS/02-DATAFLOW.md`
 - **Finance Does Not Rewrite POS Sales on Accept** (1 connections) — `docs/POS/04-END-OF-SHIFT.md`
+- **POS Audit Log Append-Only** (1 connections) — `docs/POS/AUDIT-LOG.md`
 - **Finance Owns Close Review Not Sales Rewrite** (1 connections) — `docs/POS/README.md`
-- **POS Owns Day Money Capture** (1 connections) — `docs/POS/README.md`
-- **Settings Must Not Fork Calculation Path** (1 connections) — `docs/POS/README.md`
+- *... and 2 more nodes in this community*
 
 ## Relationships
 
-- [System Audit 2026-09-13](System_Audit_2026-09-13.md) (4 shared connections)
+- [daily-sheet/README.md](daily-sheet-README.md.md) (4 shared connections)
+- [complete_pos_sale and complete_pos_sale_impl](complete_pos_sale_and_complete_pos_sale_impl.md) (2 shared connections)
+- [pending_floor_optional Hard Gate](pending_floor_optional_Hard_Gate.md) (2 shared connections)
 - [Money Path Principal Audit 2026-09](Money_Path_Principal_Audit_2026-09.md) (1 shared connections)
-- [pending_floor_optional Hard Gate](pending_floor_optional_Hard_Gate.md) (1 shared connections)
-- [complete_pos_sale RPC](complete_pos_sale_RPC.md) (1 shared connections)
 - [Hakum Payroll Documentation Index](Hakum_Payroll_Documentation_Index.md) (1 shared connections)
-- [posAnnouncer.js](posAnnouncer.js.md) (1 shared connections)
-- [POS App](POS_App.md) (1 shared connections)
+- [posAnnounceApi.mjs](posAnnounceApi.mjs.md) (1 shared connections)
+- [Hakum Auto Care Engineering Handoff and Topology](Hakum_Auto_Care_Engineering_Handoff_and_Topology.md) (1 shared connections)
 - [Branch Admin POS Day Path](Branch_Admin_POS_Day_Path.md) (1 shared connections)
-- [complete_pos_sale Paid Sale Write](complete_pos_sale_Paid_Sale_Write.md) (1 shared connections)
 
 ## Source Files
 
@@ -53,14 +53,17 @@
 - `docs/POS/05-PAYROLL-CONNECTION.md`
 - `docs/POS/06-SETTINGS.md`
 - `docs/POS/08-GAPS-AND-RISKS.md`
+- `docs/POS/09-FLOWCHARTS.html`
 - `docs/POS/09-FLOWCHARTS.md`
+- `docs/POS/09-FLOWCHARTS.pdf`
+- `docs/POS/AUDIT-LOG.md`
 - `docs/POS/README.md`
 - `docs/audits/2026-09-money-path/BE-MAP.md`
 
 ## Audit Trail
 
-- EXTRACTED: 34 (89%)
-- INFERRED: 4 (11%)
+- EXTRACTED: 38 (90%)
+- INFERRED: 4 (10%)
 - AMBIGUOUS: 0 (0%)
 
 ---

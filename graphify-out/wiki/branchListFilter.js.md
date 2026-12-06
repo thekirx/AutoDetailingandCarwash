@@ -6,8 +6,8 @@
 
 - **branchListFilter.js** (7 connections) — `src/lib/branchListFilter.js`
 - **branchListFilter.test.js** (7 connections) — `tests/branchListFilter.test.js`
-- **countBranchRows()** (5 connections) — `src/lib/branchListFilter.js`
-- **filterBranchRows()** (5 connections) — `src/lib/branchListFilter.js`
+- **countBranchRows()** (4 connections) — `src/lib/branchListFilter.js`
+- **filterBranchRows()** (4 connections) — `src/lib/branchListFilter.js`
 - **matchesStatus()** (4 connections) — `src/lib/branchListFilter.js`
 - **BRANCH_LIST_FILTERS** (2 connections) — `src/lib/branchListFilter.js`
 - **branchListStatus()** (2 connections) — `src/lib/branchListFilter.js`
@@ -15,8 +15,8 @@
 
 ## Relationships
 
-- [cn](cn.md) (6 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
+- [Command Menu & UI Primitives](Command_Menu_&_UI_Primitives.md) (4 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
 
 ## Source Files
 
@@ -25,7 +25,7 @@
 
 ## Audit Trail
 
-- EXTRACTED: 21 (100%)
+- EXTRACTED: 19 (100%)
 - INFERRED: 0 (0%)
 - AMBIGUOUS: 0 (0%)
 

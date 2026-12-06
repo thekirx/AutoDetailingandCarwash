@@ -25,9 +25,10 @@
 
 ## Relationships
 
-- [e2e-role-qa.mjs](e2e-role-qa.mjs.md) (3 shared connections)
-- [demoAccounts.js](demoAccounts.js.md) (3 shared connections)
-- [ref_node_assert](ref_node_assert.md) (3 shared connections)
+- [probe-session-scrub-401.mjs](probe-session-scrub-401.mjs.md) (3 shared connections)
+- [QA & Verification Scripts](QA_&_Verification_Scripts.md) (3 shared connections)
+- [demoAccounts.js](demoAccounts.js.md) (2 shared connections)
+- [puppeteer](puppeteer.md) (1 shared connections)
 
 ## Source Files
 

@@ -1,6 +1,6 @@
 # Graphify hub RLS + storage policies (live)
 
-Verified 2026-09-15. Expressions summarized from `pg_policies` (hub tables + `storage.objects`).
+Verified **2026-12-06** (`283` public + `16` storage RLS policies = `299` total). Expressions summarized from `pg_policies` (hub tables + `storage.objects`).
 
 ## Authz bridge (FE ↔ DB)
 
@@ -54,6 +54,8 @@ Frontend RBAC and RLS are **parallel**. Passing `allowRoute` does not imply a ta
 | `vehicle-photos` | public SELECT; authenticated INSERT/UPDATE |
 | `content-media` | anon+auth SELECT; SA/ASA INSERT/UPDATE/DELETE |
 | `booking-updates` | INSERT/UPDATE: admin/SA/sales/TL/ops_lead/ASA; SELECT adds marketing + owning customer via path `bookingId/...` |
+| `daily-sheet-receipts` | INSERT/SELECT/UPDATE: branch Daily Sheet editors / SA / ASA `finance_view` |
 | `plan-proofs` | path `{uid}/...`; INSERT/UPDATE editors or owner uid; SELECT editors/admin/owner |
+| `pos-announce-clips` | staff SELECT; SA/ASA/Admin POS clip management |
 
 Upsert still needs INSERT + SELECT + UPDATE.
