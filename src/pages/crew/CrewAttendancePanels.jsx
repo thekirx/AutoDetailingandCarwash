@@ -53,13 +53,13 @@ import {
 import {
   buildAttendanceHeatmap,
   buildAttendanceTableRows,
+  buildOverrideDialogDraft,
   computeOvertimeMinutes,
   DEFAULT_SHIFT_END,
   DEFAULT_SHIFT_START,
   formatOvertimeBadge,
   formatShiftTime12h,
   geoAlertReasonText,
-  isoToLocalHhmm,
   resolveOverrideAttendanceStatus,
   resolveOverrideClockPayload,
   shiftTimeToLabel,
@@ -399,17 +399,12 @@ export function CrewAttendancePanel({
     if (!canOverride) return
     const cell = payload.cell || { date: payload.date, status: payload.status, row: payload.row }
     const record = cell.row || payload
-    const isAbsent = cell.status === 'absent'
-    const existingOut = !isAbsent && record.checked_out_at ? isoToLocalHhmm(record.checked_out_at) : ''
-    const existingIn = record.checked_in_at ? isoToLocalHhmm(record.checked_in_at) : ''
+    const draft = buildOverrideDialogDraft({ ...record, status: cell.status ?? record?.status })
     setOverride({
       staffId: payload.staffId,
       name: payload.name,
       cell: { date: cell.date, status: cell.status },
-      mode: isAbsent ? 'absent' : 'clocked_in',
-      timeIn: existingIn || isoToLocalHhmm(new Date().toISOString()),
-      recordTimeOut: Boolean(existingOut),
-      timeOut: existingOut,
+      ...draft,
     })
   }
 

@@ -1386,9 +1386,9 @@
     "semantic_hash": "0c596033712bb0e4b4d466dec64f7482"
   },
   "src/lib/attendanceGeo.js": {
-    "mtime": 1796538460.550446,
-    "seen": 1796539316.7448475,
-    "ast_hash": "6702e6f8d813ee7848b84f8f40f6fb10",
+    "mtime": 1796540987.4139054,
+    "seen": 1796541852.4444005,
+    "ast_hash": "16dbd748cb4119e00a5c9cae2f0c26cd",
     "semantic_hash": ""
   },
   "src/lib/attendanceInsights.js": {
@@ -2382,9 +2382,9 @@
     "semantic_hash": "db68ff9163b0e0a8b371b460a75bb34e"
   },
   "src/pages/crew/CrewAttendancePanels.jsx": {
-    "mtime": 1796539232.1853366,
-    "seen": 1796539316.7455363,
-    "ast_hash": "69cfe640a314ceb3ab2f81dbc5073a22",
+    "mtime": 1796541699.8690727,
+    "seen": 1796541852.4458823,
+    "ast_hash": "4a7f51ec6b430de3fb77f7ea7c4e39fe",
     "semantic_hash": ""
   },
   "src/pages/finance/FinanceCategoriesTab.jsx": {
@@ -5460,10 +5460,10 @@
     "semantic_hash": "15f02bb7c5d31ebef4bfe4608a3c1b74"
   },
   "docs/GRAPHIFY_MEMORY.md": {
-    "mtime": 1796526961.0156837,
-    "seen": 1796528219.4074528,
-    "ast_hash": "cbf7780ebf8fa628f6e625f7d5e1435a",
-    "semantic_hash": "cbf7780ebf8fa628f6e625f7d5e1435a"
+    "mtime": 1796541625.505941,
+    "seen": 1796541852.4506824,
+    "ast_hash": "368c4dc58208a39e9b8319e758046296",
+    "semantic_hash": ""
   },
   "docs/OPS/BUSYBEE-PRODUCTION.md": {
     "mtime": 1792590006.150206,
@@ -6798,10 +6798,10 @@
     "semantic_hash": "110781606345c63312e09a10c1b55485"
   },
   "docs/GRAPHIFY.md": {
-    "mtime": 1796526960.8256068,
-    "seen": 1796528219.4074216,
-    "ast_hash": "436a64c181eec624b1a024295030146c",
-    "semantic_hash": "436a64c181eec624b1a024295030146c"
+    "mtime": 1796541625.4838717,
+    "seen": 1796541852.4506555,
+    "ast_hash": "9978542c58f5c3be494f72778548f86e",
+    "semantic_hash": ""
   },
   "docs/GRAPHIFY_WORKFLOWS.md": {
     "mtime": 1796525401.2491946,
@@ -10650,10 +10650,10 @@
     "semantic_hash": "645ef7962d32750cb0efcbda9422495c"
   },
   "HANDOFF.md": {
-    "mtime": 1796524812.946422,
-    "seen": 1796526003.829766,
-    "ast_hash": "c9fad62a0861ee3739c3ebcfbb18f66f",
-    "semantic_hash": "c9fad62a0861ee3739c3ebcfbb18f66f"
+    "mtime": 1796541625.4038014,
+    "seen": 1796541852.4502065,
+    "ast_hash": "fe5867a767945867d9b7effb6675f42e",
+    "semantic_hash": ""
   },
   "docs/seo-ai-visibility.md": {
     "mtime": 1795699452.331803,
@@ -11196,10 +11196,10 @@
     "semantic_hash": "5944660f81d4aae4af78a815f847b4cc"
   },
   "docs/REVISION_QA_CHECKLIST.md": {
-    "mtime": 1796526961.114174,
-    "seen": 1796528219.4076958,
-    "ast_hash": "99b8a5db57b74e11bcbb6162e8333a7f",
-    "semantic_hash": "99b8a5db57b74e11bcbb6162e8333a7f"
+    "mtime": 1796541625.4325662,
+    "seen": 1796541852.450989,
+    "ast_hash": "b2d9306b48b10169f27afd04ba0bec93",
+    "semantic_hash": ""
   },
   "scripts/e2e-db-rbac-refusals.mjs": {
     "mtime": 1796128674.7483723,
@@ -11574,9 +11574,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/archify-baseline.json": {
-    "mtime": 1796529307.7040884,
-    "seen": 1796529569.4391644,
-    "ast_hash": "9c1d820e7ecfdf5f4434d70d5469ccfd",
+    "mtime": 1796540104.2204022,
+    "seen": 1796541852.4420261,
+    "ast_hash": "d3ef7d602d4619b3f59bef4aeb74d949",
     "semantic_hash": ""
   },
   "docs/architecture/archify-map.json": {
@@ -11658,15 +11658,15 @@
     "semantic_hash": ""
   },
   "tests/qaMinimalFixes.test.js": {
-    "mtime": 1796538635.5229678,
-    "seen": 1796539316.7472556,
-    "ast_hash": "bf447534da08f864bb3968e18b781a8a",
+    "mtime": 1796540973.7661226,
+    "seen": 1796541852.449602,
+    "ast_hash": "053c7113287291fd4482b5c6da8f41fb",
     "semantic_hash": ""
   },
   "docs/QA_MINIMAL_PLAN_CHECKLIST.md": {
-    "mtime": 1796538348.060513,
-    "seen": 1796539316.747877,
-    "ast_hash": "09b462a22f611b3449d9834abce91690",
+    "mtime": 1796541625.4618666,
+    "seen": 1796541852.4509842,
+    "ast_hash": "251915a18a5dc9ddbd27f4c38f076018",
     "semantic_hash": ""
   },
   "Hakum_QA_Minimal.pdf": {

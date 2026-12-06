@@ -1,9 +1,9 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
-**Last Verified:** 2026-12-03 (`Asia/Manila`)  
+**Last Verified:** 2026-12-06 (`Asia/Manila`)  
 **Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`)  
-**Live Deployment:** Commit `298f7c9b` on Vercel (`dpl_DcBzx1P2UiuYMmgmUP1e3kz9kdNL` `READY`)  
-**Database Baseline:** Supabase migrations applied through `20261203100000` (`pos_sale_breakdown_sync`)  
+**Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `Hakum_QA_Minimal` F1–F7 + `33/33` Revision QA verified live)  
+**Database Baseline:** Supabase migrations applied through `20261206100000` (`qa_minimal_fixes`, `322` migrations)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
 **Vercel Project:** `hakum-auto-cares-projects/hakumauto` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`)  
@@ -18,7 +18,7 @@ This document is the single authoritative handoff guide for engineers, operation
 1. [`CLAUDE.md`](CLAUDE.md) — Engineering rules, SMS compliance policy, Archify, and Graphify discipline.
 2. [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary (Queue vs. Bookings, vehicle sizes, Daily Sheet money path, POS, Planner, Inventory, Loyalty).
 3. [`HANDOFF.md`](HANDOFF.md) *(this document)* — Full-stack architecture, RBAC, DB/API contracts, QA hardening, verification suite, workstation AI fallback, and operational runbook.
-4. [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md) & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Current client QA checklist status. Not signed off; the audit is kept outside this public repository.
+4. [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md), [`docs/QA_MINIMAL_PLAN_CHECKLIST.md`](docs/QA_MINIMAL_PLAN_CHECKLIST.md), & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Current client & developer QA checklists (`33/33` revision items + all `7` `Hakum_QA_Minimal` findings F1–F7 & `16/16` open checks verified live).
 5. [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md) & deep architecture sheets — [`GRAPHIFY_MEMORY.md`](docs/GRAPHIFY_MEMORY.md), [`GRAPHIFY_WORKFLOWS.md`](docs/GRAPHIFY_WORKFLOWS.md), [`GRAPHIFY_DB_DETAIL.md`](docs/GRAPHIFY_DB_DETAIL.md), [`GRAPHIFY_DB_FULL.md`](docs/GRAPHIFY_DB_FULL.md), [`GRAPHIFY_RLS.md`](docs/GRAPHIFY_RLS.md), [`GRAPHIFY_MONEY_PAYLOADS.md`](docs/GRAPHIFY_MONEY_PAYLOADS.md), [`GRAPHIFY_FRONTEND.md`](docs/GRAPHIFY_FRONTEND.md), [`GRAPHIFY_SEAMS.md`](docs/GRAPHIFY_SEAMS.md), [`GRAPHIFY_GAPS.md`](docs/GRAPHIFY_GAPS.md).
 6. [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`CHANGELOG.md`](CHANGELOG.md), & [`docs/architecture-review.md`](docs/architecture-review.md) — Chronological engineering log and architecture overview.
 
@@ -109,10 +109,13 @@ Hardened in [`20261129213500_qa_audit_hardening.sql`](supabase/migrations/202611
 ### C. Average Waiting Time, Notes & POS Integrity
 - **Average Waiting Time (`src/queue/daylightPresentation.js`, `src/queue/queueApi.js`):** Unified around today's `Asia/Manila` window (`isTodayManilaIso`, `averageWaitingMinutes`) with the legacy `> 1440` min `"—"` hide cap removed (`formatDaylightDuration`). `18` pre-Nov 20 stale Bacoor `waiting` rows were archived in `20261129213500`.
 - **Notes Only:** Simplified ticket notes exclusively to `note_type = 'general'`; legacy Like/Dislike/General feedback tabs were removed.
-- **POS Visit Integrity (`src/lib/posSale.js`, `src/pages/PosPage.jsx`):**
+- **POS Visit Integrity, Vouchers, Detailing Single-Select & Returned Orders (`src/lib/posSale.js`, `src/pages/PosPage.jsx`, `20261206100000_qa_minimal_fixes.sql`):**
   - `validateVisitHandoffIntegrity` checks sibling query errors (`siblingsError`) and verifies `sum(cart_visit_lines) === handoff.amount_minor`, blocking checkout instead of collapsing multi-line visits on error.
-  - `Return to Queue` defaults cleanly to `final_checking` via `adminOverrideTicketStatus`, cancelling pending `pos_handoffs` and `pending_payment` `transactions` rows atomically so re-sending after Team Lead correction creates zero duplicate transactions.
-  - `PosPage` Modify updates booking, `pos_handoffs.amount_minor`, and `transactions.amount_minor` cleanly (`syncPaymentHandoffIfNeeded`).
+  - `Return to Queue` defaults cleanly to `final_checking` via `adminOverrideTicketStatus`, cancelling pending `pos_handoffs` and `pending_payment` `transactions` rows atomically. `sync_queue_assignments()` allows crew reassignment in `waiting`, `in_progress`, `final_checking`, and `redo` (preserving timed-in attendance & branch guards), so returned tickets can reassign crew and resend straight to payment without getting stuck or duplicating sales.
+  - POS Voucher Apply/Remove (`preview_pos_promo_voucher`, `consume_pos_sale_promo_voucher`, `apply_booking_promo_voucher`) syncs pending `pos_handoffs.amount_minor` & `transactions.amount_minor`, lets Branch Admin pass server-verified booking voucher discounts (`assert_branch_admin_pos_cart`) while still blocking ad-hoc discounts, reconciles `sales.subtotal_minor = total_minor + discount_minor`, and keeps regular POS discount (`applyAdHocDiscount`) untouched.
+  - Detailing single-select (`isDetailingPosLine`, `addLineToPosCart`, `guard_duplicate_detailing_booking`, `assert_pos_sale_integrity`) prevents duplicate detailing lines or `qty > 1` on a single job/visit.
+  - Attendance clock-in & shift end (`src/lib/attendanceGeo.js`, `CrewAttendancePanels.jsx`, `attendanceApi.js`): deterministic `Present`/`Late` status from `Time in` vs branch `shift_start` (+5m grace), `Time out` hidden at clock-in behind `"Record time out / overtime"` (including legacy `checked_out_at === checked_in_at` rows via `buildOverrideDialogDraft`), default shift end `20:00` Manila across all 6 branches with live overtime badge.
+  - Team Leader queue UX: `Year` omitted from Team Leader New Car intake (`showVehicleYearInQueueIntake`); existing modal queue tickets step through a guided 3-step wizard (`1 · Details & Crew` → `2 · Notes` → `3 · Actions`).
 
 ---
 
@@ -138,20 +141,21 @@ Defined in [`.env.example`](.env.example):
 
 ## 6. Verification & QA Evidence
 
-> Live DB (`20261202100000_handoff_fixes.sql`) and Vercel app (`8dc2d66c`, `dpl_GEtM9QUfSJC1MFz9ragZcY6PUytT` `READY`, `0` runtime errors) verified cleanly across local + live suites below.
+> Live DB (`20261206100000_qa_minimal_fixes.sql`, `322` migrations) and Vercel production (`https://www.hakumautocare.com`, `0` runtime errors) verified cleanly across local, Archify, rolled-back live SQL, and live production Playwright suites below.
 
 | Suite / Command | Scope & Target | Verified Result |
 | --- | --- | --- |
 | `npm run lint` | Entire JS/JSX codebase (ESLint) | Passed (`0` errors; repo has no TypeScript `tsconfig.json`) |
 | `npm run audit:api-auth` | All `44` `/api/*` logical handlers | Passed (`0` unauthenticated / unscoped findings) |
 | `npm run check` | `check:planning`, `check:portal`, `check:settings-auth`, `check:customer`, `check:live-queue` | All `5` checks passed (`ok`) |
-| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2949 / 2949` passed (`642` suites, `0` failed, mocked `pushAuth` DB/sender) |
-| `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Built in `41.74s`, `530` PWA precache entries, `60` static route shells + `dist/sitemap.xml` |
+| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2979 / 2979` passed (`0` failed, incl. `17/17` `tests/qaMinimalFixes.test.js`) |
+| `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Passed cleanly (`60` static route shells + `dist/sitemap.xml` + PWA precache) |
 | `npm run test:browser` | Playwright/Puppeteer public & flow checks against local `vite preview --port 4173` | `41 / 41` passed (`6` suites, `0` failed) |
-| `Rolled-back live SQL verification` | Multi-service paid handoff isolation, Return-to-Queue single `queue_events` + resend (`23505`-free), `attendance_staff_directory` RBAC | Passed on live `lybxhpzzqqyqswvuwpxv` inside `ROLLBACK` (`ZZQ1001–ZZQ1003` untouched) |
-| `node scripts/e2e-sidebar-820.mjs` | Live `https://hakumauto.vercel.app` at `820px` collapsed & `1280px` expanded | Passed (`6` primary modules + `More`, `0` overflow/clipping) |
-| `node scripts/e2e-revision-qa.mjs` | Live `https://hakumauto.vercel.app` checklist assertions across roles | `14 / 14` passed (`0` errors) |
-| `node scripts/e2e-nav-walk.mjs` | Live `https://hakumauto.vercel.app` (`55169407` full 11 roles + `8dc2d66c` targeted 8 roles) | `127 / 127` full + `39 / 39` (`backendFindings: []`, `0` 4xx/5xx) |
+| `npm run archify:audit` | Architecture spec validation (`12/12`) + drift/cycle/boundary diagnosis | Passed (`12/12` specs valid, `verdict=none-found`, `unmapped=0`, `ambiguous=0`) |
+| `Rolled-back live SQL verification` | F5 walk-in & handoff vouchers, F6 detailing duplicate/`qty>1` guards, F7 returned POS crew reassign/redo/resend, 4-order reconciliation, `5.1` notes RLS | Passed on live `lybxhpzzqqyqswvuwpxv` inside `ROLLBACK` (`ZZQ1001–ZZQ1003` untouched) |
+| `BASE_URL=https://www.hakumautocare.com npm run e2e:sidebar-820` | Live `https://www.hakumautocare.com` at `820px` collapsed & `1280px` expanded | Passed (`6` primary modules + `More`, `0` overflow/clipping) |
+| Live production Playwright E2E (`Hakum_QA_Minimal`) | Live `https://www.hakumautocare.com` across `team_lead`, `admin`, `BossMich` (`1.2` 390px mobile, F1/F2 attendance & `20:00` settings, F3/6.2 Polish, F4 3-step wizard, `2.2` wait KPI, `2.6` change-1-service, `4.3` VK24YK voucher + regular POS discount, `4.5`/F7 live return→crew→redo→start→resend, `5.1` cross-role notes, `6.1`/F6 Ceramic single-select) | All checks passed (`0` page errors; all temporary records cleaned up) |
+| `node scripts/e2e-nav-walk.mjs` | Live `https://hakumauto.vercel.app` full 11-role navigation walk | `129 / 129` routes (`backendFindings: []`, `0` 4xx/5xx) |
 | Vercel Runtime Errors | `get_runtime_errors` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`) | `0` runtime errors |
 
 ---
@@ -205,8 +209,8 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 ---
 
 ## 9. Handoff Acceptance Checklist
-- [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately (`8dc2d66c` live on Vercel + `20261202100000` live on Supabase).
-- [ ] All `33` client revision items verified & signed off. Current status: [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md).
+- [x] Architecture, domain seams (`Queue` vs `Bookings`), APIs (`10` gateways / `44` handlers), and DB triggers/policies documented accurately (`20261206100000_qa_minimal_fixes` live on Supabase + verified on Vercel).
+- [x] All `33` client revision items + `Hakum_QA_Minimal` findings (`F1`–`F7`) & `16` open acceptance checks verified live (`docs/REVISION_QA_CHECKLIST.md` & `docs/QA_MINIMAL_PLAN_CHECKLIST.md`).
 - [x] Production (`https://www.hakumautocare.com`), Vercel preview (`https://hakumauto.vercel.app`), and live Supabase (`lybxhpzzqqyqswvuwpxv`) verified post-deploy with zero runtime errors.
 - [x] Local workstation quota fallback (`FreeLLMAPI v0.16.55`, `freellmapi-start`, `claude-free`, `gemini-free`) installed, key-configured, and verified live without disturbing paid configs or Antigravity settings.
 - [x] No secret values included in this handoff.

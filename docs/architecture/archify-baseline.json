@@ -1517,7 +1517,7 @@
       "id": "COMP-94eaa2d76a29",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ddbd383443e93463959f7f84722be0177d571e1fdad84fc051f18f4e13cc5847"
+      "sha256": "7bff218f38c6c73b78aec33dfc18a7b8369f50b3cbc5f961d36d01acc7d755e9"
     },
     {
       "id": "COMP-95a1a52b135e",
@@ -2561,7 +2561,7 @@
       "id": "COUP-178a813c0545",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a6558c6d5b07fcb7194c50e80e272fde9ae90016707bf8a8763ba365ce15bb72"
+      "sha256": "1de4410d7e0d6c309857ddf2cc61e7e2efed16d33606167cb75803b73e4318a8"
     },
     {
       "id": "COUP-2799e66c6eea",
@@ -2579,13 +2579,13 @@
       "id": "COUP-3bbadffee7c2",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "f5beedc5e30b30f90ca2a7159884eeab414b675d4a4547af8238b2c792aafcc8"
+      "sha256": "48ae3bce3d8eec7f821aefbccad082768feb2fd0a8c79fe18f7d9d88cf58488c"
     },
     {
       "id": "COUP-4d312e40b6cf",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "3cb8e5441a7fbffbf4466d1c27b7878fb47091ca1dfc11ee10110fa6bfe351fb"
+      "sha256": "1dff3820b8e1edabd52792e01d4909056125d335a6bf7566779d0a5523eba640"
     },
     {
       "id": "COUP-5a7fc89e2226",
@@ -2627,7 +2627,7 @@
       "id": "COUP-9cba5b4e4de2",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "e5b791a13770a5d8f15f9984c98bcf0c336e50b91beb96cc96bf0b4bae35fd04"
+      "sha256": "88f267cbf246f7d2eddc62d03a2ad610e0bc08d73eafb56adf3c3b0fb319ff6f"
     },
     {
       "id": "COUP-9cbcc4498110",
@@ -2639,7 +2639,7 @@
       "id": "COUP-ad87a1ced60f",
       "code": "coupling/cycle",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "c4459ebbfb9fe2ca99d8264eab61b6856bad850039600024cb8c161189b4bbd9"
+      "sha256": "a8f01b5c83b0d4f64d6c2daad9eeb9c48965fa4e52c4314bc4ac227b0eee19bc"
     },
     {
       "id": "COUP-ada9c2f448c9",
@@ -2651,13 +2651,13 @@
       "id": "COUP-adc52f8c5e0f",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1b7c95846d9a4ccc473f85751eae3c5f1c516b324be66aa252e74835565240cd"
+      "sha256": "543b93983483d3a3f7e2a9189ab89183c25de4267cc4327e6973462313c05071"
     },
     {
       "id": "COUP-be7d0385693f",
       "code": "coupling/concentration",
       "reason": "QA minimal fixes line-number refresh (zero new cycles/boundaries)",
-      "sha256": "99e27fa1bfdcbd00ea7db8d2127deacd5289af38dd7a316f4d829a31de333795"
+      "sha256": "8c43b395a484dde6d2a7d9d1789ea86456bcb149fedf7b4534eb890a6d6c67ed"
     },
     {
       "id": "COUP-c500961f9a3e",
@@ -2681,7 +2681,7 @@
       "id": "COUP-e6de884f9f35",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "38109660f1efc7bdd7e0201a22210a0bdf1aada0295ec26ea43cbedcb868e50b"
+      "sha256": "ec4b6b7fcaebddac100bfd920f07297aeab32e00da1d90827821e0a26f6d4f63"
     },
     {
       "id": "COUP-ff20c1a77284",

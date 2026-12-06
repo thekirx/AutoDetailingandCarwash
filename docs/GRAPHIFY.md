@@ -1,6 +1,6 @@
 # Graphify — Hakum knowledge graph
 
-Persistent memory for this repo. Updated **2026-12-06** (`HEAD` after `4b787e62`, `321` live migrations through `20261203100000_pos_sale_breakdown_sync`) from code AST + product markdown + live schema dumps + 33/33 Revision QA verification.
+Persistent memory for this repo. Updated **2026-12-06** (`322` live migrations through `20261206100000_qa_minimal_fixes`) from code AST + product markdown + live schema dumps + `33/33` Revision QA + `Hakum_QA_Minimal` F1–F7 live verification.
 
 **Graphify v0.9.127** (`graphify`, `graphify-mcp`, git hooks) + **Archify v3.3.4** (`npm run archify -- doctor`, `archify-pr`, `archify-review`).
 
@@ -28,7 +28,7 @@ Git hook rebuilds the AST graph on commit (`graphify hook status`).
 | `docs/GRAPHIFY_MEMORY.md` | Architecture, domain split, catalog, money path, RBAC narrative, table list |
 | `docs/GRAPHIFY_WORKFLOWS.md` | Status ladders, CHECKs, `/api/*`, storage overview |
 | `docs/GRAPHIFY_DB_DETAIL.md` | Hub columns + policy **names** |
-| `docs/GRAPHIFY_DB_FULL.md` | **All 158 RPCs + args**, 52 triggers, enums, 185 FKs, CHECK highlights |
+| `docs/GRAPHIFY_DB_FULL.md` | **All 160 RPCs + args** (incl. `preview_pos_promo_voucher` & `consume_pos_sale_promo_voucher`), 52 triggers, enums, 185 FKs, CHECK highlights |
 | `docs/GRAPHIFY_RLS.md` | Hub RLS USING/WITH CHECK gist + storage policies + FE↔DB authz bridge |
 | `docs/GRAPHIFY_MONEY_PAYLOADS.md` | `complete_pos_sale` / EoS / `run_payroll` JSON shapes |
 | `docs/GRAPHIFY_FRONTEND.md` | Routes, `allowRoute` matrix, API gateway, Detailer/Queue note |

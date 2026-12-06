@@ -265,6 +265,23 @@ export function resolveOverrideClockPayload({
   }
 }
 
+/**
+ * Build initial Override Attendance dialog fields from an existing row.
+ * Never pre-fills Time out when checked_out_at is missing, absent, or identical to checked_in_at.
+ */
+export function buildOverrideDialogDraft(record = {}, { nowHhmm = '' } = {}) {
+  const isAbsent = record?.status === 'absent'
+  const existingIn = record?.checked_in_at ? isoToLocalHhmm(record.checked_in_at) : ''
+  const rawOut = !isAbsent && record?.checked_out_at ? isoToLocalHhmm(record.checked_out_at) : ''
+  const distinctOut = rawOut && rawOut !== existingIn ? rawOut : ''
+  return {
+    mode: isAbsent ? 'absent' : 'clocked_in',
+    timeIn: existingIn || nowHhmm || isoToLocalHhmm(new Date().toISOString()),
+    recordTimeOut: Boolean(distinctOut),
+    timeOut: distinctOut,
+  }
+}
+
 /** Compare shift HH:MM against now in Asia/Manila (ops TZ), not browser local. */
 export function isLateVsShift(shiftStart, now = new Date()) {
   if (!shiftStart) return false

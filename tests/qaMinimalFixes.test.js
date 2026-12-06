@@ -10,6 +10,7 @@ import {
   computeOvertimeMinutes,
   resolveOverrideClockPayload,
   formatOvertimeBadge,
+  buildOverrideDialogDraft,
 } from '../src/lib/attendanceGeo.js'
 import {
   showVehicleYearInQueueIntake,
@@ -143,6 +144,34 @@ test('F2: clock-in override clears checkedOutAt unless recordTimeOut is explicit
     shiftEnd: '20:00',
   })
   assert.equal(invalidOutBeforeIn.ok, false)
+})
+
+test('F2: opening override on legacy row where checked_out_at equals checked_in_at (12:30/12:30) hides Time out', () => {
+  const legacySame = buildOverrideDialogDraft(
+    {
+      status: 'late',
+      checked_in_at: '2026-12-06T04:30:00.000Z',
+      checked_out_at: '2026-12-06T04:30:00.000Z',
+    },
+    { nowHhmm: '12:30' },
+  )
+  assert.equal(legacySame.mode, 'clocked_in')
+  assert.equal(legacySame.timeIn, '12:30')
+  assert.equal(legacySame.recordTimeOut, false)
+  assert.equal(legacySame.timeOut, '')
+
+  const realClockOut = buildOverrideDialogDraft(
+    {
+      status: 'present',
+      checked_in_at: '2026-12-06T00:00:00.000Z',
+      checked_out_at: '2026-12-06T13:15:00.000Z',
+    },
+    { nowHhmm: '21:15' },
+  )
+  assert.equal(realClockOut.mode, 'clocked_in')
+  assert.equal(realClockOut.timeIn, '08:00')
+  assert.equal(realClockOut.recordTimeOut, true)
+  assert.equal(realClockOut.timeOut, '21:15')
 })
 
 test('F1 & F2 wiring: attendanceApi never stamps now() into checked_out_at on absent and CrewSettingsPanel defaults shift_end to 20:00', () => {

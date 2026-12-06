@@ -17,9 +17,9 @@ All 17 already-accepted checks from `Hakum_QA_Minimal.pdf` Section `01 Completed
 - [x] **P2 · Queue order, branch isolation, crew eligibility, start/return/restart & Final Checking** — `2,978/2,978` unit tests passed (`tests/queuePosRoleRules.test.js`, `tests/queuePaymentHandoff.test.js`, `tests/tlQueueUxFixes.test.js`) + live TL branch isolation verified.
 - [x] **P3 · Redo labeling, visibility & return** — verified in `tests/visibleFixes.test.js` and live rolled-back DB test (`final_checking` → `redo` → `in_progress`).
 - [x] **P4 · POS permissions, line items & unpaid-order return** — Branch Admin ad-hoc discount & walk-in service blocks verified in live DB (`assert_branch_admin_pos_cart`); working POS-to-Queue return (`admin_override_queue_status`) preserved.
-- [x] **P5 · Working regular POS discount** — `applyAdHocDiscount` untouched and verified in `tests/qaMinimalFixes.test.js`, live DB Order 2 (`10%` GCash senior discount), and live POS UI.
+- [x] **P5 · Working regular POS discount** — `applyAdHocDiscount` untouched and verified in `tests/qaMinimalFixes.test.js`, live DB Order 2 (`10%` GCash senior discount), and live POS UI (`10% Senior citizen` clicked live on `https://www.hakumautocare.com/operations/pos`, applying `-₱300` on `₱3,000` → `₱2,700`).
 - [x] **P6 · Feedback category removal** — verified in `tests/visibleFixes.test.js` (`5.1 / 5.2` assertions passed).
-- [x] **P7 · Role/branch permissions & existing workflow regression** — `npm run lint` (`0` errors), `npm run audit:api-auth` (`44/44`), `npm test` (`2,978/2,978`), `npm run test:browser` (`41/41`), `npm run check` (`5/5`), `npm run archify:audit` (`verdict=none-found`, `unmapped=0`, `ambiguous=0`).
+- [x] **P7 · Role/branch permissions & existing workflow regression** — `npm run lint` (`0` errors), `npm run audit:api-auth` (`44/44`), `npm test` (`2,979/2,979`), `npm run test:browser` (`41/41`), `npm run check` (`5/5`), `npm run archify:audit` (`verdict=none-found`, `unmapped=0`, `ambiguous=0`).
 
 ---
 
@@ -40,14 +40,14 @@ All 17 already-accepted checks from `Hakum_QA_Minimal.pdf` Section `01 Completed
 ### F2 · Scheduled end and overtime
 - **Reported Issue:** Override asked for `Time out` at clock-in (showing `12:30 PM` in both fields); requested default shift end is `8:00 PM` Manila (`20:00`) with overtime for later finishes.
 - **Fix Applied:**
-  - Exported `DEFAULT_SHIFT_START = '08:00'`, `DEFAULT_SHIFT_END = '20:00'`, `computeOvertimeMinutes()`, and `formatOvertimeBadge()` in `src/lib/attendanceGeo.js`.
+  - Exported `DEFAULT_SHIFT_START = '08:00'`, `DEFAULT_SHIFT_END = '20:00'`, `computeOvertimeMinutes()`, `formatOvertimeBadge()`, and `buildOverrideDialogDraft()` in `src/lib/attendanceGeo.js` (treats legacy `checked_out_at === checked_in_at` rows, e.g. `12:30 / 12:30`, as clock-in only so `Time out` remains hidden unless opted in).
   - Fixed `adminOverrideAttendance()` in `src/queue/attendanceApi.js` so `absent` never stamps `new Date().toISOString()` into `checked_out_at`.
   - Updated `CrewAttendancePanels.jsx`: `Time out` is hidden at clock-in behind `"Record time out / overtime"`, shows `Scheduled shift end: 8:00 PM Manila`, displays overtime badge (`+1h 15m overtime` at `21:15`), and defaults `CrewSettingsPanel` `shift_end` to `20:00`.
   - Applied migration `20261206100000_qa_minimal_fixes.sql`: set `public.branches.shift_end` default to `20:00:00` and updated all 6 branch rows from `18:00:00` → `20:00:00`.
 - **Verification:**
-  - [x] TDD Red → Green in `tests/qaMinimalFixes.test.js` (`4/4` F2 assertions passed).
+  - [x] TDD Red → Green in `tests/qaMinimalFixes.test.js` (`5/5` F2 assertions passed, including `buildOverrideDialogDraft` legacy `12:30/12:30` guard).
   - [x] Live DB confirmed all 6 `public.branches` rows have `shift_end = '20:00:00'`.
-  - [x] Live production Playwright check confirmed `#ov-out` hidden by default at clock-in, `8:00 PM Manila` notice displayed, and `21:15` displays `+1h 15m overtime`.
+  - [x] Live production Playwright check confirmed `#ov-out` hidden by default at clock-in, `8:00 PM Manila` notice displayed, `21:15` displays `+1h 15m overtime`, and `/operations/attendance?tab=settings` displays `shift_end = 20:00`.
 
 ---
 
@@ -111,6 +111,7 @@ All 17 already-accepted checks from `Hakum_QA_Minimal.pdf` Section `01 Completed
 - **Verification:**
   - [x] TDD Red → Green in `tests/qaMinimalFixes.test.js` (`1/1` F7 suite passed).
   - [x] Live DB rolled-back integration test verified full cycle: `waiting` → assign Crew 1 → `in_progress` → `final_checking` → `send_queue_ticket_to_payment` → POS `Return to Queue` (`admin_override_queue_status` to `final_checking`) → assign Crew 2 directly in `final_checking` → `redo` → assign Crew 2 in `redo` → `in_progress` → `final_checking` at corrected amount (`60000`) → resend reuses single handoff → `complete_pos_sale` creates **exactly 1 paid sale** at the corrected amount.
+  - [x] Live production Playwright multi-role UI test (`team_lead` + `admin` on `https://www.hakumautocare.com`): `Send to Payment` → Branch Admin POS `Return to Queue` → Team Lead `Save crew` in `final_checking` (0 errors) → `Mark Redo` → `Start Service` (`in_progress`) → `Final Checking` → `Send to Payment` (1 pending handoff, temp test records cleaned up).
 
 ---
 
@@ -118,19 +119,19 @@ All 17 already-accepted checks from `Hakum_QA_Minimal.pdf` Section `01 Completed
 
 | Check | Requirement | Verification Executed | Status | Evidence |
 |---|---|---|---|---|
-| **1.2** | Verify collapsed and mobile menus | `BASE_URL=https://www.hakumautocare.com npm run e2e:sidebar-820` + `npm run test:browser` (393px / 390px / 320px / 1440px) | [x] | `SIDEBAR_E2E_EXIT=0` (`820px` rail `6`→`17` links, `0` overflow, `1280px` verified); `41/41` browser tests passed |
-| **2.2** | Verify average Waiting Time | `npm test` (`daylightPresentation` unit tests) + live `/operations/queue` check | [x] | Live TL Queue page rendered `Average Waiting Time 0 min · Longest wait 0 min`; `2,978/2,978` unit tests pass |
-| **2.6** | Verify change one service | `tests/visibleFixes.test.js` (`2.6 / 4.1: POS Modify choices follow the chosen service`) + `QueueTicketEditor` line-scoped `modifyLineId` | [x] | Passed in `tests/visibleFixes.test.js` and `npm test` (`2,978/2,978`) |
+| **1.2** | Verify collapsed and mobile menus | `BASE_URL=https://www.hakumautocare.com npm run e2e:sidebar-820` + live `390px` mobile drawer test + `npm run test:browser` | [x] | `SIDEBAR_E2E_EXIT=0` (`820px` rail `6`→`17` links, `0` overflow, `1280px` verified); live `390px` mobile drawer opened cleanly with `0` horizontal overflow; `41/41` browser tests passed |
+| **2.2** | Verify average Waiting Time | `npm test` (`daylightPresentation` unit tests) + live `/operations/queue` check | [x] | Live TL Queue page rendered `Average Waiting Time 0 min · Longest wait 0 min`; `2,979/2,979` unit tests pass |
+| **2.6** | Verify change one service | Live production 2-service visit UI test + `tests/visibleFixes.test.js` (`2.6 / 4.1`) + `QueueTicketEditor` `modifyLineId` | [x] | Live UI changed `1 Step Detailing` → `Interior Deep Cleaning` on a 2-service visit while keeping sibling `3 Steps Detailing` intact; `tests/visibleFixes.test.js` passed |
 | **2.7** | Verify status and available actions | `tests/visibleFixes.test.js` (`2.7` DB/UI matrix) + `tests/queuePosRoleRules.test.js` + `tests/qaMinimalFixes.test.js` | [x] | All `2.7` override & ticket action assertions passed (`0` failures) |
-| **4.3** | Fix voucher application on eligible order & reconcile receipt; preserve regular discount *(F5)* | TDD + live DB rolled-back SQL + live production POS Playwright test | [x] | Live POS `VK24YK`: `Subtotal ₱19,500 − Promo ₱1,950 = Total Due ₱17,550`; live DB `sales.subtotal_minor = total_minor + discount_minor` for both handoff & walk-in; regular POS discount preserved |
-| **4.5** | Resolve crew reassignment & blocked resend after unpaid POS return; 1 sale at corrected amount; preserve POS-to-Queue return *(F7)* | TDD + live DB full return/reassign/redo/start/resend/charge test | [x] | Live DB verified `sync_queue_assignments` in `final_checking` & `redo`, direct resend reusing handoff, `count(paid sales) = 1` at corrected price, POS return preserved |
+| **4.3** | Fix voucher application on eligible order & reconcile receipt; preserve regular discount *(F5)* | TDD + live DB rolled-back SQL + live production POS Playwright test (voucher + regular discount) | [x] | Live POS `VK24YK`: `Subtotal ₱19,500 − Promo ₱1,950 = Total Due ₱17,550`; live POS regular discount (`10% Senior citizen`) applied cleanly; live DB `sales.subtotal_minor = total_minor + discount_minor` for both handoff & walk-in |
+| **4.5** | Resolve crew reassignment & blocked resend after unpaid POS return; 1 sale at corrected amount; preserve POS-to-Queue return *(F7)* | TDD + live DB full test + live production multi-role UI test (`team_lead` ↔ `admin`) | [x] | Live UI proved POS `Return to Queue` → TL `Save crew` in `final_checking` → `Mark Redo` → `Start Service` → `Final Checking` → `Send to Payment` (`1` handoff); live DB verified `count(paid sales) = 1` at corrected price |
 | **4.6** | Verify four-order reconciliation | Live DB rolled-back 4-order test (Order 1 handoff cash+voucher, Order 2 GCash+regular discount, Order 3 split cash+GCash, Order 4 walk-in cash+voucher) | [x] | All 4 orders satisfied `subtotal_minor = total_minor + discount_minor` and `SUM(sales.total_minor) = SUM(sale_line_items.line_total_minor)` |
-| **5.1** | Verify saving, reloading and role/branch visibility | Live DB `customer_notes` RLS check + live production Playwright save & full page reload on `https://www.hakumautocare.com/operations/queue` | [x] | Note saved in Step 2 of TL ticket wizard, reloaded page, reopened modal, verified persisted note; temp booking & note cleaned up |
+| **5.1** | Verify saving, reloading and role/branch visibility | Live DB `customer_notes` RLS check + live production Playwright save, reload & cross-role check (`team_lead`, `admin`, `BossMich`) | [x] | Note saved in Step 2 of TL ticket wizard, persisted after reload, and verified visible to Branch Admin and BossMich; temp booking & note cleaned up |
 | **6.1** | Prevent repeated selection of Ceramic Coating on one job; 1 saved line and charge *(F6)* | TDD + live DB `guard_duplicate_detailing_booking` & `assert_pos_sale_integrity` + live production POS double-tap check | [x] | Live POS double-tap kept `1` Ceramic line at `1×` (no `+` stepper) + DB blocks duplicate/qty>1 |
 | **6.2** | Verify Polish price and routing | Live DB `public.services` + `service_size_prices` query + live TL `/operations/queue/new` picker check | [x] | `Polish` (`slug='polish'`, `pay_category='general'`) routes to same-day wash queue (not detailing) at `small=₱2,500 / medium=₱3,000 / large=₱3,500 / xl=₱4,500`; live picker confirmed `₱3,000` |
-| **7.1** | Verify changed-file review | `git diff --cached --stat` + `/find-bugs` security/authz/race review + cross-branch checks added to `apply_booking_promo_voucher` & `consume_pos_sale_promo_voucher` | [x] | 18 tracked files reviewed cleanly; 0 unauthenticated endpoints (`44/44`), 0 boundary violations |
-| **7.2** | Verify form, API and database results | End-to-end form → RPC → DB verification across F1–F7 + `5.1` | [x] | All UI forms, Supabase RPCs, and live DB assertions passed with clean test data rollback/cleanup |
+| **7.1** | Verify changed-file review | `git diff --cached --stat` + `/find-bugs` security/authz/race review + cross-branch checks added to `apply_booking_promo_voucher` & `consume_pos_sale_promo_voucher` | [x] | All changed files reviewed cleanly; 0 unauthenticated endpoints (`44/44`), 0 boundary violations |
+| **7.2** | Verify form, API and database results | End-to-end form → RPC → DB verification across F1–F7 + `1.2`, `2.6`, `4.5`, `5.1` | [x] | All UI forms, Supabase RPCs, and live DB assertions passed with clean test data rollback/cleanup |
 | **7.4** | Verify cross-module reconciliation | Verified Queue ↔ POS handoff (`apply_booking_promo_voucher` syncs `pos_handoffs` & `transactions`) ↔ Sales (`subtotal = total + discount`) ↔ Attendance (`shift_end = 20:00`) | [x] | Verified in live DB rolled-back suite + `npm run check` (`5/5`) |
-| **7.6** | Verify automated checks | Full local suite | [x] | `lint=0`, `audit:api-auth=0 (44/44)`, `test=0 (2,978/2,978)`, `build=0`, `test:browser=0 (41/41)`, `check=0 (5/5)`, `graphify update .=0`, `archify:audit=0 (12/12 specs + verdict=none-found)` |
-| **7.7** | Verify evidence review | All fresh command outputs, live DB results, commit SHA `8aee528d`, and live `version.json` (`mxbhpoue`) recorded above | [x] | Complete |
-| **7.8** | Verify handover and retest | Pushed to `origin/main` (`8aee528d`), live deployment confirmed at `https://www.hakumautocare.com`, live Playwright & sidebar E2E passed, clean git status | [x] | Complete |
+| **7.6** | Verify automated checks | Full local suite | [x] | `lint=0`, `audit:api-auth=0 (44/44)`, `test=0 (2,979/2,979)`, `build=0`, `test:browser=0 (41/41)`, `check=0 (5/5)`, `graphify update .=0`, `archify:audit=0 (12/12 specs + verdict=none-found)` |
+| **7.7** | Verify evidence review | All fresh command outputs, live DB results, and live production Playwright checks recorded above | [x] | Complete |
+| **7.8** | Verify handover and retest | Pushed to `origin/main`, live deployment confirmed at `https://www.hakumautocare.com`, `HANDOFF.md` + `docs/REVISION_QA_CHECKLIST.md` + Graphify updated, clean git status | [x] | Complete |
