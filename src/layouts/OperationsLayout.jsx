@@ -354,7 +354,7 @@ function FloorAppShell({
               >
                 <Search size={18} aria-hidden />
               </button>
-              <PushToggle audience="ops" compact allowUnsupportedInCompact surface="light" />
+              <PushToggle audience="ops" compact allowUnsupportedInCompact surface="dark" />
               <NotificationBell variant="floor" homeUrl={homeUrl} homeLabel={homeLabel} />
               <button type="button" className="floor-icon-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
                 <Settings size={18} />

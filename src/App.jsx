@@ -13,6 +13,7 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 const OpsIndexRedirect = lazy(() => import('./pages/OpsIndexRedirect'))
 const InAppNotificationListener = lazy(() => import('./components/InAppNotificationListener'))
 const PwaUpdateBanner = lazy(() => import('./components/PwaUpdateBanner'))
+const VercelQuickRoleSwitcher = lazy(() => import('./components/VercelQuickRoleSwitcher'))
 
 const PublicLandingPage = lazy(() => import('./pages/PublicLandingPage'))
 const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'))
@@ -221,6 +222,7 @@ export default function App() {
         <InAppNotificationListener />
         <PwaUpdateBanner />
         <HakumChatbotHost />
+        <VercelQuickRoleSwitcher />
       </Suspense>
       <Routes>
         <Route path="/" element={<RootEntry />} />

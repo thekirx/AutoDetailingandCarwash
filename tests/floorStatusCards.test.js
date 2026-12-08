@@ -90,9 +90,11 @@ describe('Vercel demo login visibility', () => {
     // CHANGED 2026-10-12: the chips no longer fill the form with `a.password`.
     // They post an account id to /api/demo-login and adopt the returned session,
     // because a client-held password is a credential in the deployed bundle.
+    const demoSignInSrc = readFileSync(join(root, 'src/lib/demoSignIn.js'), 'utf8')
+    assert.match(demoSignInSrc, /demoSignIn\(accountId\)/, 'switchToDemoAccount must sign in through the server endpoint')
+    assert.match(demoSignInSrc, /setSession\(\{ access_token, refresh_token \}\)/, 'the returned session must be adopted')
     for (const page of [opsLoginPage, customerLoginPage]) {
-      assert.match(page, /demoSignIn\(a\.id\)/, 'a chip must sign in through the server endpoint')
-      assert.match(page, /supabase\.auth\.setSession\(\{ access_token, refresh_token \}\)/, 'the returned session must be adopted')
+      assert.match(page, /switchToDemoAccount\(a\.id/, 'a chip must sign in through the deepened server demo helper')
       assert.doesNotMatch(page, /setPassword\(a\.password\)/, 'a chip must never put a password into the form')
     }
     assert.match(opsLoginPage, /const signInWithCredentials = async/, 'typed sign-in still works')
@@ -107,8 +109,9 @@ describe('Vercel demo login visibility', () => {
     // happened to work. Sending everyone to /operations/dashboard passes for
     // Admin (they can open it) and dead-ends a Team Lead on access-denied.
     // /operations resolves per role through OpsIndexRedirect.
-    assert.match(opsLoginPage, /window\.location\.assign\('\/operations'\)/)
+    assert.match(opsLoginPage, /destination:\s*'\/operations'/)
     assert.doesNotMatch(opsLoginPage, /window\.location\.assign\('\/operations\/dashboard'\)/)
+    assert.doesNotMatch(opsLoginPage, /destination:\s*'\/operations\/dashboard'/)
     assert.match(readFileSync(join(root, 'src/App.jsx'), 'utf8'), /<Route index element=\{<OpsIndexRedirect \/>\}/)
   })
 })

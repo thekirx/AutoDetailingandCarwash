@@ -10,7 +10,7 @@ import HakumAuthShell, { TEAM_AUTH_BULLETS } from '../components/HakumAuthShell'
 import DemoAccountChips from '../components/DemoAccountChips'
 import { describeAuthError } from '../lib/authErrorMessage'
 import { OPS_DEMO_ACCOUNTS } from '../lib/demoAccounts'
-import { demoSignIn, unlockDemoLoginFromUrl, isDemoLoginVisible } from '../lib/demoSignIn'
+import { switchToDemoAccount, unlockDemoLoginFromUrl, isDemoLoginVisible } from '../lib/demoSignIn'
 import { usePageMeta } from '../lib/pageMeta'
 
 export default function LoginPage() {
@@ -283,13 +283,10 @@ export default function LoginPage() {
           // session it hands back. Nothing secret crosses the wire in either
           // direction.
           try {
-            const { access_token, refresh_token } = await demoSignIn(a.id)
-            const { error: adoptError } = await supabase.auth.setSession({ access_token, refresh_token })
-            if (adoptError) throw adoptError
             // /operations, NOT /operations/dashboard: the index route resolves each
             // role's own home (OpsIndexRedirect). Hard-coding the dashboard sent
             // Team Leads to access-denied, because they cannot open it.
-            window.location.assign('/operations')
+            await switchToDemoAccount(a.id, { supabaseClient: supabase, destination: '/operations' })
           } catch (err) {
             setError(err?.message || 'Demo sign-in failed')
             setSubmitting(false)

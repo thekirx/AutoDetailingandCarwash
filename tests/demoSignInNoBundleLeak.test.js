@@ -45,15 +45,17 @@ describe('demo sign-in does not put a password in the client bundle', () => {
   })
 
   it('the chip click posts an id to the server, never a password', () => {
-    for (const page of ['src/pages/LoginPage.jsx', 'src/pages/CustomerSignInPage.jsx']) {
+    for (const page of ['src/pages/LoginPage.jsx', 'src/pages/CustomerSignInPage.jsx', 'src/components/VercelQuickRoleSwitcher.jsx']) {
       const src = read(page)
       assert.doesNotMatch(
         src,
         /setPassword\(a\.password\)|signInWithCredentials\(a\.email,\s*a\.password/,
         `${page} still signs in with a client-held password`,
       )
-      assert.match(src, /demoSignIn\(a\.id\)/, `${page} does not use the server-side demo sign-in`)
+      assert.match(src, /(?:demoSignIn|switchToDemoAccount)\(/, `${page} does not use the server-side demo sign-in`)
     }
+    const helper = read('src/lib/demoSignIn.js')
+    assert.match(helper, /demoSignIn\(accountId\)/, 'switchToDemoAccount must delegate to server-side demoSignIn')
   })
 
   it('the client helper sends only an account id and the QA key', () => {

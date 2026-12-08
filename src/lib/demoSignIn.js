@@ -1,4 +1,4 @@
-import { QA_KEY_STORAGE, DEFAULT_QA_KEY, isDemoLoginEnabled, storedQaKey } from './demoLogin.js'
+import { QA_KEY_STORAGE, DEFAULT_QA_KEY, isDemoLoginEnabled, isDemoSite, storedQaKey } from './demoLogin.js'
 
 /**
  * One-click demo sign-in, client half. Posts an account id and the stored QA key
@@ -17,13 +17,7 @@ export function isTestOrVercelHost() {
   try {
     const raw = window.location?.hostname || (window.location?.href ? new URL(window.location.href).hostname : '')
     const host = String(raw || '').toLowerCase()
-    return (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host.endsWith('.localhost') ||
-      host.endsWith('.vercel.app') ||
-      Boolean(import.meta.env?.DEV)
-    )
+    return isDemoSite(host) || host.endsWith('.localhost') || Boolean(import.meta.env?.DEV)
   } catch {
     return false
   }
@@ -59,6 +53,23 @@ export async function demoSignIn(accountId) {
   if (res.status === 404 && storedQaKey() !== DEFAULT_QA_KEY) globalThis.localStorage?.removeItem(QA_KEY_STORAGE)
   if (!res.ok) throw new Error(res.status === 404 ? 'Demo sign-in is locked on this device' : data.error || 'Demo sign-in failed')
   return data
+}
+
+/**
+ * Deepened single interface for switching into any demo account across LoginPage,
+ * CustomerSignInPage, and VercelQuickRoleSwitcher. Refuses closed on non-demo hosts.
+ */
+export async function switchToDemoAccount(accountId, { supabaseClient, navigate, destination } = {}) {
+  if (!isDemoLoginVisible()) {
+    throw new Error('Demo sign-in is locked on this host')
+  }
+  const { access_token, refresh_token, email } = await demoSignIn(accountId)
+  const { error: adoptError } = await supabaseClient.auth.setSession({ access_token, refresh_token })
+  if (adoptError) throw adoptError
+  const target = destination || (accountId === 'customer' ? '/account' : '/operations')
+  const go = navigate || ((url) => window.location.assign(url))
+  go(target)
+  return { email, destination: target }
 }
 
 // Shared so a second call (React StrictMode re-runs effects in dev) waits for the first key check.

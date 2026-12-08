@@ -40,3 +40,11 @@ export function openCookieConsentPrompt() {
     window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_OPEN_EVENT))
   }
 }
+
+/** Suppress the public cookie banner on internal staff operations routes and shop TV displays. */
+export function shouldSuppressCookieConsent(pathname) {
+  const path = String(pathname || '')
+  if (/^\/operations(\/|$)/.test(path)) return true
+  if (/\/queue\/[^/]+\/tv\/?$/.test(path)) return true
+  return false
+}

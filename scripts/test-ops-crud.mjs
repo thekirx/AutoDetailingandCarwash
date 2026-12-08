@@ -52,6 +52,10 @@ function fail(name, err) {
 async function cleanupSmoke(adminClient) {
   const { data } = await adminClient.from('services').select('id').like('slug', 'crud-svc-%')
   if (data?.length) await adminClient.from('services').delete().in('id', data.map((r) => r.id))
+  const { data: leakedBranches } = await adminClient.from('branches').select('id').like('slug', 'crudtest-%')
+  if (leakedBranches?.length) {
+    await adminClient.from('branches').delete().in('id', leakedBranches.map((b) => b.id))
+  }
 }
 
 async function main() {

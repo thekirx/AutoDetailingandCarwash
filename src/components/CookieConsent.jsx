@@ -4,6 +4,7 @@ import {
   COOKIE_CONSENT_OPEN_EVENT,
   needsCookieConsentPrompt,
   openCookieConsentPrompt,
+  shouldSuppressCookieConsent,
   writeCookieConsent,
 } from '@/lib/cookieConsent'
 
@@ -24,7 +25,7 @@ export default function CookieConsent() {
     return () => window.removeEventListener(COOKIE_CONSENT_OPEN_EVENT, reopen)
   }, [])
 
-  if (!visible || isShopTvPath(pathname)) return null
+  if (!visible || isShopTvPath(pathname) || shouldSuppressCookieConsent(pathname)) return null
 
   const choose = (choice) => {
     writeCookieConsent(choice)

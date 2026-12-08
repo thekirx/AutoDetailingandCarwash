@@ -33,7 +33,7 @@ export default function PushToggle({
   const [open, setOpen] = useState(false)
   const reason = pushUnsupportedReason()
   const ops = audience === 'ops' || variant === 'ops'
-  const lightChips = surface === 'light' || ops
+  const lightChips = surface === 'dark' ? false : surface === 'light' || ops
 
   const refresh = useCallback(async () => {
     if (!pushSupported()) {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { demoSignIn, unlockDemoLoginFromUrl, isDemoLoginVisible } from '../lib/demoSignIn'
+import { switchToDemoAccount, unlockDemoLoginFromUrl, isDemoLoginVisible } from '../lib/demoSignIn'
 import { useAuth } from '../auth/AuthProvider'
 import { resolveCustomerPostLoginPath } from '../auth/authRedirect'
 import LoadingScreen from '../components/LoadingScreen'
@@ -467,10 +467,7 @@ export default function CustomerSignInPage() {
           setSubmitting(true)
           // Server-side sign-in: the browser sends an id, never a password.
           try {
-            const { access_token, refresh_token } = await demoSignIn(a.id)
-            const { error: adoptError } = await supabase.auth.setSession({ access_token, refresh_token })
-            if (adoptError) throw adoptError
-            window.location.assign('/account')
+            await switchToDemoAccount(a.id, { supabaseClient: supabase, destination: '/account' })
           } catch (err) {
             setError(err?.message || 'Demo sign-in failed')
             setSubmitting(false)

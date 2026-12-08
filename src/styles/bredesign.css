@@ -122,6 +122,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
 }
