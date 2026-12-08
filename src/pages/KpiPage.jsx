@@ -303,14 +303,14 @@ export default function KpiPage({ embedded = false } = {}) {
         <div className="flex flex-wrap gap-2">
           {(canSeeAllKpiBranches(profile) || branchOptions.length > 1) && (
             <Select value={branchFilter} onValueChange={setBranchFilter}>
-              <SelectTrigger className="min-h-11 w-40"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label="Filter by branch" className="min-h-11 w-40"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {branchOptions.map((b) => <SelectItem key={b.slug} value={b.slug}>{b.name}</SelectItem>)}
               </SelectContent>
             </Select>
           )}
           <Select value={datePreset} onValueChange={setDatePreset}>
-            <SelectTrigger className="min-h-11 w-36"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by date range" className="min-h-11 w-36"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="today">Today</SelectItem>
               <SelectItem value="week">Week</SelectItem>
@@ -321,12 +321,12 @@ export default function KpiPage({ embedded = false } = {}) {
           </Select>
           {datePreset === 'custom' && (
             <>
-              <Input type="date" className="min-h-11 w-36" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
-              <Input type="date" className="min-h-11 w-36" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
+              <Input type="date" aria-label="Custom start date" className="min-h-11 w-36" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
+              <Input type="date" aria-label="Custom end date" className="min-h-11 w-36" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
             </>
           )}
           <Select value={serviceFilter} onValueChange={setServiceFilter}>
-            <SelectTrigger className="min-h-11 w-44"><SelectValue placeholder="Service" /></SelectTrigger>
+            <SelectTrigger aria-label="Filter by service" className="min-h-11 w-44"><SelectValue placeholder="Service" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All services</SelectItem>
               {services.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}

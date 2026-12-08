@@ -5,12 +5,32 @@
 
 /** ponytail: per-instance Map — upgrade to Redis/Upstash when multi-region abuse matters. */
 const rateBuckets = new Map()
+const DEFAULT_MAX_BODY_BYTES = 5 * 1024 * 1024
+
+export function isTrustedCorsOrigin(origin) {
+  if (!origin || typeof origin !== 'string') return false
+  try {
+    const host = new URL(origin).hostname.toLowerCase()
+    return (
+      host === 'hakumautocare.com' ||
+      host.endsWith('.hakumautocare.com') ||
+      host.endsWith('.vercel.app') ||
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '::1'
+    )
+  } catch {
+    return false
+  }
+}
 
 export function setCors(res, methods = 'GET, POST, OPTIONS', req) {
   const origin = req?.headers?.origin || req?.headers?.Origin
   if (origin) {
     res.setHeader('Access-Control-Allow-Origin', origin)
-    res.setHeader('Access-Control-Allow-Credentials', 'true')
+    if (isTrustedCorsOrigin(origin)) {
+      res.setHeader('Access-Control-Allow-Credentials', 'true')
+    }
     res.setHeader('Vary', 'Origin')
   } else {
     res.setHeader('Access-Control-Allow-Origin', '*')
@@ -23,15 +43,29 @@ export function setCors(res, methods = 'GET, POST, OPTIONS', req) {
   res.setHeader('Access-Control-Max-Age', '86400')
 }
 
-export function readJsonBody(req) {
+export function readJsonBody(req, { maxBytes = DEFAULT_MAX_BODY_BYTES } = {}) {
   return new Promise((resolve, reject) => {
     if (req.body && typeof req.body === 'object') {
       resolve(req.body)
       return
     }
     const chunks = []
-    req.on('data', (c) => chunks.push(c))
+    let totalBytes = 0
+    let rejected = false
+    req.on('data', (c) => {
+      if (rejected) return
+      const buf = Buffer.isBuffer(c) ? c : Buffer.from(c)
+      totalBytes += buf.length
+      if (totalBytes > maxBytes) {
+        rejected = true
+        req.destroy?.()
+        reject(Object.assign(new Error('Request payload too large.'), { status: 413 }))
+        return
+      }
+      chunks.push(buf)
+    })
     req.on('end', () => {
+      if (rejected) return
       try {
         const raw = Buffer.concat(chunks).toString('utf8')
         resolve(raw ? JSON.parse(raw) : {})
@@ -39,7 +73,9 @@ export function readJsonBody(req) {
         reject(err)
       }
     })
-    req.on('error', reject)
+    req.on('error', (err) => {
+      if (!rejected) reject(err)
+    })
   })
 }
 
@@ -51,6 +87,11 @@ export function bearer(req) {
 
 export function rateLimit({ key, limit = 10, windowMs = 60_000 }) {
   const now = Date.now()
+  if (rateBuckets.size > 500) {
+    for (const [k, v] of rateBuckets) {
+      if (now > v.resetAt) rateBuckets.delete(k)
+    }
+  }
   let bucket = rateBuckets.get(key)
   if (!bucket || now > bucket.resetAt) {
     bucket = { count: 0, resetAt: now + windowMs }

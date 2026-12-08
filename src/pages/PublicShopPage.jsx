@@ -295,7 +295,20 @@ export default function PublicShopPage() {
             </p>
           ) : null}
 
-          <div className="bd-shop-grid bd-reveal">
+          <div className="bd-shop-grid bd-reveal min-h-[540px]">
+            {liveLoading && !liveRows.length ? (
+              Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={`shop-skeleton-${idx}`}
+                  aria-hidden="true"
+                  className="bd-shop-card bd-shop-skeleton animate-pulse opacity-60"
+                >
+                  <div className="h-4 w-24 rounded bg-muted" />
+                  <div className="mt-3 h-6 w-3/4 rounded bg-muted" />
+                  <div className="mt-2 h-12 w-full rounded bg-muted" />
+                </div>
+              ))
+            ) : null}
             {items.map((item) => {
               const priceText = formatPhp(item.priceMinor)
               return (

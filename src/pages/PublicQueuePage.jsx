@@ -256,6 +256,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
           </div>
         </header>
 
+        <main className="contents">
         <section className="lq-board-hero" aria-labelledby="lq-board-title">
           <div className="lq-board-media" aria-hidden="true">
             {QUEUE_PHOTOGRAPHY.map((photo, index) => (
@@ -464,6 +465,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
             )}
           </>
         )}
+        </main>
       </div>
     </div>
   )

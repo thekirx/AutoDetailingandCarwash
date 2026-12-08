@@ -229,7 +229,13 @@ async function requireStaff(db, token) {
   if (!token) throw Object.assign(new Error('Sign in first.'), { status: 401 })
   const { data, error } = await db.auth.getUser(token)
   if (error || !data?.user) throw Object.assign(new Error('Sign in first.'), { status: 401 })
-  const { data: staff } = await db.from('staff_profiles').select('id, is_active').eq('id', data.user.id).maybeSingle()
+  const { data: staff } = await db
+    .from('staff_profiles')
+    .select('id, is_active')
+    .eq('id', data.user.id)
+    .eq('is_active', true)
+    .eq('is_archived', false)
+    .maybeSingle()
   if (!staff?.is_active) throw Object.assign(new Error('Staff only.'), { status: 403 })
   return data.user.id
 }

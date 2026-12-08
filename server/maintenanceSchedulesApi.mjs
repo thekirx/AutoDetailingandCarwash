@@ -48,6 +48,7 @@ async function loadStaff(db, token) {
     .select('id, role, is_active, branch_slug')
     .eq('id', userData.user.id)
     .eq('is_active', true)
+    .eq('is_archived', false)
     .maybeSingle()
   if (!staff) return null
 

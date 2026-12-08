@@ -18,28 +18,24 @@ import {
   purgeCutoffIso,
 } from '../src/lib/dataCenterLogic.js'
 import { bearer, json, readJsonBody, setCors } from './httpUtil.mjs'
+import { requireActiveStaff } from './staffAuth.mjs'
 import { adminClient } from './supabaseAdmin.mjs'
 
 const PAGE = 1000
 const UPSERT_CHUNK = 200
 
 async function requireSuperAdmin(accessToken) {
-  if (!accessToken) throw Object.assign(new Error('Unauthorized'), { status: 401 })
-  const admin = adminClient()
-  const { data: userData, error } = await admin.auth.getUser(accessToken)
-  if (error || !userData?.user) throw Object.assign(new Error('Unauthorized'), { status: 401 })
-
-  const { data: staff } = await admin
-    .from('staff_profiles')
-    .select('id, role, is_active, full_name')
-    .eq('id', userData.user.id)
-    .eq('is_active', true)
-    .maybeSingle()
-
-  if (!staff || staff.role !== 'BossMich') {
-    throw Object.assign(new Error('Super Admin only.'), { status: 403 })
+  if (!accessToken) {
+    throw Object.assign(new Error('Unauthorized'), { status: 401 })
   }
-  return { admin, user: userData.user, staff }
+  const admin = adminClient()
+  const staff = await requireActiveStaff(admin, accessToken, {
+    select: 'id, role, is_active, full_name',
+    authorize: (s) => s.role === 'BossMich',
+    forbiddenMessage: 'Super Admin only.',
+    hydrateBranches: false,
+  })
+  return { admin, user: { id: staff.id }, staff }
 }
 
 async function logEvent(admin, { actorId, action, summary, meta }) {

@@ -102,9 +102,9 @@
     "semantic_hash": "81bd7b0af60d5948f04d7c1e1c81d318"
   },
   "package.json": {
-    "mtime": 1796527852.073974,
-    "seen": 1796528219.4009895,
-    "ast_hash": "9c679856a38564d0db42576997b3f289",
+    "mtime": 1796722598.410728,
+    "seen": 1796731133.0724015,
+    "ast_hash": "6688cd30b10527414a40ea3b4abae822",
     "semantic_hash": ""
   },
   "schema.sql": {
@@ -660,16 +660,16 @@
     "semantic_hash": "a728c39a5345deff9317b170c342e1c7"
   },
   "server/dataCenter.mjs": {
-    "mtime": 1794708779.3454585,
-    "seen": 1794750478.5148613,
-    "ast_hash": "3fb9c85c1e28c60bd6b3ae1cdc9beb45",
-    "semantic_hash": "3fb9c85c1e28c60bd6b3ae1cdc9beb45"
+    "mtime": 1796731205.065303,
+    "seen": 1796731264.248082,
+    "ast_hash": "369faef4334df6dc32897f7fa2ed2a47",
+    "semantic_hash": ""
   },
   "server/httpUtil.mjs": {
-    "mtime": 1786437760.5267682,
-    "seen": 1789446852.7406964,
-    "ast_hash": "c21569e06e2a0686cef88959733beb22",
-    "semantic_hash": "c21569e06e2a0686cef88959733beb22"
+    "mtime": 1796722496.0616362,
+    "seen": 1796731133.0734525,
+    "ast_hash": "da3757f75e03ff1f318cba8060c0d333",
+    "semantic_hash": ""
   },
   "server/lifecycleSms.mjs": {
     "mtime": 1795262264.0438397,
@@ -684,10 +684,10 @@
     "semantic_hash": "e2f658b084d2799f67f05cd83b5ffeb4"
   },
   "server/maintenanceSchedulesApi.mjs": {
-    "mtime": 1795522177.9916399,
-    "seen": 1796526003.6619287,
-    "ast_hash": "da613890fcbea117e5fd1d6b136a9dda",
-    "semantic_hash": "da613890fcbea117e5fd1d6b136a9dda"
+    "mtime": 1796722496.5453236,
+    "seen": 1796731133.0734816,
+    "ast_hash": "7ee8fdf6feb4d6e887749b07dba8de71",
+    "semantic_hash": ""
   },
   "server/notificationBroadcastApi.mjs": {
     "mtime": 1795317453.8076067,
@@ -2214,10 +2214,10 @@
     "semantic_hash": "4193739225f0b26ae65c80c05b92df11"
   },
   "src/pages/KpiPage.jsx": {
-    "mtime": 1795729811.306018,
-    "seen": 1796526003.7050629,
-    "ast_hash": "79d3e8b6075798932397ad230f7fae7e",
-    "semantic_hash": "79d3e8b6075798932397ad230f7fae7e"
+    "mtime": 1796727190.1690104,
+    "seen": 1796731133.0754826,
+    "ast_hash": "698dcf1a079090c208000872c35053e6",
+    "semantic_hash": ""
   },
   "src/pages/LegalPages.jsx": {
     "mtime": 1795699455.2089796,
@@ -2316,10 +2316,10 @@
     "semantic_hash": "f005f377cc555d84ded0efddaaee8e38"
   },
   "src/pages/PublicQueuePage.jsx": {
-    "mtime": 1795699455.591671,
-    "seen": 1796526003.7057407,
-    "ast_hash": "ea261820393fae5405b7f869ed0c0300",
-    "semantic_hash": "ea261820393fae5405b7f869ed0c0300"
+    "mtime": 1796722497.8377619,
+    "seen": 1796731133.0755928,
+    "ast_hash": "95e480d74e5d47d69e0e84b0c39cbc55",
+    "semantic_hash": ""
   },
   "src/pages/PublicUtilityPage.jsx": {
     "mtime": 1795729812.7591808,
@@ -9816,10 +9816,10 @@
     "semantic_hash": "69a6cfcefb0306dc0d97d37b724184df"
   },
   "server/referral.mjs": {
-    "mtime": 1794708779.3671608,
-    "seen": 1794750478.515007,
-    "ast_hash": "9786599eb96feada7d702a6afbcf1c7c",
-    "semantic_hash": "9786599eb96feada7d702a6afbcf1c7c"
+    "mtime": 1796722496.8084354,
+    "seen": 1796731133.073653,
+    "ast_hash": "1a068ef8cb6537a33944bdc965347d2b",
+    "semantic_hash": ""
   },
   "src/components/customer/BirthdayGreeting.jsx": {
     "mtime": 1792590003.5123508,
@@ -10650,9 +10650,9 @@
     "semantic_hash": "645ef7962d32750cb0efcbda9422495c"
   },
   "HANDOFF.md": {
-    "mtime": 1796560642.610948,
-    "seen": 1796719361.1510115,
-    "ast_hash": "22229c9d9fc6ccf3f982158b2043354f",
+    "mtime": 1796721616.087165,
+    "seen": 1796731133.0796885,
+    "ast_hash": "c4195d6fb9f361fc6d2cfd89d2ca27d2",
     "semantic_hash": ""
   },
   "docs/seo-ai-visibility.md": {
@@ -10956,10 +10956,10 @@
     "semantic_hash": "39654fdbed24fafc71b07f81f9070467"
   },
   "src/pages/PublicShopPage.jsx": {
-    "mtime": 1795729812.609007,
-    "seen": 1796526003.7057467,
-    "ast_hash": "e205d2e29ca16392561166e9f2a72f6b",
-    "semantic_hash": "e205d2e29ca16392561166e9f2a72f6b"
+    "mtime": 1796727190.3852224,
+    "seen": 1796731133.075603,
+    "ast_hash": "8dc2f00f598ed267ccff93d4b897007a",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261121180000_security_advisor_cleanup_and_grants.sql": {
     "mtime": 1795252470.3130736,
@@ -11676,9 +11676,9 @@
     "semantic_hash": ""
   },
   "src/components/VercelQuickRoleSwitcher.jsx": {
-    "mtime": 1796720210.9964595,
-    "seen": 1796720411.4474292,
-    "ast_hash": "7f647d2d06c3c8cb19adef0438eb45d5",
+    "mtime": 1796722497.066627,
+    "seen": 1796731133.073923,
+    "ast_hash": "e91ab9e076213cf7eb5bdbb53f819c94",
     "semantic_hash": ""
   },
   "tests/e2eAuditFixes20261208.test.js": {
@@ -11693,10 +11693,22 @@
     "ast_hash": "21aee10bdf1231af5737c4370071191b",
     "semantic_hash": ""
   },
+  "tests/securityAndBestPractices20261208.test.js": {
+    "mtime": 1796722435.6746752,
+    "seen": 1796731133.0793467,
+    "ast_hash": "37a22c1b30f70ab97574977bfe02a812",
+    "semantic_hash": ""
+  },
+  "docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md": {
+    "mtime": 1796720763.664369,
+    "seen": 1796731133.080103,
+    "ast_hash": "5307f5494570dcd4e388c6a7afbf214c",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1790250684.6460457,
-    "seen": 1796528219.4088655,
-    "ast_hash": "000e2c3fa1ee8471ba63d6edd12e905a",
+    "mtime": 1796731057.631565,
+    "seen": 1796731133.0812333,
+    "ast_hash": "ff7971ced6b18001de3c2f758d0b6638",
     "semantic_hash": ""
   }
 }
