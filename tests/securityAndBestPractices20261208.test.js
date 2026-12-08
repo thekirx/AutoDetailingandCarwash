@@ -68,9 +68,25 @@ describe('2026-12-08 /find-bugs, /best-practices, and DevTools Hardening', () =>
     assert.match(ref, /resolveActiveStaff|requireActiveStaff|eq\(['"]is_archived['"],\s*false\)/, 'referral.mjs must enforce is_archived = false')
   })
 
-  it('VercelQuickRoleSwitcher sits above CookieConsent (z-[60]) so it stays clickable on /signin', () => {
+  it('VercelQuickRoleSwitcher sits strictly above .cookie-consent z-index so it stays clickable on /signin', () => {
+    const css = read('src/styles.css')
+    const cookieZMatch = css.match(/\.cookie-consent\s*\{[^}]*z-index\s*:\s*(\d+)/)
+    const cookieZ = cookieZMatch ? Number(cookieZMatch[1]) : 80
     const src = read('src/components/VercelQuickRoleSwitcher.jsx')
-    assert.match(src, /z-\[60\]/, 'VercelQuickRoleSwitcher must use z-[60] above CookieConsent')
+    const swMatch = src.match(/z-\[(\d+)\]/)
+    assert.ok(swMatch, 'VercelQuickRoleSwitcher must specify an explicit z-[N] layer')
+    assert.ok(
+      Number(swMatch[1]) > cookieZ,
+      `VercelQuickRoleSwitcher z-[${swMatch[1]}] must exceed .cookie-consent z-index (${cookieZ})`,
+    )
+  })
+
+  it('bredesign.css styles PublicShopPage toolbar and category filter pills (.bd-blog-toolbar, .bd-blog-pills, .bd-pill)', () => {
+    const css = read('src/styles/bredesign.css')
+    assert.match(css, /\.bredesign\s+\.bd-blog-toolbar\s*\{/, 'bd-blog-toolbar must be styled in bredesign.css')
+    assert.match(css, /\.bredesign\s+\.bd-blog-pills\s*\{[^}]*gap\s*:/s, 'bd-blog-pills must define flex gap spacing')
+    assert.match(css, /\.bredesign\s+\.bd-pill\s*\{[^}]*padding\s*:/s, 'bd-pill must define pill padding and border')
+    assert.match(css, /\.bredesign\s+\.bd-pill\.is-active\s*\{/, 'bd-pill.is-active must define active category contrast')
   })
 
   it('PublicShopPage reserves skeleton height while loading to prevent severe CLS', () => {

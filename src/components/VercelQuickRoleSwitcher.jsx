@@ -75,7 +75,7 @@ export default function VercelQuickRoleSwitcher() {
   return (
     <div
       data-testid="vercel-quick-role-switcher"
-      className={`fixed left-2 z-[60] print:hidden ${hasMobileDock ? 'bottom-20 md:bottom-3 md:left-3' : 'bottom-2.5 md:bottom-3 md:left-3'}`}
+      className={`fixed left-2 z-[90] print:hidden ${hasMobileDock ? 'bottom-20 md:bottom-3 md:left-3' : 'bottom-2.5 md:bottom-3 md:left-3'}`}
     >
       {open ? (
         <div

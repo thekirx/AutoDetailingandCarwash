@@ -5470,6 +5470,45 @@
 }
 
 /* ==== Aftercare Shop & Legal Quick-Jump TOC ============================ */
+.bredesign .bd-blog-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 24px;
+  margin-bottom: 24px;
+}
+.bredesign .bd-blog-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.bredesign .bd-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--bd-rule);
+  background: var(--bd-navy-2);
+  color: var(--bd-ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.bredesign .bd-pill:hover {
+  border-color: var(--bd-accent);
+  color: var(--bd-paper);
+}
+.bredesign .bd-pill.is-active {
+  background: var(--bd-blue);
+  border-color: var(--bd-blue);
+  color: var(--bd-paper);
+}
 .bredesign .bd-shop-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

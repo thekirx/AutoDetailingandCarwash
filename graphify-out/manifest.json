@@ -11466,9 +11466,9 @@
     "semantic_hash": "feeb8760b6ac4157af759d27b8ac9a89"
   },
   "src/styles/bredesign.css": {
-    "mtime": 1796719228.530298,
-    "seen": 1796719361.1481276,
-    "ast_hash": "7e612429e26bd68af40649f8d67d80eb",
+    "mtime": 1796732210.9911754,
+    "seen": 1796732380.8692775,
+    "ast_hash": "12bedafbe090731d9b2aa42b2eb4c69f",
     "semantic_hash": ""
   },
   "src/styles/crm-hub.css": {
@@ -11574,9 +11574,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/archify-baseline.json": {
-    "mtime": 1796719780.213033,
-    "seen": 1796720183.0143862,
-    "ast_hash": "b7c7cf17eafb9a31a867c3636e9cae28",
+    "mtime": 1796731581.234916,
+    "seen": 1796732380.867481,
+    "ast_hash": "74dcfb568e5473bdbe3a996bfdcc2f38",
     "semantic_hash": ""
   },
   "docs/architecture/archify-map.json": {
@@ -11676,9 +11676,9 @@
     "semantic_hash": ""
   },
   "src/components/VercelQuickRoleSwitcher.jsx": {
-    "mtime": 1796722497.066627,
-    "seen": 1796731133.073923,
-    "ast_hash": "e91ab9e076213cf7eb5bdbb53f819c94",
+    "mtime": 1796732226.1075788,
+    "seen": 1796732380.8683054,
+    "ast_hash": "2bcc3cfe21de5a7f5aeb5502a6891b67",
     "semantic_hash": ""
   },
   "tests/e2eAuditFixes20261208.test.js": {
@@ -11694,9 +11694,9 @@
     "semantic_hash": ""
   },
   "tests/securityAndBestPractices20261208.test.js": {
-    "mtime": 1796722435.6746752,
-    "seen": 1796731133.0793467,
-    "ast_hash": "37a22c1b30f70ab97574977bfe02a812",
+    "mtime": 1796732181.9134285,
+    "seen": 1796732380.8709004,
+    "ast_hash": "98d8ea002bc82074d328251f49c4c808",
     "semantic_hash": ""
   },
   "docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md": {
