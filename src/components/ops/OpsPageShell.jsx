@@ -8,6 +8,7 @@ export default function OpsPageShell({
   className,
   eyebrow,
   title,
+  headingAs = 'h1',
   description,
   icon: Icon,
   breadcrumbs,
@@ -15,6 +16,7 @@ export default function OpsPageShell({
   actions,
   children,
 }) {
+  const Heading = headingAs === 'h2' ? 'h2' : 'h1'
   return (
     <section
       className={cn(
@@ -43,10 +45,10 @@ export default function OpsPageShell({
           {eyebrow ? (
             <p className="ops-page-eyebrow text-[10px] font-bold tracking-[0.2em] text-primary uppercase">{eyebrow}</p>
           ) : null}
-          <h1 className="ops-page-title mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+          <Heading className="ops-page-title mt-1 flex items-center gap-2 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
             {Icon ? <Icon className="size-6 shrink-0 text-primary" aria-hidden /> : null}
             {title}
-          </h1>
+          </Heading>
           {description ? (
             <p className="ops-page-desc mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
           ) : null}

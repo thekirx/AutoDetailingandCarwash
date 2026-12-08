@@ -792,10 +792,10 @@
     "semantic_hash": "5a9fbb66909bdd74201c74f8a8d0ae86"
   },
   "server/provisionStaff.mjs": {
-    "mtime": 1795611275.253969,
-    "seen": 1796526003.6629565,
-    "ast_hash": "96ddea936173fbb9130169673d50a4d2",
-    "semantic_hash": "96ddea936173fbb9130169673d50a4d2"
+    "mtime": 1796736374.4333606,
+    "seen": 1796736770.2874134,
+    "ast_hash": "0ab84adcd8d378d56fabca275e44454f",
+    "semantic_hash": ""
   },
   "server/publicBook.mjs": {
     "mtime": 1795729804.455661,
@@ -1134,10 +1134,10 @@
     "semantic_hash": "8fbb5e8e6fad1a650e86cb97b3fe7bf8"
   },
   "src/components/ops/OpsPageShell.jsx": {
-    "mtime": 1794988691.2920232,
-    "seen": 1796526003.671811,
-    "ast_hash": "682b0210390b6bb16713c730525a4119",
-    "semantic_hash": "682b0210390b6bb16713c730525a4119"
+    "mtime": 1796736126.1197743,
+    "seen": 1796736252.2663903,
+    "ast_hash": "cf1b6e5a35137bcbabcef63563375533",
+    "semantic_hash": ""
   },
   "src/components/ops/OpsSkeleton.jsx": {
     "mtime": 1788518638.8983831,
@@ -2214,9 +2214,9 @@
     "semantic_hash": "4193739225f0b26ae65c80c05b92df11"
   },
   "src/pages/KpiPage.jsx": {
-    "mtime": 1796727190.1690104,
-    "seen": 1796731133.0754826,
-    "ast_hash": "698dcf1a079090c208000872c35053e6",
+    "mtime": 1796736126.5619993,
+    "seen": 1796736252.2677372,
+    "ast_hash": "fbcf66d34679e1f807617d2e28effc06",
     "semantic_hash": ""
   },
   "src/pages/LegalPages.jsx": {
@@ -2316,16 +2316,16 @@
     "semantic_hash": "f005f377cc555d84ded0efddaaee8e38"
   },
   "src/pages/PublicQueuePage.jsx": {
-    "mtime": 1796722497.8377619,
-    "seen": 1796731133.0755928,
-    "ast_hash": "95e480d74e5d47d69e0e84b0c39cbc55",
+    "mtime": 1796736374.699917,
+    "seen": 1796736770.2889688,
+    "ast_hash": "a6058da827fe9b6e37c54fd3c838e7b7",
     "semantic_hash": ""
   },
   "src/pages/PublicUtilityPage.jsx": {
-    "mtime": 1795729812.7591808,
-    "seen": 1796526003.7057493,
-    "ast_hash": "e8f3a5bc169e36a2922d36465834df74",
-    "semantic_hash": "e8f3a5bc169e36a2922d36465834df74"
+    "mtime": 1796736374.7755692,
+    "seen": 1796736770.28898,
+    "ast_hash": "d83ed9c073d2779ae31596a522a48eb3",
+    "semantic_hash": ""
   },
   "src/pages/ReportsPage.jsx": {
     "mtime": 1787583409.600225,
@@ -9552,10 +9552,10 @@
     "semantic_hash": "d6fa52e100872db8816637bc1f4e3999"
   },
   "src/pages/MyCashAdvancesPage.jsx": {
-    "mtime": 1795729811.7374613,
-    "seen": 1796526003.7050793,
-    "ast_hash": "353c54645d87dd3b75685e383e546670",
-    "semantic_hash": "353c54645d87dd3b75685e383e546670"
+    "mtime": 1796736374.6070862,
+    "seen": 1796736770.288905,
+    "ast_hash": "8508fa29cbbbd698422c76e25b57d321",
+    "semantic_hash": ""
   },
   "supabase/migrations/20261019160000_save_own_staff_phone.sql": {
     "mtime": 1792590007.0651543,
@@ -10650,9 +10650,9 @@
     "semantic_hash": "645ef7962d32750cb0efcbda9422495c"
   },
   "HANDOFF.md": {
-    "mtime": 1796721616.087165,
-    "seen": 1796731133.0796885,
-    "ast_hash": "c4195d6fb9f361fc6d2cfd89d2ca27d2",
+    "mtime": 1796734826.136123,
+    "seen": 1796736252.271307,
+    "ast_hash": "d10d48a4fb4500c436dc135fa83ea341",
     "semantic_hash": ""
   },
   "docs/seo-ai-visibility.md": {
@@ -11676,9 +11676,9 @@
     "semantic_hash": ""
   },
   "src/components/VercelQuickRoleSwitcher.jsx": {
-    "mtime": 1796732226.1075788,
-    "seen": 1796732380.8683054,
-    "ast_hash": "2bcc3cfe21de5a7f5aeb5502a6891b67",
+    "mtime": 1796736732.0365949,
+    "seen": 1796736770.2876847,
+    "ast_hash": "40da2864ee6ab840fc61631a7ad3971e",
     "semantic_hash": ""
   },
   "tests/e2eAuditFixes20261208.test.js": {
@@ -11694,15 +11694,21 @@
     "semantic_hash": ""
   },
   "tests/securityAndBestPractices20261208.test.js": {
-    "mtime": 1796732181.9134285,
-    "seen": 1796732380.8709004,
-    "ast_hash": "98d8ea002bc82074d328251f49c4c808",
+    "mtime": 1796736732.3061118,
+    "seen": 1796736770.2917914,
+    "ast_hash": "1de0b0cd24e0124afb57db95eecaaee2",
     "semantic_hash": ""
   },
   "docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md": {
-    "mtime": 1796720763.664369,
-    "seen": 1796731133.080103,
-    "ast_hash": "5307f5494570dcd4e388c6a7afbf214c",
+    "mtime": 1796732770.5235908,
+    "seen": 1796736252.2716408,
+    "ast_hash": "e9fe42749405433570ad4145ccfc25e3",
+    "semantic_hash": ""
+  },
+  "tests/multiBranchAndPolish20261208.test.js": {
+    "mtime": 1796736201.3129513,
+    "seen": 1796736252.270331,
+    "ast_hash": "99124517f41cddf4fc78af3562f3fbb4",
     "semantic_hash": ""
   },
   "package-lock.json": {

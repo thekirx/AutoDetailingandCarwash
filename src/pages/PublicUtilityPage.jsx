@@ -365,7 +365,7 @@ export function BookingPage() {
           <>
             <h2 className="bk-title" ref={stepHeadingRef} tabIndex={-1}>What does your car need?</h2>
             <p className="bk-sub">Pick one service. You can add more at the branch.</p>
-            <div className="bk-opts" role="radiogroup" aria-label="Service">
+            <div className="bk-opts min-h-[300px]" role="radiogroup" aria-label="Service">
               {services.map((s) => (
                 <WizardOption
                   key={s.id}
@@ -376,7 +376,20 @@ export function BookingPage() {
                   right={fromLabel(s)}
                 />
               ))}
-              {!services.length && !error ? <p className="bk-sub">Loading services…</p> : null}
+              {!services.length && !error ? (
+                <div className="grid gap-3" aria-busy="true" aria-label="Loading services">
+                  {[0, 1, 2, 3].map((idx) => (
+                    <div
+                      key={`bk-skel-${idx}`}
+                      className="bk-opt animate-pulse opacity-60 pointer-events-none"
+                      aria-hidden="true"
+                    >
+                      <span className="bk-opt-title">{idx === 0 ? 'Loading services…' : '\u00a0'}</span>
+                      <span className="bk-opt-sub">{'\u00a0'}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
             </div>
             {packages.length ? (
               <>

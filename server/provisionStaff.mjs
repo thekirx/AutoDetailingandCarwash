@@ -5,12 +5,58 @@
  */
 import { isStaffAssignableBranch } from '../src/lib/branchAssignable.js'
 import { handleFormResultsAction } from './formResultsStore.mjs'
+import { requireActiveStaff } from './staffAuth.mjs'
 import { adminClient } from './supabaseAdmin.mjs'
 
 const SUPER = 'BossMich'
 const ASSISTANT = 'assistant_super_admin'
 const ADMIN = 'admin'
 const TEAM_LEAD = 'team_lead'
+const SCOPED_STAFF_ASSIGNMENT_ROLES = [
+  'admin',
+  'team_lead',
+  'staff',
+  'marketing',
+  'sales',
+  'detailer',
+  'video_editor',
+  'investor',
+]
+
+/** Resolve the unique branch slugs a branch-scoped manager (Admin / Team Lead) may act on. */
+export function resolveManagerBranches(caller) {
+  const fromList = Array.isArray(caller?.branch_slugs)
+    ? caller.branch_slugs.map((s) => String(s || '').trim().toLowerCase()).filter(Boolean)
+    : []
+  const single = caller?.branch_slug ? String(caller.branch_slug).trim().toLowerCase() : ''
+  const merged = [...new Set([...fromList, ...(single ? [single] : [])])]
+  if (caller?.role === TEAM_LEAD && single) return [single]
+  return merged
+}
+
+/**
+ * Validate and resolve the target branch slug for a branch-scoped manager.
+ * Multi-branch Admins may pick any of their assigned branches; single-branch
+ * Team Leads remain locked to their own site. Out-of-scope branches throw 403.
+ */
+export function resolveScopedTargetBranch(caller, requestedBranch) {
+  const allowed = resolveManagerBranches(caller)
+  if (!allowed.length) {
+    throw Object.assign(
+      new Error('Your account has no branch. Ask Super Admin to assign one.'),
+      { status: 403 },
+    )
+  }
+  const req = requestedBranch ? String(requestedBranch).trim().toLowerCase() : ''
+  if (!req) return allowed[0]
+  if (!allowed.includes(req)) {
+    throw Object.assign(
+      new Error(`Branch "${req}" is outside your assigned branch scope.`),
+      { status: 403 },
+    )
+  }
+  return req
+}
 
 /** Roles a caller may assign. */
 export function creatableRolesFor(callerRole) {
@@ -52,21 +98,12 @@ function normalizeUsername(raw) {
 }
 
 async function assertStaffManagerCaller(admin, accessToken) {
-  if (!accessToken) throw Object.assign(new Error('Unauthorized'), { status: 401 })
-  const { data: userData, error: userError } = await admin.auth.getUser(accessToken)
-  if (userError || !userData?.user) throw Object.assign(new Error('Unauthorized'), { status: 401 })
-
-  const { data: staff, error } = await admin
-    .from('staff_profiles')
-    .select('id, role, is_active, branch_slug, permission_grants')
-    .eq('id', userData.user.id)
-    .eq('is_active', true)
-    .maybeSingle()
-
-  if (error) throw error
-  if (!staff || ![SUPER, ADMIN, ASSISTANT, TEAM_LEAD].includes(staff.role)) {
-    throw Object.assign(new Error('Only Super Admin, Assistant Super Admin, Admin, or Team Lead may manage staff accounts.'), { status: 403 })
-  }
+  const staff = await requireActiveStaff(admin, accessToken, {
+    select: 'id, role, is_active, branch_slug, permission_grants',
+    authorize: (s) => [SUPER, ADMIN, ASSISTANT, TEAM_LEAD].includes(s.role),
+    forbiddenMessage: 'Only Super Admin, Assistant Super Admin, Admin, or Team Lead may manage staff accounts.',
+    hydrateBranches: true,
+  })
   // ASA must hold people grant (defaults merge treats missing as true)
   if (staff.role === ASSISTANT) {
     const grants = staff.permission_grants || {}
@@ -75,7 +112,7 @@ async function assertStaffManagerCaller(admin, accessToken) {
       throw Object.assign(new Error('Your Assistant Super Admin account lacks the people grant.'), { status: 403 })
     }
   }
-  return { user: userData.user, staff }
+  return { user: { id: staff.id }, staff }
 }
 
 /**
@@ -110,14 +147,13 @@ export async function provisionStaffAccount({ accessToken, body, siteOrigin }) {
     throw Object.assign(new Error(`You cannot create role "${role}". Allowed: ${allowed.join(', ')}`), { status: 403 })
   }
 
-  // Branch admins / TLs can only provision into their own site
+  // Branch admins / TLs can only provision into their assigned branch(es)
   if (caller.role === ADMIN || caller.role === TEAM_LEAD) {
-    if (!caller.branch_slug) {
-      throw Object.assign(new Error('Your account has no branch. Ask Super Admin to assign one.'), { status: 403 })
-    }
-    branchSlug = caller.branch_slug
+    const requestedSlugs = branchSlugs.length ? branchSlugs : branchSlug ? [branchSlug] : [null]
+    const resolvedSlugs = [...new Set(requestedSlugs.map((s) => resolveScopedTargetBranch(caller, s)))]
+    branchSlug = resolvedSlugs[0]
     branchSlugs.length = 0
-    branchSlugs.push(caller.branch_slug)
+    branchSlugs.push(...resolvedSlugs)
   }
 
   if (['admin', 'team_lead', 'staff', 'marketing', 'sales', 'detailer', 'video_editor'].includes(role) && !branchSlug && !branchSlugs.length) {
@@ -278,18 +314,22 @@ export async function updateStaffAccount({ accessToken, body }) {
 
   if (caller.role === TEAM_LEAD) {
     if (target.role !== 'staff') throw Object.assign(new Error('Team Lead may only edit staff.'), { status: 403 })
-    if (!caller.branch_slug || target.branch_slug !== caller.branch_slug) {
+    const tlBranches = resolveManagerBranches(caller)
+    if (!tlBranches.length || !target.branch_slug || !tlBranches.includes(target.branch_slug)) {
       throw Object.assign(new Error('Staff is outside your branch.'), { status: 403 })
     }
   }
   if (caller.role === ADMIN) {
-    if (!caller.branch_slug) throw Object.assign(new Error('Your admin account has no branch.'), { status: 403 })
-    if (target.branch_slug && target.branch_slug !== caller.branch_slug) {
+    const callerBranches = resolveManagerBranches(caller)
+    if (!callerBranches.length) throw Object.assign(new Error('Your admin account has no branch.'), { status: 403 })
+    const directMatch = Boolean(target.branch_slug && callerBranches.includes(target.branch_slug))
+    if (!directMatch) {
       const { data: assign } = await admin
         .from('staff_branch_assignments')
         .select('branch_slug')
         .eq('staff_id', id)
-        .eq('branch_slug', caller.branch_slug)
+        .in('branch_slug', callerBranches)
+        .limit(1)
         .maybeSingle()
       if (!assign) {
         throw Object.assign(new Error('Staff is outside your branch.'), { status: 403 })
@@ -318,7 +358,7 @@ export async function updateStaffAccount({ accessToken, body }) {
   let branchSlug = body.branch_slug != null ? String(body.branch_slug).trim().toLowerCase() || null : undefined
   if (branchSlug !== undefined) {
     if (caller.role === TEAM_LEAD || caller.role === ADMIN) {
-      branchSlug = caller.branch_slug
+      branchSlug = resolveScopedTargetBranch(caller, branchSlug)
     }
     if (branchSlug) {
       const { data: branch } = await admin
@@ -355,7 +395,7 @@ export async function updateStaffAccount({ accessToken, body }) {
   if (error) throw Object.assign(new Error(error.message), { status: 400 })
   if (!data) throw Object.assign(new Error('Staff not found.'), { status: 404 })
 
-  if (patch.branch_slug && ['admin', 'team_lead', 'staff', 'marketing', 'sales'].includes(data.role)) {
+  if (patch.branch_slug && SCOPED_STAFF_ASSIGNMENT_ROLES.includes(data.role)) {
     await admin.from('staff_branch_assignments').delete().eq('staff_id', id)
     await admin.from('staff_branch_assignments').insert({ staff_id: id, branch_slug: patch.branch_slug })
   }

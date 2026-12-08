@@ -311,17 +311,24 @@ export default function PublicQueuePage({ mode = 'customer' }) {
               <h1 id="lq-board-title" className="lq-board-title" aria-live="polite">
                 {loading ? 'Checking the line…' : error ? 'Queue unavailable.' : status.headline}
               </h1>
-              {!loading && !error ? <p className="lq-status-detail">{status.detail}</p> : null}
-              {!loading && !error ? (
-                <div className={`lq-meter lq-meter-${status.level}`} aria-label={`The line is ${status.label.toLowerCase()}`}>
+              {!error ? (
+                <p className="lq-status-detail">
+                  {loading ? 'Loading live bay counts for this studio…' : status.detail}
+                </p>
+              ) : null}
+              {!error ? (
+                <div
+                  className={`lq-meter lq-meter-${loading ? 'clear' : status.level}`}
+                  aria-label={loading ? 'Loading queue status' : `The line is ${status.label.toLowerCase()}`}
+                >
                   <div className="lq-meter-track" aria-hidden>
                     {[1, 2, 3, 4].map((bar) => (
-                      <i key={bar} className={bar <= status.bars ? 'is-on' : undefined} />
+                      <i key={bar} className={!loading && bar <= status.bars ? 'is-on' : undefined} />
                     ))}
                   </div>
                   <div className="lq-meter-scale" aria-hidden>
                     <span>Clear</span>
-                    <strong>{status.label}</strong>
+                    <strong>{loading ? 'Checking…' : status.label}</strong>
                     <span>Busy</span>
                   </div>
                 </div>

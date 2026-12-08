@@ -68,7 +68,7 @@ describe('2026-12-08 /find-bugs, /best-practices, and DevTools Hardening', () =>
     assert.match(ref, /resolveActiveStaff|requireActiveStaff|eq\(['"]is_archived['"],\s*false\)/, 'referral.mjs must enforce is_archived = false')
   })
 
-  it('VercelQuickRoleSwitcher sits strictly above .cookie-consent z-index so it stays clickable on /signin', () => {
+  it('VercelQuickRoleSwitcher stays below .cookie-consent on public pages while anchoring clear of it on /signin', () => {
     const css = read('src/styles.css')
     const cookieZMatch = css.match(/\.cookie-consent\s*\{[^}]*z-index\s*:\s*(\d+)/)
     const cookieZ = cookieZMatch ? Number(cookieZMatch[1]) : 80
@@ -76,9 +76,10 @@ describe('2026-12-08 /find-bugs, /best-practices, and DevTools Hardening', () =>
     const swMatch = src.match(/z-\[(\d+)\]/)
     assert.ok(swMatch, 'VercelQuickRoleSwitcher must specify an explicit z-[N] layer')
     assert.ok(
-      Number(swMatch[1]) > cookieZ,
-      `VercelQuickRoleSwitcher z-[${swMatch[1]}] must exceed .cookie-consent z-index (${cookieZ})`,
+      Number(swMatch[1]) < cookieZ,
+      `VercelQuickRoleSwitcher z-[${swMatch[1]}] must stay below .cookie-consent (${cookieZ}) so public mobile cookie buttons stay unobstructed`,
     )
+    assert.match(src, /isCustomerAuthPath/, 'VercelQuickRoleSwitcher must position clear of the bottom cookie bar on /signin and /signup')
   })
 
   it('bredesign.css styles PublicShopPage toolbar and category filter pills (.bd-blog-toolbar, .bd-blog-pills, .bd-pill)', () => {

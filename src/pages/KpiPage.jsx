@@ -297,6 +297,7 @@ export default function KpiPage({ embedded = false } = {}) {
       className="hakum-kpi"
       eyebrow="Queue KPI"
       title="Crew and branch"
+      headingAs={embedded ? 'h2' : 'h1'}
       description={`Hover a number for sample size and share of this range · ${range.start} → ${range.end}${loading ? ' · Loading…' : ''}`}
       icon={BarChart3}
       actions={

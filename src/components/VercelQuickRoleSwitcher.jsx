@@ -56,6 +56,7 @@ export default function VercelQuickRoleSwitcher() {
   if (isTvDisplayPath(pathname)) return null
 
   const hasMobileDock = pathname.startsWith('/operations') || pathname.startsWith('/account')
+  const isCustomerAuthPath = pathname === '/signin' || pathname === '/signup'
   const activeEmail = String(user?.email || profile?.email || '').toLowerCase()
   const activeAccount = allAccounts.find((a) => a.email.toLowerCase() === activeEmail)
   const activeBadge = activeAccount?.label || (profile?.role ? String(profile.role) : 'Guest')
@@ -72,16 +73,39 @@ export default function VercelQuickRoleSwitcher() {
     }
   }
 
+  const positionClass = isCustomerAuthPath
+    ? 'top-[4.75rem] right-3 flex flex-col items-end'
+    : hasMobileDock
+      ? 'bottom-20 left-2 md:bottom-3 md:left-3'
+      : 'bottom-2.5 left-2 md:bottom-3 md:left-3'
+
+  const triggerButton = (
+    <button
+      type="button"
+      onClick={() => setOpen((v) => !v)}
+      aria-expanded={open}
+      aria-label="Toggle quick QA role switcher"
+      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-primary px-2.5 text-[11px] font-bold whitespace-nowrap text-primary-foreground shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
+    >
+      {activeAccount ? <UserCheck className="size-3.5 shrink-0" aria-hidden /> : <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden />}
+      <span>QA Switch</span>
+      <span className="hidden max-w-28 truncate rounded-full bg-background/20 px-2 py-0.5 text-[10px] font-semibold sm:inline">
+        {activeBadge}
+      </span>
+    </button>
+  )
+
   return (
     <div
       data-testid="vercel-quick-role-switcher"
-      className={`fixed left-2 z-[90] print:hidden ${hasMobileDock ? 'bottom-20 md:bottom-3 md:left-3' : 'bottom-2.5 md:bottom-3 md:left-3'}`}
+      className={`fixed z-[60] print:hidden ${positionClass}`}
     >
+      {isCustomerAuthPath ? triggerButton : null}
       {open ? (
         <div
           role="dialog"
           aria-label="Quick QA role switcher"
-          className="mb-2 flex max-h-[70vh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-xl"
+          className={`${isCustomerAuthPath ? 'mt-2' : 'mb-2'} flex max-h-[70vh] w-[min(20rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-xl`}
         >
           <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/60 px-3 py-2.5">
             <div className="min-w-0">
@@ -160,19 +184,7 @@ export default function VercelQuickRoleSwitcher() {
         </div>
       ) : null}
 
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label="Toggle quick QA role switcher"
-        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-primary px-2.5 text-[11px] font-bold whitespace-nowrap text-primary-foreground shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
-      >
-        {activeAccount ? <UserCheck className="size-3.5 shrink-0" aria-hidden /> : <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden />}
-        <span>QA Switch</span>
-        <span className="hidden max-w-28 truncate rounded-full bg-background/20 px-2 py-0.5 text-[10px] font-semibold sm:inline">
-          {activeBadge}
-        </span>
-      </button>
+      {!isCustomerAuthPath ? triggerButton : null}
     </div>
   )
 }

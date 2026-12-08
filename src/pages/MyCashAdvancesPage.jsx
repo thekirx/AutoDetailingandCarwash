@@ -4,7 +4,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { Check, RefreshCw, Search, Trash2, Wallet, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
-import { canAccessMyAdvances, canAccessMyPayslips, canApproveCashAdvance, canEditFinanceBooks, canSeeAllBranches, isSuperAdmin } from '@/auth/permissions'
+import { canAccessMyAdvances, canAccessMyPayslips, canApproveCashAdvance, canEditFinanceBooks, canSeeAllBranches, getBranchScopeList, isSuperAdmin } from '@/auth/permissions'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
 import { listBranches } from '@/lib/adminApi'
@@ -26,6 +26,9 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
   const { profile, user } = useAuth()
   const isOwner = isSuperAdmin(profile)
   const canApprove = canApproveCashAdvance(profile)
+  const scopedBranches = useMemo(() => getBranchScopeList(profile), [profile])
+  const defaultScopedBranch =
+    profile?.branch_slug || (Array.isArray(scopedBranches) ? scopedBranches[0] : '') || ''
 
   const [rows, setRows] = useState([])
   const [ledger, setLedger] = useState([])
@@ -37,7 +40,7 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
   const [deleteConfirmId, setDeleteConfirmId] = useState('')
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
-  const [branchChoice, setBranchChoice] = useState(profile?.branch_slug || 'bacoor')
+  const [branchChoice, setBranchChoice] = useState(defaultScopedBranch)
   const [asking, setAsking] = useState(false)
   const [busyId, setBusyId] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -59,14 +62,25 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
           .eq('created_by', uid)
           .order('created_at', { ascending: false })
           .limit(50),
-        loadCashAdvanceLedger(profile?.branch_slug || (ledgerAll ? 'all' : null), uid),
+        loadCashAdvanceLedger(
+          ledgerAll || (Array.isArray(scopedBranches) && scopedBranches.length > 1)
+            ? 'all'
+            : defaultScopedBranch || null,
+          uid,
+        ),
         listBranches().catch(() => []),
       ])
       if (error) throw error
       const opBranches = (branchList || []).filter((b) => b && !b.is_archived && b.is_active !== false)
       setBranches(opBranches)
-      if (!profile?.branch_slug && opBranches[0]?.slug) {
-        setBranchChoice((prev) => (opBranches.some((b) => b.slug === prev) ? prev : opBranches[0].slug))
+      const allowedRequestBranches = Array.isArray(scopedBranches)
+        ? opBranches.filter((b) => scopedBranches.includes(b.slug))
+        : opBranches
+      const fallbackBranch = allowedRequestBranches[0]?.slug || defaultScopedBranch || opBranches[0]?.slug || ''
+      if (fallbackBranch) {
+        setBranchChoice((prev) =>
+          allowedRequestBranches.some((b) => b.slug === prev) ? prev : fallbackBranch,
+        )
       }
       setRows(data || [])
       setLedger(movements || [])
@@ -74,7 +88,7 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
       if (canApprove) {
         const [hubRes, companyMovements] = await Promise.all([
           callFinanceOwnerOps({ action: 'manage-cash-advance', sub_action: 'list' }),
-          loadCashAdvanceLedger(ledgerAll ? 'all' : profile?.branch_slug || 'bacoor', null),
+          loadCashAdvanceLedger(ledgerAll ? 'all' : defaultScopedBranch || fallbackBranch || null, null),
         ])
         setAllRequests(hubRes?.submissions || [])
         setAllLedger(companyMovements || [])
@@ -86,7 +100,18 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
     } finally {
       setLoading(false)
     }
-  }, [user?.id, profile, isOwner, canApprove])
+  }, [user?.id, profile, isOwner, canApprove, scopedBranches, defaultScopedBranch])
+
+  const requestBranchOptions = useMemo(() => {
+    if (Array.isArray(scopedBranches)) {
+      const filtered = branches.filter((b) => scopedBranches.includes(b.slug))
+      if (filtered.length) return filtered
+      return scopedBranches.map((slug) => ({ slug, name: slug }))
+    }
+    return branches
+  }, [branches, scopedBranches])
+
+  const showBranchPicker = !profile?.branch_slug || requestBranchOptions.length > 1
 
   useEffect(() => {
     if (canAccessMyAdvances(profile)) load()
@@ -107,11 +132,14 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
         .maybeSingle()
       if (formError) throw formError
       if (!form?.id) throw new Error('Cash advance requests are not set up yet.')
+      const resolvedBranch = showBranchPicker
+        ? branchChoice || defaultScopedBranch || requestBranchOptions[0]?.slug || ''
+        : defaultScopedBranch || branchChoice || ''
       const payload = enrichCashAdvancePayload(
         {
           amount: pesos,
           reason: reason.trim(),
-          branch: profile?.branch_slug || branchChoice || 'bacoor',
+          branch: resolvedBranch,
           needed_by: getLocalCalendarDate(),
           employee_name: profile?.full_name || '',
         },
@@ -447,25 +475,18 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
         <div className="flex flex-col gap-1">
           <Label htmlFor="ca-reason">What is it for?</Label>
           <div className="flex gap-2">
-            {!profile?.branch_slug ? (
+            {showBranchPicker ? (
               <select
                 value={branchChoice}
                 onChange={(e) => setBranchChoice(e.target.value)}
                 className="min-h-11 rounded-xl border border-input bg-background px-3 text-sm"
                 aria-label="Branch for cash advance"
               >
-                {branches.length ? (
-                  branches.map((b) => (
-                    <option key={b.slug} value={b.slug}>
-                      {b.name || b.slug}
-                    </option>
-                  ))
-                ) : (
-                  <>
-                    <option value="bacoor">Bacoor</option>
-                    <option value="batangas">Batangas</option>
-                  </>
-                )}
+                {requestBranchOptions.map((b) => (
+                  <option key={b.slug} value={b.slug}>
+                    {b.name || b.slug}
+                  </option>
+                ))}
               </select>
             ) : null}
             <Input
