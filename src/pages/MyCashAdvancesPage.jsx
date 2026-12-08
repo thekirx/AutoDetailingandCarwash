@@ -63,9 +63,11 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
           .order('created_at', { ascending: false })
           .limit(50),
         loadCashAdvanceLedger(
-          ledgerAll || (Array.isArray(scopedBranches) && scopedBranches.length > 1)
+          ledgerAll
             ? 'all'
-            : defaultScopedBranch || null,
+            : Array.isArray(scopedBranches) && scopedBranches.length > 1
+              ? null
+              : defaultScopedBranch || null,
           uid,
         ),
         listBranches().catch(() => []),

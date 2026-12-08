@@ -1,7 +1,7 @@
 # Graph Report - AutoDetailingandCarwash  (2026-12-08)
 
 ## Corpus Check
-- 1857 files · ~2,253,475 words
+- 1857 files · ~2,253,520 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: .mdc 6, (none) 4, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `396bd48b`
+- Built from commit: `d60848e8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2197,7 +2197,7 @@ Nodes (3): buildCatalogCartLine Normalizer, POS Audit Fixes 2026-08-22, Principa
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Detailer QUEUE_VIEWER_ROLES P0` connect `FloorAppShell` to `permissions.js`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.051) - this node is a cross-community bridge._
 - **What connects `RFC-4180`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)`, `Simplified Customer Notes & Feedback Removal (5.1-5.2)` to the rest of the system?**
   _670 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ref_node_assert` be split into smaller, more focused modules?**
@@ -2207,7 +2207,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `permissions.js` be split into smaller, more focused modules?**
   _Cohesion score 0.03635052289938694 - nodes in this community are weakly interconnected._
 - **Why does `Team Lead` connect `Team Lead` to `FloorAppShell`, `Shop Day Money Path`, `Pay rules (pool, late, detailing, advances)`, `My Tasks`, `Team Lead Capability Set`, `Branch Admin`, `Bookings and Maintenance`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

@@ -48,13 +48,18 @@ describe('2026-12-08 Multi-User, Multi-Branch & Frontend Polish Hardening', () =
     )
   })
 
-  it('MyCashAdvancesPage respects getBranchScopeList for multi-branch staff without overriding branch choice', () => {
+  it('MyCashAdvancesPage respects getBranchScopeList for multi-branch staff without overriding branch choice or passing forbidden "all" to ledger RPC', () => {
     const src = read('src/pages/MyCashAdvancesPage.jsx')
     assert.match(src, /getBranchScopeList/, 'MyCashAdvancesPage must import and use getBranchScopeList')
     assert.doesNotMatch(
       src,
       /branch:\s*profile\?\.branch_slug\s*\|\|\s*branchChoice\s*\|\|\s*'bacoor'/,
       'MyCashAdvancesPage must not let profile.branch_slug override a multi-branch user branchChoice',
+    )
+    assert.doesNotMatch(
+      src,
+      /ledgerAll\s*\|\|\s*\(Array\.isArray\(scopedBranches\)/,
+      'MyCashAdvancesPage must pass null (not forbidden "all") to cash_advance_ledger for multi-branch non-owner staff',
     )
   })
 
