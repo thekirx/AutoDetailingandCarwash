@@ -1,8 +1,8 @@
 # Hakum Auto Care — Full End-to-End, UI/Design, DB & Architecture Audit Checklist
 
 - **Audit Date:** 2026-12-08 (`Asia/Manila`)
-- **Verified Commits:** `62031dec` (Wave 1) → `a967365b` (Wave 2 security/deps/a11y/CLS) → `81c5c275` (Wave 2 `/shop` filter pills & QA switcher `z-[90]` polish) (`main`, synced with `origin/main`)
-- **Live Vercel Deployment:** `dpl_5aw3NthF3aiTVo38RhpAkr9wWhLB` (`READY`, `0` runtime errors)
+- **Verified Commits:** `62031dec` (Wave 1) → `a967365b` & `81c5c275` (Wave 2 security/deps/a11y/shop) → `d60848e8` & `2e88e261` (Wave 3 multi-user/multi-branch hardening, single dashboard `<h1>`, `/book` & `/queue` CLS, mobile QA switcher placement) (`main`, synced with `origin/main`)
+- **Live Vercel Deployment:** `dpl_DV77UBPvtb67qdg9oQruA74Nr3Yd` (`READY`, `0` runtime errors)
 - **Production Domain:** `https://www.hakumautocare.com`
 - **Vercel Testing Link:** `https://hakumauto.vercel.app`
 - **Live Supabase Project:** `lybxhpzzqqyqswvuwpxv` (`322` migrations applied through `20261206100000_qa_minimal_fixes`)
@@ -12,7 +12,7 @@
 
 ## 1. Executive Honesty Summary
 
-- **What passed cleanly:** Every automated engineering gate (`lint`, `audit:api-auth`, `2,996/2,996` unit tests, `41/41` local browser tests, `5/5` domain checks, `12/12` Archify specs, `0` production `npm audit --omit=dev` vulnerabilities, `0` Vercel runtime errors), full 11-role navigation walk (`129/129` routes, `0` backend 4xx/5xx), live Chrome DevTools audit across `17` public/customer/staff pages (`0` console errors/warnings, `0` 4xx/5xx, `0` duplicate IDs, `0` broken images, all LCP `< 1.15s`), rolled-back live Daily Ops SQL lifecycle E2E, live DB RBAC refusal suite (`10/10`), live Daily Sheet money-path suite (`38/38`), all `18` auth accounts (`17` staff + `1` customer), all `22` public routes × 2 viewports, all `11` customer portal routes × 2 viewports, and all `14/14` post-deploy dual-domain checks.
+- **What passed cleanly:** Every automated engineering gate (`lint`, `audit:api-auth`, `3,001/3,001` unit tests, `41/41` local browser tests, `5/5` domain checks, `12/12` Archify specs, `0` production `npm audit --omit=dev` vulnerabilities, `0` Vercel runtime errors), full 3-environment link crawl (`43/43` HTTP `200` + `30/30` linked subpages clean on `localhost:5173`, `hakumauto.vercel.app`, and `www.hakumautocare.com`), full 11-role navigation walk (`129/129` routes, `0` backend 4xx/5xx), live Chrome DevTools audit across `17` public/customer/staff pages (`0` console errors/warnings, `0` 4xx/5xx, `0` duplicate IDs, `0` unlabeled controls, `1` `<h1>` per page, `0` broken images, all LCP `< 1.16s`), live multi-user/multi-branch isolation across all 34 active staff (`Crew Three` stale branch assignment synced to `batangas`), rolled-back live Daily Ops SQL lifecycle E2E, live DB RBAC refusal suite (`10/10`), live Daily Sheet money-path suite (`38/38`), all `18` auth accounts (`17` staff + `1` customer), and all `14/14` post-deploy dual-domain checks.
 - **What we found and fixed with TDD (Wave 1 `62031dec` + Wave 2 `a967365b` & `81c5c275`):**
   1. **Floor-App Topbar Invisible `"Enable alerts"` Button (`HIGH` — A11y/Contrast across 6 staff roles):** On Team Lead, Crew, Detailer, Sales, Marketing, and Video Editor shells, `<PushToggle surface="light" />` inside the dark navy `.floor-topbar` collided with `.floor-daylight .floor-topbar button { color: #fff; }`, rendering white text (`rgb(255,255,255)`) on a white background (`rgb(255,255,255)`). Fixed in `src/components/PushToggle.jsx`, `src/layouts/OperationsLayout.jsx`, and `src/styles/ops-daylight.css` and verified live at `1280px` & `390px` (`rgb(255,255,255)` on `rgba(255,255,255,0.12)`).
   2. **Cookie Banner Overlapping Staff Login & Easy Login Chips (`MEDIUM` — UX/Click Interception):** `CookieConsent` rendered on `/operations/*`, intercepting clicks on `Sign in` and middle Easy Login chips on fresh/short viewports. Suppressed on internal `/operations/*` routes via `shouldSuppressCookieConsent()` in `src/lib/cookieConsent.js` + `src/components/CookieConsent.jsx`, while staying active on all public and customer pages.
@@ -27,6 +27,13 @@
      - Reserved skeleton height on `src/pages/PublicShopPage.jsx` (`min-h-[540px]` + 6 skeleton cards), cutting live `/shop` CLS by **91%** (`0.874` → `0.075–0.079`, Green CWV).
      - Styled previously missing `.bd-blog-toolbar`, `.bd-blog-pills`, and `.bd-pill` / `.bd-pill.is-active` rules in `src/styles/bredesign.css` (caught via live `/shop` screenshot inspection; verified `display: flex; gap: 8px; padding: 0 16px` live).
      - Added `<main className="contents">` landmark to `src/pages/PublicQueuePage.jsx` (`hasMain: true` on `17/17` audited pages) and accessible `aria-label`s to `src/pages/KpiPage.jsx` filter triggers and custom date inputs (`unlabeledCount: 0` on `/operations/kpi`).
+  9. **Multi-User / Multi-Branch Hardening & Final Frontend Polish (`HIGH` — `/fullstack-developer`, `d60848e8` & `2e88e261`):**
+     - `server/provisionStaff.mjs`: Migrated `assertStaffManagerCaller` to `requireActiveStaff` (enforces `is_archived = false` and hydrates `branch_slugs`), exported `resolveManagerBranches` & `resolveScopedTargetBranch` so multi-branch Admins can provision and edit staff across ALL of their assigned branches (fail-closed `403` on out-of-scope branches/targets), and extended `staff_branch_assignments` sync on branch updates to include `detailer`, `video_editor`, and `investor`.
+     - Live Supabase DB hygiene: Synced `Crew Three`'s stale `staff_branch_assignments` row (`bacoor` → `batangas` matching `staff_profiles.branch_slug`), eliminating cross-branch `pos_handoffs`/`bookings` leakage (verified `0` branch mismatches across all `34` active staff).
+     - `src/pages/MyCashAdvancesPage.jsx`: Adopted `getBranchScopeList(profile)` so multi-branch staff see and choose between their assigned branches (`bacoor`, `batangas`) without hardcoded `'bacoor'` overrides, and pass `null` (not forbidden `'all'`) to `cash_advance_ledger` for non-owner multi-branch staff (verified live on `admin` & `admin2`).
+     - `src/components/ops/OpsPageShell.jsx` & `src/pages/KpiPage.jsx`: Added `headingAs = 'h1'` (`KpiPage` renders `h2` when embedded inside `SuperAdminFloorBoard`), bringing all `17/17` audited pages to exactly `1` `<h1>`.
+     - `src/pages/PublicUtilityPage.jsx` & `src/pages/PublicQueuePage.jsx`: Reserved loading heights for `.bk-opts` and `.lq-status-detail` / `.lq-meter`, cutting live `/book` CLS `0.506 → 0.070` (Green CWV) and `/queue/bacoor` CLS `0.329 → 0.118`.
+     - `src/components/VercelQuickRoleSwitcher.jsx`: Positioned at `z-[60]` (below `.cookie-consent` `z-index: 80` so mobile `390px`/`393px` cookie buttons stay unobstructed, restoring `41/41` browser tests) and anchored at `top-[4.75rem] right-3` on `/signin` & `/signup` (verified `btnClickable: true` at `1280px` & `390px` with CookieConsent visible).
 - **What remains honestly open (Non-blocking Operational / Scheduled Items):** See Section 7 below — nothing hidden, nothing glossed over.
 
 ---
@@ -37,14 +44,14 @@
 | --- | --- | --- | --- |
 | ESLint | `npm run lint` | [x] PASS | `0` errors |
 | API Auth Boundary Audit | `npm run audit:api-auth` | [x] PASS | `44/44` logical `/api/*` handlers authenticated, scoped, or intentionally public |
-| Unit & Contract Test Suite | `npm test` | [x] PASS | `2,996 / 2,996` passed (`0` failed, `645` suites, incl. `6/6` `tests/e2eAuditFixes20261208.test.js` & `8/8` `tests/securityAndBestPractices20261208.test.js`) |
+| Unit & Contract Test Suite | `npm test` | [x] PASS | `3,001 / 3,001` passed (`0` failed, `646` suites, incl. `6/6` `tests/e2eAuditFixes20261208.test.js`, `8/8` `tests/securityAndBestPractices20261208.test.js`, & `5/5` `tests/multiBranchAndPolish20261208.test.js`) |
 | Production Dependency Audit | `npm audit --omit=dev` | [x] PASS | `0` runtime vulnerabilities (down from `27`; `4` moderate build-time-only advisories remain inside `vite-plugin-pwa -> workbox-build`) |
 | Core Domain Invariant Checks | `npm run check` | [x] PASS | `5/5` (`planning`, `portal`, `settings-auth`, `customer`, `live-queue`) |
 | Production Build + SEO Prerender | `npm run build` | [x] PASS | `60` static route HTML shells + `dist/sitemap.xml` + PWA precache (`533` entries) |
-| Local Browser E2E Suite | `npm run test:browser` (`vite preview :4173`) | [x] PASS | `41 / 41` passed across `1440px`, `390px`, `320px` (incl. Tint Finder `320px` collision fix) |
-| Archify Architecture Audit | `npm run archify:audit` | [x] PASS | `12/12` specs valid, provenance verified, `unmapped=0`, `ambiguous=0`, `0` new cycles/boundaries |
-| Graphify Code Graph | `graphify update .` | [x] PASS | `11,880` nodes, `35,906` edges, `669` communities synced |
-| Live Chrome DevTools Audit | `17` pages across `www.hakumautocare.com` & `hakumauto.vercel.app` | [x] PASS | `0` console errors/warnings, `0` 4xx/5xx, `0` duplicate IDs, `0` broken images, `hasMain=true` `17/17`, `/shop` CLS `0.075–0.079`, all LCP `< 1.15s` |
+| Local Browser E2E Suite | `npm run test:browser` (`vite preview :4173`) | [x] PASS | `41 / 41` passed across `1440px`, `390px`, `320px` |
+| Archify Architecture Audit | `npm run archify:audit` | [x] PASS | `12/12` specs valid, provenance verified, `verdict=none-found`, `unmapped=0`, `ambiguous=0`, `ARCHIFY_EXIT=0` |
+| Graphify Code Graph | `graphify update .` | [x] PASS | `11,886` nodes, `35,930` edges, `672` communities synced |
+| Live Chrome DevTools Audit | `17` pages across `www.hakumautocare.com` & `hakumauto.vercel.app` | [x] PASS | `0` console errors/warnings, `0` 4xx/5xx, `0` duplicate IDs, `0` unlabeled controls, `1` `<h1>` per page (`17/17`), `0` broken images, `hasMain=true` `17/17`, `/book` CLS `0.070`, `/queue/bacoor` CLS `0.118`, all LCP `< 1.16s` |
 | Live CORS & Security Headers | `https://www.hakumautocare.com` + `/api/public-inquiry` | [x] PASS | `HSTS`, `CSP`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Robots-Tag: noindex`, `.js.map` `404`, untrusted CORS `acac=null` |
 | Vercel Runtime Errors | `get_runtime_errors` (`7d` + post-deploy `1h`) | [x] PASS | `0` runtime errors |
 

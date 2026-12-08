@@ -1,8 +1,8 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
 **Last Verified:** 2026-12-08 (`Asia/Manila`)  
-**Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`, `81c5c275`)  
-**Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `dpl_5aw3NthF3aiTVo38RhpAkr9wWhLB`, full dual-domain E2E + `/break-ui` + `/design-taste-frontend` + `/find-bugs` + `/best-practices` + Chrome DevTools + DB audit verified live)  
+**Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`, `2e88e261`)  
+**Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `dpl_DV77UBPvtb67qdg9oQruA74Nr3Yd`, full 3-environment E2E + multi-user/multi-branch isolation + `/break-ui` + `/design-taste-frontend` + `/find-bugs` + `/best-practices` + Chrome DevTools + DB audit verified live)  
 **Database Baseline:** Supabase migrations applied through `20261206100000` (`qa_minimal_fixes`, `322` migrations)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
@@ -148,12 +148,12 @@ Defined in [`.env.example`](.env.example):
 | `npm run lint` | Entire JS/JSX codebase (ESLint) | Passed (`0` errors; repo has no TypeScript `tsconfig.json`) |
 | `npm run audit:api-auth` | All `44` `/api/*` logical handlers | Passed (`0` unauthenticated / unscoped findings) |
 | `npm run check` | `check:planning`, `check:portal`, `check:settings-auth`, `check:customer`, `check:live-queue` | All `5` checks passed (`ok`) |
-| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2996 / 2996` passed (`0` failed, incl. `6/6` `tests/e2eAuditFixes20261208.test.js`, `8/8` `tests/securityAndBestPractices20261208.test.js`, & `20/20` `tests/qaMinimalFixes.test.js`) |
+| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `3001 / 3001` passed (`0` failed, incl. `6/6` `tests/e2eAuditFixes20261208.test.js`, `8/8` `tests/securityAndBestPractices20261208.test.js`, `5/5` `tests/multiBranchAndPolish20261208.test.js`, & `20/20` `tests/qaMinimalFixes.test.js`) |
 | `npm audit --omit=dev` | Production runtime dependency tree | `0` vulnerabilities (down from `27` after moving CLI/build tools to `devDependencies` + non-breaking `npm audit fix`) |
 | `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Passed cleanly (`60` static route shells + `dist/sitemap.xml` + PWA precache) |
 | `npm run test:browser` | Playwright/Puppeteer public & flow checks against local `vite preview --port 4173` | `41 / 41` passed (`6` suites, `0` failed) |
-| `npm run archify:audit` | Architecture spec validation (`12/12`) + drift/cycle/boundary diagnosis | Passed (`12/12` specs valid, `unmapped=0`, `ambiguous=0`, `ARCHIFY_EXIT=0`) |
-| Live Chrome DevTools & Dual-Domain E2E | `17` live pages (`www.hakumautocare.com` + `hakumauto.vercel.app`) + `14/14` post-deploy checks + CORS credential proof | `0` console errors/warnings, `0` 4xx/5xx, `/shop` CLS `0.075–0.079` + styled category pills, `/signin` QA switcher clickable above CookieConsent (`z-[90]`), untrusted CORS `acac=null` |
+| `npm run archify:audit` | Architecture spec validation (`12/12`) + drift/cycle/boundary diagnosis | Passed (`12/12` specs valid, `verdict=none-found`, `unmapped=0`, `ambiguous=0`, `ARCHIFY_EXIT=0`) |
+| Live Chrome DevTools, Multi-Branch & 3-Env E2E | `43` internal links across `localhost:5173`, `hakumauto.vercel.app`, `www.hakumautocare.com` + `17` DevTools pages + live multi-branch `admin`/`admin2`/`tl`/`tl2`/`crew3` checks | `0` console errors/warnings, `0` 4xx/5xx, `0` unlabeled controls, `1` `<h1>` per page (`17/17`), `/book` CLS `0.070`, `/queue/bacoor` CLS `0.118`, `/signin` switcher clickable @`1280px` & `390px`, `0` cross-branch leakage across all `34` active staff |
 | `Rolled-back live SQL verification` | F5 walk-in & handoff vouchers, F6 detailing duplicate/`qty>1` guards, F7 returned POS crew reassign/redo/resend, 4-order reconciliation, `5.1` notes RLS | Passed on live `lybxhpzzqqyqswvuwpxv` inside `ROLLBACK` (`ZZQ1001–ZZQ1003` untouched) |
 | `BASE_URL=https://www.hakumautocare.com npm run e2e:sidebar-820` | Live `https://www.hakumautocare.com` at `820px` collapsed & `1280px` expanded | Passed (`6` primary modules + `More`, `0` overflow/clipping) |
 | Live production Playwright E2E (`Hakum_QA_Minimal`) | Live `https://www.hakumautocare.com` across `team_lead`, `admin`, `BossMich` (`1.2` 390px mobile, F1/F2 attendance & `20:00` settings, F3/6.2 Polish, F4 3-step wizard, `2.2` wait KPI, `2.6` change-1-service, `4.3` VK24YK voucher + regular POS discount, `4.5`/F7 live return→crew→redo→start→resend, `5.1` cross-role notes, `6.1`/F6 Ceramic single-select) | All checks passed (`0` page errors; all temporary records cleaned up) |
