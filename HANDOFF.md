@@ -1,8 +1,8 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
-**Last Verified:** 2026-12-06 (`Asia/Manila`)  
-**Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`)  
-**Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `Hakum_QA_Minimal` F1–F7 + `33/33` Revision QA verified live)  
+**Last Verified:** 2026-12-08 (`Asia/Manila`)  
+**Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`, `62031dec`)  
+**Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `dpl_A3dowpj1HurFtA7HaeTJd7m6Uf6h`, full dual-domain E2E + `/break-ui` + `/design-taste-frontend` + DB audit verified live)  
 **Database Baseline:** Supabase migrations applied through `20261206100000` (`qa_minimal_fixes`, `322` migrations)  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
@@ -18,7 +18,7 @@ This document is the single authoritative handoff guide for engineers, operation
 1. [`CLAUDE.md`](CLAUDE.md) — Engineering rules, SMS compliance policy, Archify, and Graphify discipline.
 2. [`CONTEXT.md`](CONTEXT.md) — Canonical domain glossary (Queue vs. Bookings, vehicle sizes, Daily Sheet money path, POS, Planner, Inventory, Loyalty).
 3. [`HANDOFF.md`](HANDOFF.md) *(this document)* — Full-stack architecture, RBAC, DB/API contracts, QA hardening, verification suite, workstation AI fallback, and operational runbook.
-4. [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md), [`docs/QA_MINIMAL_PLAN_CHECKLIST.md`](docs/QA_MINIMAL_PLAN_CHECKLIST.md), & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Current client & developer QA checklists (`33/33` revision items + all `7` `Hakum_QA_Minimal` findings F1–F7 & `16/16` open checks verified live).
+4. [`docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md`](docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md), [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md), [`docs/QA_MINIMAL_PLAN_CHECKLIST.md`](docs/QA_MINIMAL_PLAN_CHECKLIST.md), & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Current client & developer QA checklists (`2026-12-08` full dual-domain E2E, `/break-ui`, `/design-taste-frontend`, DB & architecture audit + `33/33` revision items + F1–F7 verified live).
 5. [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md) & deep architecture sheets — [`GRAPHIFY_MEMORY.md`](docs/GRAPHIFY_MEMORY.md), [`GRAPHIFY_WORKFLOWS.md`](docs/GRAPHIFY_WORKFLOWS.md), [`GRAPHIFY_DB_DETAIL.md`](docs/GRAPHIFY_DB_DETAIL.md), [`GRAPHIFY_DB_FULL.md`](docs/GRAPHIFY_DB_FULL.md), [`GRAPHIFY_RLS.md`](docs/GRAPHIFY_RLS.md), [`GRAPHIFY_MONEY_PAYLOADS.md`](docs/GRAPHIFY_MONEY_PAYLOADS.md), [`GRAPHIFY_FRONTEND.md`](docs/GRAPHIFY_FRONTEND.md), [`GRAPHIFY_SEAMS.md`](docs/GRAPHIFY_SEAMS.md), [`GRAPHIFY_GAPS.md`](docs/GRAPHIFY_GAPS.md).
 6. [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`CHANGELOG.md`](CHANGELOG.md), & [`docs/architecture-review.md`](docs/architecture-review.md) — Chronological engineering log and architecture overview.
 
@@ -133,7 +133,7 @@ Hardened in [`20261129213500_qa_audit_hardening.sql`](supabase/migrations/202611
 
 ### Environment Variable Surface (Names Only — Never Commit Secrets)
 Defined in [`.env.example`](.env.example):
-- **Client (`VITE_*`):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_SITE_URL`, plus local-only `VITE_DEMO_PASSWORD_*` for `vite dev` / QA scripts (**never** set `VITE_DEMO_PASSWORD_*` on production Vercel; Easy Login chips render only on `localhost` / `*.vercel.app` and return `404` on `www.hakumautocare.com`).
+- **Client (`VITE_*`):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VITE_SITE_URL`, plus local-only `VITE_DEMO_PASSWORD_*` for `vite dev` / QA scripts (**never** set `VITE_DEMO_PASSWORD_*` on production Vercel; Easy Login chips and the floating `VercelQuickRoleSwitcher` render only on `localhost` / `*.vercel.app` via the deepened `switchToDemoAccount` seam in `src/lib/demoSignIn.js` and return `404` / `0` DOM nodes on `www.hakumautocare.com`).
 - **Server-only (`/api/*`):** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `BUSYBEE_API_BASE_URL` (`https://app.brandtxt.io`), `BUSYBEE_API_KEY`, `BUSYBEE_CLIENT_ID`, `BUSYBEE_SENDER_ID` (`HAKUM`), `OWNER_SMS_PHONE`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `GEMINI_API_KEY`, `GEMINI_TTS_MODEL`, `GEMINI_TTS_VOICE`, `RESEND_API_KEY`, `RESEND_FROM`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_TTS_MODEL`, `PUBLIC_SITE_URL`, `CRON_SECRET`, `DEMO_LOGIN_ENABLED`, `INDEXNOW_KEY`.
 - **QA Automation Env:** `DEMO_LOGIN_KEY` in local `.env` matches `DEMO_LOGIN_KEY_SHA256` on Vercel (`scripts/e2e-live-mutations.mjs` reads `process.env.DEMO_LOGIN_KEY` with zero hardcoded repo default).
 
@@ -148,7 +148,7 @@ Defined in [`.env.example`](.env.example):
 | `npm run lint` | Entire JS/JSX codebase (ESLint) | Passed (`0` errors; repo has no TypeScript `tsconfig.json`) |
 | `npm run audit:api-auth` | All `44` `/api/*` logical handlers | Passed (`0` unauthenticated / unscoped findings) |
 | `npm run check` | `check:planning`, `check:portal`, `check:settings-auth`, `check:customer`, `check:live-queue` | All `5` checks passed (`ok`) |
-| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2982 / 2982` passed (`0` failed, incl. `20/20` `tests/qaMinimalFixes.test.js`) |
+| `npm test` | [`scripts/run-unit-tests.mjs`](scripts/run-unit-tests.mjs) | `2988 / 2988` passed (`0` failed, incl. `6/6` `tests/e2eAuditFixes20261208.test.js` & `20/20` `tests/qaMinimalFixes.test.js`) |
 | `npm run build` | `vite build && node scripts/prerender-seo.mjs` | Passed cleanly (`60` static route shells + `dist/sitemap.xml` + PWA precache) |
 | `npm run test:browser` | Playwright/Puppeteer public & flow checks against local `vite preview --port 4173` | `41 / 41` passed (`6` suites, `0` failed) |
 | `npm run archify:audit` | Architecture spec validation (`12/12`) + drift/cycle/boundary diagnosis | Passed (`12/12` specs valid, `verdict=none-found`, `unmapped=0`, `ambiguous=0`) |
