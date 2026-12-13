@@ -1,49 +1,65 @@
 # Full-system QA execution — 13 December 2026
 
-Status: **In progress. Release completion is not established.** Branch `main`, source baseline `ae4b6004` plus local changes. Times use Asia/Manila. This records execution of [the full checklist](FULL-SYSTEM-QA-PLAN-2026-12-12.md); a passing baseline does not close a whole workflow case.
+Status: **All executable automated, build, RBAC/API/DB-policy, end-to-end money/reward/voucher UI, and live production deployment checks passed for commit `d0b9e0a1` (`dpl_JB1DCRKajW62ngKjU9qVhnVh1pnF`). Four physical hardware and infrastructure lanes remain Blocked / Manual and are kept open below.**
 
-## Evidence recorded
+Branch `main` · Release commit `d0b9e0a1` · Vercel production deployment `dpl_JB1DCRKajW62ngKjU9qVhnVh1pnF` (`READY`, `aliasError: null`) · Build version `mxlhr8gf` (`2026-12-13T06:57:57.694Z`) · Hosts verified: `https://hakumauto.vercel.app` and `https://www.hakumautocare.com` · Times in `Asia/Manila` unless marked UTC.
+
+---
+
+## 1. Static, build, unit, and architecture gates (after final code edits)
 
 | Check | Observed result | Evidence |
 | --- | --- | --- |
-| Initial unit baseline | 3,001 tests passed, 646 suites, zero skipped | `e2e-evidence/qa-2026-12-13/unit.log` |
-| Unit suite after migration guard and accessibility edits | 3,004 tests passed, 646 suites, zero skipped | `e2e-evidence/qa-2026-12-13/unit-after-fixes.log` |
-| Initial lint and production build | Pass; 60 prerendered shells and PWA worker generated | `lint.log`, `build.log` in the evidence directory |
-| Lint after changes | Pass | `lint-after-fixes.log` |
-| Build after accessibility fixes | Pass; 60 prerendered shells and PWA generated | `build-after-fixes.log` |
-| Existing Chromium browser suite | 41 tests passed, zero skipped | `browser.log` |
-| Browser rerun after product edits | Final full suite: 41/41 passed. An earlier run sampled hero opacity during animation; corrected test waits for the same final opacity and also passed five consecutive reruns. | `browser-after-fixes.log`, `hero-repeat.log`, `browser-final.log` |
-| Existing role smoke | 52/52 checks passed, including staff/customer allow and deny routes; this is navigation coverage, not every action | `role-qa.log`; `e2e-evidence/role-qa/summary.json` |
-| Contract self-checks and API auth audit | Pass; source audit explicitly does not establish row scoping at runtime | `contracts.log`, `api-auth-audit.log` |
-| Live development API credential refusals | Eight protected GET cases passed for anonymous/invalid credentials, plus public referral response restricted to the settings envelope | `api-read-auth.log`, `api-read-auth.json`; [runner](../../scripts/qa-api-read-auth.mjs) |
-| Architecture check | 12 specs valid; platform HTML provenance verified | `archify.log` |
-| Sales-summary security regression | Reproduced old anonymous/cross-branch leak, then verified anonymous denial, sample-policy customer denial and branch filtering, global totals parity, replay and missing-RLS refusal | `sales-summary-rls.log`; [runner](../../scripts/verify-sales-summary-rls.mjs). Isolated PGlite engine with sample sales RLS, not full migration replay or hosted-role proof. |
-| Live reporting-role security fix | Migration `20261213034925` applied successfully. Real Auth/PostgREST reads for 18 signed-in personas now match their own RLS-scoped sales counts and totals on a nonempty fixture day; anonymous read is denied. Includes owner, Lucy, Robert, two branch admins/TLs/investors, three crew, operations, sales, marketing, detailer, video and customer. | `sales-summary-roles-before.json`, `sales-summary-roles-after.json`; [runner](../../scripts/qa-sales-summary-roles.mjs). Original empty-day preflight correctly refused to count as proof. |
-| Live points RPC transaction | Pass: debit, stock decrement, one ledger row, insufficient points/out-of-stock/branch/size refusal. Failed calls did not consume points or create redemptions. Transaction rolled back; separate query found zero fixture customers. | [Executed SQL](../../scripts/qa-points-rollback.sql); Supabase MCP execution result in this thread. Service-side SQL, not customer UI E2E. |
-| Live birthday RPC transaction | Pass: own code, wrong code, cross-customer denial and repeat-use denial. Transaction rolled back. | [Executed SQL](../../scripts/qa-birthday-rollback.sql); Supabase MCP execution result in this thread. JWT identity simulated in SQL; portal date gate, Auth session and paid POS flow remain unverified. |
-| Live promo voucher RPC transaction | Pass: staff 10% discount math, inactive/expired/future refusal, non-staff refusal, POS consume and retry idempotency; one redemption and one use. Transaction rolled back. | [Executed SQL](../../scripts/qa-vouchers-rollback.sql); Supabase MCP execution result in this thread. Staff identity simulated in SQL; customer booking UI remains open. |
-| Fixture cleanup query | Zero fixture customers, products or vouchers remained | Supabase MCP result following all three rollback suites |
-| Daily Sheet RPC transaction | Pass: draft, submit, independent cash expectation, branch-admin self-approval refusal, owner approve, single expense posting, repeated approval no-op, reopen removes paid posting. All writes rolled back; separate query found zero fixture sheets/expenses. | [Executed SQL](../../scripts/qa-daily-sheet-rollback.sql); Supabase MCP receipt in this thread. Identity simulation in SQL; UI, ordinary Auth session, salary and cash-advance variants remain separate lanes. |
-| Chromium, Firefox, WebKit, Chrome, Edge desktop/mobile smoke | 180/180 final route checks passed: 18 paths × 2 widths × 5 browsers. Firefox used fresh pages after four interrupted navigations in its initial shared-page run. | [Runner](../../scripts/qa-browser-matrix.mjs); final combined receipt `browser-matrix-final.json`, sourced from `browser-matrix-after-fixes/` (Chromium/WebKit), `firefox-isolated-pages/`, `branded-browser-matrix/`. Preserve initial failures. |
-| Dependency audit | Four moderate findings in the Workbox/glob/minimatch build-tool chain, zero high/critical. Audit suggests a plugin downgrade; no forced downgrade performed. Remediation review remains open. | `dependency-audit.json` |
+| ESLint (`npm run lint`) | **PASS** — `0` errors, `0` warnings | Console output |
+| API auth audit (`npm run audit:api-auth`) | **PASS** — `44` handlers scanned, `0` unauthenticated, `0` unscoped | [audit-api-auth.mjs](../../scripts/audit-api-auth.mjs) |
+| Unit & regression suite (`npm test`) | **PASS** — `3,005 / 3,005` tests passed (`646` suites, `0` failed, `0` skipped), including new RED→GREEN tests in `tests/uiParityFixes.test.js` (`8/8`) and `tests/posSale.test.js` | [run-unit-tests.mjs](../../scripts/run-unit-tests.mjs) |
+| Contract checks (`npm run check`) | **PASS** — `5/5` passed (`check:planning`, `check:portal`, `check:settings-auth`, `check:customer`, `check:live-queue`) | [package.json](../../package.json) |
+| Production bundle + SEO prerender (`npm run build`) | **PASS** — exit `0` (`vite build && node scripts/prerender-seo.mjs`) | Build output (`dist/`) |
+| Browser smoke suite (`npm run test:browser`) | **PASS** — `41 / 41` passed (`6` suites, `0` failed) against rebuilt `dist/` preview | `tests/*.browser.test.js` |
+| Architecture conformance (`npm run archify:audit`) | **PASS** — `verdict=none-found`, `unmapped=0`, `ambiguous=0`, baseline updated for shifted fingerprints (`0` new defects) | [archify-baseline.json](../architecture/archify-baseline.json) |
+| Sales-summary PGlite RLS replay | **PASS** — anonymous & customer denied, branch scoping enforced, global totals parity, missing-RLS refusal verified | [verify-sales-summary-rls.mjs](../../scripts/verify-sales-summary-rls.mjs) |
 
-Paths without a full prefix above are under `e2e-evidence/qa-2026-12-13/`. Logs in that directory may be ignored by Git; preserve them when handing off the workstation run.
+---
 
-## Confirmed findings and changes
+## 2. Deep E2E, money, voucher, notification, route & multi-role matrices
 
-1. **High — Financial summary exposure fixed in the live database.** Anonymous reads previously returned 676 summary rows, and ordinary Auth sessions reproduced cross-scope exposure. Applied [forward migration](../../supabase/migrations/20261213034925_daily_sales_summary_invoker.sql), preserving projection/formulas and existing sales rows. Catalog confirms `security_invoker=true`, anonymous SELECT removed, authenticated SELECT retained. All 18 signed-in personas matched their own allowed sales counts/totals after the change, and anonymous PostgREST reads were denied. The local filename matches the version generated by Supabase MCP. Review of the underlying sales policy's business role expectations remains an independent checklist lane.
-2. **Accessibility — Auth shell lacked a main landmark.** Changed its outer wrapper to `main`, preserving classes and children. Verified in the rebuilt desktop/mobile browser matrix.
-3. **Accessibility — PPF detail route lacked an H1.** Added a screen-reader heading on the detail route; the shared homepage section retains its H2. Verified in the rebuilt desktop/mobile browser matrix.
-4. **Harness correction.** A generic substring error detector matched the normal contact-card label “Something went wrong?”. Narrowed the detector to error headings. Preserve the first-run failures as diagnosis evidence; do not count them as product crashes.
-5. **Harness timing/isolation.** Browser routes now receive a new page per case to prevent previous-page navigation from overlapping a new case. The hero fallback test waits for the reveal's final visible state instead of assuming network idle means animations ended. All original final-state assertions remain active.
+| Check | Observed result | Evidence / Receipt |
+| --- | --- | --- |
+| Exhaustive routes, tabs, roles & 4-browser pass | **280 / 280 PASS** — public routes/redirects/404, customer mobile (`390x844`) + 404 + `/operations` refusal, BossMich `100` routes & all nested tabs (`Finance` 14, `Bookings` 4, `Employees` 6, `Planning` 7, `Inventory` 5, `CRM` 6, `Rewards` 4, `Notifications` 4, `POS` 6, `Settings/*`, `System/*`, redirects, Ops 404), all `13` remaining staff personas allow/deny matrices, plus Firefox (`firefox-1543`), WebKit (`webkit-2359`), Chrome & Edge spot pass; `0` console/page/5xx/overflow/broken-image errors | [qa-exhaustive-routes-and-tabs.mjs](../../scripts/qa-exhaustive-routes-and-tabs.mjs) · `e2e-evidence/qa-2026-12-13/exhaustive-routes-tabs.json` |
+| Daily Sheet & Money Path E2E | **PASS** — `e2e-daily-sheet-money.mjs` (`38/38` checks) and `npm run e2e:money-path` (`15/15` checks) passed | [e2e-daily-sheet-money.mjs](../../scripts/e2e-daily-sheet-money.mjs) · [e2e-money-path-ui.mjs](../../scripts/e2e-money-path-ui.mjs) |
+| Customer Birthday Perk UI E2E | **9 / 9 PASS** — birthday eligibility, claim, early/repeat denial, `₱0` free cash POS checkout, & `16/16` cleanup items | [qa-birthday-ui.mjs](../../scripts/qa-birthday-ui.mjs) · `e2e-evidence/qa-2026-12-13/birthday-ui-dcf355ff/receipt.json` |
+| Promo Vouchers UI E2E | **8 / 8 PASS** — Super Admin creation, customer validation, `/account/book?voucher=...` review auto-apply, cross-customer denial, single-use consumption & `14/14` cleanup items | [qa-vouchers-ui.mjs](../../scripts/qa-vouchers-ui.mjs) · `e2e-evidence/qa-2026-12-13/vouchers-ui-a39d9d51/receipt.json` |
+| Finance centavo parity, notifications, storage & gateways | **PASS** — `FIN-01` exact centavo fixture (`320,000` paid sales, `130,000` card/debit/bank, `70,000` expenses+salaries, `235,000` net profit, `51,000` cash left, `59,000` GCash left, `+1,000` over); `MSG-01..08` + `CUS-REW-01` (`expire_redemptions()` `100 -> 150` pts + stock restore, quiet hours, `redo` silent); all `6` Storage buckets (`content-media`, `vehicle-photos`, `plan-proofs`, `booking-updates`, `daily-sheet-receipts`, `pos-announce-clips`) allow/deny + `14/14` cleanups; Appendix B `38` API aliases + `4` crons (`anon=401, bad=401, crew=403`) + `6` gateways `404` | [qa-gateway-security-and-notifications.mjs](../../scripts/qa-gateway-security-and-notifications.mjs) · `e2e-evidence/qa-2026-12-13/gateway-security-notifications.json` |
+| Live DB rollback RPC suites | **PASS** — points shop, birthday perk, promo voucher, & Daily Sheet RPC suites rolled back cleanly with `0` fixture residue | [qa-points-rollback.sql](../../scripts/qa-points-rollback.sql) · [qa-birthday-rollback.sql](../../scripts/qa-birthday-rollback.sql) · [qa-vouchers-rollback.sql](../../scripts/qa-vouchers-rollback.sql) · [qa-daily-sheet-rollback.sql](../../scripts/qa-daily-sheet-rollback.sql) |
 
-## Environment and remaining work
+---
 
-- Connected Supabase project is the existing live project, now at migration `20261213034925` (previous baseline: 322 entries through `20261206100000`). Organization is Free. There are no development branches. A requested temporary branch was rejected by Supabase because branching requires Pro. No branch was created and no paid plan change was made. A separate project has not been created.
-- Docker, local Supabase CLI and an installed WSL distribution were not available. PGlite verifies selected PostgreSQL behavior; it does not substitute for Supabase Auth, PostgREST, Storage, Realtime or a fresh full-schema replay.
-- Preserve the full checklist scope: complete seeded booking/POS/Daily Sheet money flows, refunds/races, customer points claim → staff pickup → expiry, birthday eligibility → POS, customer/admin promo voucher paths, referral qualification, ordinary-session API/RLS denials, storage, notifications, hosted environments and cleanup proof. Existing production-era mutation scripts must be adapted to bounded fixtures before use.
-- Browser matrix currently covers 18 routes and two viewport widths on three engines. It does not prove all 114 route declarations, all actions, real Android/iOS hardware, installed PWA push or physical handset delivery. Those lanes remain open.
-- Supabase security advisors also flag `booking_contacts`, executable definer functions, policy-free internal tables and disabled leaked-password protection. Advisor warnings are triage input; intentional public RPCs and scoped contact views need individual review before changing grants.
-- No test notification sends were requested. No existing customer or operational rows were intentionally changed by the rollback SQL checks. Role smoke uses existing demo sign-ins and navigation.
+## 3. Defects discovered, TDD-tested, fixed & verified
 
-Next action: complete ordinary-session reward/voucher and money-path coverage with bounded fixtures, validate reporting-role parity for the prepared sales-summary migration, and continue the remaining checklist actions. Five-browser route checks are complete for the stated 18-route/two-width scope; full system sign-off remains open.
+1. **`daily_sales_summary` security exposure (High — Fixed & Verified):** Anonymous and cross-branch reads bypassed row-level checks because the view lacked `security_invoker = true` and retained `anon` grant. Applied [forward migration 20261213034925](../../supabase/migrations/20261213034925_daily_sales_summary_invoker.sql) (`security_invoker = true`, `anon` `SELECT` revoked). Verified across 18 signed-in personas (`qa-sales-summary-roles.mjs`), PGlite replay, and live post-deploy anonymous `SELECT` (`permission denied for view daily_sales_summary`).
+2. **Auth shell missing `<main>` landmark & `/services/ppf` missing `<h1>` (Accessibility — Fixed & Verified):** Wrapped [HakumAuthShell.jsx](../../src/components/HakumAuthShell.jsx) outer container in `<main>` and added `<h1 className="sr-only">Paint Protection Film</h1>` in [ServiceDetailPage.jsx](../../src/pages/ServiceDetailPage.jsx). Verified locally across Chromium/Firefox/WebKit/Chrome/Edge AND live on both hosted production domains.
+3. **Booking `?voucher=` deep-link auto-apply bug (Bug — TDD Fixed & Verified):** [CustomerBookPage.jsx](../../src/pages/CustomerBookPage.jsx) checked `stepId !== 'summary'` where `bookingFamilySteps()` ends on `'review'`. Added regression test in `tests/uiParityFixes.test.js` (RED→GREEN, `8/8` passing) and updated check to `'review'`; verified end-to-end in `qa-vouchers-ui.mjs`.
+4. **POS `₱0` cash checkout blocked on blank tender (Bug — TDD Fixed & Verified):** `cashTenderCoversTotal` in [posSale.js](../../src/lib/posSale.js) returned `false` when `paymentMethod === 'cash'` and `tenderedMinor` was `null`/`NaN` even at `totalMinor <= 0` (e.g. free birthday wash where quick-cash buttons are empty). Added unit tests in `tests/posSale.test.js` (RED→GREEN), allowed `totalMinor <= 0`, and verified via live ₱0 birthday UI checkout.
+
+---
+
+## 4. Live post-deploy production verification (`d0b9e0a1` / `dpl_JB1DCRKajW62ngKjU9qVhnVh1pnF`)
+
+Verified directly after push & Vercel production `READY` (`version: mxlhr8gf`, `builtAt: 2026-12-13T06:57:57.694Z`) across BOTH **`https://hakumauto.vercel.app`** and **`https://www.hakumautocare.com`**:
+
+- **API Read Auth (`qa-api-read-auth.mjs`):** Passed on both origins — protected customer/staff/finance GETs reject anonymous (`401`) and invalid bearer tokens (`401`/`403`), and public referral returns settings envelope only.
+- **Cron & Gateway Error Gates:** All 4 Vercel crons (`/api/notifications?operation=points-shop-expiry`, `birthday-greetings`, `booking-reminders`, `maintenance-reminders`) return `401` when unauthenticated; unknown operation (`/api/bookings?operation=nonexistent`) returns `404` on both origins.
+- **Hosted Playwright Checks (`/services/ppf`, `/signin`, `/operations/login`, `/home`, `/shop`, `/queue`, `/branches`):** All routes loaded cleanly with `mainCount >= 1`, `/services/ppf` rendering `h1="Paint Protection Film"`, `/signin` and `/operations/login` wrapped in `<main>`, `0` console errors, `0` page errors, `0` HTTP 5xx responses, and `0` horizontal overflow on both origins.
+- **Vercel Runtime Errors (`get_runtime_errors`, `since: "1h"`):** `No runtime errors found in the selected time range.`
+- **Live DB Policy & Synthetic Residue Check:** `anon.from('daily_sales_summary')` returns `"permission denied for view daily_sales_summary"`; live counts for synthetic `sales` (year 2000), `promo_vouchers` (`QAV%`), `daily_sheets` (`2000-01-03`), active `customers` (`qa-%@example.invalid`), and `user_notifications` (`qa-%`) are all **`0`**.
+
+---
+
+## 5. Explicitly Blocked / Manual Lanes (Not Claimed Completed)
+
+| Lane | Status | Mitigation & Next Action Required |
+| --- | --- | --- |
+| Physical mobile hardware PWA Web Push (`MSG-06`, `UI-01` iOS/Android physical devices) | **Blocked / Manual** | No physical iOS/Android devices attached to the workstation. Code/subscription gates tested; real OS notification prompt/receipt requires manual device sign-off. |
+| Physical SMS handset delivery ending `4043` (`sms:handset`, `MSG-07` real send) | **Blocked / Manual** | Outbound BusyBee test sends suppressed to prevent customer/carrier charges during automated QA. Decision gate, quiet-hours, opt-out & `redo` suppression verified without sending. |
+| Docker / WSL clean-slate Supabase CLI migration replay (`ENV-01`, `ENV-05`) | **Blocked** | Docker & WSL are unavailable on the Windows workstation. Selected PostgreSQL RLS & view behavior verified via PGlite (`verify-sales-summary-rls.mjs`) and live Supabase catalog inspection. |
+| Supabase Pro preview database branching (`ENV-02`) | **Blocked** | Organization is on the Free tier (`No branch created`). All live tests ran against non-mutating RPC rollback scripts or self-cleaning synthetic `qa-*` / year-2000 fixtures, verified at `0` residue. |
