@@ -17,7 +17,7 @@ export default function HakumAuthShell({
   variant = 'default',
 }) {
   return (
-    <div
+    <main
       className={`hakum-auth${variant === 'customer' ? ' hakum-auth--app' : ''}`}
       style={{ '--hakum-auth-img': `url(${authHeroPoster})` }}
     >
@@ -50,7 +50,7 @@ export default function HakumAuthShell({
         <div className="hakum-auth-panel-inner">{children}</div>
         {footerLinks ? <div className="hakum-auth-panel-foot">{footerLinks}</div> : null}
       </section>
-    </div>
+    </main>
   )
 }
 

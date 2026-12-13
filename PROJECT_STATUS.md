@@ -1,5 +1,9 @@
 # Project Status
 
+## QA execution update — 13 December 2026
+
+Full-system QA is in progress on `main`. Current receipts and remaining workflow/device gates are in [the execution record](docs/qa/FULL-SYSTEM-QA-RESULTS-2026-12-13.md). Unit regression: 3,004 passed; existing browser suite: 41 passed; role navigation smoke: 52/52 passed. Five-browser route smoke: 180/180 passed across desktop/mobile widths, including the auth landmark and PPF H1 fixes. Points, birthday, promo-voucher and Daily Sheet RPC checks passed in rolled-back transactions. The financial-summary exposure is fixed live by migration `20261213034925`; 18 signed-in personas match their own scoped sales and anonymous access is denied. These results do not establish completion of the full checklist.
+
 **Last Updated:** 2026-11-22 (Asia/Manila) — VAPID / In-App / Web-Android-iOS Push Verification Console & Inbox Fanout Fix  
 **Overall Status:** Local & preview verification pass (`2772/2772` tests across `619` suites, `41` API handlers audited). Delivered full VAPID keypair diagnostics, role-targeted `user_notifications` In-App Inbox fanout (`server/pushApi.mjs`), platform-filtered Web Push dispatch (`web` / `android` / `ios`, `server/webPush.mjs`), and Super Admin test buttons for In-App Alerts, Web Browser, Mobile Android, Mobile iOS, and All Platforms (`NotificationSettingsPanel.jsx`). **Action Required for Live Production Push:** Configure `VAPID_PUBLIC_KEY`, `VITE_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` on Vercel (`hakum-auto-cares-projects/hakumauto`) and redeploy (`www.hakumautocare.com` currently returns `vapid_configured: false` until those env vars are added in Vercel). For full AI/engineering onboarding see [`HANDOFF.md`](HANDOFF.md) and [`docs/architecture-review.md`](docs/architecture-review.md).
 

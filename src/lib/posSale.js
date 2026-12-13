@@ -124,8 +124,9 @@ export function posCartBlocksCheckout(cart = []) {
   )
 }
 
-/** Cash can only settle an order when a valid amount covers the total. */
+/** Cash can only settle an order when a valid amount covers the total (₱0 due needs no cash input). */
 export function cashTenderCoversTotal(paymentMethod, tenderedMinor, totalMinor) {
+  if (typeof totalMinor === 'number' && Number.isFinite(totalMinor) && totalMinor <= 0) return true
   return paymentMethod !== 'cash' || (
     Number.isSafeInteger(tenderedMinor) && tenderedMinor >= 0 && tenderedMinor >= totalMinor
   )

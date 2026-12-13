@@ -1,4 +1,7 @@
 # Hakum Auto Care — Master System Test Plan & Exhaustive QA Checklist
+
+For the next release QA run, use the [December 12 full-system QA plan](qa/FULL-SYSTEM-QA-PLAN-2026-12-12.md), including its environment, evidence, and notification gates. The older run procedures below remain as historical reference.
+
 **Document Version:** 3.0.0 (Graphify Full-System, Daily Ops, End-of-Day, Monthly Salaries & Full CRUD Edition)  
 **Verified Against Live Architecture:** `graphify-out/` + `docs/GRAPHIFY_*.md` + `src/App.jsx` + `api/*` + `server/*`  
 **Applies to:** Public Web, Customer Portal (`/account/*`), Kiosk TV (`/queue/:branch`), Command Web Shell & FloorApp PWA (`/operations/*`), `/api/*` Gateways, Web Push VAPID, BusyBee BrandTxt SMS & Supabase Postgres/RLS  

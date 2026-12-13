@@ -377,7 +377,10 @@ export default function ServiceDetailPage() {
   return (
     <>
       {slug === 'ppf' ? (
-        <PpfInformationSection />
+        <>
+          <h1 className="sr-only">Paint Protection Film</h1>
+          <PpfInformationSection />
+        </>
       ) : (
         <BdPageHero
           eyebrow={hero.eyebrow}

@@ -29,6 +29,14 @@ describe('BreDESIGN hero video fallback', () => {
   })
 
   it('covers a browser-blocked video with the clean hero poster', async () => {
+    // Network idle can precede the reveal animation's final frame.
+    await page.waitForFunction(() => {
+      const hero = document.querySelector('#top')
+      const headline = hero?.querySelector('h1')
+      const paragraph = hero?.querySelector('.bd-hero-lede')
+      return headline && paragraph && Number(getComputedStyle(headline).opacity) === 1
+        && Number(getComputedStyle(paragraph).opacity) === 1
+    }, { timeout: 5000, polling: 'raf' })
     const state = await page.$eval('#top', (hero) => {
       const video = hero.querySelector('video')
       const poster = hero.querySelector('.bd-hero-poster')

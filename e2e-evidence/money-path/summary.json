@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "passed": 21,
-  "total": 21,
+  "passed": 15,
+  "total": 15,
   "failed": [],
   "evidence": "e2e-evidence/money-path",
   "note": "Non-destructive: does not submit shift_close or complete_pos_sale",
-  "at": "2026-09-24T09:25:44.025Z"
+  "at": "2026-12-13T05:33:07.400Z"
 }

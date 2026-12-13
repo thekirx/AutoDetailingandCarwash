@@ -242,11 +242,13 @@ assert.equal(setPosCartLineQuantity(qtyCart, 'm1', 5000)[1].quantity, POS_MAX_LI
 assert.equal(setPosCartLineQuantity(qtyCart, 'nope', 3).length, 2)
 assert.equal(setPosCartLineQuantity(qtyCart, 'm1', Number.NaN).length, 1)
 
-// Cash checkout stays disabled until the tender covers the order total.
+// Cash checkout stays disabled until the tender covers the order total; ₱0 totals need no cash input.
 assert.equal(cashTenderCoversTotal('cash', 9999, 10000), false)
 assert.equal(cashTenderCoversTotal('cash', 10000, 10000), true)
 assert.equal(cashTenderCoversTotal('cash', 12000, 10000), true)
 assert.equal(cashTenderCoversTotal('cash', Number.NaN, 10000), false)
+assert.equal(cashTenderCoversTotal('cash', null, 0), true)
+assert.equal(cashTenderCoversTotal('cash', Number.NaN, 0), true)
 assert.equal(cashTenderCoversTotal('gcash', 0, 10000), true)
 
 const split = splitCashGcash({ totalMinor: 10000, cashMinor: 4000, gcashMinor: 6000 })

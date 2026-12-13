@@ -280,7 +280,7 @@ export default function CustomerBookPage() {
   useEffect(() => {
     const wantedVoucher = normalizePromoCode(params.get('voucher') || '')
     if (!wantedVoucher || appliedVoucher || basePriceMinor <= 0 || autoAppliedVoucherRef.current === wantedVoucher) return
-    if (stepId !== 'summary' && stepId !== 'details') return
+    if (stepId !== 'review' && stepId !== 'details') return
     autoAppliedVoucherRef.current = wantedVoucher
     applyVoucherDirect(wantedVoucher)
     // eslint-disable-next-line react-hooks/exhaustive-deps

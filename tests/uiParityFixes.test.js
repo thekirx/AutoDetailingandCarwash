@@ -82,4 +82,10 @@ describe('Cross-role UI/UX & backend parity regression contracts', () => {
     assert.match(rulesPage, /payout_frequency/)
     assert.match(rulesPage, /payout_weekday/)
   })
+
+  it('CustomerBookPage auto-applies ?voucher= on review step (not dead summary id)', () => {
+    const book = read('src/pages/CustomerBookPage.jsx')
+    assert.match(book, /stepId !== 'review' && stepId !== 'details'/)
+    assert.doesNotMatch(book, /stepId !== 'summary'/)
+  })
 })
