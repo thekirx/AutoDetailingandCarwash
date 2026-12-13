@@ -1,17 +1,17 @@
 # Graph Report - AutoDetailingandCarwash  (2026-12-13)
 
 ## Corpus Check
-- 1876 files · ~2,276,610 words
+- 1878 files · ~2,280,831 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 12 file(s) not represented in the graph (top: .mdc 6, (none) 4, .example 1)
 
 ## Summary
-- 12003 nodes · 36173 edges · 698 communities (420 shown, 278 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1013 edges (avg confidence: 0.9)
+- 12024 nodes · 36220 edges · 699 communities (420 shown, 279 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 1017 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `49a3f5b2`
+- Built from commit: `9840c429`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,29 +27,28 @@
 - App.jsx
 - PublicQueuePage.jsx
 - ROLES
-- customerAuth.js
-- useAuth
+- normalizePricingSize
 - ContentStudioModal.jsx
 - Shop Day Money Path
 - paintMaintenance.js
 - DailySheetPanel.jsx
-- qa-gateway-security-and-notifications.mjs
+- prerender-seo.mjs
 - serviceKindFromPayCategory
 - notificationCopy.js
-- posSale.js
-- visitReviewDelay.js
+- referral.test.js
+- CustomerAccountPage.jsx
 - customerPortal.mjs
-- puppeteer
+- _dead-button-crawl.mjs
 - pageMeta.js
 - queueLogic.js
 - Button
-- provisionCustomer.mjs
+- customerAuth.js
 - formResults.js
 - Branch Admin
 - notificationConfigApi.mjs
 - getAccessTokenFresh
 - _pos-deep-shots.mjs
-- smartSearchApi.mjs
+- authRedirect.js
 - PushToggle
 - check-user-settings-auth.mjs
 - public.assert_pos_sale_integrity
@@ -57,75 +56,75 @@
 - crmSmartGroups.js
 - customerSignup.mjs
 - Roles Matrix
-- salesSummary.js
+- posAnnouncer.js
 - Team Lead
 - e2e-rbac-matrix.mjs
 - dailySheet.js
-- automationSweepApi.mjs
+- webPush.mjs
 - FinancePage.jsx
-- PublicFormPage.jsx
-- usePageMeta
-- Other Tools Paper
+- normalizeFields
+- PublicShopPage.jsx
+- FloorAppShell
 - ServiceDetailPage.jsx
 - Hakum Design System
 - Hakum Auto Care — Revision & QA Checklist
 - 3. Master CRUD Matrix Across Every System Module (14 Domains)
 - CustomerQueuePage.jsx
-- BookingBoardPage.jsx
-- CrewAttendancePanels.jsx
+- PosPage.jsx
+- posSale.js
 - CustomerMorePage.jsx
 - TeamLeadQueuePage.jsx
 - allowRoute
 - scripts
 - collectPaged
-- maintenanceSchedulesApi.mjs
+- customerHistoryApi.mjs
 - CustomerBookPage.jsx
 - 20260915150000_db_advisor_harden.sql
 - ProductsManagePage.jsx
 - Full-system QA execution — 13 December 2026
 - Bugs Fixed During Audit
 - verify-september-2026.mjs
-- paymentMethods.js
+- salesSummary.js
 - generate-owner-stories.py
 - Super Admin Open Defects
 - demoLoginApi.mjs
 - posAnnounceApi.mjs
 - dataCenter.mjs
 - run_payroll
-- canAccessPos
+- referralSource.js
 - shiftClose.js
 - FinancePLTab.jsx
 - Staff Deep Audit
-- Ultimate Readiness Checklist
+- Full-System Audit Ledger (2026-11-26)
 - Hakum Auto Care Developer Handoff (1 Dec, b017afaa)
 - Full-System Audit Pack 2026-08-01
 - posInsights.js
 - e2e-role-qa-wave.mjs
-- ROLES
+- queuePosRoleRules.test.js
 - _daily-sheet-walk.mjs
 - dependencies
 - @supabase/supabase-js
 - Slice U Finance Loyalty Catalog RLS
-- _september-shots.mjs
+- _tl-responsive-validation.mjs
 - Finance Accepts Close and Owns P&L
-- dailySheetApprovalLadder.test.js
+- contentBlocks.js
 - CrewAttendancePanels.jsx
 - Team Lead Open Defects
 - Bookings and Maintenance
 - package.json
 - hakumChatbot.test.js
-- authRedirect.js
+- posSale.test.js
 - Transfer a car
 - marketing-regression-check.mjs
 - PeopleManagePage.jsx
-- Full-System Audit Ledger (2026-11-26)
-- rolePersonaCoverage.test.js
+- Hakum Payroll Documentation Index
+- probe-session-scrub-401.mjs
 - seed-september-2026.mjs
 - Payroll Confirms Floor Pay from POS Proof
 - liveTestFixes.test.js
-- supabase.js
+- FinanceReportsTab.jsx
 - tintFinder.js
-- Locked POS Payroll Finance Money Contract
+- Hakum POS Documentation Index
 - public
 - Pay rules (pool, late, detailing, advances)
 - 20261018120000_refer_a_friend.sql
@@ -137,9 +136,9 @@
 - test-ops-crud.mjs
 - homepageOfferSections.test.js
 - My Tasks
-- financeDrilldown.js
+- Payroll
 - complete_pos_sale and complete_pos_sale_impl
-- Marketing Full-System Pack
+- e2e-money-path-ui.mjs
 - e2e-push-real.mjs
 - september2026Plan.mjs
 - Pass 2 Toward 100%
@@ -147,8 +146,8 @@
 - phVehicles.js
 - Finance and Reports
 - public.expenses
-- inventoryBranchStock.test.js
-- birthdayGreetingsApi.mjs
+- ContentBlockEditor
+- e2e-request-brief.mjs
 - VehicleMakeModelFields
 - opsForms.js
 - compensation.js
@@ -158,7 +157,7 @@
 - Role QA Progress Log
 - Finance: the Xero Profit and Loss
 - auditFixtures.js
-- productSizeKey
+- Attendance
 - Owner
 - OperationsPages.jsx
 - P0 Backlog Status Post-Fix Pass
@@ -168,21 +167,21 @@
 - myCashAdvances.test.js
 - schema.sql
 - check-audit-p2.mjs
-- Money Path Principal Audit 2026-09
-- notificationUrl.test.js
+- e2e-ui-money.mjs
+- NotificationBell.jsx
 - hakumChatbotEngine.js
-- FinanceDailySheetsTab.jsx
+- cookieConsent.js
 - PlanningConfigurePanel
 - Hakum Auto Care full-system QA plan and checklist
 - normalizeFormSettings
-- e2e-role-qa.mjs
+- isOpsAuthedUrl
 - TaskModal
 - commandCategories.test.js
 - apply-size-diff-from-dump.mjs
 - plannerBoard.js
 - complete_pos_sale
 - Admin Defects and Fixes
-- PayrollPage
+- probe-transactions.mjs
 - Branch Admin POS Day Path
 - e2e-real-customer-status-sms.mjs
 - PublicLandingPage
@@ -191,15 +190,15 @@
 - public.promo_voucher_redemptions
 - HakumUI.jsx
 - birthdayPerk.js
-- PosPage.jsx
+- PosCounterPage
 - ASA-M1 Expenses RLS Ignores finance_write
 - Epic: Late Absent CA Detailer Commission
 - readinessPreviewWarmup.test.js
 - HakumChatbot.jsx
-- payslip.js
+- MonthlyPayrollPage
 - build-hakum-map.mjs
 - e2e-lifecycle-flops.mjs
-- POS Sale Flow (src/lib/posSale.js)
+- audit-db-deep.mjs
 - revert-prove-db-audit.mjs
 - is_admin Over-Wide RLS
 - Investor
@@ -209,31 +208,31 @@
 - CustomerSignUpPage.jsx
 - check-crm-insights-days.mjs
 - Hakum Auto Care — All-Users Strict E2E Verification Checklist
-- requestBriefE2e.test.js
+- detailingBoardStatuses.js
 - Daily Sheet — owner and Branch Admin guide
 - Hakum Legacy Port Guide README
 - e2e-role-qa.mjs
 - inferPhPricingSize
 - probe-stranded-sheets.mjs
 - Badge
-- sync-real-staff.mjs
-- teamLeadStatusScenarios.test.js
+- e2e-nav-walk.mjs
+- qa-interactive-uat-suite.mjs
 - Notifications
 - public.queue_assignments
 - Customer Portal
 - 20261017150000_friend_referral_vouchers.sql
-- salesRole.test.js
-- partnershipInquiry.js
+- staffTaskLogic.js
+- InstallGuide.jsx
 - PointsShop.jsx
 - bookingTable.js
-- EoS Attestation Does Not Calculate Employee Lines
+- CrmSmartGroupsPanel.jsx
 - Hakum Auto Care — Full End-to-End, UI/Design, DB & Architecture Audit Checklist
 - e2e-lifecycle-walk.mjs
 - ownerRevisionsPhase2.test.js
 - publicHomeContent.js
-- seed-full-timeline.mjs
-- e2e-ultimate-readiness.mjs
-- ownerRevisionsPhase7.js
+- session.js
+- ref_node_child_process
+- queueApi.js
 - Full-System Audit Pack 2026-08-01
 - e2e-lifecycle-day.mjs
 - e2e-live-mutations.mjs
@@ -245,8 +244,8 @@
 - End-of-Day Daily Sheet Cutover Pipeline
 - Vercel Static IPs — Hakum production SMS egress
 - Assigned detailing jobs
-- customerAuthLookup.mjs
-- provisionStaff.mjs
+- customerAccountLifecycle.test.js
+- vite.config.js
 - Handoff: Points shop (merch for points) — build it
 - Team Portal redesign — Option B "Daylight" (frontend only)
 - submit_shift_close
@@ -258,21 +257,21 @@
 - points_shop/stub.sql
 - plannerTasks.js
 - planningUi.test.js
-- lifecycleSms.mjs
-- fetchOperationsSnapshot
-- e2e-revision-qa.mjs
+- _daily-sheet-live-smoke.mjs
+- bookingContacts.js
+- puppeteer
 - Hakum Auto Care Engineering Handoff and Topology
 - Graphify frontend + API seams
 - Team Lead Capability Set
-- formResultsStore.mjs
+- qaMinimalFixes.test.js
 - check-audit-security.mjs
-- crewDayCard.test.js
+- ReferPage.jsx
 - customer-regression-check.mjs
 - profileCompletion.js
 - probe-tl-crew-scope.mjs
 - publicOpsForm.mjs
 - FULL-SYSTEM-QA-RESULTS-2026-12-13.md
-- F1 POS Finance Payroll Boundaries
+- e2e-data-integrity.mjs
 - sheetPostedExpenseProtection.test.js
 - public.assign_persistent_queue_number
 - export-user-stories-pdf.mjs
@@ -287,8 +286,8 @@
 - check-planner-tabs.mjs
 - appShell.js
 - _pos-combined-check.mjs
-- teamLeadQueueManager.test.js
-- Hand-worked sheet (the only expected pesos)
+- publicBookingWizard.test.js
+- CustomerEventsPage.jsx
 - check-planning.mjs
 - planningPart6.js
 - designTokenConsistency.test.js
@@ -300,35 +299,35 @@
 - Assistant Super Admin
 - Customer
 - POS App
-- homeHero.js
+- branchOperatingHours.js
 - AGENTS.md
 - Queue
 - Full-System UAT & Cleanup Implementation Plan
 - multiBranchCustomerNotes.test.js
-- adminWritePolicyScope.test.js
+- e2e-daily-sheet-money.mjs
 - apiRouteContract.test.js
-- PlanningFormsSmartPanel
+- Badge
 - phVehicles.js
 - Global RBAC & 18-Account Persona Matrix
 - Payroll Module Audit
 - Principal progress — 2026-09-26
-- US-PAY-04 My Pay (Crew)
+- Epic: Planner & My Tasks
 - check-crm-smart-groups.mjs
 - check-investor-readonly.mjs
 - 20260726030000_pos_shell_catalog.sql
-- REVISION_QA_CHECKLIST.md
-- compensation_settings Singleton
+- e2e-maintenance-arrive.mjs
+- qa-customer-points-ui.mjs
 - e2e-newrequest.mjs
 - PlanningConfigurePanel.jsx
 - refer_a_friend/stub.sql
 - dailySheetServerTotalsBoundary.test.js
 - Hakum Functionality and Readiness Audit
-- check-archify.mjs
+- LegalPages.jsx
 - Hub table policies (USING / WITH CHECK gist)
 - homeStats.js
 - busybee-sms Edge Function
 - Hakum Phase 1 implementation report
-- _qa-live-smoke.mjs
+- roleQaHarness.test.js
 - get_branch_throughput
 - September 2026 test data (Bacoor + Batangas)
 - publicHomeContent
@@ -336,47 +335,47 @@
 - public.branch_operating_hours
 - branchHours.js
 - public.branch_operating_hours
-- publicInquiryApi.test.js
-- systemFrontendAuditFixes.test.js
+- Critical RLS policies
+- Owner SMS After Finance Accept
 - Hakum Phase 2 — internal system backlog
 - installApp.js
-- demoPassword
+- visibleFixes.test.js
 - publicInquiry.test.js
 - Push notification checklist
-- prodShellContract.test.js
+- check-opslead-crm-notes.mjs
 - vercel.json
 - Car Data Model
 - Queue Status Machine
-- enforce_staff_attendance_geofence
+- OpsRoleGate.jsx
 - Revision Checklist — Hakum Auto Care
 - Owner User Stories HTML Pack
-- e2e-queue-sms-pos.mjs
-- Daily sheet formulas
+- check-finance-categories.mjs
+- e2e-main-domain-and-system-verify.mjs
 - generate-brand-meta-assets.mjs
 - _daily-sheet-sql-check.mjs
-- Hub Table RLS Policy Expressions
-- check-session.mjs
+- probe-branch-residue.mjs
+- ForbiddenPage.jsx
 - One Row Two Boards Pattern
-- bookingFloorBoard.test.js
+- branchWeather.js
 - referralProgram.js
-- publicBookingWizard.test.js
-- publicQueueKiosk.test.js
+- 2. Confirmed Findings & Remediations Implemented (2026-11-22)
+- probe-remount-blast-radius.mjs
 - Graphify money RPC payloads (client → DB)
 - Assign Detailer
-- e2e-part7-crm-bookings.mjs
-- dailySheetIsManualTask.test.js
-- dbAuditSafety.test.js
-- docCutover.test.js
-- tintFilmPhotos.test.js
+- verify-vehicle-catalog-parity.mjs
+- Admin daily-ops tracker (no redesign)
+- Auth SMTP — proof checklist (Gate 10.1)
+- BrandTxt (BusyBee) — whitelist follow-up (copy/paste email)
+- Admin shop-day friction log
 - API Map
-- RPT-P0-1 Reports Silent Errors
+- Master Readiness Checklist
 - Web Push Subscribe Store Send Loop
 - ASA-C1 Empty Scope Widened to All
 - gen-vehicle-size-resync.mjs
 - Wizard template implementation — 18 October 2026
 - Graphify seams — machine facts principals re-ask for
 - Hakum RBAC matrix (19 Oct 2026)
-- transactionsSettlement.test.js
+- TintFinderPage.jsx
 - Role × story × evidence (2026-10-05)
 - Production Ops Gaps
 - Client Revision and QA Checklist (33 of 33 Verified)
@@ -386,12 +385,13 @@
 - Graphify gap audit — principal fullstack view
 - branchListFilter.js
 - heroTier.js
-- Finance Reviews Close Without Rewriting Sales
+- ReferralLinkPage.jsx
 - Shop-day runbook (Daily Sheet)
 - _gen-role-sheets.mjs
-- authSignOutContract.test.js
-- posCustomerAutoFill.test.js
+- publicServiceRoutes.test.js
+- posTicketCustomer.js
 - MKT-C1 booking-status Company-Wide Any Status
+- PosTileGrid
 - markdownTableIntegrity.test.js
 - seedCleanupReferentialSafety.test.js
 - Graphify DB full dump (live)
@@ -595,16 +595,16 @@
 10. `Label()` - 130 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Role Team Lead` --semantically_similar_to--> `Role — Team Lead Paper`  [INFERRED] [semantically similar]
-  audit/roles-users.md → docs/user-stories/pdf/role-tl.pdf
 - `Role Sales` --semantically_similar_to--> `Role — Sales Paper`  [INFERRED] [semantically similar]
   audit/roles-users.md → docs/user-stories/pdf/role-sales.pdf
+- `Role Team Lead` --semantically_similar_to--> `Role — Team Lead Paper`  [INFERRED] [semantically similar]
+  audit/roles-users.md → docs/user-stories/pdf/role-tl.pdf
 - `Role Video Editor` --semantically_similar_to--> `Role — Video Editor Paper`  [INFERRED] [semantically similar]
   audit/roles-users.md → docs/user-stories/pdf/role-video.pdf
-- `3.3 Vehicle Master Catalog & Size Auto-Detection CRUD (`/operations/cars`)` --references--> `NewQueueTicketPage()`  [INFERRED]
-  docs/HAKUM_MASTER_TEST_PLAN.md → src/pages/OperationsPages.jsx
-- ``allowRoute` keys → permission functions` --references--> `allowRoute()`  [INFERRED]
-  docs/GRAPHIFY_FRONTEND.md → src/auth/permissions.js
+- `D. Build order` --references--> `canAccessKpi()`  [INFERRED]
+  docs/plans/2026-10-18-michi-notes-checklist.md → src/auth/permissions.js
+- `Nav (18 Oct 10:11–10:35)` --references--> `canAccessKpi()`  [INFERRED]
+  docs/plans/2026-10-18-michi-notes-checklist.md → src/auth/permissions.js
 
 ## Import Cycles
 - None detected.
@@ -623,35 +623,35 @@
 - **Public SEO, Prerender & AI Search Visibility Stack** — docs_seo_ai_visibility_seo_ai_visibility_architecture, docs_seo_ai_visibility_single_source_seo_ssot, docs_seo_ai_visibility_geo_structured_data, docs_seo_ai_visibility_seo_audit_remediations, docs_qa_bugs_bug_051_public_seo_head_patch, docs_qa_bugs_bug_097_dev_sw_seo_shell, index_html_entry_shell, index_organization_jsonld [INFERRED 0.95]
 - **Nov 29 Audit to Dec 3 Production Verification Lifecycle** — qa_hakum_qa_audit_reassessment, hakum_qa_checklist_2026_11_30_checklist_30_nov, handoff_developer_handoff_dec_1, hakum_qa_checklist_2026_12_03_checklist_3_dec [INFERRED 0.95]
 
-## Communities (698 total, 278 thin omitted)
+## Communities (699 total, 279 thin omitted)
 
 ### Community 0 - "ref_node_assert"
 Cohesion: 0.01
-Nodes (191): base, getBossSession(), root, run(), paths, rows, out, results (+183 more)
+Nodes (246): base, getBossSession(), root, run(), errors, out, t0, cols (+238 more)
 
 ### Community 1 - "permissions.js"
-Cohesion: 0.06
-Nodes (85): Consolidation Opportunity, Shallow Modules, F-04 `[correctness / maintainability]` `[Medium]` — Inconsistent Settings Pages, Archived-Staff Leak & Missing CRUD Buttons, Task 12: Who may see and process the sheet, archiveOrRestoreCustomer(), archiveVehicle(), deleteCustomerPermanently(), isMissingAuthUserError() (+77 more)
+Cohesion: 0.04
+Nodes (175): 3. RBAC Permissions (`src/auth/permissions.js`), 7. Architectural Debt Items, Consolidation Opportunity, Friction Points & Complexity, Key Patterns, Overview, Shallow Modules, F-04 `[correctness / maintainability]` `[Medium]` — Inconsistent Settings Pages, Archived-Staff Leak & Missing CRUD Buttons (+167 more)
 
 ### Community 2 - "adminClient"
 Cohesion: 0.06
-Nodes (106): operations, operations, Key Patterns, canAssignAccessoryPoints(), handleAccessoryPointsRequest(), handleAutomationSweepRequest(), handleBusybeeRequest(), handleManageCustomerRequest() (+98 more)
+Nodes (103): operations, 5. API Gateway (`api/*.js` + `server/*.mjs` + `vite.config.js`), API Modules Discovered, Consolidation Opportunity, Friction Points & Complexity, Key Patterns, Overview, Shallow Modules (+95 more)
 
 ### Community 3 - "queueApi.js"
-Cohesion: 0.08
-Nodes (63): 1. Root-Cause Findings & TDD Execution (F1–F7), F3 · Remove Year from Team Leader intake, F4 · Guide the Team Leader through an existing queue ticket, F7 · Returned POS order gets stuck in Queue (Acceptance Check `4.5`), canChangeTicketAtStatus(), canPushFinalCheckToPayment(), isFinishedTicket(), ActionButton() (+55 more)
+Cohesion: 0.10
+Nodes (48): F4 · Guide the Team Leader through an existing queue ticket, F7 · Returned POS order gets stuck in Queue (Acceptance Check `4.5`), canChangeTicketAtStatus(), canPushFinalCheckToPayment(), isFinishedTicket(), ActionButton(), CrewPicker(), Fact() (+40 more)
 
 ### Community 4 - "notifyBooking.mjs"
-Cohesion: 0.03
-Nodes (100): web-push, ACCOUNTS, admin, b64url(), endpoints, mockReq(), mockRes(), results (+92 more)
+Cohesion: 0.04
+Nodes (85): admin, results, admin, apiRewrites, cleanups, env, opts, receipt (+77 more)
 
 ### Community 5 - "src/lib/adminApi.js"
 Cohesion: 0.04
-Nodes (128): BranchLocationPicker(), save(), onCreate(), archiveBranch(), archiveProduct(), archiveService(), assignCustomerMembership(), branchesCache (+120 more)
+Nodes (125): save(), clearVehicleCatalogCache(), onCreate(), useUrlQueryState(), archiveBranch(), archiveService(), assignCustomerMembership(), branchesCache (+117 more)
 
 ### Community 6 - "cn"
 Cohesion: 0.04
-Nodes (119): @base-ui/react, class-variance-authority, CATEGORY_META, CommandMenu(), onKey(), HighlightMatch(), isEditableElement(), isRecentAllowed() (+111 more)
+Nodes (104): @base-ui/react, class-variance-authority, CATEGORY_META, CommandMenu(), onKey(), HighlightMatch(), isEditableElement(), isRecentAllowed() (+96 more)
 
 ### Community 7 - "public.shift_close_reports"
 Cohesion: 0.06
@@ -659,87 +659,83 @@ Nodes (34): public.contact_inquiries, public.push_subscriptions, public.user_not
 
 ### Community 8 - "App.jsx"
 Cohesion: 0.04
-Nodes (106): 1. Current Topology & Critical Data Flows, AccessDeniedPage, App(), ApprovalsPage, AppShellGate, AttendancePage, AuditLogPage, BlogPage (+98 more)
+Nodes (86): AccessDeniedPage, App(), ApprovalsPage, AttendancePage, AuditLogPage, BlogPage, BlogPostPage, BookingBoardPage (+78 more)
 
 ### Community 9 - "PublicQueuePage.jsx"
-Cohesion: 0.11
-Nodes (26): attachHours(), branchQuery(), fetchPublicBranches(), createCoalescedReload(), createTtlCache(), branchLaunchGuide(), CUSTOMER_QUEUE_PATH, liveQueuePath() (+18 more)
+Cohesion: 0.10
+Nodes (26): APPROVAL_BRANCHES, isApprovalPreview, attachHours(), branchLabel(), branchQuery(), fetchPublicBranches(), requireBranchSlug(), activeCard() (+18 more)
 
 ### Community 10 - "ROLES"
-Cohesion: 0.09
-Nodes (29): admin, appSrc, baClient, filtered, financePage, invClient, investorProfile, known (+21 more)
+Cohesion: 0.04
+Nodes (50): admin, appSrc, baClient, filtered, financePage, invClient, investorProfile, known (+42 more)
 
-### Community 11 - "customerAuth.js"
+### Community 11 - "normalizePricingSize"
 Cohesion: 0.15
-Nodes (26): updateVehicle(), addNote(), portalAction(), saveCar(), saveEmail(), savePhone(), classifyIdentifier(), classifyPhPlate() (+18 more)
-
-### Community 12 - "useAuth"
-Cohesion: 0.05
-Nodes (82): lucide-react, react-router-dom, AuthContext, useAuth(), canEditAttendanceRoles(), canModifyStock(), BOOKING_WORKFLOW_STEPS, BRANCH_STOCK_WORKFLOW_STEPS (+74 more)
+Nodes (18): safeVehiclePhotoUrl(), portalAction(), normalizeVehicleIcon(), normalizePricingSize(), openEdit(), saveVehicleEdit(), applyVehicle(), CarForm() (+10 more)
 
 ### Community 13 - "ContentStudioModal.jsx"
-Cohesion: 0.05
-Nodes (103): BlogArticlePreview(), formatPublishDate(), REGION_LABELS, ContentBlockEditor(), add(), applyParagraphLink(), commit(), duplicate() (+95 more)
+Cohesion: 0.07
+Nodes (73): canManageSiteContent(), ContentStudioModal(), addTagsFromInput(), applyBlogTemplate(), commitBlogTemplate(), confirmDeleteContent(), persistWithStatus(), updateDraft() (+65 more)
 
 ### Community 14 - "Shop Day Money Path"
-Cohesion: 0.05
-Nodes (61): B-03 Branch Admin URL Bypass Finance CRM, Role Branch Admin, Detailing Bookings Pipeline, Epic: Daily Floor Operations, US-DOPS-01 Crew Clock-In, US-DOPS-02 Team Lead Queue Tickets, US-DOPS-03 Sales Detailing Bookings, US-DOPS-04 Branch Admin POS Checkout (+53 more)
+Cohesion: 0.04
+Nodes (70): Role Crew Staff, Detailing Bookings Pipeline, Epic: Daily Floor Operations, US-DOPS-01 Crew Clock-In, US-DOPS-02 Team Lead Queue Tickets, US-DOPS-03 Sales Detailing Bookings, US-DOPS-04 Branch Admin POS Checkout, Wash-Only Queue (+62 more)
 
 ### Community 15 - "paintMaintenance.js"
-Cohesion: 0.11
-Nodes (40): applyPaintMaintenanceOnComplete(), findActiveSchedule(), lookupVehicleId(), resolveFrequencyMonths(), BookingCarCard(), BookingFloorBoard(), confirmArrive(), notify() (+32 more)
+Cohesion: 0.10
+Nodes (41): applyPaintMaintenanceOnComplete(), findActiveSchedule(), lookupVehicleId(), resolveFrequencyMonths(), BookingCarCard(), BookingFloorBoard(), confirmArrive(), notify() (+33 more)
 
 ### Community 16 - "DailySheetPanel.jsx"
-Cohesion: 0.10
-Nodes (44): calculateProjectedCashAdvance(), cashAdvanceReleaseError(), normalizeCashAdvanceCode(), canApproveSheet(), mergeSalarySuggestions(), suggestSalaries(), dayRange(), fillStaffNames() (+36 more)
+Cohesion: 0.06
+Nodes (75): calculateProjectedCashAdvance(), cashAdvanceBalanceLabel(), cashAdvanceBalances(), cashAdvanceRowsForBalance(), remainingForStaff(), canApproveSheet(), canEditDailySheet(), canReviewDailySheet() (+67 more)
 
-### Community 17 - "qa-gateway-security-and-notifications.mjs"
-Cohesion: 0.08
-Nodes (20): admin, results, landsOn(), runPushAudit(), shownWithTag(), sleep(), tokenFor(), admin (+12 more)
+### Community 17 - "prerender-seo.mjs"
+Cohesion: 0.11
+Nodes (40): buildStaticRoutes(), distDir, distIndexPath, esc(), escJsonLd(), faqHtml(), root, routes (+32 more)
 
 ### Community 18 - "serviceKindFromPayCategory"
-Cohesion: 0.11
-Nodes (34): 1. Graph Knowledge Base, 2. Monetary Abstraction, 3. Fail-Closed Design, 4. Booking/Detailing Separation (`src/lib/serviceKinds.js`), 4. Shallow Abstractions, 5. Tightly-Coupled Seams, Architectural Analysis Report: AutoDetailingandCarwash, Consolidation Opportunity (+26 more)
+Cohesion: 0.06
+Nodes (59): 1. Graph Knowledge Base, 2. Monetary Abstraction, 3. Fail-Closed Design, 4. Booking/Detailing Separation (`src/lib/serviceKinds.js`), 4. Shallow Abstractions, 5. Tightly-Coupled Seams, 6. Recommended Consolidations, Architectural Analysis Report: AutoDetailingandCarwash (+51 more)
 
 ### Community 19 - "notificationCopy.js"
 Cohesion: 0.08
-Nodes (35): EMPLOYEE_BROADCAST_ROLES, EMPLOYEE_NOTIFY_ROLES, resolveBroadcastAudience(), resolveBroadcastDispatch(), VALID_EMPLOYEE_ROLES, ADMIN_MANAGE_ROLES, ALLOWED, collectPagedRows() (+27 more)
+Nodes (40): EMPLOYEE_BROADCAST_ROLES, EMPLOYEE_NOTIFY_ROLES, resolveBroadcastAudience(), resolveBroadcastDispatch(), VALID_EMPLOYEE_ROLES, ADMIN_MANAGE_ROLES, ALLOWED, collectPagedRows() (+32 more)
 
-### Community 20 - "posSale.js"
-Cohesion: 0.05
-Nodes (86): 1. POS Sale Flow (`src/lib/posSale.js`), 6. Recommended Consolidations, Consolidation Opportunity, Friction Points & Complexity, Key Patterns, Overview, Shallow Modules, F6 · Repeated selection of Ceramic Coating (Acceptance Check `6.1`) (+78 more)
+### Community 20 - "referral.test.js"
+Cohesion: 0.09
+Nodes (31): 1. POS Sale Flow (`src/lib/posSale.js`), Consolidation Opportunity, Friction Points & Complexity, Key Patterns, Overview, Shallow Modules, applyReferralRewardToCart(), buildCatalogCartLine() (+23 more)
 
-### Community 21 - "visitReviewDelay.js"
-Cohesion: 0.29
-Nodes (11): finishedGroup(), groupVisits(), latestFinishedGroup(), latestFinishedVisit(), latestReviewableVisit(), OPEN_STATUSES, REVIEW_DELAY_MS, reviewDelayRemainingMs() (+3 more)
+### Community 21 - "CustomerAccountPage.jsx"
+Cohesion: 0.08
+Nodes (46): ActiveVisitCard(), Badge(), SHORT, stepCaption(), VisitProgress(), CUSTOMER_SETTINGS_PATH, CUSTOMER_VISIT_PATH, customerVisitPath() (+38 more)
 
 ### Community 22 - "customerPortal.mjs"
-Cohesion: 0.08
-Nodes (43): admin, password, results, root, stamp, UNIT_STEPS, ensureReferralCode(), googleReviewUrl() (+35 more)
+Cohesion: 0.04
+Nodes (88): BOOKING_CUSTOMER_EMBED, BOOKING_PROJECTIONS, BOOKING_SERVICE_EMBED, BOOKING_VOUCHER_SERVICE_EMBED, claimBookingReschedule(), countActiveVoucherHolds(), findBookingById(), findCustomerBooking() (+80 more)
 
-### Community 23 - "puppeteer"
-Cohesion: 0.03
-Nodes (54): puppeteer, db, ensurePreview(), root, shots, sleep(), account(), db (+46 more)
+### Community 23 - "_dead-button-crawl.mjs"
+Cohesion: 0.13
+Nodes (13): base, dead, errors, login(), MAX_CLICKS, outDir, pageErrs, personaIds (+5 more)
 
 ### Community 24 - "pageMeta.js"
-Cohesion: 0.05
-Nodes (86): operations, buildStaticRoutes(), distDir, distIndexPath, esc(), escJsonLd(), faqHtml(), root (+78 more)
+Cohesion: 0.10
+Nodes (41): operations, absUrl(), buildArticleCrawlerHtml(), buildBranchCityCrawlerHtml(), buildBranchesIndexCrawlerHtml(), buildBranchServiceCrawlerHtml(), buildCoreServiceCrawlerHtml(), buildHomeCrawlerHtml() (+33 more)
 
 ### Community 25 - "queueLogic.js"
-Cohesion: 0.04
-Nodes (66): Friction Points & Complexity, admin, results, admin, results, QUEUE_EDITOR_ROLES, QUEUE_VIEWER_ROLES, CancellationReasonDialog() (+58 more)
+Cohesion: 0.03
+Nodes (86): Friction Points & Complexity, Seams under test, Task 6: Statuses, including the refused skip, admin, results, admin, results, QUEUE_EDITOR_ROLES (+78 more)
 
 ### Community 26 - "Button"
 Cohesion: 0.05
-Nodes (143): react, sonner, markerIcon, INTERNAL_SEO_LINKS, MediaDropzoneField(), handleFile(), MediaLibraryDialog(), handleFiles() (+135 more)
+Nodes (137): lucide-react, react, react-router-dom, sonner, AuthContext, canAccessMyPayslips(), BranchLocationPicker(), markerIcon (+129 more)
 
-### Community 27 - "provisionCustomer.mjs"
-Cohesion: 0.10
-Nodes (32): assertCustomerInBranchScope(), updateCustomer(), assertQueueEditor(), CUSTOMER_REFERENCING_COLUMNS, CUSTOMER_REFERENCING_TABLES, findCustomerMatches(), identityConflictError(), isMissingTable() (+24 more)
+### Community 27 - "customerAuth.js"
+Cohesion: 0.07
+Nodes (61): archiveOrRestoreCustomer(), archiveVehicle(), assertCustomerInBranchScope(), deleteCustomerPermanently(), handleManageCustomerRequest(), isMissingAuthUserError(), listArchivedCustomers(), requireCrmStaff() (+53 more)
 
 ### Community 28 - "formResults.js"
-Cohesion: 0.16
-Nodes (21): bookingStatusToSubmissionStatus(), buildSubmissionAnswerRows(), DATE_FILTER_PRESETS, DETAILING_COLUMN_ALIAS, DETAILING_RESULT_COLUMNS, filterFormResultItems(), FORM_RESULT_KIND_TABS, formatAnswerDisplay() (+13 more)
+Cohesion: 0.11
+Nodes (24): assertFormResultsCaller(), buildBookingSyncPatch(), handleFormResultsAction(), parseOptionalIsoDate(), selectSubmissionWithOptionalBookingId(), TERMINAL_BOOKING_STATUSES, VALID_SUBMISSION_STATUSES, bookingStatusToSubmissionStatus() (+16 more)
 
 ### Community 29 - "Branch Admin"
 Cohesion: 0.08
@@ -747,19 +743,19 @@ Nodes (50): Command Nav BA Allowlist, Branch Admin Finance Deny, UI-02 Command N
 
 ### Community 30 - "notificationConfigApi.mjs"
 Cohesion: 0.06
-Nodes (52): balKind, report, c0, c1, stamp, sanitizeAutomationState(), busybeeBalance(), busybeeErrorKind() (+44 more)
+Nodes (62): balKind, report, c0, c1, stamp, AUTOMATION_JOB_KEYS, AUTOMATION_STATE_KEY, createEmptyAutomationState() (+54 more)
 
 ### Community 31 - "getAccessTokenFresh"
 Cohesion: 0.05
-Nodes (50): patchSchedule(), saveTypeIntervals(), sendReminder(), getAccessTokenFresh(), busybeeProviderStatusLabel(), extractBusybeeCredits(), formatBusybeeBalance(), buildPgCronSqlSnippet() (+42 more)
+Nodes (77): canSeeAllBranches(), DEFAULT_PREVIEW_VARS, NotificationSimulatorPreview(), ConfirmDialog(), SelectContent(), SelectItem(), SelectScrollDownButton(), SelectScrollUpButton() (+69 more)
 
 ### Community 32 - "_pos-deep-shots.mjs"
 Cohesion: 0.21
 Nodes (15): clearSession(), clickText(), dismissCookie(), ensurePreview(), inventory(), log, login(), note() (+7 more)
 
-### Community 33 - "smartSearchApi.mjs"
-Cohesion: 0.17
-Nodes (21): boardVisibleToProfile(), bookingRoute(), isDetailingRow(), runScopedQueries(), sanitizeSearchTerm(), unwrapRows(), usesCommandShell(), FALLBACK_BREADCRUMBS (+13 more)
+### Community 33 - "authRedirect.js"
+Cohesion: 0.06
+Nodes (42): blocked, db, pairs, roleById, root, routeKeyFor(), bookingRoute(), isDetailingRow() (+34 more)
 
 ### Community 34 - "PushToggle"
 Cohesion: 0.19
@@ -774,124 +770,124 @@ Cohesion: 0.08
 Nodes (28): idx_loyalty_milestones_active_sort, public.loyalty_milestones, public.service_size_prices, service_size_prices_service_idx, customer_birthday_perks_available_idx, customer_birthday_perks_year_uidx, customers_birthday_md_idx, public.customer_birthday_perks (+20 more)
 
 ### Community 37 - "CrmInsightsPanel.jsx"
-Cohesion: 0.09
-Nodes (49): addDaysToKey(), aggregateBestSellers(), aggregateLineItemsByFamily(), aggregateLineItemsByService(), aggregateSalesByBranch(), aggregateSalesByHour(), aggregateSalesByWeekday(), ALL_WEEKDAYS (+41 more)
+Cohesion: 0.08
+Nodes (54): admin, peak, results, week, addDaysToKey(), aggregateLineItemsByFamily(), aggregateLineItemsByService(), aggregateSalesByBranch() (+46 more)
 
 ### Community 38 - "crmSmartGroups.js"
-Cohesion: 0.08
-Nodes (50): buildCustomerVisitStats(), CRM_MATCHES, CRM_RANGE_KINDS, CRM_RANGE_UNITS, CRM_SMART_GROUP_PRESETS, DEFAULT_SMART_FILTER, deleteSavedSmartGroup(), describeSmartFilter() (+42 more)
+Cohesion: 0.09
+Nodes (37): buildCustomerVisitStats(), CRM_MATCHES, CRM_RANGE_KINDS, CRM_RANGE_UNITS, CRM_SMART_GROUP_PRESETS, DEFAULT_SMART_FILTER, deleteSavedSmartGroup(), describeSmartFilter() (+29 more)
 
 ### Community 39 - "customerSignup.mjs"
-Cohesion: 0.11
-Nodes (33): Phase 03B — the program (backend + app). **Migration needs Kirk's OK before it is applied.**, admin, created, PHONE, results, root, stamp, applyPlatePlan() (+25 more)
+Cohesion: 0.06
+Nodes (55): 03 · Refer a friend — **detailing and up only, never carwash**, Phase 03A — public `/refer` page (frontend, can ship first), Phase 03B — the program (backend + app). **Migration needs Kirk's OK before it is applied.**, The rule (Kirk, 2026-10-17), Which services count, admin, base, created (+47 more)
 
 ### Community 40 - "Roles Matrix"
 Cohesion: 0.06
-Nodes (44): B-25 ASA Grant UI Flat Checklist, B-26 Staff login_email Null, Role BossMich Super Admin, Deprecated Role Cashier, DEFAULT_ASSISTANT_GRANTS, Role Detailer, Role Investor, Role Marketing (+36 more)
+Nodes (44): B-03 Branch Admin URL Bypass Finance CRM, B-25 ASA Grant UI Flat Checklist, B-26 Staff login_email Null, Role Branch Admin, Role BossMich Super Admin, Deprecated Role Cashier, DEFAULT_ASSISTANT_GRANTS, Role Detailer (+36 more)
 
-### Community 41 - "salesSummary.js"
-Cohesion: 0.14
-Nodes (26): normalizePaymentMethod(), paymentBucket(), addDays(), addMonths(), clockLabel(), COUNTED, fmt(), formatDay() (+18 more)
+### Community 41 - "posAnnouncer.js"
+Cohesion: 0.10
+Nodes (31): Checks, Cost, How it works, POS voice announcer ("ready for payment"), Setting up a branch counter, out, outDir, root (+23 more)
 
 ### Community 42 - "Team Lead"
 Cohesion: 0.07
-Nodes (48): Staff POS Deny, Team Lead POS Deny, OpsRoleGate, UI-05 OpsRoleGate Access Denied, WF-TL-01 Queue Scan Advance Lane, WF-TL-02 New Wash Ticket, Team Lead Queue Home, Team Lead (+40 more)
+Nodes (44): Role Sales, Staff POS Deny, Team Lead POS Deny, OpsRoleGate, UI-05 OpsRoleGate Access Denied, WF-TL-01 Queue Scan Advance Lane, WF-TL-02 New Wash Ticket, Team Lead Queue Home (+36 more)
 
 ### Community 43 - "e2e-rbac-matrix.mjs"
-Cohesion: 0.05
-Nodes (31): P4 Live Readiness, Part 9 Hardening System Readiness, admin, anon, app, depNames, kinds, navBoss (+23 more)
+Cohesion: 0.04
+Nodes (35): P4 Live Readiness, Task 15: Best-practices gate, Part 9 Hardening System Readiness, admin, results, admin, adminClient, asaDefault (+27 more)
 
 ### Community 44 - "dailySheet.js"
-Cohesion: 0.08
-Nodes (46): Checklist — frontend and backend, amount(), closeOfDaySlip(), computeSheetTotals(), expensePaidFrom(), FAMILY_LABELS, FAMILY_OF_BUCKET, filterSheets() (+38 more)
+Cohesion: 0.07
+Nodes (57): amount(), closeOfDaySlip(), computeSheetTotals(), expensePaidFrom(), FAMILY_LABELS, FAMILY_OF_BUCKET, filterSheets(), floorMoneyBreakdown() (+49 more)
 
-### Community 45 - "automationSweepApi.mjs"
-Cohesion: 0.06
-Nodes (77): What already exists (don't rebuild it), What already exists (reuse it), executeAutomationSweep(), isJobDueForSweep(), manilaHour(), MANUAL_SWEEP_ROLES, OPS_SWEEP_ROLES, attachBirthdayCode() (+69 more)
+### Community 45 - "webPush.mjs"
+Cohesion: 0.03
+Nodes (105): What already exists (don't rebuild it), What already exists (reuse it), web-push, ACCOUNTS, admin, b64url(), endpoints, mockReq() (+97 more)
 
 ### Community 46 - "FinancePage.jsx"
 Cohesion: 0.08
-Nodes (50): RFC-4180, branchScopeList(), COMPARE_PRESETS, DATE_PRESETS, dateInFinanceRange(), escapeHtml(), FINANCE_DEFAULT_PERIOD, FINANCE_EXTRA_KEYS (+42 more)
+Nodes (51): RFC-4180, DropdownMenuGroup(), branchScopeList(), buildFinanceSearchParams(), COMPARE_PRESETS, DATE_PRESETS, dateInFinanceRange(), escapeHtml() (+43 more)
 
-### Community 47 - "PublicFormPage.jsx"
-Cohesion: 0.24
-Nodes (14): 1. The wizards the app already has, 2. The shared pattern, 3. How forms are stored today, 4. Proposed design (no parallel system), Wizard form template — analysis and design, templateFields(), validatePayload(), withLiveBranchOptions() (+6 more)
+### Community 47 - "normalizeFields"
+Cohesion: 0.28
+Nodes (14): 4. Proposed design (no parallel system), 4.1 `src/lib/opsForms.js`, 4.3 `src/components/BrandedOpsForm.jsx`, BrandedOpsForm(), normalizeFields(), templateFields(), validatePayload(), withLiveBranchOptions() (+6 more)
 
-### Community 48 - "usePageMeta"
-Cohesion: 0.10
-Nodes (24): FormLegalNotice(), ClosedBayVisual(), StatusBayPage(), usePageMeta(), submitPublicInquiry(), AccessDeniedPage(), ComplaintsPage(), ForbiddenPage() (+16 more)
+### Community 48 - "PublicShopPage.jsx"
+Cohesion: 0.12
+Nodes (24): FormLegalNotice(), BRAND_COLLAB_TYPES, CONTACT_STATUSES, normalizeBrandCollaborationInquiry(), normalizePartnershipInquiry(), PARTNERSHIP_STATUSES, SITE_TYPE_LABELS, SITE_TYPE_VALUES (+16 more)
 
-### Community 49 - "Other Tools Paper"
-Cohesion: 0.13
-Nodes (15): Detailing Compensation, My Pay, Network Queue and POS, Operations Lead, Ops Lab, Role — Operations Lead Paper, CRM, Data Center (+7 more)
+### Community 49 - "FloorAppShell"
+Cohesion: 0.07
+Nodes (28): LoadingScreen VERIFYING ACCESS Race, e2e-role-qa waitSettled, Wave B TL BA Staff QA, Detailer Bookings Home, getDetailerDock, getMarketingDock, Sales Bookings Home, getSalesDock (+20 more)
 
 ### Community 50 - "ServiceDetailPage.jsx"
-Cohesion: 0.04
-Nodes (56): SERVICE_DETAIL_CONTENT, APPROVAL_BRANCHES, isApprovalPreview, branchCityName(), branchLabel(), usePublicBranches(), formatClock(), formatHoursSummary() (+48 more)
+Cohesion: 0.05
+Nodes (49): useReferralStaff(), SERVICE_DETAIL_CONTENT, branchCityName(), usePublicBranches(), buildServicePageJsonLd(), referralSourceLabel(), fetchStartingPrices(), formatStartingPrice() (+41 more)
 
 ### Community 51 - "Hakum Design System"
-Cohesion: 0.04
-Nodes (45): Geo Clock-In Spoof Prevention (geo_clock_in RPC), Canonical Operations Navigation Registry and Smart Search, Hakum Ops Design System Retired Pointer, Detailer Bookings Home, getDetailerDock, getMarketingDock, Sales Bookings Home, getSalesDock (+37 more)
+Cohesion: 0.06
+Nodes (31): POS Sale Flow (src/lib/posSale.js), Queue State Machine (src/queue/queueLogic.js), RBAC Permissions (src/auth/permissions.js), Geo Clock-In Spoof Prevention (geo_clock_in RPC), Canonical Operations Navigation Registry and Smart Search, Hakum Ops Design System Retired Pointer, Live DB Trigger and Queue Events SQL Drift Fixes, Large Multi-Concern Page Splitting Backlog (+23 more)
 
 ### Community 52 - "Hakum Auto Care — Revision & QA Checklist"
-Cohesion: 0.25
-Nodes (8): 1. Navigation & UI Cleanup, 2. Carwash Queue & Service Workflow, 3. Quality Assurance & Redo, 5. Notes & Feedback, 6. Detailing, 7. Final Verification & System Polish, Hakum Auto Care — Revision & QA Checklist, activeBookingPromoDiscountMinor()
+Cohesion: 0.29
+Nodes (7): 1. Navigation & UI Cleanup, 2. Carwash Queue & Service Workflow, 3. Quality Assurance & Redo, 5. Notes & Feedback, 6. Detailing, 7. Final Verification & System Polish, Hakum Auto Care — Revision & QA Checklist
 
 ### Community 53 - "3. Master CRUD Matrix Across Every System Module (14 Domains)"
-Cohesion: 0.04
-Nodes (47): 1.1 Graphify System Inventory (Full Coverage Baseline), 1.2 Architectural Trust Boundaries, 1.3 Live Production Playwright & Security Execution Guardrails, 1. Executive Architecture, Graphify Inventory & Production Test Guardrails, 2. Global RBAC & 18-Account Persona Matrix, 3.10 Team Planner Kanban, Checklists, Proofs & Ops Forms CRUD (`/operations/planning`, `/operations/forms/results`, `/f/:slug`), 3.11 Content Studio (Blog & Events CMS), Public Shop & Inquiries CRUD (`/operations/content`, `/operations/inquiries`), 3.12 Notifications Hub, BusyBee SMS, Web Push & Hybrid Automations CRUD (`/operations/notifications`, `/operations/broadcast`) (+39 more)
+Cohesion: 0.05
+Nodes (43): 1.1 Graphify System Inventory (Full Coverage Baseline), 1.2 Architectural Trust Boundaries, 1.3 Live Production Playwright & Security Execution Guardrails, 1. Executive Architecture, Graphify Inventory & Production Test Guardrails, 2. Global RBAC & 18-Account Persona Matrix, 3.10 Team Planner Kanban, Checklists, Proofs & Ops Forms CRUD (`/operations/planning`, `/operations/forms/results`, `/f/:slug`), 3.11 Content Studio (Blog & Events CMS), Public Shop & Inquiries CRUD (`/operations/content`, `/operations/inquiries`), 3.12 Notifications Hub, BusyBee SMS, Web Push & Hybrid Automations CRUD (`/operations/notifications`, `/operations/broadcast`) (+35 more)
 
 ### Community 54 - "CustomerQueuePage.jsx"
-Cohesion: 0.07
-Nodes (57): useMyLocation(), BranchWeather(), CustomerLocationSheet(), commit(), pinHere(), Sheet(), markerIcon, PhilippinesSmartPinField() (+49 more)
-
-### Community 55 - "BookingBoardPage.jsx"
 Cohesion: 0.10
-Nodes (31): bookingPhonePatch(), paginateBookingTableRows(), paginateRows(), bookingLaneDomId(), isOpenBookingStatus(), scrollBookingLaneIntoView(), bookingCalendarEventTitle(), bookingUpdateObjectPath() (+23 more)
+Nodes (50): useMyLocation(), BranchWeather(), CustomerLocationSheet(), commit(), pinHere(), markerIcon, PhilippinesSmartPinField(), handleAutoLocate() (+42 more)
 
-### Community 56 - "CrewAttendancePanels.jsx"
-Cohesion: 0.09
-Nodes (40): admin, matrix, range, results, today, attendanceDateRange(), attendanceStatusCount(), buildAttendanceHeatmap() (+32 more)
+### Community 55 - "PosPage.jsx"
+Cohesion: 0.07
+Nodes (54): CustomerNotesPanel(), OpsTabList(), Tabs(), TabsContent(), TabsList(), tabsListVariants, TabsTrigger(), fetchAdminConsoleSnapshot() (+46 more)
+
+### Community 56 - "posSale.js"
+Cohesion: 0.12
+Nodes (29): F5 · POS voucher code does not apply (Acceptance Check `4.3`), 4. POS & Payment, activeBookingPromoDiscountMinor(), applyAdHocDiscount(), applyPosPromoVoucherToCart(), buildHandoffCartLine(), buildVisitHandoffCartLines(), clearLineWalkInPromo() (+21 more)
 
 ### Community 57 - "CustomerMorePage.jsx"
-Cohesion: 0.04
-Nodes (108): Critical Read/Write Flows Audited, ActiveVisitCard(), Badge(), Pills(), QueueStats(), Row(), SectionHead(), Skeleton() (+100 more)
+Cohesion: 0.07
+Nodes (53): QueueStats(), Row(), SectionHead(), Skeleton(), Stat(), TONES, SheetActions(), StampTrack() (+45 more)
 
 ### Community 58 - "TeamLeadQueuePage.jsx"
-Cohesion: 0.12
-Nodes (30): 2. Queue Logic (`src/queue/queueLogic.js`), Consolidation Opportunity, Key Patterns, Overview, Shallow Modules, HAK-02 — First Come, First Served Queue, Task 4: Team Lead wash for an existing customer, notes, and queue number, DaylightQueueCard() (+22 more)
+Cohesion: 0.10
+Nodes (36): 2. Queue Logic (`src/queue/queueLogic.js`), Consolidation Opportunity, Key Patterns, Overview, Shallow Modules, 4.1 Morning Opening & Geofenced Attendance (`/operations/attendance`), 4.2 Walk-In & Scheduled Intake -> Wash Queue FIFO -> Redo -> POS Handoff, 4.3 Branch Admin POS Checkout & Coffee Recipe Inventory Deduction (`/operations/pos`) (+28 more)
 
 ### Community 59 - "allowRoute"
-Cohesion: 0.07
-Nodes (63): dockFor(), dockFor(), ROLE_BY_ID, root, dockFor(), resolveSearchScope(), allowedBookingViews(), allowRoute() (+55 more)
+Cohesion: 0.08
+Nodes (41): 4. The shells (`src/layouts/OperationsLayout.jsx`), 4a. FloorAppShell (phone-first: team lead, crew, sales, marketing, video editor, detailer), 4b. CommandShell (desktop: super admin, assistant super admin, branch admin, investor), dockFor(), dockFor(), ROLE_BY_ID, root, dockFor() (+33 more)
 
 ### Community 60 - "scripts"
 Cohesion: 0.04
 Nodes (48): scripts, archify, archify:analyze, archify:audit, archify:check, archify:doctor, audit:api-auth, audit:db (+40 more)
 
 ### Community 61 - "collectPaged"
-Cohesion: 0.11
-Nodes (34): recharts, ChartContainer(), ChartContext, ChartLegendContent(), ChartStyle(), ChartTooltipContent(), getPayloadConfigFromPayload(), INITIAL_DIMENSION (+26 more)
+Cohesion: 0.21
+Nodes (18): collectPaged(), floorCompareWindow(), listSheets(), loadSalesBetween(), scopeBranch(), extractDailySheetId(), extractPayslipId(), FAMILY_TO_LINE_KIND (+10 more)
 
-### Community 62 - "maintenanceSchedulesApi.mjs"
-Cohesion: 0.07
-Nodes (34): BOOKING_CUSTOMER_EMBED, BOOKING_PROJECTIONS, BOOKING_SERVICE_EMBED, BOOKING_VOUCHER_SERVICE_EMBED, countActiveVoucherHolds(), findLatestBookingByPlates(), findOpenBookingByPlates(), insertBookingRecord() (+26 more)
+### Community 62 - "customerHistoryApi.mjs"
+Cohesion: 0.39
+Nodes (13): applyBranchFilter(), bookingMatchesQuery(), handleCustomerHistoryRequest(), buildHistoryTimeline(), classifyHistoryQuery(), filterHistoryTimeline(), HISTORY_ROLES, normalizeHistoryPhone() (+5 more)
 
 ### Community 63 - "CustomerBookPage.jsx"
-Cohesion: 0.06
-Nodes (57): Bars(), pct(), ReferralRank(), accountNote(), EmployeeChoice(), FriendCode(), ReferralSourceFields(), useReferralStaff() (+49 more)
+Cohesion: 0.09
+Nodes (28): assessmentServiceFor(), BOOKING_FAMILIES, bookingFamilyOf(), bookingFamilySteps(), COATED_CHOICES, familyPickItems(), groupBookingFamilies(), isMaintenanceService() (+20 more)
 
 ### Community 64 - "20260915150000_db_advisor_harden.sql"
 Cohesion: 0.04
 Nodes (67): public.vehicle_catalog, vehicle_catalog_make_active_idx, customer_notes_complaint_idx, customer_notes_customer_idx, customer_notes_plate_idx, public.customer_notes, ops_roadmap_boards_active_idx, ops_roadmap_items_board_idx (+59 more)
 
 ### Community 65 - "ProductsManagePage.jsx"
-Cohesion: 0.13
-Nodes (30): PickupHandover(), handover(), PointsShopPickup(), useUrlQueryState(), createProduct(), listProducts(), normalizeProductTags(), stockCatalogFields() (+22 more)
+Cohesion: 0.05
+Nodes (86): canModifyStock(), PickupHandover(), handover(), PointsShopPickup(), archiveProduct(), createProduct(), getInventoryCrudLocked(), listProducts() (+78 more)
 
 ### Community 66 - "Full-system QA execution — 13 December 2026"
-Cohesion: 0.29
-Nodes (7): 1. Static, build, unit, and architecture gates (after final code edits), 2. Deep E2E, money, voucher, notification, route & multi-role matrices, 3. Defects discovered, TDD-tested, fixed & verified, 4. Live post-deploy production verification (`d0b9e0a1` / `dpl_JB1DCRKajW62ngKjU9qVhnVh1pnF`), 5. Explicitly Blocked / Manual Lanes (Not Claimed Completed), Full-system QA execution — 13 December 2026, cashTenderCoversTotal()
+Cohesion: 0.22
+Nodes (9): 1. Static, build, unit, and architecture gates (after final code edits), 2. Deep E2E, money, voucher, notification, route & multi-role matrices, 3. Defects discovered, TDD-tested, fixed & verified, 4. Live post-deploy production verification (`d0b9e0a1` / `dpl_JB1DCRKajW62ngKjU9qVhnVh1pnF`), 5. Remaining Work & Blocked / Manual Lanes (Not Claimed Completed), Blocked by Workstation Hardware / Infrastructure, Full-system QA execution — 13 December 2026, Open Software Checklist Depth (`FULL-SYSTEM-QA-PLAN-2026-12-12.md`) (+1 more)
 
 ### Community 67 - "Bugs Fixed During Audit"
 Cohesion: 0.06
@@ -901,9 +897,9 @@ Nodes (33): Advisors Snapshot, haversine_meters search_path Harden, unindexed_fo
 Cohesion: 0.08
 Nodes (20): asaReviewed, AUDIT, board, bookingIds, bStatus, chem, chemPosted, FIELDS (+12 more)
 
-### Community 69 - "paymentMethods.js"
+### Community 69 - "salesSummary.js"
 Cohesion: 0.05
-Nodes (33): assertReadOnly(), bySeverity, CORE, count(), db, fetchAll(), findings, outDir (+25 more)
+Nodes (52): Checklist — frontend and backend, Daily sheet formulas, Expenses and profit, Honest limits, How jobs are grouped, Sales, What is left to collect, COMPARE (+44 more)
 
 ### Community 70 - "generate-owner-stories.py"
 Cohesion: 0.08
@@ -914,40 +910,40 @@ Cohesion: 0.09
 Nodes (27): Super Admin Home /operations/console, getBranchScopeList All-Branch Null Scope, Super Admin Full-System Pack, UI Dead Controls Audit, /operations/console Partial SA-M4/M5, /operations/queue/new Ready DB-P0-1 Risk, Super Admin Page Checklist, DB-P0-1 No Queue UNIQUE Assign RPC (+19 more)
 
 ### Community 72 - "demoLoginApi.mjs"
-Cohesion: 0.11
-Nodes (20): operations, operations, operations, operations, operations, 5. API Gateway (`api/*.js` + `server/*.mjs` + `vite.config.js`), API Modules Discovered, Consolidation Opportunity (+12 more)
+Cohesion: 0.18
+Nodes (20): operations, demoLoginEnabled(), emailsById(), handleDemoLoginRequest(), LOOPBACK, qaKeyMatches(), DEFAULT_QA_KEY, isDemoLoginEnabled() (+12 more)
 
 ### Community 73 - "posAnnounceApi.mjs"
-Cohesion: 0.08
-Nodes (45): Checks, Cost, How it works, POS voice announcer ("ready for payment"), Setting up a branch counter, out, outDir, root (+37 more)
+Cohesion: 0.12
+Nodes (30): geminiOut, htmlOut, outDir, report, root, text, clearPosAnnounceMemoryCache(), clips (+22 more)
 
 ### Community 74 - "dataCenter.mjs"
-Cohesion: 0.14
-Nodes (35): buildStatus(), countExact(), fetchBlockingIds(), fetchIds(), fetchTable(), handleDataCenterRequest(), logEvent(), previewPurge() (+27 more)
+Cohesion: 0.13
+Nodes (34): buildStatus(), countExact(), fetchBlockingIds(), fetchIds(), fetchTable(), handleDataCenterRequest(), logEvent(), previewPurge() (+26 more)
 
 ### Community 75 - "run_payroll"
 Cohesion: 0.06
 Nodes (21): buildPayrollPreview, Dual-Track Payroll, Fixed Salary from Packages, Floor Pay from Paid POS and Attendance, run_payroll, pg_advisory_xact_lock Payroll Confirm, buildRunPayrollPayload, payroll_run_lines (+13 more)
 
-### Community 76 - "canAccessPos"
-Cohesion: 0.09
-Nodes (20): 3. RBAC Permissions (`src/auth/permissions.js`), 7. Architectural Debt Items, Friction Points & Complexity, Key Patterns, Overview, assertPickupScope(), canAccessPos(), canChargePosSale() (+12 more)
+### Community 76 - "referralSource.js"
+Cohesion: 0.11
+Nodes (24): Bars(), pct(), ReferralRank(), accountNote(), EmployeeChoice(), FriendCode(), ReferralSourceFields(), FRIEND_REFERRAL_POINTS (+16 more)
 
 ### Community 77 - "shiftClose.js"
-Cohesion: 0.29
-Nodes (8): emptyBacoorDailyReport(), moneySnapshotFromReport(), normalizeSalaryDraftExtras(), SHIFT_CLOSE_FIELD_LABELS, SHIFT_CLOSE_MONEY_KEYS, shiftCloseDiffRows(), shiftCloseFieldLabel(), root
+Cohesion: 0.33
+Nodes (7): moneySnapshotFromReport(), normalizeSalaryDraftExtras(), SHIFT_CLOSE_FIELD_LABELS, SHIFT_CLOSE_MONEY_KEYS, shiftCloseDiffRows(), shiftCloseFieldLabel(), root
 
 ### Community 78 - "FinancePLTab.jsx"
 Cohesion: 0.11
-Nodes (36): ACCOUNT_KINDS, accountOrder(), accountWatchlist(), amount(), billLineMinor(), buildBillRows(), buildComparePeriods(), calendarPeriod() (+28 more)
+Nodes (34): ACCOUNT_KINDS, accountOrder(), accountWatchlist(), amount(), billLineMinor(), buildBillRows(), buildComparePeriods(), calendarPeriod() (+26 more)
 
 ### Community 79 - "Staff Deep Audit"
 Cohesion: 0.07
 Nodes (38): OPS-M3 Forgot-Password Bounce, Staff Own Assignments and Self Attendance at branch_slug, Staff Home /operations/my-tasks, Staff Full-System Pack, Staff Role, allowRoute Staff Deny, Planning card_id Lock, Client-Only Geofence on Attendance (+30 more)
 
-### Community 80 - "Ultimate Readiness Checklist"
-Cohesion: 0.06
-Nodes (35): Admin daily-ops tracker (no redesign), Checklist, Fresh egress probe (this session), Human send steps (BrandTxt), Verify package integrity, Auth SMTP — proof checklist (Gate 10.1), Configure (dashboard), Go criteria (+27 more)
+### Community 80 - "Full-System Audit Ledger (2026-11-26)"
+Cohesion: 0.09
+Nodes (23): BusyBee BrandTxt Production SMS, BUSYBEE_SENDER_ID HAKUM, Hakum Money Contract, Branch day sign-off, Money honesty (2026-09-26 Bacoor), Production ops (do not fake-close), Hakum QA Bug Register, Latest campaign stamp (+15 more)
 
 ### Community 81 - "Hakum Auto Care Developer Handoff (1 Dec, b017afaa)"
 Cohesion: 0.08
@@ -958,48 +954,48 @@ Cohesion: 0.09
 Nodes (24): assign_daily_queue_number, CUST-H9 Honeypot and Dwell, DB-P0-1 Queue Number Allocator, Index Hygiene sms_events, CAPTCHA Stronger than Honeypot, DB-P0-1 Queue UNIQUE Shared, assign_daily_queue_number Missing from Git, Database & Scale Track (+16 more)
 
 ### Community 83 - "posInsights.js"
-Cohesion: 0.11
-Nodes (25): mergeBookingContacts(), withBookingContacts(), combineBranchDayStats(), formatQueueTicket(), formatWaitMinutes(), LEGACY_POS_TABS, POS_LONG_WAIT_MIN, POS_READ_ONLY_TABS (+17 more)
+Cohesion: 0.21
+Nodes (15): formatWaitMinutes(), LEGACY_POS_TABS, POS_LONG_WAIT_MIN, POS_READ_ONLY_TABS, POS_SETTINGS_TAB, POS_SHELL_TABS, POS_WORKFLOW_STEPS, posVisibleShellTabs() (+7 more)
 
 ### Community 84 - "e2e-role-qa-wave.mjs"
-Cohesion: 0.07
-Nodes (28): byRole, clearSession(), customerLogin(), dismissCookieBanner(), failed, gotoRoute(), opsLogin(), outDir (+20 more)
+Cohesion: 0.09
+Nodes (21): db, root, waitForSheetsTable(), byRole, clearSession(), customerLogin(), dismissCookieBanner(), failed (+13 more)
 
-### Community 85 - "ROLES"
-Cohesion: 0.05
-Nodes (33): admin, loyalty, results, admin, callBookingStatus(), client, mockRes(), payload (+25 more)
+### Community 85 - "queuePosRoleRules.test.js"
+Cohesion: 0.09
+Nodes (16): admin, callBookingStatus(), client, mockRes(), payload, results, canStaffUpdateBookingStatus(), hasAsaGrant() (+8 more)
 
 ### Community 86 - "_daily-sheet-walk.mjs"
 Cohesion: 0.08
 Nodes (26): accountLabels, ATTENDANCE, base, blockedWrites, CA_REQUESTS, failed, failedRequests, intercept() (+18 more)
 
 ### Community 87 - "dependencies"
-Cohesion: 0.07
-Nodes (30): dependencies, @base-ui/react@^1.6.0, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, gsap@^3.15.0, leaflet@^1.9.4 (+22 more)
+Cohesion: 0.06
+Nodes (32): dependencies, @base-ui/react@^1.6.0, class-variance-authority@^0.7.1, clsx@^2.1.1, cmdk@^1.1.1, date-fns@^4.4.0, gsap@^3.15.0, leaflet@^1.9.4 (+24 more)
 
 ### Community 88 - "@supabase/supabase-js"
-Cohesion: 0.02
-Nodes (79): @supabase/supabase-js, assert(), asUser(), extra, results, stamp, admin, envPath (+71 more)
+Cohesion: 0.04
+Nodes (37): @supabase/supabase-js, assert(), asUser(), extra, results, stamp, admin, client (+29 more)
 
 ### Community 89 - "Slice U Finance Loyalty Catalog RLS"
 Cohesion: 0.25
 Nodes (7): multiple_permissive_policies Closed, B-37 Sales Read Without finance_view, B-38 Loyalty Write Without memberships Grant, B-39 Branch Admin Catalog Write, B-40 BA Customer Memberships Write, OPT-09 Permissive Policy Merges, Slice U Finance Loyalty Catalog RLS
 
-### Community 90 - "_september-shots.mjs"
-Cohesion: 0.05
-Nodes (44): badResponses, base, blockedWrites, failed, installExportSpy(), isWrite(), login(), results (+36 more)
+### Community 90 - "_tl-responsive-validation.mjs"
+Cohesion: 0.09
+Nodes (15): base, failed, outDir, PAGES, results, VIEWPORTS, stillLoading(), base (+7 more)
 
 ### Community 91 - "Finance Accepts Close and Owns P&L"
 Cohesion: 0.09
-Nodes (19): Pending Floor Hard Gate Client-Only, run_payroll Trusts Client amount_minor, Loyalty Gate and Catalog Reprice Shipped, P0-1 Loyalty Button Ungated Free Line, P0-2 Server Trusts Client Prices, OWNER_SMS_PHONE Daily Close Destination, SMS Phone Normalize to 63, finance_daily_pl Expense Filter (+11 more)
+Nodes (23): EoS Attestation Only Not Payroll Amounts, POS Expense Draft Counts Drawer Not P and L, Finance Accept Does Not Auto-Pay, Pending Floor Hard Gate Client-Only, run_payroll Trusts Client amount_minor, Loyalty Gate and Catalog Reprice Shipped, P0-1 Loyalty Button Ungated Free Line, P0-2 Server Trusts Client Prices (+15 more)
 
-### Community 92 - "dailySheetApprovalLadder.test.js"
-Cohesion: 0.17
-Nodes (11): canEdit, canReview, fnBody(), raw, reopen, review, root, save (+3 more)
+### Community 92 - "contentBlocks.js"
+Cohesion: 0.19
+Nodes (19): BlogArticlePreview(), formatPublishDate(), REGION_LABELS, CALLOUT_LABELS, ContentBlockRenderer(), InlineRichText(), analyzeContentSeo(), BLOCK_TYPES (+11 more)
 
 ### Community 93 - "CrewAttendancePanels.jsx"
-Cohesion: 0.04
-Nodes (110): F-01 `[correctness]` `[High]` — `UserSettingsModal` exposed broken Cash Advances card to Super Admin & dead SMS toggle to Staff, F1 · Attendance status at clock-in, F2 · Scheduled end and overtime, canAccessMyAdvances(), canApproveCashAdvance(), canSeeAllBranches(), getBranchScopeList(), AttendanceHeatmap() (+102 more)
+Cohesion: 0.05
+Nodes (91): 1. Root-Cause Findings & TDD Execution (F1–F7), F1 · Attendance status at clock-in, F2 · Scheduled end and overtime, F3 · Remove Year from Team Leader intake, admin, matrix, range, results (+83 more)
 
 ### Community 94 - "Team Lead Open Defects"
 Cohesion: 0.07
@@ -1014,12 +1010,12 @@ Cohesion: 0.09
 Nodes (32): devDependencies, eslint@^9.25.0, @eslint/js@^9.25.0, eslint-plugin-react@^7.37.5, eslint-plugin-react-hooks@^5.2.0, eslint-plugin-react-refresh@^0.4.19, globals@^16.0.0, puppeteer@^25.8.0 (+24 more)
 
 ### Community 97 - "hakumChatbot.test.js"
-Cohesion: 0.22
-Nodes (16): HakumChatbot, HakumChatbotHost(), fetchAdminChatbotSettings(), fetchPublicChatbotSettings(), notifyChatbotSettingsUpdated(), saveAdminChatbotSettings(), CHATBOT_ACCENT_PRESETS, CHATBOT_PROMO_DESTINATIONS (+8 more)
+Cohesion: 0.19
+Nodes (19): HakumChatbot, HakumChatbotHost(), fetchAdminChatbotSettings(), fetchPublicChatbotSettings(), notifyChatbotSettingsUpdated(), saveAdminChatbotSettings(), CHATBOT_ACCENT_PRESETS, CHATBOT_PROMO_DESTINATIONS (+11 more)
 
-### Community 98 - "authRedirect.js"
-Cohesion: 0.11
-Nodes (26): keys, lines, mismatches, personas, rows, toKey(), blocked, db (+18 more)
+### Community 98 - "posSale.test.js"
+Cohesion: 0.08
+Nodes (24): normalizeName(), POS_MAX_LINE_QUANTITY, resolveMembershipUnitPrice(), serviceMatchesIncluded(), birthday, disc, discounted, freeLine (+16 more)
 
 ### Community 99 - "Transfer a car"
 Cohesion: 0.09
@@ -1031,39 +1027,39 @@ Nodes (22): Marketing CRM (Directory / Insights / SMS), Marketing Full-System Fl
 
 ### Community 101 - "PeopleManagePage.jsx"
 Cohesion: 0.12
-Nodes (30): generalAdminSheetGrants(), INTERNAL_ROLE_LABELS, internalRoleLabel(), ROLE_ACCESS_SUMMARY, roleAccessSummary(), deactivateStaffPerson(), provisionStaff(), updateStaffAccountFields() (+22 more)
+Nodes (31): generalAdminSheetGrants(), INTERNAL_ROLE_LABELS, internalRoleLabel(), ROLE_ACCESS_SUMMARY, roleAccessSummary(), OpsStatTile(), deactivateStaffPerson(), provisionStaff() (+23 more)
 
-### Community 102 - "Full-System Audit Ledger (2026-11-26)"
-Cohesion: 0.08
-Nodes (27): Hakum Money Contract, Strict Payroll Verdict, canViewOwnPay, Payroll Structure, ops_form_submissions Cash Advances, Payroll Dataflow, Floor vs Fixed Tracks, Pending Floor and End of Shift (+19 more)
+### Community 102 - "Hakum Payroll Documentation Index"
+Cohesion: 0.06
+Nodes (32): Strict Payroll Verdict, canViewOwnPay, Dual Floor/Fixed Wizard, FinanceShiftCloseTab Floor Coverage, Payroll Structure, PayrollCashAdvancesPanel, PayrollPage, ops_form_submissions Cash Advances (+24 more)
 
-### Community 103 - "rolePersonaCoverage.test.js"
-Cohesion: 0.07
-Nodes (16): documented, handled, root, source, DEPRECATED_ROLES, EXEMPTED, GUARDED, migrationsDir (+8 more)
+### Community 103 - "probe-session-scrub-401.mjs"
+Cohesion: 0.16
+Nodes (13): collectErrors(), authOnly(), clearSession(), CYCLES, dismissCookieBanner(), ensurePreview(), opsLogin(), positiveControl() (+5 more)
 
 ### Community 104 - "seed-september-2026.mjs"
-Cohesion: 0.15
-Nodes (23): ACCOUNTS, admin, BATANGAS_SEED_STAFF, findBatangasStaff(), loadCatalog(), loadStaff(), login(), must() (+15 more)
+Cohesion: 0.10
+Nodes (30): ACCOUNTS, admin, BATANGAS_SEED_STAFF, findBatangasStaff(), loadStaff(), login(), must(), opts (+22 more)
 
 ### Community 105 - "Payroll Confirms Floor Pay from POS Proof"
-Cohesion: 0.12
-Nodes (13): OPS-E2E Live Cutover Still Open, SMS-HANDSET Owner Handset Still Open, Owner Revisions Tracker 2026-08-31, Full System Audit 2026-08-31, Principal Pass 63 of 63 Tests 2026-09-03, BUG-002 BUG-003 Vercel SMS Ops Blockers, Wave F DONE 100 READY_WITH_OPS_BLOCKERS, READY_WITH_OPS_BLOCKERS SMS Env (+5 more)
+Cohesion: 0.08
+Nodes (20): OPS-E2E Live Cutover Still Open, SMS-HANDSET Owner Handset Still Open, Owner Revisions Tracker 2026-08-31, Full System Audit 2026-08-31, Principal Pass 63 of 63 Tests 2026-09-03, Money Path Backend Trust Map, Finance POS Payroll Design Critique, Money Path Frontend Surface Map (+12 more)
 
 ### Community 106 - "liveTestFixes.test.js"
-Cohesion: 0.10
-Nodes (22): Attendance spoof block, CRUD dialogs, data hygiene (2026-10-06), Continue checklist (ordered), `daily_sheet_server_totals` returning "permission denied" is correct, not a defect, Documentation debt, ⚠️ Four migrations are drafted, guarded and NOT applied (owner action), Fresh verify (2026-10-10, principal closeout — branch `audit/2026-10-08-closeout`), Fresh verify (this session, 2026-10-05), Future-branch / RBAC / future-users (2026-10-05) (+14 more)
+Cohesion: 0.13
+Nodes (15): Attendance spoof block, CRUD dialogs, data hygiene (2026-10-06), Continue checklist (ordered), `daily_sheet_server_totals` returning "permission denied" is correct, not a defect, Documentation debt, ⚠️ Four migrations are drafted, guarded and NOT applied (owner action), Fresh verify (2026-10-10, principal closeout — branch `audit/2026-10-08-closeout`), Fresh verify (this session, 2026-10-05), Future-branch / RBAC / future-users (2026-10-05) (+7 more)
 
-### Community 107 - "supabase.js"
-Cohesion: 0.08
-Nodes (75): DataTable(), Table(), TableBody(), TableCell(), TableHead(), TableHeader(), TableRow(), clearVehicleCatalogCache() (+67 more)
+### Community 107 - "FinanceReportsTab.jsx"
+Cohesion: 0.09
+Nodes (47): recharts, ChartContainer(), ChartContext, ChartLegendContent(), ChartStyle(), ChartTooltipContent(), getPayloadConfigFromPayload(), INITIAL_DIMENSION (+39 more)
 
 ### Community 108 - "tintFinder.js"
 Cohesion: 0.12
 Nodes (21): orderedBenefits(), recommendTint(), suggestTint(), TINT_FILM_SHADES, TINT_MOST_POPULAR, TINT_PACKAGE_NAMES, TINT_QUESTIONS, TINT_SUGGESTION_TIERS (+13 more)
 
-### Community 109 - "Locked POS Payroll Finance Money Contract"
-Cohesion: 0.22
-Nodes (3): review_shift_close Accept Unlock Not Pay, run_payroll Confirm With Advisory Lock, Locked POS Payroll Finance Money Contract
+### Community 109 - "Hakum POS Documentation Index"
+Cohesion: 0.10
+Nodes (12): review_shift_close Accept Unlock Not Pay, run_payroll Confirm With Advisory Lock, Strict POS Verdict, POS Structure, POS Dataflow, Checkout and Catalog, End of Shift Truth and Attestation, POS to Payroll Connection (+4 more)
 
 ### Community 110 - "public"
 Cohesion: 0.04
@@ -1082,8 +1078,8 @@ Cohesion: 0.03
 Nodes (88): public.complaints, public.event_registrations, public.events, plan_cards_due_at_idx, plan_cards_list_pos_idx, plan_checklist_card_pos_idx, plan_lists_board_pos_idx, public.plan_boards (+80 more)
 
 ### Community 114 - "fullTimelinePlan.mjs"
-Cohesion: 0.14
-Nodes (26): buildExtraOperatingDaysList(), EXTRA_DAYS_PER_MONTH, EXTRA_NOV_DAYS, lineKindForService(), loadEnv(), main(), uniform(), upsertRows() (+18 more)
+Cohesion: 0.09
+Nodes (41): buildExtraOperatingDaysList(), EXTRA_DAYS_PER_MONTH, EXTRA_NOV_DAYS, lineKindForService(), loadEnv(), main(), uniform(), upsertRows() (+33 more)
 
 ### Community 115 - "pwaUpdatesAndNotifications.test.js"
 Cohesion: 0.17
@@ -1091,7 +1087,7 @@ Nodes (12): InAppNotificationListener(), buildForegroundToastData(), defaultNoti
 
 ### Community 116 - "requestBriefE2e.test.js"
 Cohesion: 0.15
-Nodes (26): admin, results, formatAuditDetail(), peso(), shareOfTotal(), aggregateByService(), averageCycleMinutes(), averageWaitMinutes() (+18 more)
+Nodes (24): admin, results, formatAuditDetail(), peso(), shareOfTotal(), aggregateByService(), averageCycleMinutes(), averageWaitMinutes() (+16 more)
 
 ### Community 117 - "Preferred Homepage Section Order"
 Cohesion: 0.07
@@ -1109,17 +1105,17 @@ Nodes (24): COVERED_DEFECTS, EXCLUSIONS, FILM_TRAITS, OPERATIONAL_DISCLAIMERS, P
 Cohesion: 0.12
 Nodes (25): Attendance home, Clock in, Crew, My Pay, Wash-pool share, Attendance home, Clock in, Crew (+17 more)
 
-### Community 121 - "financeDrilldown.js"
-Cohesion: 0.50
-Nodes (6): extractDailySheetId(), extractPayslipId(), FAMILY_TO_LINE_KIND, fetchExpenseCategoryLines(), fetchIncomeCategoryLines(), getExpenseSourceMeta()
+### Community 121 - "Payroll"
+Cohesion: 0.13
+Nodes (19): Attendance Register, Services and Merch Catalog, Employee Payouts View, My Pay, Payroll Payout, Payroll, POS Proof, Payroll Register (+11 more)
 
 ### Community 122 - "complete_pos_sale and complete_pos_sale_impl"
 Cohesion: 0.08
 Nodes (26): Clock to POS to EoS to Finance to Payroll to P and L, complete_pos_sale Paid Sale Write, finance_daily_pl Paid Income Posted Expenses, UI Payment Allowlist RPC Residual, submit_shift_close EoS Attestation, Queue to Pay to EoS to Accept to Payroll to P and L, Loyalty Promo and Referral RPCs, complete_pos_sale and complete_pos_sale_impl (+18 more)
 
-### Community 123 - "Marketing Full-System Pack"
-Cohesion: 0.20
-Nodes (10): marketing-deep Prior Audit, Marketing Full-System Pack, Marketing Role CRM Only, Marketing CRM Directory, Marketing CRM SMS, Deferred Events Push Complaints, Marketing Page Checklist, CUST-H9 Leads Form Spam (+2 more)
+### Community 123 - "e2e-money-path-ui.mjs"
+Cohesion: 0.15
+Nodes (14): dismissCookieBanner(), fail(), failed, FINANCE_TABS, gotoShot(), opsLogin(), outDir, pass() (+6 more)
 
 ### Community 124 - "e2e-push-real.mjs"
 Cohesion: 0.09
@@ -1130,32 +1126,32 @@ Cohesion: 0.07
 Nodes (31): buildSeptemberPlan(), addSale(), bookingRow(), newCustomer(), paymentFor(), sheetPlan(), walkInCustomer(), CANCEL_REASONS (+23 more)
 
 ### Community 126 - "Pass 2 Toward 100%"
-Cohesion: 0.08
-Nodes (29): ASA-M2 complete_pos_sale Ignores pos Grant, CUST-H9 Contact Complaints Open Insert, Customer Verification, ASA-P0-1 Grants UI-Only for POS Finance Reports, Master Readiness Checklist, BusyBee IP Whitelist / API Host, Pass 2 Toward 100%, 01-READYNESS-CHECKLIST.md (+21 more)
+Cohesion: 0.07
+Nodes (34): Customer Verification, BusyBee IP Whitelist / API Host, Pass 2 Toward 100%, 01-READYNESS-CHECKLIST.md, Supabase Auth SMTP Blocker, Vercel Env Parity, BusyBee API Host Blocker, CONTINUE HERE Ops Blockers (+26 more)
 
 ### Community 127 - "public.bookings"
 Cohesion: 0.03
 Nodes (112): public.bookings, public.transactions, services_soft_delete, public.send_queue_ticket_to_payment(), public.get_pending_payment_transactions(), public.send_queue_ticket_to_payment(), public.send_queue_ticket_to_payment(), public.complete_payment() (+104 more)
 
 ### Community 128 - "phVehicles.js"
-Cohesion: 0.10
-Nodes (14): rows, vals, rows, vals, admin, rows, chunkSize, rows (+6 more)
+Cohesion: 0.14
+Nodes (9): rows, vals, rows, vals, admin, rows, chunkSize, rows (+1 more)
 
 ### Community 129 - "Finance and Reports"
-Cohesion: 0.25
-Nodes (8): Branch CRUD, Cash Flow, Finance and Reports, P&L, Purchases, Quotes and Vendors, Branch Stock, Restock
+Cohesion: 0.22
+Nodes (9): Branch CRUD, Cash Flow, Finance and Reports, P&L, Purchases, Quotes and Vendors, Shift Closes, Branch Stock (+1 more)
 
 ### Community 130 - "public.expenses"
 Cohesion: 0.03
 Nodes (96): public.create_branch(), public.update_branch(), public.expense_categories, public.expenses, idx_audit_logs_actor_created, idx_audit_logs_created_at, idx_audit_logs_entity, public.archive_branch() (+88 more)
 
-### Community 131 - "inventoryBranchStock.test.js"
-Cohesion: 0.13
-Nodes (26): canAccessApprovals(), canAccessInventory(), canManageServices(), canRestockInventory(), aggregateBranchStockMap(), applyOwnerSetQty(), applyReconLine(), applyRestockQty() (+18 more)
+### Community 131 - "ContentBlockEditor"
+Cohesion: 0.23
+Nodes (18): ContentBlockEditor(), add(), applyParagraphLink(), commit(), duplicate(), handleCanvasFilesDrop(), insertAfter(), insertParagraphLink() (+10 more)
 
-### Community 132 - "birthdayGreetingsApi.mjs"
-Cohesion: 0.22
-Nodes (19): AUTOMATION_JOB_KEYS, AUTOMATION_STATE_KEY, createEmptyAutomationState(), hashWebhookToken(), loadAutomationState(), mintAutomationWebhookToken(), normalizeAutomationState(), persistAutomationState() (+11 more)
+### Community 132 - "e2e-request-brief.mjs"
+Cohesion: 0.15
+Nodes (11): admin, password, results, root, stamp, UNIT_STEPS, buildCompletedVisitReview(), starScore() (+3 more)
 
 ### Community 133 - "VehicleMakeModelFields"
 Cohesion: 0.20
@@ -1163,15 +1159,15 @@ Nodes (18): SuggestInput(), fetchCatalogRows(), loadCatalogMap(), VehicleMakeMod
 
 ### Community 134 - "opsForms.js"
 Cohesion: 0.12
-Nodes (24): 4.6 `src/pages/planning/PlanningFormsSmartPanel.jsx` (the Forms tab), downloadPng(), COMPLAINT_CATEGORIES, DEFAULT_FORM_LOGO, defaultFormSettings(), extractComplaintBranch(), FIELD_TYPES, FIXED_FORM_TEMPLATES (+16 more)
+Nodes (25): 4.6 `src/pages/planning/PlanningFormsSmartPanel.jsx` (the Forms tab), downloadPng(), COMPLAINT_CATEGORIES, DEFAULT_FORM_LOGO, defaultFormSettings(), extractComplaintBranch(), FIELD_TYPES, FIXED_FORM_TEMPLATES (+17 more)
 
 ### Community 135 - "compensation.js"
-Cohesion: 0.05
-Nodes (73): admin, asUser(), cleanup, fail(), main(), pass(), results, stamp (+65 more)
+Cohesion: 0.04
+Nodes (95): admin, asUser(), cleanup, fail(), main(), pass(), results, stamp (+87 more)
 
 ### Community 136 - "CustomerSignInPage.jsx"
-Cohesion: 0.12
-Nodes (34): Architecture Deepening Report (`/improve-codebase-architecture`), DemoAccountChips(), AuthLegalLinks(), CUSTOMER_AUTH_BULLETS, HakumAuthShell(), TEAM_AUTH_BULLETS, LoadingScreen(), isTvDisplayPath() (+26 more)
+Cohesion: 0.14
+Nodes (23): Architecture Deepening Report (`/improve-codebase-architecture`), CustomerSetPasswordPage, CustomerSignInPage, LoginPage, OpsIndexRedirect, DemoAccountChips(), AuthLegalLinks(), CUSTOMER_AUTH_BULLETS (+15 more)
 
 ### Community 137 - "_finance-deep-shots.mjs"
 Cohesion: 0.17
@@ -1182,8 +1178,8 @@ Cohesion: 0.03
 Nodes (61): public.available_staff_view, public.busy_staff_view, public.crew_kpi_summary, public.current_user_role(), public.public_queue_counts, public.public_queue_numbers, public.current_user_branch_slug(), public.current_user_role() (+53 more)
 
 ### Community 139 - "Role QA Progress Log"
-Cohesion: 0.06
-Nodes (34): Cashiers Should Land Pending-First, canAccessPos Role Gate, POS /operations/pos Surface, resolvePosLandingTab Pending-First, Pending Landing Missing Fixed High, Branch Admin Home is POS, Branch Admin Hard Route Allowlist, Detailer Removed from QUEUE_VIEWER_ROLES (+26 more)
+Cohesion: 0.10
+Nodes (18): Cashiers Should Land Pending-First, canAccessPos Role Gate, POS /operations/pos Surface, resolvePosLandingTab Pending-First, Pending Landing Missing Fixed High, Branch Admin Home is POS, Branch Admin Hard Route Allowlist, Detailer Removed from QUEUE_VIEWER_ROLES (+10 more)
 
 ### Community 140 - "Finance: the Xero Profit and Loss"
 Cohesion: 0.17
@@ -1193,17 +1189,17 @@ Nodes (12): Chart of accounts (home watchlist), Compare controls, Finance: the X
 Cohesion: 0.07
 Nodes (44): db, dryRun, envPath, fixture, root, AUDIT_DAY, AUDIT_MONTH_END, AUDIT_MONTH_START (+36 more)
 
-### Community 142 - "productSizeKey"
-Cohesion: 0.31
-Nodes (11): findBranchSizeStock(), productSizeKey(), assertCanMutate(), assignBranch(), handleQuickBranchAction(), onArchive(), openEdit(), performArchive() (+3 more)
+### Community 142 - "Attendance"
+Cohesion: 0.14
+Nodes (15): Attendance, Clock In/Out, Attendance Exceptions, Attendance Heatmap, Console, Console Exceptions, Quick Actions, Today Pulse (+7 more)
 
 ### Community 143 - "Owner"
-Cohesion: 0.04
-Nodes (62): Attendance, Clock In/Out, Attendance Exceptions, Attendance Heatmap, Attendance Register, Console, Console Exceptions, Quick Actions (+54 more)
+Cohesion: 0.05
+Nodes (48): Detailing Compensation, My Pay, Network Queue and POS, Operations Lead, Ops Lab, Role — Operations Lead Paper, People, Assistant Grants (+40 more)
 
 ### Community 144 - "OperationsPages.jsx"
-Cohesion: 0.07
-Nodes (58): 2. Confirmed Findings & Remediations Implemented (2026-11-22), 3. Risks, Migration Order & Rollback, F-02 `[correctness]` `[High]` — `CustomerMorePage` exposed failing `"Send test text"` CTA & unlabeled switch, F-03 `[maintainability]` `[Medium]` — Native blocking `window.prompt` / `window.confirm` / `alert` calls across Floor & CMS workflows, F-05 `[maintainability]` `[Low]` — Large Multi-Concern Page Files (Tracked Backlog), Hakum Auto Care — Principal Architecture & Efficiency Review, isHttpProofUrl(), applyPlateSuggestion() (+50 more)
+Cohesion: 0.09
+Nodes (49): F-05 `[maintainability]` `[Low]` — Large Multi-Concern Page Files (Tracked Backlog), Task 2: Fix Marketing/Investor Queue Board Gate & Duplicate `'hr'` Nav Key, paginateBookingTableRows(), paginateRows(), createCoalescedReload(), createTtlCache(), isHttpProofUrl(), BranchSetupError() (+41 more)
 
 ### Community 145 - "P0 Backlog Status Post-Fix Pass"
 Cohesion: 0.11
@@ -1218,12 +1214,12 @@ Cohesion: 0.11
 Nodes (4): pg_temp.review_as(), pg_temp.act(), pg_temp.probe(), pg_temp.act()
 
 ### Community 148 - "Handoff — Birthday greeting · Profile progress · Refer a friend"
-Cohesion: 0.08
-Nodes (24): 01 · Birthday greeting on the day — FRONTEND ONLY, 02 · Profile completion progress — FRONTEND ONLY, 03 · Refer a friend — **detailing and up only, never carwash**, 0. Ground rules for this repo (read before touching anything), Board 01 — Birthday greeting, Board 02 — Profile progress, Board 03 — Refer a friend, Board Plan (+16 more)
+Cohesion: 0.12
+Nodes (15): 01 · Birthday greeting on the day — FRONTEND ONLY, 02 · Profile completion progress — FRONTEND ONLY, 0. Ground rules for this repo (read before touching anything), Board 01 — Birthday greeting, Board 02 — Profile progress, Board 03 — Refer a friend, Board Plan, Build (+7 more)
 
 ### Community 149 - "myCashAdvances.test.js"
-Cohesion: 0.48
-Nodes (4): cashAdvanceAmountMinor(), cashAdvanceStatusMeta(), formatCashAdvancePesos(), root
+Cohesion: 0.53
+Nodes (3): cashAdvanceAmountMinor(), formatCashAdvancePesos(), root
 
 ### Community 150 - "schema.sql"
 Cohesion: 0.19
@@ -1233,21 +1229,21 @@ Nodes (18): bookings_customer_idx, bookings_schedule_idx, bookings_set_updated_a
 Cohesion: 0.09
 Nodes (20): adminApi, auth, booking, bookPage, crm, css, customerSignIn, finance (+12 more)
 
-### Community 152 - "Money Path Principal Audit 2026-09"
-Cohesion: 0.08
-Nodes (23): Money Path Backend Trust Map, Finance POS Payroll Design Critique, Money Path Frontend Surface Map, find-bugs Money Path Security Review, EoS Attestation Only Not Payroll Amounts, POS Expense Draft Counts Drawer Not P and L, Finance Accept Does Not Auto-Pay, Honesty Claim vs MONEY-CONTRACT (+15 more)
+### Community 152 - "e2e-ui-money.mjs"
+Cohesion: 0.14
+Nodes (9): dismissCookieBanner(), failed, opsLogin(), outDir, results, root, summary, waitDeniedOrSettled() (+1 more)
 
-### Community 153 - "notificationUrl.test.js"
-Cohesion: 0.33
-Nodes (5): account, bell, more, push, sw
+### Community 153 - "NotificationBell.jsx"
+Cohesion: 0.14
+Nodes (12): db, PROD_ORIGIN, root, formatWhen(), NotificationBell(), useUserNotifications(), notificationHref(), account (+4 more)
 
 ### Community 154 - "hakumChatbotEngine.js"
-Cohesion: 0.15
-Nodes (27): MENU_ICONS, SIZE_TABS, CHATBOT_DEFAULT_SUGGESTIONS, CHATBOT_MAIN_MENU, CHATBOT_PHRASE_NORMALIZATIONS, CHATBOT_QUICK_SUGGESTIONS_BY_TOPIC, CURATED_SHOP_CARE, VEHICLE_SIZE_HINTS (+19 more)
+Cohesion: 0.20
+Nodes (20): CHATBOT_DEFAULT_SUGGESTIONS, CHATBOT_MAIN_MENU, CHATBOT_PHRASE_NORMALIZATIONS, CHATBOT_QUICK_SUGGESTIONS_BY_TOPIC, CURATED_SHOP_CARE, VEHICLE_SIZE_HINTS, buildHumanHandoffActions(), buildInteractiveSizePricing() (+12 more)
 
-### Community 155 - "FinanceDailySheetsTab.jsx"
-Cohesion: 0.19
-Nodes (18): formatAccounting(), sheetSubmitters(), downloadBlob(), downloadCsv(), downloadExcel(), formatFinanceWindow(), printAsPdf(), FinanceDailySheetsTab() (+10 more)
+### Community 155 - "cookieConsent.js"
+Cohesion: 0.28
+Nodes (12): CookieConsent(), CookiePreferencesButton(), isShopTvPath(), clearCookieConsent(), COOKIE_CONSENT_KEY, COOKIE_CONSENT_OPEN_EVENT, needsCookieConsentPrompt(), openCookieConsentPrompt() (+4 more)
 
 ### Community 156 - "PlanningConfigurePanel"
 Cohesion: 0.13
@@ -1258,48 +1254,48 @@ Cohesion: 0.14
 Nodes (14): 10. Browser, devices, accessibility and resilience, 11. Release decision, missing coverage and evidence, 1. Execution boundaries and environment gates, 2. Actors and authorization expectations, 3. Test layers and reusable run method, 4. Opening to closeout across roles and branches, 5. Finance, books, and reconciliation, 6. Customer and public journeys outside the shop-day chain (+6 more)
 
 ### Community 158 - "normalizeFormSettings"
-Cohesion: 0.28
-Nodes (19): 4.1 `src/lib/opsForms.js`, 4.3 `src/components/BrandedOpsForm.jsx`, 5. Tests, BrandedOpsForm(), FormField(), WizardBody(), advance(), showErrors() (+11 more)
+Cohesion: 0.39
+Nodes (13): 5. Tests, FormField(), WizardBody(), advance(), showErrors(), answerRows(), firstInvalidStep(), isWizardForm() (+5 more)
 
-### Community 159 - "e2e-role-qa.mjs"
-Cohesion: 0.02
-Nodes (115): bin, result, dismissCookieBanner(), fail(), failed, FINANCE_TABS, gotoShot(), opsLogin() (+107 more)
+### Community 159 - "isOpsAuthedUrl"
+Cohesion: 0.04
+Nodes (62): attachErrors(), boss, dismissCookieBanner(), main(), pass(), results, root, startPreview() (+54 more)
 
 ### Community 160 - "TaskModal"
-Cohesion: 0.16
-Nodes (17): datetimeLocalToIso(), nextPlanCardPosition(), hasPlannerProof(), planProofObjectPath(), toggleStaffId(), ProofSubmit(), submit(), pingPlannerAssignees() (+9 more)
+Cohesion: 0.17
+Nodes (16): datetimeLocalToIso(), nextPlanCardPosition(), hasPlannerProof(), planProofObjectPath(), toggleStaffId(), ProofSubmit(), submit(), sortByPos() (+8 more)
 
 ### Community 161 - "commandCategories.test.js"
-Cohesion: 0.17
-Nodes (20): DETAILING_FLOOR_LIVE_STATUSES, emptyLaneCounts(), FLOOR_BOARD_FAMILY_META, mergeTimelineFailedQa(), splitFloorBoardLanes(), sumFloorLaneCounts(), tallyLanes(), WASH_FLOOR_LANE_LABELS (+12 more)
+Cohesion: 0.13
+Nodes (29): DETAILING_FLOOR_LIVE_STATUSES, emptyLaneCounts(), FLOOR_BOARD_FAMILY_META, floorLaneLabel(), mergeTimelineFailedQa(), splitFloorBoardLanes(), sumFloorLaneCounts(), tallyLanes() (+21 more)
 
 ### Community 162 - "apply-size-diff-from-dump.mjs"
 Cohesion: 0.15
 Nodes (10): changes, live, seed, text, vals, changes, live, seed (+2 more)
 
 ### Community 163 - "plannerBoard.js"
-Cohesion: 0.19
-Nodes (19): categoryVisibleToRole(), boardVisibleToProfile(), CASH_ADVANCE_BOARD_HIDDEN_ROLES, DEFAULT_PLAN_LISTS, defaultPlanListId(), describeBoardVisibility(), hidesCashAdvancePlannerBoard(), isCashAdvancePlannerBoard() (+11 more)
+Cohesion: 0.17
+Nodes (20): Columns, boardVisibleToProfile(), CASH_ADVANCE_BOARD_HIDDEN_ROLES, DEFAULT_PLAN_LISTS, defaultPlanListId(), describeBoardVisibility(), hidesCashAdvancePlannerBoard(), isCashAdvancePlannerBoard() (+12 more)
 
 ### Community 164 - "complete_pos_sale"
-Cohesion: 0.12
-Nodes (14): Ceramic Expense Keys, Pay Engine, filterCeramicExpensesForSales, complete_pos_sale, Pay Queue Handoff Settlement, canAccessPos, PosPage, buildPosSalePayload (+6 more)
+Cohesion: 0.06
+Nodes (23): Ceramic Expense Keys, Pay Engine, buildPendingFloorPayrollQueue, floorPayrollCoversDay, shiftClosePayrollCoverage, filterCeramicExpensesForSales, saleBusinessDate Asia/Manila, F5 Pending vs Pay Truth (+15 more)
 
 ### Community 165 - "Admin Defects and Fixes"
 Cohesion: 0.15
 Nodes (14): OPS-M7 Memberships Save Hidden, admin-deep Prior Audit, Admin Full-System Pack, Admin Role Branch Scope, ui-dead-controls OPS-M7, ADM-M1 Queue New Denied, Admin Page Checklist, OPS-M3 Ops Login Partial (+6 more)
 
-### Community 166 - "PayrollPage"
-Cohesion: 0.50
-Nodes (4): Dual Floor/Fixed Wizard, FinanceShiftCloseTab Floor Coverage, PayrollCashAdvancesPanel, PayrollPage
+### Community 166 - "probe-transactions.mjs"
+Cohesion: 0.13
+Nodes (12): byStatus, columns, db, handoffById, linkedBookings, linkedSales, mismatches, root (+4 more)
 
 ### Community 167 - "Branch Admin POS Day Path"
-Cohesion: 0.12
-Nodes (17): Paid POS Provenance Lines, Finance /operations/finance Surface, My Pay Confirmed vs Estimate, Payroll Denied to Branch Admin, FE Role Matrix Money Surfaces, Investor Home is Finance, Payroll Route SA and ASA Only, POS Route Denied to Team Lead (+9 more)
+Cohesion: 0.09
+Nodes (21): Paid POS Provenance Lines, Finance /operations/finance Surface, My Pay Confirmed vs Estimate, Payroll Denied to Branch Admin, FE Role Matrix Money Surfaces, Honesty Claim vs MONEY-CONTRACT, WF-POS-02 Walk-in Merch, Investor Home is Finance (+13 more)
 
 ### Community 168 - "e2e-real-customer-status-sms.mjs"
-Cohesion: 0.13
-Nodes (20): admin, CUSTOMER, DETAILING_STATUSES, ensureCustomer(), ensureVehicle(), fail(), failed, messageStatus() (+12 more)
+Cohesion: 0.10
+Nodes (22): admin, CUSTOMER, DETAILING_STATUSES, ensureVehicle(), fail(), failed, messageStatus(), mockReq() (+14 more)
 
 ### Community 169 - "PublicLandingPage"
 Cohesion: 0.11
@@ -1322,12 +1318,12 @@ Cohesion: 0.14
 Nodes (9): AdminTable(), BranchCard(), ButtonBase(), EmptyState(), ErrorState(), PackageCard(), PrimaryButton(), SecondaryButton() (+1 more)
 
 ### Community 174 - "birthdayPerk.js"
-Cohesion: 0.10
-Nodes (30): BirthdayGreetingSheet(), close(), BirthdayHomeCard(), BirthdayPass(), CONFETTI, Confetti(), readGreeted(), writeGreeted() (+22 more)
+Cohesion: 0.11
+Nodes (25): BirthdayGreetingSheet(), close(), BirthdayHomeCard(), BirthdayPass(), CONFETTI, Confetti(), readGreeted(), writeGreeted() (+17 more)
 
-### Community 175 - "PosPage.jsx"
-Cohesion: 0.06
-Nodes (74): F5 · POS voucher code does not apply (Acceptance Check `4.3`), 4. POS & Payment, getLoyaltyProgramSettings(), birthdayCodeShapeError(), normalizeBirthdayCode(), isReadyForPaymentVoice(), pickAnnouncerVoice(), splitCustomerName() (+66 more)
+### Community 175 - "PosCounterPage"
+Cohesion: 0.10
+Nodes (32): getLoyaltyProgramSettings(), birthdayCodeShapeError(), normalizeBirthdayCode(), formatQueueTicket(), clearPosDraft(), detachHandoffFromCart(), isAllowedPosPaymentMethod(), openHandoffInCart() (+24 more)
 
 ### Community 176 - "ASA-M1 Expenses RLS Ignores finance_write"
 Cohesion: 0.15
@@ -1342,12 +1338,12 @@ Cohesion: 0.50
 Nodes (4): code(), read(), READY, root
 
 ### Community 179 - "HakumChatbot.jsx"
-Cohesion: 0.17
-Nodes (10): clampOffset(), createWelcomeMessage(), HakumChatbot(), handleResetConversation(), handleResetPosition(), loadSavedOffset(), saveOffset(), fetchChatbotCustomerSummary() (+2 more)
+Cohesion: 0.16
+Nodes (13): clampOffset(), createWelcomeMessage(), HakumChatbot(), handleResetConversation(), handleResetPosition(), loadSavedOffset(), MENU_ICONS, saveOffset() (+5 more)
 
-### Community 180 - "payslip.js"
-Cohesion: 0.24
-Nodes (15): timelineRepresentativeDays(), computeProratedCutoffSalary(), DAY_CREW_ROLES, daysBetweenInclusive(), daysSinceLastPayrollEnd(), evaluateCutoffReadiness(), getPeriodsForYearMonth(), isDayCrewRole() (+7 more)
+### Community 180 - "MonthlyPayrollPage"
+Cohesion: 0.12
+Nodes (38): computeProratedCutoffSalary(), DAY_CREW_ROLES, daysBetweenInclusive(), daysSinceLastPayrollEnd(), evaluateCutoffReadiness(), getPeriodsForYearMonth(), isDayCrewRole(), lastDayOfMonth() (+30 more)
 
 ### Community 181 - "build-hakum-map.mjs"
 Cohesion: 0.18
@@ -1357,9 +1353,9 @@ Nodes (16): AREAS, build(), classifyArea(), fileKind(), fileLabel(), layoutClust
 Cohesion: 0.12
 Nodes (15): account(), asUser(), base, dayTag, failed, framesDir, insertTicket(), loginOps() (+7 more)
 
-### Community 183 - "POS Sale Flow (src/lib/posSale.js)"
-Cohesion: 0.22
-Nodes (7): POS Sale Flow (src/lib/posSale.js), Queue State Machine (src/queue/queueLogic.js), RBAC Permissions (src/auth/permissions.js), Live DB Trigger and Queue Events SQL Drift Fixes, Large Multi-Concern Page Splitting Backlog, POS Sale Breakdown Sync and Multi-Line Visit Ledger Invariant, Queue Crew Enforcement, State Override Guard, and Schema Trap
+### Community 183 - "audit-db-deep.mjs"
+Cohesion: 0.16
+Nodes (12): assertReadOnly(), bySeverity, CORE, count(), db, fetchAll(), findings, outDir (+4 more)
 
 ### Community 184 - "revert-prove-db-audit.mjs"
 Cohesion: 0.14
@@ -1370,8 +1366,8 @@ Cohesion: 0.11
 Nodes (16): B-31 ASA Content Notifications RLS, B-32 Events is_admin Over-Wide, B-33 Customers is_admin Over-Wide, B-34 Bookings Cross-Branch Read, B-35 can_edit_planning Duplicate Grant Logic, B-36 Attendance Cross-Branch Read, Admin Deep Audit, Admin Route Capability Matrix (+8 more)
 
 ### Community 186 - "Investor"
-Cohesion: 0.21
-Nodes (15): Investor Finance Home, Investor POS Deny, WF-INV-01 Finance Read-Only Hub, Investor Role Guide, Investor, Investor Slim CommandShell, Cannot accept closes, Cannot confirm payroll (+7 more)
+Cohesion: 0.10
+Nodes (27): Role QA Progress Log, ASA Demo ID Correction assistant to asa, Detailer QUEUE_VIEWER_ROLES P0, Wave A Scaffold and P0 Gate, Wave C Leadership Money QA, Wave D Specialty QA, Wave E Customer PWA QA, Wave F Readiness Gate (+19 more)
 
 ### Community 187 - "Hakum Auto Care — Customer Notifications Template Review (App & SMS)"
 Cohesion: 0.11
@@ -1386,52 +1382,52 @@ Cohesion: 0.25
 Nodes (7): Customers, Database, Money, NewChanges checklist, Shop day, Stock, assertBranchAdminCart()
 
 ### Community 190 - "CustomerSignUpPage.jsx"
-Cohesion: 0.21
-Nodes (19): emptyOnboardingDraft(), isSyntheticCustomerEmail(), looksLikeEmail(), mergeTeamLeadPrefill(), ONBOARDING_STEPS, publicOnboardingPrefill(), STEP_FIELDS, SYNTHETIC_EMAIL_HOST (+11 more)
+Cohesion: 0.20
+Nodes (20): CustomerSignUpPage, emptyOnboardingDraft(), isSyntheticCustomerEmail(), looksLikeEmail(), mergeTeamLeadPrefill(), ONBOARDING_STEPS, publicOnboardingPrefill(), STEP_FIELDS (+12 more)
 
 ### Community 191 - "check-crm-insights-days.mjs"
 Cohesion: 0.13
 Nodes (9): db, ensurePreview(), lastMonthEnd, lastMonthStart, root, shots, sleep(), today (+1 more)
 
 ### Community 192 - "Hakum Auto Care — All-Users Strict E2E Verification Checklist"
-Cohesion: 0.15
-Nodes (13): 10. Marketing (`marketing` — `marketing@hakumautocare.com`), 11. Video Editor (`video_editor` — `video@hakumautocare.com`), 12. Customer App & Public Domain Lock (`customer` — `demo.customer@hakumautocare.com`), 1. Super Admin (`BossMich` — `bossmich@hakumautocare.com`), 2. Assistant Super Admin (`assistant_super_admin` — `assistant@hakumautocare.com`), 3. Branch Admin (`admin` — `admin@hakumautocare.com`), 4. Operations Lead (`operations_lead` — `opslead@hakumautocare.com`), 5. Investor (`investor` — `investor@hakumautocare.com`) (+5 more)
+Cohesion: 0.10
+Nodes (17): 10. Marketing (`marketing` — `marketing@hakumautocare.com`), 11. Video Editor (`video_editor` — `video@hakumautocare.com`), 12. Customer App & Public Domain Lock (`customer` — `demo.customer@hakumautocare.com`), 1. Super Admin (`BossMich` — `bossmich@hakumautocare.com`), 2. Assistant Super Admin (`assistant_super_admin` — `assistant@hakumautocare.com`), 3. Branch Admin (`admin` — `admin@hakumautocare.com`), 4. Operations Lead (`operations_lead` — `opslead@hakumautocare.com`), 5. Investor (`investor` — `investor@hakumautocare.com`) (+9 more)
 
-### Community 193 - "requestBriefE2e.test.js"
-Cohesion: 0.06
-Nodes (38): buildBacoorDailyReport(), classifySaleBucket(), formatBacoorReportHeader(), formatBacoorReportText(), shiftCloseHasActivity(), DEFAULT_COMPENSATION_RULES, BOOKING_TERMINAL_STATUSES, DETAILING_BOARD_STATUSES (+30 more)
+### Community 193 - "detailingBoardStatuses.js"
+Cohesion: 0.05
+Nodes (32): BOOKING_STATUS_LIVE, canHandOffToPayment(), canTransitionBookingStatus(), PAYMENT_HANDOFF_FROM, transitionAllowedForRole(), BOOKING_STATUS_TRANSITIONS, BOOKING_TERMINAL_STATUSES, isOpenBookingStatus() (+24 more)
 
 ### Community 194 - "Daily Sheet — owner and Branch Admin guide"
 Cohesion: 0.12
 Nodes (17): Accounts (Xero codes), Approving (Super Admin · ASA), Cash advances, start to finish, Compared with Xero and Square, Daily Sheet — owner and Branch Admin guide, Data and security, Filling it in (Branch Admin), Finance (Xero-style) (+9 more)
 
 ### Community 195 - "Hakum Legacy Port Guide README"
-Cohesion: 0.21
-Nodes (14): Hakum Port Overview Cars Only, Operations Queue Lifecycle Port, Crew Rules and Team Lead Mapping, Mobile Responsiveness Port, Custom xs 475px Breakpoint, BusyBee Brandtxt Port Guide, Hakum Copy Checklist, Must Implement Behavior Ticket (+6 more)
+Cohesion: 0.20
+Nodes (12): Operations Queue Lifecycle Port, Crew Rules and Team Lead Mapping, Mobile Responsiveness Port, Custom xs 475px Breakpoint, BusyBee Brandtxt Port Guide, Hakum Copy Checklist, Must Implement Behavior Ticket, BRANDTXT Server Secrets (+4 more)
 
 ### Community 197 - "e2e-role-qa.mjs"
 Cohesion: 0.16
 Nodes (17): customerLogin(), dismissCookieBanner(), expectAllow(), expectDeny(), fail(), failed, isDeniedWall(), opsLogin() (+9 more)
 
 ### Community 198 - "inferPhPricingSize"
-Cohesion: 0.21
-Nodes (9): BIKE_MAKES, EXPLICIT, inferPhPricingSize(), LARGE_TOKENS, PRICING_SIZE_SLUGS, SMALL_TOKENS, tokenHit(), XL_TOKENS (+1 more)
+Cohesion: 0.22
+Nodes (7): BIKE_MAKES, EXPLICIT, LARGE_TOKENS, PRICING_SIZE_SLUGS, SMALL_TOKENS, tokenHit(), XL_TOKENS
 
 ### Community 199 - "probe-stranded-sheets.mjs"
 Cohesion: 0.13
 Nodes (12): findStrandedSheets(), WAITING, approvers, byStatus, db, root, sheets, { stranded, waiting, superAdmins, financeAsas } (+4 more)
 
 ### Community 200 - "Badge"
-Cohesion: 0.07
-Nodes (67): OpsEmptyState(), OpsErrorState(), DEFAULT_STEP_ICONS, OpsGuideCard(), ReferralSettingsCard(), Badge(), badgeVariants, Card() (+59 more)
+Cohesion: 0.05
+Nodes (91): useAuth(), OpsEmptyState(), OpsErrorState(), DEFAULT_STEP_ICONS, OpsGuideCard(), OpsPageShell(), OpsSkeleton(), ReferralProgramCard() (+83 more)
 
-### Community 201 - "sync-real-staff.mjs"
-Cohesion: 0.32
-Nodes (6): admin, GENERAL_ADMIN_GRANTS, listAllAuthUsersByEmail(), main(), passwordForEnv(), REAL_EMPLOYEES
+### Community 201 - "e2e-nav-walk.mjs"
+Cohesion: 0.18
+Nodes (12): base, failed, findings, navLinks(), opsLogin(), outDir, personaIds, results (+4 more)
 
-### Community 202 - "teamLeadStatusScenarios.test.js"
-Cohesion: 0.13
-Nodes (17): applyPublicBookPrefill(), canOfferPasswordEmailReset(), finalCheckActionLabel(), matchServiceIdByPrefillName(), seedBookingFromVehicle(), showQueueRedoAction(), showQueueTicketEditActions(), getOpsBoardStatuses() (+9 more)
+### Community 202 - "qa-interactive-uat-suite.mjs"
+Cohesion: 0.15
+Nodes (9): admin, created, env, manilaToday, num4, pass(), receipt, save() (+1 more)
 
 ### Community 203 - "Notifications"
 Cohesion: 0.25
@@ -1449,28 +1445,28 @@ Nodes (17): Customer /account Home, Customer Dock Account Book Queue Loyalty Mor
 Cohesion: 0.08
 Nodes (26): public.app_settings, accessory_redemptions_customer_idx, bookings_friend_referral_after, bookings_friend_referral_before, bookings_referred_customer_idx, customers_referral_code_uidx, public.booking_is_detailing(), public.bookings_friend_referral_after() (+18 more)
 
-### Community 207 - "salesRole.test.js"
-Cohesion: 0.09
-Nodes (34): ACCOUNTS, admin, asUser(), envPath, expectPerms(), fail(), loadStaffProfile(), main() (+26 more)
+### Community 207 - "staffTaskLogic.js"
+Cohesion: 0.50
+Nodes (3): allowedStaffAssignmentPatch(), ASSIGNMENT_TRANSITIONS, PLAN_TRANSITIONS
 
-### Community 208 - "partnershipInquiry.js"
-Cohesion: 0.22
-Nodes (12): BRAND_COLLAB_TYPES, CONTACT_STATUSES, normalizeBrandCollaborationInquiry(), normalizePartnershipInquiry(), PARTNERSHIP_STATUSES, SITE_TYPE_LABELS, SITE_TYPE_VALUES, SITE_TYPES (+4 more)
+### Community 208 - "InstallGuide.jsx"
+Cohesion: 0.26
+Nodes (13): bindInstallPromptCapture(), CustomerInstallPopup(), GuideBody(), InstallGuide(), closePopup(), handleInstall(), OpsInstallPopup(), runNativeInstall() (+5 more)
 
 ### Community 209 - "PointsShop.jsx"
-Cohesion: 0.26
-Nodes (14): sendShopMessage(), PointsShop(), claim(), branchOnHand(), branchProductStockCount(), claimState(), normalizePickupCode(), otherBranchesInStock() (+6 more)
+Cohesion: 0.14
+Nodes (24): sendShopMessage(), PointsShop(), claim(), aggregateBranchStockMap(), applyReconLine(), branchAssignmentRows(), branchOnHand(), buildReconApprovalMutations() (+16 more)
 
 ### Community 210 - "bookingTable.js"
-Cohesion: 0.22
-Nodes (17): BOOKING_TABLE_DEFAULT_PAGE_SIZE, BOOKING_TABLE_PAGE_SIZES, bookingCarPlateLine(), bookingCarText(), bookingPayKind(), bookingPlateText(), bookingServiceText(), bookingVehicleText() (+9 more)
+Cohesion: 0.19
+Nodes (21): BOOKING_TABLE_DEFAULT_PAGE_SIZE, BOOKING_TABLE_PAGE_SIZES, bookingCarPlateLine(), bookingCarText(), bookingDetailingTypeText(), bookingPayKind(), bookingPlateText(), bookingServiceText() (+13 more)
 
-### Community 211 - "EoS Attestation Does Not Calculate Employee Lines"
-Cohesion: 0.12
-Nodes (9): buildPendingFloorPayrollQueue, floorPayrollCoversDay, shiftClosePayrollCoverage, saleBusinessDate Asia/Manila, F5 Pending vs Pay Truth, HTML F5 Close Attestation vs Paid POS Proof, PDF F5 Pending vs Pay Truth, sales Paid Ledger Rows (+1 more)
+### Community 211 - "CrmSmartGroupsPanel.jsx"
+Cohesion: 0.24
+Nodes (12): isSmsReachable(), smartRangeError(), CrmSmartGroupsPanel(), edit(), editRange(), csvColumns, defaultDates(), Field() (+4 more)
 
 ### Community 212 - "Hakum Auto Care — Full End-to-End, UI/Design, DB & Architecture Audit Checklist"
-Cohesion: 0.18
+Cohesion: 0.20
 Nodes (10): 2. Automated Quality, Security & Architecture Gates, 3. Dual-Domain Verification (`hakumauto.vercel.app` vs `www.hakumautocare.com`), 4. All-Users, All-Pages & Daily Operations Workflow Matrix, 5. `/break-ui` & `/design-taste-frontend` Stress-Test Report, 6. Database Integrity & `/improve-codebase-architecture` Summary, 7. Honest Open / Residual Operational Items (Not Bugs in Code), Hakum Auto Care — Full End-to-End, UI/Design, DB & Architecture Audit Checklist, Live Supabase DB Checks (`lybxhpzzqqyqswvuwpxv`) (+2 more)
 
 ### Community 213 - "e2e-lifecycle-walk.mjs"
@@ -1478,24 +1474,24 @@ Cohesion: 0.13
 Nodes (9): base, consoleNotes, dismiss(), failed, notes, opsLogin(), outDir, root (+1 more)
 
 ### Community 214 - "ownerRevisionsPhase2.test.js"
-Cohesion: 0.10
-Nodes (27): findBookingById(), updateBookingRecord(), ALLOWED, ensureExperienceListId(), handleBookingStatusRequest(), insertExperienceInvestigation(), userClient(), BOOKING_STATUS_LIVE (+19 more)
+Cohesion: 0.20
+Nodes (12): assertDetailingCompletionOutcome(), bookingCalendarEventPropGetter(), bookingCalendarStyle(), COMPLETION_OUTCOME_IDS, COMPLETION_OUTCOMES, EXPERIENCE_TICKET_OUTCOMES, isDetailingFamilyBooking(), normalizeCompletionOutcome() (+4 more)
 
 ### Community 215 - "publicHomeContent.js"
 Cohesion: 0.20
 Nodes (11): aboutImage, beforeAfterShowcase, ceramicPackages, ceramicSection, featuredServices, HOME_SECTION_IDS, mediaGallery, nanoCeramicTint (+3 more)
 
-### Community 216 - "seed-full-timeline.mjs"
-Cohesion: 0.23
-Nodes (13): buildSyntheticCatalogAndStaff(), enrichLiveCatalog(), insertRows(), loadEnv(), loadLiveStaffRoster(), main(), parseArgs(), pesos() (+5 more)
+### Community 216 - "session.js"
+Cohesion: 0.27
+Nodes (7): ensureFreshAccessToken(), isSessionExpired(), needsRefresh(), refreshSessionSingleFlight(), sessionExpiresAtMs(), shouldReloadProfile(), NOTHING
 
-### Community 217 - "e2e-ultimate-readiness.mjs"
-Cohesion: 0.13
-Nodes (12): checklistPath, failed, finished, passed, qaDir, results, resultsPath, root (+4 more)
+### Community 217 - "ref_node_child_process"
+Cohesion: 0.05
+Nodes (33): bin, result, ARCH_DIR, ARCHIFY_BIN, diagramTypeFromFilename(), main(), ROOT, runArchify() (+25 more)
 
-### Community 218 - "ownerRevisionsPhase7.js"
-Cohesion: 0.21
-Nodes (13): reconUsageQty(), aggregateCarSizePerSale(), aggregateChemicalUsageByWeek(), canCreateStaffRoleOverride(), canRevokeStaffRoleOverride(), chemicalUsageNeedsStub(), formatCarSizeLabel(), resolveEffectiveRole() (+5 more)
+### Community 218 - "queueApi.js"
+Cohesion: 0.08
+Nodes (50): aggregateBestSellers(), aggregateCarSizePerSale(), aggregateChemicalUsageByWeek(), canCreateStaffRoleOverride(), canRevokeStaffRoleOverride(), chemicalUsageNeedsStub(), formatCarSizeLabel(), saleLinesFromBookingServices() (+42 more)
 
 ### Community 219 - "Full-System Audit Pack 2026-08-01"
 Cohesion: 0.13
@@ -1514,12 +1510,12 @@ Cohesion: 0.17
 Nodes (9): announceCalls, base, consoleErrors, outDir, results, root, settle(), sleep() (+1 more)
 
 ### Community 223 - "referral.mjs"
-Cohesion: 0.16
-Nodes (24): ensureReferralCode(), firstName(), handleReferralRequest(), linkReferralAtSignup(), loadReferralSettings(), lookupReferrer(), manilaYear(), notifyReferralForSale() (+16 more)
+Cohesion: 0.14
+Nodes (27): D5 options — when `/refer` goes live, and where it is linked, ⚠️ Decisions are PROVISIONAL — client feedback due 2026-10-18, Tests for 03, Where each decision lives (so tomorrow's change is small), ensureReferralCode(), firstName(), handleReferralRequest(), linkReferralAtSignup() (+19 more)
 
 ### Community 224 - "Sir Michi notes — cross-check and build plan"
-Cohesion: 0.18
-Nodes (10): A. Already done — do not rebuild, B. Sir Michi — 18 Oct evening (build these), Birthday, queue, vouchers, Crew app, D. Build order, E. Out of scope until Sir says otherwise, F. Honesty — checklist Done, but not “fully finished shop”, Nav (18 Oct 10:11–10:35) (+2 more)
+Cohesion: 0.17
+Nodes (11): A. Already done — do not rebuild, B. Sir Michi — 18 Oct evening (build these), Birthday, queue, vouchers, C. Earlier notes in the same file — still open, Crew app, D. Build order, E. Out of scope until Sir says otherwise, F. Honesty — checklist Done, but not “fully finished shop” (+3 more)
 
 ### Community 226 - "PwaUpdateBanner.jsx"
 Cohesion: 0.35
@@ -1537,13 +1533,13 @@ Nodes (7): Assigned Static IPs (fill when provisioned), Enable (on the Hakum Ver
 Cohesion: 0.33
 Nodes (9): Assigned detailing jobs, Detailing bookings home, Posted commission, Not in the wash pool, Assigned detailing jobs, Detailing bookings home, Posted commission, Detailer (+1 more)
 
-### Community 230 - "customerAuthLookup.mjs"
-Cohesion: 0.29
-Nodes (12): findCustomerByIdentifier(), getAuthUser(), handleCustomerAuthLookupRequest(), isRealCustomerEmail(), lookupCustomerAuthStatus(), phoneLookupVariants(), sendCustomerSetupLink(), statusForCustomer() (+4 more)
+### Community 230 - "customerAccountLifecycle.test.js"
+Cohesion: 0.38
+Nodes (7): anonClient(), signInCustomerWithPassword(), ACCOUNT_STATUSES, activateSignupHref(), resolveClaimPath(), resolveCustomerAuthIntent(), root
 
-### Community 231 - "provisionStaff.mjs"
-Cohesion: 0.13
-Nodes (31): operations, 1. Executive Honesty Summary, 1. Sign up and sign in, assertContentManagerCaller(), assertStaffManagerCaller(), handleManageContentRequest(), handleProvisionStaffRequest(), handleUpdateStaffRequest() (+23 more)
+### Community 231 - "vite.config.js"
+Cohesion: 0.07
+Nodes (41): operations, operations, operations, operations, operations, operations, 1. Executive Honesty Summary, 1. Sign up and sign in (+33 more)
 
 ### Community 232 - "Handoff: Points shop (merch for points) — build it"
 Cohesion: 0.14
@@ -1558,8 +1554,8 @@ Cohesion: 0.12
 Nodes (12): CA Approve Sets Status Resolved, cash_advance Ops Form, EoS Remaps Resolved CA to Approved, review_shift_close Payroll Inbox Notify, shift_close_accept_notify_payroll, review_shift_close, ShiftCloseWizard, submit_shift_close (+4 more)
 
 ### Community 235 - "demoAccounts.js"
-Cohesion: 0.02
-Nodes (107): vite@^6.3.0, vite, db, ensurePreview(), root, shots, sleep(), admin (+99 more)
+Cohesion: 0.03
+Nodes (60): vite@^6.3.0, vite, admin, clientAs(), root, run(), base, boss (+52 more)
 
 ### Community 236 - "Size Slugs"
 Cohesion: 0.15
@@ -1582,24 +1578,24 @@ Cohesion: 0.14
 Nodes (15): public.booking_contacts, public.customer_vehicle_masterlist, public.operations_queue_board, public.pos_ready_tickets, pg_temp.assert(), accessory_redemptions, branches, customers (+7 more)
 
 ### Community 243 - "plannerTasks.js"
-Cohesion: 0.15
-Nodes (17): hrefForCalendarItem(), allowedReviewAssigneePatch(), assigneeStatus(), cardsFromAssigneeRows(), filterPlannerCards(), flattenPlannerCards(), isAll(), reviewItemsFromAssigneeRows() (+9 more)
+Cohesion: 0.07
+Nodes (37): BOOKING_WORKFLOW_STEPS, BRANCH_STOCK_WORKFLOW_STEPS, CRM_WORKFLOW_STEPS, FINANCE_WORKFLOW_STEPS, INVENTORY_WORKFLOW_STEPS, KPI_WORKFLOW_STEPS, MEMBERSHIPS_WORKFLOW_STEPS, MY_TASKS_WORKFLOW_STEPS (+29 more)
 
 ### Community 244 - "planningUi.test.js"
 Cohesion: 0.14
 Nodes (13): board, branded, button, configure, forms, modal, named, plannerBoard (+5 more)
 
-### Community 245 - "lifecycleSms.mjs"
-Cohesion: 0.26
-Nodes (9): db, db, shopOn, buildLifecycleSms(), countCompletedVisits(), LIFECYCLE_KINDS, resolveVisitMilestone(), runVisitMilestoneSms() (+1 more)
+### Community 245 - "_daily-sheet-live-smoke.mjs"
+Cohesion: 0.18
+Nodes (8): badResponses, base, blockedWrites, failed, installExportSpy(), isWrite(), login(), results
 
-### Community 246 - "fetchOperationsSnapshot"
-Cohesion: 0.32
-Nodes (13): collectScoped(), fetchCrewForAssignment(), fetchOperationsSnapshot(), fetchPresentAssignableStaff(), fetchTeamLeadDayBoard(), fetchTicket(), fetchWaitRows(), fillAssignedStaffNames() (+5 more)
+### Community 246 - "bookingContacts.js"
+Cohesion: 0.19
+Nodes (7): canReadCustomerContacts(), CONTACT_READ_ROLES, formatCustomerContactDisplay(), mergeBookingContacts(), combineBranchDayStats(), keepSameProfile(), root
 
-### Community 247 - "e2e-revision-qa.mjs"
-Cohesion: 0.20
-Nodes (9): base, errors, failed, login(), open(), outDir, results, root (+1 more)
+### Community 247 - "puppeteer"
+Cohesion: 0.08
+Nodes (20): puppeteer, db, ensurePreview(), root, shots, sleep(), db, ensurePreview() (+12 more)
 
 ### Community 248 - "Hakum Auto Care Engineering Handoff and Topology"
 Cohesion: 0.17
@@ -1610,28 +1606,28 @@ Cohesion: 0.15
 Nodes (13): `allowRoute` keys → permission functions, `/api/*` gateway, Customer Concierge Chatbot (Movable, Deterministic — No AI), Customer (ProtectedRoute role=customer), Detailer vs Queue viewer (resolved), Graphify frontend + API seams, Kiosk, Public (+5 more)
 
 ### Community 250 - "Team Lead Capability Set"
-Cohesion: 0.15
-Nodes (4): Crew Staff, Geo Clock In Out, Crew Staff Role Guide, Team Lead Capability Set
+Cohesion: 0.20
+Nodes (3): Customer View TV Board, Team Lead Capability Set, CustomerView TV Three Columns
 
-### Community 251 - "formResultsStore.mjs"
-Cohesion: 0.24
-Nodes (10): canTransitionBookingStatus(), assertFormResultsCaller(), buildBookingSyncPatch(), handleFormResultsAction(), parseOptionalIsoDate(), selectSubmissionWithOptionalBookingId(), TERMINAL_BOOKING_STATUSES, VALID_SUBMISSION_STATUSES (+2 more)
+### Community 251 - "qaMinimalFixes.test.js"
+Cohesion: 0.32
+Nodes (11): F6 · Repeated selection of Ceramic Coating (Acceptance Check `6.1`), addLineToPosCart(), canChangePosCartLineQuantity(), canRemovePosCartLine(), isDetailingPosLine(), removePosCartLine(), setPosCartLineQuantity(), stepPosCartLineQuantity() (+3 more)
 
 ### Community 252 - "check-audit-security.mjs"
 Cohesion: 0.18
 Nodes (9): app, chips, http, lookup, portal, pr, root, sendFn (+1 more)
 
-### Community 253 - "crewDayCard.test.js"
-Cohesion: 0.53
-Nodes (4): formatCurrentCarLine(), pickCurrentAssignment(), sheetSalaryPoolMinor(), root
+### Community 253 - "ReferPage.jsx"
+Cohesion: 0.26
+Nodes (8): ReferralCard(), copy(), phoneOnly(), share(), referralStatusLine(), validityPhrase(), joinList(), ReferPage()
 
 ### Community 254 - "customer-regression-check.mjs"
 Cohesion: 0.18
 Nodes (9): authProvider, liveStatusSms, lookup, migration, portal, provision, publicBook, queuePage (+1 more)
 
 ### Community 255 - "profileCompletion.js"
-Cohesion: 0.30
-Nodes (9): ProfileChecklist(), ProfileProgressCard(), hasText(), NEXT_ORDER, PROFILE_STEPS, profileCompletion(), stepDone(), stepLink() (+1 more)
+Cohesion: 0.27
+Nodes (10): ProfileChecklist(), ProfileProgressCard(), hasText(), NEXT_ORDER, PROFILE_STEPS, profileCompletion(), stepDone(), stepLink() (+2 more)
 
 ### Community 256 - "probe-tl-crew-scope.mjs"
 Cohesion: 0.20
@@ -1642,12 +1638,12 @@ Cohesion: 0.25
 Nodes (12): computeDetailingScheduledStart(), linkSubmissionToBooking(), matchDetailingServiceRow(), resolveDetailingBranchSlug(), SERVICE_HINTS, submitPublicOpsFormAndSync(), syncDetailingSubmissionToBooking(), extractCalendarAt() (+4 more)
 
 ### Community 258 - "FULL-SYSTEM-QA-RESULTS-2026-12-13.md"
-Cohesion: 0.06
-Nodes (24): CONTROLS, DELEGATED, offenders, PUBLIC, root, rows, unaudited, admin (+16 more)
+Cohesion: 0.05
+Nodes (28): CONTROLS, DELEGATED, offenders, PUBLIC, root, rows, unaudited, admin (+20 more)
 
-### Community 259 - "F1 POS Finance Payroll Boundaries"
-Cohesion: 0.22
-Nodes (11): F1 POS Finance Payroll Boundaries, F2 Floor Confirm Sequence, F3 Fixed Confirm, HTML F1 POS Finance Payroll Boundaries, Payroll Flowcharts Mermaid Source, PDF F1 POS Finance Payroll Boundaries, Payroll Flowcharts Print PDF, Payroll Flowcharts HTML Viewer (+3 more)
+### Community 259 - "e2e-data-integrity.mjs"
+Cohesion: 0.17
+Nodes (10): admin, anon, app, depNames, kinds, navBoss, pkg, results (+2 more)
 
 ### Community 260 - "sheetPostedExpenseProtection.test.js"
 Cohesion: 0.40
@@ -1666,24 +1662,24 @@ Cohesion: 0.17
 Nodes (5): Ceramic Detailing Compensation Splits, POS Deep Audit 2026-09-14, Prompt 7 POS Leftovers P0 P1 Closed, Detailing SKU Ceramic Draft Skip, F7 Payroll Real Money Path
 
 ### Community 264 - "Wizard form template — implementation plan"
-Cohesion: 0.13
-Nodes (14): 0. Repo rules (read first), 1. What you are building (summary), 2. Database: the `custom` kind (option B), 3. Data shape (no other schema change), 4.2 `src/lib/formWizard.js` (new, pure, no React), 4.4 CSS — `src/styles.css`, in the "Branded public / preview ops forms" block (around the `.hakum-form-*` rules, ~line 5175), 4.5 `src/pages/PublicFormPage.jsx`, 4.7 `src/auth/permissions.js` (+6 more)
+Cohesion: 0.11
+Nodes (17): 1. The wizards the app already has, 2. The shared pattern, 3. How forms are stored today, 0. Repo rules (read first), 1. What you are building (summary), 2. Database: the `custom` kind (option B), 3. Data shape (no other schema change), 4.2 `src/lib/formWizard.js` (new, pure, no React) (+9 more)
 
 ### Community 265 - "bookings"
-Cohesion: 0.09
-Nodes (19): bookings, Critical RLS policies, shift_close_reports payroll_runs and expenses Tables, Hakum — live columns + RLS policy names (Graphify gap fill), Key table columns, queue_assignments / planner / products / settings, RPC-only (0 policies, intentional), sales sale_line_items and pos_handoffs Tables (+11 more)
+Cohesion: 0.11
+Nodes (13): bookings, shift_close_reports payroll_runs and expenses Tables, Staff Customer Vehicle and Ops Hub Tables, sales sale_line_items and pos_handoffs Tables, Database Authz Helper Functions, Bookings Table Triggers, Hub Money and Daily-Sheet Join Path, Money and Daily Sheet RPCs (+5 more)
 
 ### Community 266 - "Hakum Auto Care Legacy SPA"
-Cohesion: 0.20
-Nodes (7): Airtable Nightly Ops Mirror, BusyBee Brandtxt SMS, Customer View TV Board, Hakum Auto Care Legacy SPA, Mobile View Live Counts, CustomerView TV Three Columns, MobileView Big Number Counts
+Cohesion: 0.24
+Nodes (7): Airtable Nightly Ops Mirror, BusyBee Brandtxt SMS, Hakum Port Overview Cars Only, Hakum Auto Care Legacy SPA, Mobile View Live Counts, MobileView Big Number Counts, Validations Errors Scenarios
 
 ### Community 267 - "Autofill Daily Behavior History"
-Cohesion: 0.18
-Nodes (6): Add Car Flow, CrewMember Model, Autofill Daily Behavior History, Queue History Panel, Plate Autofill Debounce Dash Gate, searchCarHistory
+Cohesion: 0.20
+Nodes (3): QueueContext No Realtime, Add Car Flow, CrewMember Model
 
 ### Community 268 - "main.jsx"
-Cohesion: 0.13
-Nodes (6): next-themes@^0.4.6, react-dom@^19.1.0, next-themes, react-dom, AppErrorBoundary, Toaster()
+Cohesion: 0.15
+Nodes (4): next-themes@^0.4.6, next-themes, AppErrorBoundary, Toaster()
 
 ### Community 269 - "Product"
 Cohesion: 0.17
@@ -1698,28 +1694,28 @@ Cohesion: 0.25
 Nodes (10): check(), db, ensurePreview(), EXPECTED_TABS, expectedCalendarBookings(), HOME, root, runPersona() (+2 more)
 
 ### Community 272 - "appShell.js"
-Cohesion: 0.38
-Nodes (7): OPS_LOGIN_ROLES, APP_SHELL_PATH, MARKETING_HOME_PATH, prefersAppShell(), resolveAppHome(), AppShellGate(), RootEntry()
+Cohesion: 0.33
+Nodes (8): AppShellGate, RootEntry, APP_SHELL_PATH, MARKETING_HOME_PATH, prefersAppShell(), resolveAppHome(), AppShellGate(), RootEntry()
 
 ### Community 273 - "_pos-combined-check.mjs"
 Cohesion: 0.20
 Nodes (8): base, consoleErrors, outDir, results, root, settle(), sleep(), TICKET
 
-### Community 274 - "teamLeadQueueManager.test.js"
-Cohesion: 0.25
-Nodes (7): css, daylightCss, layout, ops, page, presentation, root
+### Community 274 - "publicBookingWizard.test.js"
+Cohesion: 0.03
+Nodes (45): documented, handled, root, source, auth, root, session, supabase (+37 more)
 
-### Community 275 - "Hand-worked sheet (the only expected pesos)"
-Cohesion: 0.09
-Nodes (22): Hand-worked sheet (the only expected pesos), Out of scope, Rules that stay, Seams under test, Shop-day order, Shop-day readiness Implementation Plan, Task 10: Points and a merch claim, Task 11: Tenders and the sheet pesos (+14 more)
+### Community 275 - "CustomerEventsPage.jsx"
+Cohesion: 0.30
+Nodes (9): Pills(), useBackOr(), CustomerBlogPage(), formatDate(), readMinutes(), CustomerEventsPage(), FILTERS, formOpen() (+1 more)
 
 ### Community 276 - "check-planning.mjs"
 Cohesion: 0.25
 Nodes (6): app, mig, page, perms, plannerCalendar, root
 
 ### Community 277 - "planningPart6.js"
-Cohesion: 0.24
-Nodes (8): admin, results, complaintFields(), fieldKeyFromLabel(), formatFormPayloadDescription(), parseCustomFieldsCsv(), slugifyEventTitle(), createEvent()
+Cohesion: 0.25
+Nodes (6): admin, results, complaintFields(), fieldKeyFromLabel(), formatFormPayloadDescription(), parseCustomFieldsCsv()
 
 ### Community 278 - "designTokenConsistency.test.js"
 Cohesion: 0.20
@@ -1738,7 +1734,7 @@ Cohesion: 0.17
 Nodes (12): 0. Square sales summary and home (Reporting) - built 29 Sep 2026, 1. Chart of accounts (Finance), 2. Profit and Loss statement (Finance), 3. Compare periods (Reporting on the P&L), 4. Branch tracking (Finance), 5. This month vs year to date (Finance), 6. Year-over-year sales chart (Reporting), 7. Recent payments by branch (Finance) (+4 more)
 
 ### Community 282 - "rewardsCatalog.js"
-Cohesion: 0.33
+Cohesion: 0.32
 Nodes (8): earnedVisitRewards(), latestEarnedVisitReward(), MEMBER_TIERS, memberTier(), MERCH_POINTS, nextVisitReward(), SERVICE_POINTS, root
 
 ### Community 283 - "PinnedCarStory"
@@ -1757,37 +1753,37 @@ Nodes (11): Garage and history, Guest, My account, Phone sign-in, Public queue s
 Cohesion: 0.24
 Nodes (11): Customer App, Detailing App, Employee App, Failed QA Crew KPI, Queue FIFO, Finance App, Floor Board App, Inventory App (+3 more)
 
-### Community 287 - "homeHero.js"
-Cohesion: 0.43
-Nodes (5): getHeroVideoVariant(), hasHeroLogoMomentRestarted(), HERO_LOGO_WINDOWS, HERO_MOBILE_MAX_WIDTH, isHeroLogoMoment()
+### Community 287 - "branchOperatingHours.js"
+Cohesion: 0.41
+Nodes (10): formatClock(), formatHoursSummary(), isOpenNow(), manilaParts(), normalizeTimeInput(), normalizeWeekHours(), openNowLabel(), validateWeekHours() (+2 more)
 
 ### Community 289 - "Queue"
 Cohesion: 0.20
 Nodes (10): DetailingMaintenancePanel, Notify Client SMS/Push, Paint Maintenance Schedules, Set Date Marks Visit Done, Reminders, Branch Admin Watch, Queue, SMS/Push on Advance (+2 more)
 
 ### Community 290 - "Full-System UAT & Cleanup Implementation Plan"
-Cohesion: 0.18
-Nodes (11): 4. The shells (`src/layouts/OperationsLayout.jsx`), 4a. FloorAppShell (phone-first: team lead, crew, sales, marketing, video editor, detailer), 4b. CommandShell (desktop: super admin, assistant super admin, branch admin, investor), Full-System UAT & Cleanup Implementation Plan, Task 1: Apply Pending Live DB Migration `20261018120000_refer_a_friend.sql` & Verify FK Indexes, Task 2: Fix Marketing/Investor Queue Board Gate & Duplicate `'hr'` Nav Key, Task 3: Resolve All ESLint Errors & Warnings, Task 4: Align Outdated E2E Scripts With Verified Specs (+3 more)
+Cohesion: 0.29
+Nodes (6): Full-System UAT & Cleanup Implementation Plan, Task 1: Apply Pending Live DB Migration `20261018120000_refer_a_friend.sql` & Verify FK Indexes, Task 3: Resolve All ESLint Errors & Warnings, Task 4: Align Outdated E2E Scripts With Verified Specs, Task 5: Full Verification Suite & Live Local UI/E2E Wave, Task 6: Update `PROJECT_STATUS.md`, Commit, Push & Live Production Smoke Test
 
 ### Community 291 - "multiBranchCustomerNotes.test.js"
 Cohesion: 0.29
 Nodes (6): attachNoteAuthors(), formatNoteAuthorDate(), formatRoleLabel(), ROLE_LABELS, root, root
 
-### Community 292 - "adminWritePolicyScope.test.js"
-Cohesion: 0.04
-Nodes (27): htmlPath, pdfKb, pdfPath, required, root, t, migrationsDir, POLICIES (+19 more)
+### Community 292 - "e2e-daily-sheet-money.mjs"
+Cohesion: 0.27
+Nodes (9): admin, assert(), cleanup(), login(), opts, pass(), postedExpenses(), refused() (+1 more)
 
 ### Community 293 - "apiRouteContract.test.js"
 Cohesion: 0.32
 Nodes (7): calledPaths(), functions, read(), rewrites, root, vercel, walk()
 
-### Community 294 - "PlanningFormsSmartPanel"
-Cohesion: 0.24
-Nodes (10): canEditDeleteFormResults(), moveFormField(), shareFormUrl(), fieldSignature(), PlanningFormsSmartPanel(), copyShare(), decideCashAdvance(), handleReorder() (+2 more)
+### Community 294 - "Badge"
+Cohesion: 0.07
+Nodes (46): canApproveCashAdvance(), canEditDeleteFormResults(), STATUS_BADGE_MAP, Badge(), badgeVariants, downloadCsv(), insightsToCsv(), buildSubmissionAnswerRows() (+38 more)
 
 ### Community 295 - "phVehicles.js"
 Cohesion: 0.18
-Nodes (11): admin, client, failed, results, stamp, filterVehicleMakes(), filterVehicleModels(), modelsForMake() (+3 more)
+Nodes (12): admin, client, failed, results, stamp, filterVehicleMakes(), filterVehicleModels(), modelsForMake() (+4 more)
 
 ### Community 296 - "Global RBAC & 18-Account Persona Matrix"
 Cohesion: 0.25
@@ -1801,9 +1797,9 @@ Nodes (9): Attendance Module Audit, Finance P&L Enhancement, Owner Revisions Tra
 Cohesion: 0.25
 Nodes (8): 2026-09-27 — untested pages, push, backend, Honesty note, Next actions (priority), Overall verdict, Principal progress — 2026-09-26, Product / PM status, What does **not** work / is blocked, What works (proven this session)
 
-### Community 299 - "US-PAY-04 My Pay (Crew)"
-Cohesion: 0.12
-Nodes (17): Role Crew Staff, Epic: Notifications, Inquiries & Reviews, US-INQ-01 Inquiries Inbox, US-NOTIF-01 Notifications Hub, US-REV-01 Reviews & Failed QA, US-PAY-04 My Pay (Crew), Epic: Planner & My Tasks, US-PLAN-01 Planning Board (+9 more)
+### Community 299 - "Epic: Planner & My Tasks"
+Cohesion: 0.33
+Nodes (6): Epic: Planner & My Tasks, US-PLAN-01 Planning Board, US-PLAN-02 Proof → Review, Epic: Video Editor Persona, US-VE-01 Calendar-First Shell, US-VE-02 Assigned Work + Proof
 
 ### Community 300 - "check-crm-smart-groups.mjs"
 Cohesion: 0.28
@@ -1817,21 +1813,21 @@ Nodes (8): branchName(), check(), db, ensurePreview(), root, runPersona(), shots
 Cohesion: 0.40
 Nodes (5): products_stock_group_idx, products_sync_stock_group, public.trg_products_sync_stock_group(), public.vehicle_sizes, services_pay_category_idx
 
-### Community 303 - "REVISION_QA_CHECKLIST.md"
-Cohesion: 0.25
-Nodes (4): QA audit reassessment, 0. Non-Negotiable Preservation Rules (17 Accepted Checks), 2. Open Acceptance Checks Verification Matrix (All 16 Checks), Hakum Auto Care — Developer QA Plan & Verification Checklist (`Hakum_QA_Minimal`)
+### Community 303 - "e2e-maintenance-arrive.mjs"
+Cohesion: 0.18
+Nodes (6): admin, created, PHONE, results, root, stamp
 
-### Community 304 - "compensation_settings Singleton"
-Cohesion: 0.25
-Nodes (5): compensation_settings Singleton, ops_pos_settings Payment Methods, Payroll-Adjacent compensation_settings, ops_pos_settings, shift_close_field_config
+### Community 304 - "qa-customer-points-ui.mjs"
+Cohesion: 0.20
+Nodes (9): admin, boss, check(), env, opts, productId, receipt, save() (+1 more)
 
 ### Community 305 - "e2e-newrequest.mjs"
 Cohesion: 0.25
 Nodes (6): Part 1 RBAC Nav Routing, checklistPath, finished, root, started, STEPS
 
 ### Community 306 - "PlanningConfigurePanel.jsx"
-Cohesion: 0.20
-Nodes (14): C. Earlier notes in the same file — still open, filterCategoriesForRole(), formatRoleLabels(), PLAN_CATEGORY_ROLE_OPTIONS, PLANNER_MANAGEMENT_ROLES, ROLE_LABEL_MAP, roleLabelForId(), plannerSwatchValue() (+6 more)
+Cohesion: 0.22
+Nodes (13): categoryVisibleToRole(), filterCategoriesForRole(), formatRoleLabels(), PLAN_CATEGORY_ROLE_OPTIONS, PLANNER_MANAGEMENT_ROLES, ROLE_LABEL_MAP, roleLabelForId(), RoleChecks() (+5 more)
 
 ### Community 307 - "refer_a_friend/stub.sql"
 Cohesion: 0.24
@@ -1845,25 +1841,25 @@ Nodes (7): allSql, findExecuteGrants(), functionDefinitions(), migrationDir, mig
 Cohesion: 0.24
 Nodes (10): P0 Must Ship, P1 Functionality Completeness, Hakum Readiness Checklist, Core Product Flows, Hakum Functionality and Readiness Audit, Legacy Admin Routes, Route Inventory, Security (2).md Bare Minimum (+2 more)
 
-### Community 310 - "check-archify.mjs"
-Cohesion: 0.32
-Nodes (7): ARCH_DIR, ARCHIFY_BIN, diagramTypeFromFilename(), main(), ROOT, runArchify(), TYPES
+### Community 310 - "LegalPages.jsx"
+Cohesion: 0.24
+Nodes (10): CookiesPage, PrivacyPage, TermsPage, COOKIES_TOC, CookiesPage(), LegalShell(), PRIVACY_TOC, PrivacyPage() (+2 more)
 
 ### Community 311 - "Hub table policies (USING / WITH CHECK gist)"
 Cohesion: 0.20
 Nodes (10): Authz bridge (FE ↔ DB), bookings, Graphify hub RLS + storage policies (live), Hub table policies (USING / WITH CHECK gist), plan_cards / queue_assignments / settings, sales / sale_line_items / pos_handoffs, services / service_size_prices / products, shift_close_reports / payroll_runs / expenses (+2 more)
 
 ### Community 313 - "busybee-sms Edge Function"
-Cohesion: 0.27
+Cohesion: 0.24
 Nodes (7): Brandtxt SendSMS Payload, convertPhoneNumber, POST /api/send-sms, BusyBee Random SMS Templates, busybee-sms Edge Function, Next.js send-sms Alternative, Waiting Queue Number Position
 
 ### Community 314 - "Hakum Phase 1 implementation report"
 Cohesion: 0.20
 Nodes (9): Commands and results, Completed work and files, Content verification and release requirements, Existing lint findings, Hakum Phase 1 implementation report, Scope and deferred work, Suggested next steps and practical limits, Tooling issues encountered (+1 more)
 
-### Community 315 - "_qa-live-smoke.mjs"
-Cohesion: 0.36
-Nodes (6): env, fail(), main(), pass(), results, signIn()
+### Community 315 - "roleQaHarness.test.js"
+Cohesion: 0.18
+Nodes (6): OPS_LOGIN_ROLES, HARNESS, HARNESS_CODE, RECORDER, RECORDER_CODE, root
 
 ### Community 316 - "get_branch_throughput"
 Cohesion: 0.22
@@ -1885,25 +1881,25 @@ Nodes (3): public.staff_pay_packages, staff_pay_packages_staff_idx, staff_pay_pa
 Cohesion: 0.39
 Nodes (6): branchHoursStatus(), DAY_NAMES, dayRow(), formatTime(), minutesFromTime(), nextOpenDay()
 
-### Community 323 - "publicInquiryApi.test.js"
-Cohesion: 0.60
-Nodes (4): call(), mockReq(), mockRes(), ok
+### Community 323 - "Critical RLS policies"
+Cohesion: 0.20
+Nodes (10): Critical RLS policies, Hakum — live columns + RLS policy names (Graphify gap fill), Key table columns, queue_assignments / planner / products / settings, RPC-only (0 policies, intentional), sales / sale_line_items / pos_handoffs, services / service_size_prices, shift_close_reports / payroll_runs / expenses (+2 more)
 
-### Community 324 - "systemFrontendAuditFixes.test.js"
-Cohesion: 0.25
-Nodes (4): buildPublicInquiryRow(), root, walkSrc(), root
+### Community 324 - "Owner SMS After Finance Accept"
+Cohesion: 0.22
+Nodes (8): OWNER_SMS_PHONE Daily Close Destination, SMS Phone Normalize to 63, hakum-ops MASTER.md, MONEY-CONTRACT, NEW-REVISIONS-CHECKLIST, New Revisions Ops Cutover Plan, complete_pos_sale, Money Path
 
 ### Community 325 - "Hakum Phase 2 — internal system backlog"
-Cohesion: 0.25
-Nodes (7): HAK-01 — Rename Floor Board to Floor Insight, HAK-03 — Restrict Admin POS to retail, HAK-04 — Team Lead job order ownership, HAK-05 — Service-specific vouchers, HAK-06 — Fixed amount discounts, Hakum Phase 2 — internal system backlog, Scheduling and release boundary
+Cohesion: 0.22
+Nodes (8): HAK-01 — Rename Floor Board to Floor Insight, HAK-02 — First Come, First Served Queue, HAK-03 — Restrict Admin POS to retail, HAK-04 — Team Lead job order ownership, HAK-05 — Service-specific vouchers, HAK-06 — Fixed amount discounts, Hakum Phase 2 — internal system backlog, Scheduling and release boundary
 
 ### Community 326 - "installApp.js"
-Cohesion: 0.43
-Nodes (6): getInstallPlatform(), isAndroidDevice(), isChromiumBrowser(), isIosDevice(), isIosUa(), isStandaloneDisplay()
+Cohesion: 0.36
+Nodes (7): getInstallPlatform(), isAndroidDevice(), isChromiumBrowser(), isIosDevice(), isIosUa(), isStandaloneDisplay(), wasInstallDismissed()
 
-### Community 327 - "demoPassword"
-Cohesion: 0.08
-Nodes (24): admin, results, admin, boss, client, results, admin, archiveOrphanStaff() (+16 more)
+### Community 327 - "visibleFixes.test.js"
+Cohesion: 0.07
+Nodes (32): admin, archiveOrphanStaff(), DETAILING_SERVICES, ensureAuthUser(), envPath, main(), markPresent(), resolveSeedBranches() (+24 more)
 
 ### Community 328 - "publicInquiry.test.js"
 Cohesion: 0.25
@@ -1913,25 +1909,25 @@ Nodes (7): parsePublicFormGuard(), apiClient, complaints, contact, partnership, 
 Cohesion: 0.40
 Nodes (5): Automated proof, Notes and limits, Phone checklist (you, on real phones), Push notification checklist, Who gets what (and where the tap lands)
 
-### Community 330 - "prodShellContract.test.js"
-Cohesion: 0.25
-Nodes (7): boundary, indexHtml, main, manifest, root, vercel, vite
+### Community 330 - "check-opslead-crm-notes.mjs"
+Cohesion: 0.24
+Nodes (8): account(), db, ensurePreview(), opts, pickTarget(), root, shots, sleep()
 
 ### Community 331 - "vercel.json"
 Cohesion: 0.20
 Nodes (9): buildCommand, cleanUrls, crons, framework, headers, outputDirectory, redirects, rewrites (+1 more)
 
 ### Community 332 - "Car Data Model"
-Cohesion: 0.22
-Nodes (4): Car Data Model, QueueContext No Realtime, ServiceStatus Lifecycle, Daily Completed Total
+Cohesion: 0.20
+Nodes (7): Car Data Model, ServiceStatus Lifecycle, Daily Completed Total, Autofill Daily Behavior History, Queue History Panel, Plate Autofill Debounce Dash Gate, searchCarHistory
 
 ### Community 333 - "Queue Status Machine"
 Cohesion: 0.22
 Nodes (4): Cancellation Modal Reason Required, QueueItem getValidActions, Completion Retries Times Three, Shared Car Validators
 
-### Community 334 - "enforce_staff_attendance_geofence"
-Cohesion: 0.29
-Nodes (5): enforce_staff_attendance_geofence, B-17 Public Forms Direct Insert Spam, B-18 Geo Attendance Forged Coordinates, B-28 Geofence RPC Executable, Slice F Public Inquiry API Geofence
+### Community 334 - "OpsRoleGate.jsx"
+Cohesion: 0.36
+Nodes (6): 1. Current Topology & Critical Data Flows, Critical Read/Write Flows Audited, gate(), AuthLoadingScreen(), OpsRoleGate(), ProtectedRoute()
 
 ### Community 335 - "Revision Checklist — Hakum Auto Care"
 Cohesion: 0.22
@@ -1941,13 +1937,13 @@ Nodes (8): 1. Fast gates (every change), 2. Contract checks (when authz, money, 
 Cohesion: 0.31
 Nodes (8): Owner Share Pack Index, generate:owner-stories, Morning Day Night Shop Cadence, Owner User Stories HTML Pack, Owner User Stories PDF Pack, Two-Branch Wash Pool Example Pesos, Owner Pack Role Tabs, Same-Night Close Loop
 
-### Community 337 - "e2e-queue-sms-pos.mjs"
+### Community 337 - "check-finance-categories.mjs"
 Cohesion: 0.25
-Nodes (4): admin, client, failed, results
+Nodes (5): db, ensurePreview(), root, shots, sleep()
 
-### Community 338 - "Daily sheet formulas"
-Cohesion: 0.29
-Nodes (6): Daily sheet formulas, Expenses and profit, Honest limits, How jobs are grouped, Sales, What is left to collect
+### Community 338 - "e2e-main-domain-and-system-verify.mjs"
+Cohesion: 0.42
+Nodes (8): envPath, main(), record(), results, runBrowserSuite(), sleep(), verifyAllAccountsSignIn(), verifyAssetEndpoints()
 
 ### Community 339 - "generate-brand-meta-assets.mjs"
 Cohesion: 0.22
@@ -1957,33 +1953,33 @@ Nodes (7): sharp@^0.35.3, sharp, lockupPath, markPath, NAVY, OFF_WHITE, publicDi
 Cohesion: 0.25
 Nodes (6): as(), base, db, fails(), migration, require
 
-### Community 341 - "Hub Table RLS Policy Expressions"
-Cohesion: 0.29
-Nodes (4): Staff Customer Vehicle and Ops Hub Tables, Database Authz Helper Functions, Staff Command Shell and allowRoute Matrix, Hub Table RLS Policy Expressions
+### Community 341 - "probe-branch-residue.mjs"
+Cohesion: 0.22
+Nodes (7): db, MONEY, real, residue, residueSlugs, root, stranded
 
-### Community 342 - "check-session.mjs"
-Cohesion: 0.29
-Nodes (5): auth, root, session, supabase, token
+### Community 342 - "ForbiddenPage.jsx"
+Cohesion: 0.36
+Nodes (6): ForbiddenPage, NotFoundPage, ClosedBayVisual(), StatusBayPage(), ForbiddenPage(), NotFoundPage()
 
 ### Community 343 - "One Row Two Boards Pattern"
 Cohesion: 0.33
 Nodes (5): Postgres Enum booking_status, Multi-Day Detailing Bookings Ladder, Same-Day Queue Status Ladder, Queue Same-day vs Bookings Multi-day Detailing, Query Queue vs Bookings Split
 
-### Community 344 - "bookingFloorBoard.test.js"
-Cohesion: 0.29
-Nodes (5): PAINT_MAINTENANCE_SERVICE_ID, now, root, schedule, service
+### Community 344 - "branchWeather.js"
+Cohesion: 0.42
+Nodes (6): fetchBranchWeather(), resolveWeatherTarget(), weatherCacheKey(), weatherForecastLine(), weatherLabelFromCode(), WMO
 
 ### Community 345 - "referralProgram.js"
 Cohesion: 0.47
 Nodes (7): onSave(), DEFAULT_DISCOUNT_RATE, DEFAULT_FRIEND_POINTS, formatDiscountPercent(), normalizeReferralProgram(), presentNumber(), referralOfferCopy()
 
-### Community 346 - "publicBookingWizard.test.js"
+### Community 346 - "2. Confirmed Findings & Remediations Implemented (2026-11-22)"
 Cohesion: 0.29
-Nodes (5): book, bookCss, branches, footer, root
+Nodes (6): 2. Confirmed Findings & Remediations Implemented (2026-11-22), 3. Risks, Migration Order & Rollback, F-01 `[correctness]` `[High]` — `UserSettingsModal` exposed broken Cash Advances card to Super Admin & dead SMS toggle to Staff, F-02 `[correctness]` `[High]` — `CustomerMorePage` exposed failing `"Send test text"` CTA & unlabeled switch, F-03 `[maintainability]` `[Medium]` — Native blocking `window.prompt` / `window.confirm` / `alert` calls across Floor & CMS workflows, Hakum Auto Care — Principal Architecture & Efficiency Review
 
-### Community 347 - "publicQueueKiosk.test.js"
-Cohesion: 0.29
-Nodes (6): app, migration, page, root, tvMigration, tvPage
+### Community 347 - "probe-remount-blast-radius.mjs"
+Cohesion: 0.38
+Nodes (6): db, distinctOwners(), readOrFail(), root, TABLES, totalRows()
 
 ### Community 348 - "Graphify money RPC payloads (client → DB)"
 Cohesion: 0.33
@@ -1993,33 +1989,33 @@ Nodes (5): `complete_pos_sale` / `complete_pos_sale_impl`, Graphify money RPC pa
 Cohesion: 0.40
 Nodes (6): Assigned Detailer Path, Detailing Compensation, Assign Detailer, Detailer Commission, Ready for Payment, Sales Detailing Path
 
-### Community 350 - "e2e-part7-crm-bookings.mjs"
+### Community 350 - "verify-vehicle-catalog-parity.mjs"
 Cohesion: 0.33
-Nodes (4): admin, peak, results, week
+Nodes (5): env, flat, makes, map, sb
 
-### Community 351 - "dailySheetIsManualTask.test.js"
-Cohesion: 0.33
-Nodes (4): posPage, root, sql, vercel
+### Community 351 - "Admin daily-ops tracker (no redesign)"
+Cohesion: 0.40
+Nodes (5): Admin daily-ops tracker (no redesign), Checklist, Fresh egress probe (this session), Human send steps (BrandTxt), Verify package integrity
 
-### Community 352 - "dbAuditSafety.test.js"
-Cohesion: 0.33
-Nodes (3): AUDIT, CODE, root
+### Community 352 - "Auth SMTP — proof checklist (Gate 10.1)"
+Cohesion: 0.40
+Nodes (5): Auth SMTP — proof checklist (Gate 10.1), Configure (dashboard), Go criteria, Proof (required to close Gate 10.1), Why it matters
 
-### Community 353 - "docCutover.test.js"
-Cohesion: 0.33
-Nodes (4): CURRENT_GUIDES, CURRENT_STORIES, RETIRED, root
+### Community 353 - "BrandTxt (BusyBee) — whitelist follow-up (copy/paste email)"
+Cohesion: 0.40
+Nodes (5): After Dexter confirms, BrandTxt (BusyBee) — whitelist follow-up (copy/paste email), Follow-up email — reply to Dexter (same thread), Second follow-up (after Static IPs are assigned), Vercel production — permanent setup (no bypass)
 
-### Community 354 - "tintFilmPhotos.test.js"
-Cohesion: 0.33
-Nodes (5): codeFor, config, imports, map, source
+### Community 354 - "Admin shop-day friction log"
+Cohesion: 0.40
+Nodes (5): Admin shop-day friction log, How to add a row, Live shop-day observations (add below), Redesign gate, Seeded from FLOPS / audit (not new redesign triggers)
 
 ### Community 355 - "API Map"
 Cohesion: 0.29
 Nodes (7): API Map, BusyBee SMS API, Customer Portal API, Notify Booking API, REST plus PostgREST Only, BusyBee SendSMS, requireCustomer Live Row
 
-### Community 356 - "RPT-P0-1 Reports Silent Errors"
-Cohesion: 0.20
-Nodes (10): B-01 Double Queue Numbers, B-16 Clients Could Call Queue Allocator, DB-P0-1 Queue Daily Number Uniqueness, RPT-P0-1 Reports Silent Errors, Soft Launch Readiness Gate, Production CONTINUE Sign-Off, RPT-P0-1 Reports Error Toasts, RPT-P0-1 Silent Report Errors (+2 more)
+### Community 356 - "Master Readiness Checklist"
+Cohesion: 0.10
+Nodes (19): enforce_staff_attendance_geofence, B-01 Double Queue Numbers, B-16 Clients Could Call Queue Allocator, B-17 Public Forms Direct Insert Spam, B-18 Geo Attendance Forged Coordinates, B-28 Geofence RPC Executable, Slice F Public Inquiry API Geofence, ASA-M2 complete_pos_sale Ignores pos Grant (+11 more)
 
 ### Community 357 - "Web Push Subscribe Store Send Loop"
 Cohesion: 0.25
@@ -2043,11 +2039,7 @@ Nodes (8): Critical money RPC signatures (live), Env names (from `.env.example`)
 
 ### Community 362 - "Hakum RBAC matrix (19 Oct 2026)"
 Cohesion: 0.29
-Nodes (7): Columns, Crew (not on the sheet), Database, Groups, Hakum RBAC matrix (19 Oct 2026), Named Accounts (Nov 2026 Access Sheet), People
-
-### Community 363 - "transactionsSettlement.test.js"
-Cohesion: 0.33
-Nodes (3): migrationFiles, MIGRATIONS, root
+Nodes (6): Crew (not on the sheet), Database, Groups, Hakum RBAC matrix (19 Oct 2026), Named Accounts (Nov 2026 Access Sheet), People
 
 ### Community 364 - "Role × story × evidence (2026-10-05)"
 Cohesion: 0.25
@@ -2085,17 +2077,25 @@ Nodes (6): BRANCH_LIST_FILTERS, branchListStatus(), countBranchRows(), filterBra
 Cohesion: 0.32
 Nodes (5): currentHeroOrientation(), currentHeroTier(), HERO_TIERS, pickHeroOrientation(), pickHeroTier()
 
+### Community 373 - "ReferralLinkPage.jsx"
+Cohesion: 0.67
+Nodes (3): ReferralLinkPage, rememberReferralCode(), ReferralLinkPage()
+
 ### Community 374 - "Shop-day runbook (Daily Sheet)"
 Cohesion: 0.40
 Nodes (5): Role path (click order), Rules, Safety, Shop-day runbook (Daily Sheet), Status matrix (wash)
 
-### Community 377 - "posCustomerAutoFill.test.js"
-Cohesion: 0.50
-Nodes (4): applyFill(), onFoundBody(), root, src
+### Community 377 - "posTicketCustomer.js"
+Cohesion: 0.21
+Nodes (14): customerFormError(), customerFormValues(), hasCustomerInput(), hasValidEmail(), hasValidPhone(), ticketFormValues(), ticketNeedsCustomer(), lookupCustomerIdentity() (+6 more)
 
 ### Community 378 - "MKT-C1 booking-status Company-Wide Any Status"
 Cohesion: 0.50
 Nodes (3): CRM_SAFE_BOOKING_STATUSES, Floor Booking Status CRM-Safe Own Branch, MKT-C1 booking-status Company-Wide Any Status
+
+### Community 379 - "PosTileGrid"
+Cohesion: 1.00
+Nodes (4): PosTileGrid(), pricedItem(), priceFor(), selectedSize()
 
 ### Community 387 - "markdownTableIntegrity.test.js"
 Cohesion: 0.32
@@ -2311,24 +2311,24 @@ Nodes (3): buildCatalogCartLine Normalizer, POS Audit Fixes 2026-08-22, Principa
 
 ## Knowledge Gaps
 - **670 isolated node(s):** `RFC-4180`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)`, `Simplified Customer Notes & Feedback Removal (5.1-5.2)`, `Coating Legacy ID Migration History Rewrite (20261127200000)`, `Unfinished Local Work & Approved/Pending Mocks (Section 10)` (+665 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4257 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **278 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 4273 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **279 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Hakum Money Contract` connect `Full-System Audit Ledger (2026-11-26)` to `Hakum Auto Care Engineering Handoff and Topology`, `Payroll Confirms Floor Pay from POS Proof`, `Ultimate Readiness Checklist`, `Daily sheet formulas`, `POS Owns Paid Tickets Merch EoS`, `Money Path Principal Audit 2026-09`, `Finance Accepts Close and Owns P&L`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+- **Why does `public.bookings` connect `public.bookings` to `public.assert_pos_sale_integrity`, `public.assign_persistent_queue_number`, `public.shift_close_reports`, `public.staff_profiles`, `public.queue_assignments`, `public.promo_voucher_redemptions`, `public`, `public.transition_expense`, `20260817061825_plate_lookup_indexes.sql`, `auth.users`, `20261017150000_friend_referral_vouchers.sql`, `pg_temp.probe`, `points_shop/stub.sql`, `schema.sql`?**
+  _High betweenness centrality (0.081) - this node is a cross-community bridge._
 - **What connects `RFC-4180`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)`, `Simplified Customer Notes & Feedback Removal (5.1-5.2)` to the rest of the system?**
   _670 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `ref_node_assert` be split into smaller, more focused modules?**
-  _Cohesion score 0.011086654309545876 - nodes in this community are weakly interconnected._
-- **Why does `Roles Matrix` connect `Roles Matrix` to `Other Tools Paper`, `Full-System Audit Ledger (2026-11-26)`, `US-PAY-04 My Pay (Crew)`, `Shop Day Money Path`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _Cohesion score 0.008936264712413947 - nodes in this community are weakly interconnected._
+- **Why does `Hakum Money Contract` connect `Full-System Audit Ledger (2026-11-26)` to `salesSummary.js`, `Hakum Payroll Documentation Index`, `Payroll Confirms Floor Pay from POS Proof`, `Hakum POS Documentation Index`, `POS Owns Paid Tickets Merch EoS`, `Hakum Auto Care Engineering Handoff and Topology`, `Finance Accepts Close and Owns P&L`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `permissions.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.06443298969072164 - nodes in this community are weakly interconnected._
-- **Why does `public.complete_pos_sale()` connect `public` to `public.assert_pos_sale_integrity`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _Cohesion score 0.040703339534059704 - nodes in this community are weakly interconnected._
+- **Why does `public.link_booking_to_masterlist()` connect `public.bookings` to `points_shop/stub.sql`, `public`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

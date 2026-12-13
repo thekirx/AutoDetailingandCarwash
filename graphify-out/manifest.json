@@ -6666,10 +6666,10 @@
     "semantic_hash": "7495617d90ef1e1e98cdc93c1f647c59"
   },
   "index.html": {
-    "mtime": 1795699452.8549309,
-    "seen": 1796526003.829862,
-    "ast_hash": "7d15952a5249ceb111f0ed5130b5b79a",
-    "semantic_hash": "7d15952a5249ceb111f0ed5130b5b79a"
+    "mtime": 1797151514.722642,
+    "seen": 1797153222.0985234,
+    "ast_hash": "e066da78c50bdf6a517f2331d00ccb34",
+    "semantic_hash": ""
   },
   "docs/PAYROLL/10-FLOWCHARTS.pdf": {
     "mtime": 1787405246.9228725,
@@ -11460,10 +11460,10 @@
     "semantic_hash": "1fb5667a3f93da8fd4b943eae5b3b539"
   },
   "src/styles.css": {
-    "mtime": 1796128673.592392,
-    "seen": 1796526003.710348,
-    "ast_hash": "feeb8760b6ac4157af759d27b8ac9a89",
-    "semantic_hash": "feeb8760b6ac4157af759d27b8ac9a89"
+    "mtime": 1797151515.1231809,
+    "seen": 1797153222.0954802,
+    "ast_hash": "ac6a3988bdedde8b8ed01c0da135e013",
+    "semantic_hash": ""
   },
   "src/styles/bredesign.css": {
     "mtime": 1796732210.9911754,
@@ -11574,9 +11574,9 @@
     "semantic_hash": ""
   },
   "docs/architecture/archify-baseline.json": {
-    "mtime": 1797144753.4197366,
-    "seen": 1797148526.9340606,
-    "ast_hash": "61c3914d3a10d45ed4eecf4f03bf1b48",
+    "mtime": 1797148650.9632547,
+    "seen": 1797153222.0933952,
+    "ast_hash": "fb5858b019db338d5fa32c3cfe9f2bd3",
     "semantic_hash": ""
   },
   "docs/architecture/archify-map.json": {
@@ -11706,9 +11706,9 @@
     "semantic_hash": ""
   },
   "tests/multiBranchAndPolish20261208.test.js": {
-    "mtime": 1797147204.354704,
-    "seen": 1797148526.940153,
-    "ast_hash": "21b96184bd56d217c655cd44aca347d5",
+    "mtime": 1797151505.8721013,
+    "seen": 1797153222.0969467,
+    "ast_hash": "5ef361f090253ff9cbc619c80868eec3",
     "semantic_hash": ""
   },
   "scripts/verify-sales-summary-rls.mjs": {
@@ -11748,9 +11748,9 @@
     "semantic_hash": ""
   },
   "docs/qa/FULL-SYSTEM-QA-RESULTS-2026-12-13.md": {
-    "mtime": 1797145329.6202402,
-    "seen": 1797148526.9425874,
-    "ast_hash": "27f81c0b53ba037515711f027f4c84df",
+    "mtime": 1797148709.3120644,
+    "seen": 1797153222.098272,
+    "ast_hash": "9baf442eb4c85ad4d1e55bbe51a3bca2",
     "semantic_hash": ""
   },
   "scripts/qa-api-read-auth.mjs": {
@@ -11823,6 +11823,18 @@
     "mtime": 1797148361.9225354,
     "seen": 1797148526.9350471,
     "ast_hash": "08dc07da19f23fe09130734cef9cdee3",
+    "semantic_hash": ""
+  },
+  "scripts/qa-interactive-uat-suite.mjs": {
+    "mtime": 1797153145.9015777,
+    "seen": 1797153222.093913,
+    "ast_hash": "fe066add8ca17658f6cca03ea0e0ed67",
+    "semantic_hash": ""
+  },
+  "scripts/qa-viewports-and-vitals.mjs": {
+    "mtime": 1797153146.301293,
+    "seen": 1797153222.0939279,
+    "ast_hash": "f802b79081a8c5ac2a9b8bdbfd919ac6",
     "semantic_hash": ""
   },
   "package-lock.json": {

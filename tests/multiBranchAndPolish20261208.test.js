@@ -143,4 +143,14 @@ describe('2026-12-08 Multi-User, Multi-Branch & Frontend Polish Hardening', () =
     const ops = read('src/pages/OperationsPages.jsx')
     assert.match(ops, /collectPaged\(async[\s\S]{0,360}\.from\('sales'\)[\s\S]{0,320}\.order\('id'/, 'OperationsPages paged sales query must include .order("id") tie-breaker')
   })
+
+  it('index.html preloads self-hosted display/body webfonts and .cookie-consent avoids webfont-swap CLS', () => {
+    const html = read('index.html')
+    assert.match(html, /rel="preload"[^>]*href="\/fonts\/benzin-extrabold\.woff2"[^>]*as="font"/, 'index.html should preload benzin-extrabold.woff2')
+    assert.match(html, /rel="preload"[^>]*href="\/fonts\/gilmer-regular\.woff2"[^>]*as="font"/, 'index.html should preload gilmer-regular.woff2')
+
+    const css = read('src/styles.css')
+    const cookieRule = css.match(/\.cookie-consent\s*\{([^}]*)\}/)?.[1] || ''
+    assert.match(cookieRule, /font-family\s*:[^;]*system-ui/, '.cookie-consent must use system-ui stack so font swaps do not shift its mobile height')
+  })
 })
