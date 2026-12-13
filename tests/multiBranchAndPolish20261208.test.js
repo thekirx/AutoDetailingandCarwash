@@ -81,4 +81,66 @@ describe('2026-12-08 Multi-User, Multi-Branch & Frontend Polish Hardening', () =
     )
     assert.match(booking, /bk-opts[\s\S]{0,120}min-h-/, 'BookingPage .bk-opts should reserve minimum height while loading services')
   })
+
+  it('loadScopedCashAdvanceLedger avoids forbidden "all" RPC calls for multi-branch admins and operations_lead', async () => {
+    const mod = await import('../src/lib/cashAdvanceBalance.js')
+    assert.equal(typeof mod.loadScopedCashAdvanceLedger, 'function', 'loadScopedCashAdvanceLedger must be exported')
+
+    const calls = []
+    const loadLedgerFn = async (b) => {
+      calls.push(b)
+      if (b === 'all' && calls.at(-1) === 'all') {
+        return [{ staff_id: 'all-row', branch: 'all' }]
+      }
+      return [{ staff_id: `${b}-row`, branch: b }]
+    }
+    const listBranchesFn = async () => [{ slug: 'bacoor' }, { slug: 'batangas' }]
+
+    // Multi-branch admin requesting 'all' must fan out to assigned branches, never call RPC('all')
+    calls.length = 0
+    const adminRows = await mod.loadScopedCashAdvanceLedger(
+      'all',
+      { id: 'u-adm', role: 'admin', branch_slug: 'bacoor', branch_slugs: ['bacoor', 'batangas'] },
+      { loadLedgerFn, listBranchesFn },
+    )
+    assert.deepEqual(calls, ['bacoor', 'batangas'])
+    assert.equal(adminRows.length, 2)
+
+    // operations_lead requesting 'all' must enumerate branches and avoid forbidden 'all'
+    calls.length = 0
+    const opsRows = await mod.loadScopedCashAdvanceLedger(
+      'all',
+      { id: 'u-ops', role: 'operations_lead' },
+      { loadLedgerFn, listBranchesFn },
+    )
+    assert.deepEqual(calls, ['bacoor', 'batangas'])
+    assert.equal(opsRows.length, 2)
+
+    // BossMich and ASA with branches_all may query 'all' directly
+    calls.length = 0
+    await mod.loadScopedCashAdvanceLedger('all', { id: 'u-boss', role: 'BossMich' }, { loadLedgerFn, listBranchesFn })
+    assert.deepEqual(calls, ['all'])
+
+    calls.length = 0
+    await mod.loadScopedCashAdvanceLedger(
+      'all',
+      { id: 'u-asa', role: 'assistant_super_admin', permission_grants: { branches_all: true } },
+      { loadLedgerFn, listBranchesFn },
+    )
+    assert.deepEqual(calls, ['all'])
+
+    // PosCashAdvancePanel must use loadScopedCashAdvanceLedger
+    const panelSrc = read('src/pages/pos/PosCashAdvancePanel.jsx')
+    assert.match(panelSrc, /loadScopedCashAdvanceLedger/, 'PosCashAdvancePanel must use loadScopedCashAdvanceLedger')
+  })
+
+  it('CrmPage and dailySheetApi paged queries include deterministic .order("id") tie-breakers', () => {
+    const crm = read('src/pages/CrmPage.jsx')
+    assert.match(crm, /\.from\('customers'\)[\s\S]{0,260}\.order\('id'/, 'CrmPage customers collectPaged query must include .order("id") tie-breaker')
+    assert.match(crm, /\.from\('vehicles'\)[\s\S]{0,260}\.order\('id'/, 'CrmPage vehicles collectPaged query must include .order("id") tie-breaker')
+    const sheetApi = read('src/lib/dailySheetApi.js')
+    assert.match(sheetApi, /function loadSalesBetween[\s\S]{0,420}\.order\('id'/, 'loadSalesBetween must include .order("id") tie-breaker')
+    const ops = read('src/pages/OperationsPages.jsx')
+    assert.match(ops, /collectPaged\(async[\s\S]{0,360}\.from\('sales'\)[\s\S]{0,320}\.order\('id'/, 'OperationsPages paged sales query must include .order("id") tie-breaker')
+  })
 })

@@ -1,18 +1,24 @@
 /** Who still owes a cash advance. Same ledger as the Daily Sheet and My advances. */
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { cashAdvanceBalanceLabel, cashAdvanceBalances } from '@/lib/cashAdvanceBalance'
+import { useAuth } from '@/auth/AuthProvider'
+import { listBranches } from '@/lib/adminApi'
+import { cashAdvanceBalanceLabel, cashAdvanceBalances, loadScopedCashAdvanceLedger } from '@/lib/cashAdvanceBalance'
 import { formatAccounting } from '@/lib/dailySheet'
 import { loadCashAdvanceLedger, sheetErrorMessage } from '@/lib/dailySheetApi'
 
 export default function PosCashAdvancePanel({ branch, branchLabel = '' }) {
+  const { profile } = useAuth()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let live = true
     setLoading(true)
-    loadCashAdvanceLedger(branch || 'all')
+    loadScopedCashAdvanceLedger(branch || 'all', profile, {
+      loadLedgerFn: loadCashAdvanceLedger,
+      listBranchesFn: listBranches,
+    })
       .then((data) => {
         if (live) setRows(data)
       })
@@ -28,7 +34,7 @@ export default function PosCashAdvancePanel({ branch, branchLabel = '' }) {
     return () => {
       live = false
     }
-  }, [branch])
+  }, [branch, profile])
 
   const people = cashAdvanceBalances(rows)
   const owing = people.filter((row) => row.remainingMinor > 0)

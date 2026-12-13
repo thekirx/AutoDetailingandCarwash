@@ -198,6 +198,7 @@ export default function CrmPage() {
               .not('customer_id', 'is', null)
               .eq('is_archived', false)
               .order('created_at', { ascending: false })
+              .order('id', { ascending: false })
               .range(from, to)
             bookingQuery = applyBranchScope(bookingQuery, scope)
             const { data, error } = await bookingQuery
@@ -211,6 +212,7 @@ export default function CrmPage() {
               .not('customer_id', 'is', null)
               .eq('status', 'paid')
               .order('occurred_at', { ascending: false })
+              .order('id', { ascending: false })
               .range(from, to)
             saleQuery = applyBranchScope(saleQuery, scope)
             const { data, error } = await saleQuery
@@ -260,11 +262,14 @@ export default function CrmPage() {
             .eq('role', 'customer')
             .eq('is_archived', false)
             .order('created_at', { ascending: false })
+            .order('id', { ascending: false })
             .range(from, to)
           if (error) throw error
           return data || []
         }, 500)
       }
+      const seenCustomers = new Set()
+      rows = rows.filter((r) => r?.id && !seenCustomers.has(r.id) && seenCustomers.add(r.id))
       setCustomers(rows)
 
       const loadedIds = rows.map((r) => r.id).filter(Boolean)
@@ -288,6 +293,7 @@ export default function CrmPage() {
                 .select('id, customer_id, plate_number, vehicle_make, vehicle_model, vehicle_type, vehicle_year, color, icon')
                 .eq('is_archived', false)
                 .order('created_at', { ascending: false })
+                .order('id', { ascending: false })
                 .range(from, to)
               if (error) throw error
               return data || []
@@ -312,7 +318,7 @@ export default function CrmPage() {
         for (const v of vehRows) {
           if (!v.customer_id) continue
           const arr = vMap.get(v.customer_id) || []
-          arr.push(v)
+          if (!arr.some((x) => x.id === v.id)) arr.push(v)
           vMap.set(v.customer_id, arr)
         }
         for (const m of tierRows) {

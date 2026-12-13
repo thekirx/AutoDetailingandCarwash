@@ -2327,6 +2327,7 @@ function CrewCompensationPanel({ profile, staffPool, branchFilter }) {
             .gte('occurred_at', startIso)
             .lte('occurred_at', endIso)
             .order('occurred_at', { ascending: false })
+            .order('id', { ascending: false })
             .range(from, to)
           if (branchFilter && branchFilter !== 'all') q = q.eq('branch', branchFilter)
           const { data, error } = await q

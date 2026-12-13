@@ -28,7 +28,10 @@ export async function loadSalesBetween(branch, start, end, { select = SALE_SELEC
   return collectPaged(async (from, to) => {
     let q = supabase.from('sales').select(select).in('status', ['paid', 'refunded']).gte('occurred_at', start).lte('occurred_at', end)
     if (branch && branch !== 'all') q = q.eq('branch', branch)
-    const { data, error } = await q.order('occurred_at', { ascending: true }).range(from, to)
+    const { data, error } = await q
+      .order('occurred_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
     if (error) throw error
     return data || []
   }, 1000)

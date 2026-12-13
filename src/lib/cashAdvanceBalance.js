@@ -1,3 +1,5 @@
+import { getBranchScopeList, isAssistantSuperAdmin, isSuperAdmin } from '../auth/permissions.js'
+
 /** Cash-advance remaining balance. One reading for the sheet, POS, and a person's page.
 
 Lines are daily_sheet_lines of kind ca_release (given) or ca_repay (paid back).
@@ -80,4 +82,37 @@ export function calculateProjectedCashAdvance(priorRemainingMinor = 0, kind = 'c
     isRelease,
     label: newRemainingMinor > 0 ? 'Remaining debt' : newRemainingMinor === 0 ? 'Paid up' : 'Advance credit',
   }
+}
+
+/**
+ * Load branch or multi-branch cash-advance ledger rows without calling SQL
+ * `cash_advance_ledger('all')` for roles restricted to per-branch checks
+ * (multi-branch admins, scoped ASA without branches_all, or operations_lead).
+ */
+export async function loadScopedCashAdvanceLedger(
+  branch,
+  profile,
+  { loadLedgerFn, listBranchesFn } = {},
+) {
+  if (typeof loadLedgerFn !== 'function') {
+    throw new Error('loadLedgerFn is required')
+  }
+  if (branch && branch !== 'all') {
+    return loadLedgerFn(branch)
+  }
+  if (!profile) return []
+  const scopeList = getBranchScopeList(profile)
+  if (isSuperAdmin(profile) || (isAssistantSuperAdmin(profile) && scopeList === null)) {
+    return loadLedgerFn('all')
+  }
+  let slugs = []
+  if (Array.isArray(scopeList)) {
+    slugs = [...new Set(scopeList.filter(Boolean))]
+  } else if (typeof listBranchesFn === 'function') {
+    const branches = await listBranchesFn().catch(() => [])
+    slugs = [...new Set((branches || []).map((b) => b?.slug).filter(Boolean))]
+  }
+  if (!slugs.length) return []
+  const perBranch = await Promise.all(slugs.map((slug) => loadLedgerFn(slug)))
+  return perBranch.flat()
 }
