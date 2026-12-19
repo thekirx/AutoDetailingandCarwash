@@ -389,21 +389,21 @@ describe('Master Test Plan: 4. Team Lead Queue FIFO, Customer Greeting & Bay Ope
 })
 
 describe('Master Test Plan: 5. Branch Admin POS, Cash Advance & Day Close Reconciliation', () => {
-  it('assertBranchAdminCart allows tickets and sellables, but rejects modifying TL services', () => {
+  it('assertBranchAdminCart allows ticket add-ons, but blocks walk-in services', () => {
     const validCart = [
       { item_type: 'product', name: 'Hakum Shirt', price_minor: 50000 },
       { item_type: 'product', name: 'Iced Coffee', price_minor: 12000 },
       { from_handoff: true, item_type: 'service', name: 'Deluxe Wash', price_minor: 40000 },
     ]
-    const validResult = assertBranchAdminCart(validCart, { isBranchAdmin: true })
+    const validResult = assertBranchAdminCart(validCart, { isBranchAdmin: true, hasHandoff: true })
     assert.equal(validResult.ok, true)
 
     const invalidCart = [
-      { from_handoff: false, item_type: 'service', name: 'Ceramic Coating Walk-in', price_minor: 1500000 },
+      { from_handoff: false, item_type: 'service', name: 'Wash add-on', price_minor: 30000 },
     ]
     const invalidResult = assertBranchAdminCart(invalidCart, { isBranchAdmin: true })
     assert.equal(invalidResult.ok, false)
-    assert.match(invalidResult.error, /Branch Admin sells merch and coffee only/)
+    assert.match(invalidResult.error, /Open a car waiting to pay/)
   })
 
   it('calculateProjectedCashAdvance accurately previews outstanding employee debt', () => {

@@ -962,7 +962,7 @@ export function getOperationsNav(profile) {
 
   if (profile?.role === ROLES.VIDEO_EDITOR) {
     return [
-      nav('Team P', '/operations/planning?tab=calendar', 'Columns3', 'insight'),
+      nav('Team Planner', '/operations/planning?tab=calendar', 'Columns3', 'insight'),
       nav('My Tasks', '/operations/my-tasks', 'ListChecks', 'hr'),
       nav('Payslips', '/operations/payslips', 'Banknote', 'hr'),
     ]
@@ -981,7 +981,7 @@ export function getOperationsNav(profile) {
     return [
       nav('Carwash Queue', '/operations/queue', 'ClipboardList', 'insight'),
       nav('Detailing', '/operations/bookings', 'Kanban', 'insight'),
-      nav('Team P', '/operations/planning', 'Columns3', 'insight'),
+      nav('Team Planner', '/operations/planning', 'Columns3', 'insight'),
       nav('Customers', '/operations/crm', 'Contact', 'customers'),
       nav('Content', '/operations/content', 'Newspaper', 'config'),
       nav('Payslips', '/operations/payslips', 'Banknote', 'hr'),
@@ -994,7 +994,7 @@ export function getOperationsNav(profile) {
     return [
       nav('Carwash Queue', '/operations/queue', 'ClipboardList', 'insight'),
       nav('Detailing', '/operations/bookings', 'Kanban', 'insight'),
-      nav('Team P', '/operations/planning', 'Columns3', 'insight'),
+      nav('Team Planner', '/operations/planning', 'Columns3', 'insight'),
       nav('Customers', '/operations/crm', 'Contact', 'customers'),
       nav('Payslips', '/operations/payslips', 'Banknote', 'hr'),
       nav('History', '/operations/history', 'History', 'ops-insight'),
@@ -1006,7 +1006,7 @@ export function getOperationsNav(profile) {
     return [
       nav('Carwash Queue', '/operations/queue', 'ClipboardList', 'insight'),
       nav('Detailing', '/operations/bookings', 'Kanban', 'insight'),
-      nav('Team P', '/operations/planning', 'Columns3', 'insight'),
+      nav('Team Planner', '/operations/planning', 'Columns3', 'insight'),
       nav('POS', '/operations/pos', 'ShoppingCart', 'insight'),
       nav('Financials', '/operations/finance', 'Wallet', 'insight'),
       nav('Catalog & Inventory', '/operations/inventory', 'Package', 'insight', [
@@ -1027,7 +1027,7 @@ export function getOperationsNav(profile) {
     return [
       nav('Carwash Queue', '/operations/queue', 'ClipboardList', 'insight'),
       nav('Detailing', '/operations/bookings', 'Kanban', 'insight'),
-      nav('Team P', '/operations/planning', 'Columns3', 'insight'),
+      nav('Team Planner', '/operations/planning', 'Columns3', 'insight'),
       nav('POS', '/operations/pos', 'ShoppingCart', 'insight'),
       nav('Financials', '/operations/finance', 'Wallet', 'insight'),
       nav('Employees', '/operations/employees', 'Users', 'hr', buildEmployeesNavChildren(profile)),
@@ -1046,7 +1046,7 @@ export function getOperationsNav(profile) {
       nav('Attendance', '/operations/attendance', 'Clock', 'hr'),
       nav('My advances', '/operations/my-advances', 'Wallet', 'hr'),
       nav('My Tasks', '/operations/my-tasks', 'ListChecks', 'hr'),
-      nav('Team P', '/operations/planning', 'Columns3', 'insight'),
+      nav('Team Planner', '/operations/planning', 'Columns3', 'insight'),
     ]
   }
 
@@ -1061,7 +1061,7 @@ export function getOperationsNav(profile) {
     items.push(nav('Detailing', '/operations/bookings', 'Kanban', 'insight'))
   }
   if (canViewPlanning(profile)) {
-    items.push(nav('Team P', '/operations/planning', 'Columns3', 'insight'))
+    items.push(nav('Team Planner', '/operations/planning', 'Columns3', 'insight'))
   }
   if (canAccessPos(profile)) {
     items.push(nav('POS', '/operations/pos', 'ShoppingCart', 'insight'))

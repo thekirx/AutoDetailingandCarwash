@@ -1,5 +1,13 @@
 # Project Status
 
+## Pre-push UAT recheck — 19 December 2026
+
+Queue and POS fixes are documented in the [production floor checklist](docs/qa/PRODUCTION-FLOOR-POS-FIX-CHECKLIST.md) and [Team Lead UAT checklist](docs/qa/TL-QUEUE-UAT-CHECKLIST-2026-12-18.md). Pre-push verification passed: 3,015/3,015 unit tests, 41/41 built-preview browser tests, lint, repository contracts, production build, Archify validation, and the 10-viewport Team Lead responsive matrix. Queue journey evidence uses synthetic responses. Real owner UAT for queue/POS payment, points pickup, and voucher use remains open; no live ticket or payment was submitted.
+
+## Current UAT review — 14 December 2026
+
+Reviewed Antigrav's latest commits through `b5d260e1` and resumed unfinished acceptance work on the current checkout. See [current UAT findings and evidence](docs/qa/UAT-RECHECK-2026-12-14.md). Fresh verification: 3,012 unit tests, 41 browser tests, 180 five-browser route checks, 130 viewports, 14 measured vitals cases, and all four interactive UAT lanes pass. Local fixes address cash-advance error reporting and all-branches POS pickup scope; the runner now proves customer ownership and bounds cleanup. This remains UAT; no production readiness or new deployment is claimed.
+
 ## QA execution update — 13 December 2026
 
 Full-system QA is in progress on `main`. Current receipts and remaining workflow/device gates are in [the execution record](docs/qa/FULL-SYSTEM-QA-RESULTS-2026-12-13.md). Unit regression: 3,004 passed; existing browser suite: 41 passed; role navigation smoke: 52/52 passed. Five-browser route smoke: 180/180 passed across desktop/mobile widths, including the auth landmark and PPF H1 fixes. Points, birthday, promo-voucher and Daily Sheet RPC checks passed in rolled-back transactions. The financial-summary exposure is fixed live by migration `20261213034925`; 18 signed-in personas match their own scoped sales and anonymous access is denied. These results do not establish completion of the full checklist.

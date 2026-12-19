@@ -1,0 +1,73 @@
+{
+  "fixture": "synthetic local responses only; no Supabase database reads/writes",
+  "mobileViewport": "390 × 844 CSS px",
+  "steps": [
+    {
+      "screen": "Vehicle details",
+      "fields": [
+        {
+          "placeholder": "ABC 1234 · CS 123456 · TMP 1234",
+          "value": ""
+        },
+        {
+          "placeholder": "Toyota, Mitsubishi…",
+          "value": ""
+        },
+        {
+          "placeholder": "Pick a brand first",
+          "value": ""
+        },
+        {
+          "placeholder": "",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "screen": "Services and price",
+      "selectedServices": [
+        "Basic Wash",
+        "Wash + Wax"
+      ],
+      "finalPrice": "600"
+    },
+    {
+      "screen": "Review and create",
+      "reviewRows": [
+        "PlateTST 1024Edit",
+        "VehicleHonda City SilverEdit",
+        "Car sizeSmallEdit",
+        "CustomerAdded at payment by the Branch AdminEdit",
+        "ServicesBasic Wash, Wash + WaxEdit",
+        "BranchbacoorEdit",
+        "Final price₱600Edit",
+        "Notes—Edit"
+      ]
+    },
+    {
+      "screen": "Create ticket",
+      "bookingLines": 2,
+      "sharedVisitGroup": true,
+      "linePricesMinor": [
+        25000,
+        35000
+      ]
+    },
+    {
+      "screen": "Waiting · choose an available crew member and start",
+      "visible": "QUEUE TICKET\n\nQ-001 ·\nBack to queue\nWork\nTicket info\n\nChoose who will handle this car, then start the service.\n\nCrew for this car\n\nAssigned: Jun Dela Cruz.\n\nChange crew\nStep 2 · Start service\nStart service\n\nOnce the car passes final check, send it to payment. Admin and Super Admin collect it at POS.\n\nMore actions"
+    },
+    {
+      "screen": "In progress · move the car to final check",
+      "visible": "QUEUE TICKET\n\nQ-001 ·\nBack to queue\nWork\nTicket info\n\nWhen the work is complete, move this car to final check.\n\nCrew for this car\n\nAssigned: Jun Dela Cruz.\n\nChange crew\nStep 2 · Final check\nMove to final check\n\nOnce the car passes final check, send it to payment. Admin and Super Admin collect it at POS.\n\nMore actions"
+    },
+    {
+      "screen": "Final check · send the approved car to payment",
+      "visible": "QUEUE TICKET\n\nQ-001 ·\nBack to queue\nWork\nTicket info\n\nAfter the final check passes, send this car to payment.\n\nCrew for this car\n\nAssigned: Jun Dela Cruz.\n\nChange crew\nStep 2 · Send to payment\nSend to payment\n\nOnce the car passes final check, send it to payment. Admin and Super Admin collect it at POS.\n\nMore actions"
+    },
+    {
+      "screen": "For payment · Branch Admin completes payment at POS",
+      "visible": "QUEUE TICKET\n\nQ-001 ·\nBack to queue\nWork\nTicket info\n\nThis car is ready for checkout at POS.\n\nWaiting for payment\n\nBranch Admin or Super Admin: find this ticket in POS and finish checkout. Team Lead queue work is complete.\n\nMore actions"
+    }
+  ]
+}

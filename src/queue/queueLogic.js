@@ -416,15 +416,22 @@ export function getAdminOverrideTargets(status) {
  */
 export function getQueueTicketActionFlags(
   status,
-  { canManageQueue = false, canViewRedoLane: seeRedo = false, canPushToPayment = false, canFailQa = false } = {},
+  {
+    canManageQueue = false,
+    canViewRedoLane: seeRedo = false,
+    canPushToPayment = false,
+    canFailQa = false,
+    hasAssignedCrew = true,
+  } = {},
 ) {
   const s = String(status || '')
   const edit = Boolean(canManageQueue)
+  const crewReady = Boolean(hasAssignedCrew)
   return {
     canStart: edit && (s === 'waiting' || (seeRedo && s === 'redo')),
-    canFinalCheck: edit && (s === 'in_progress' || (seeRedo && s === 'redo')),
+    canFinalCheck: edit && crewReady && (s === 'in_progress' || (seeRedo && s === 'redo')),
     /** Team Lead only: a car that passed final check goes on to payment (POS). */
-    canSendToPayment: edit && Boolean(canPushToPayment) && s === 'final_checking',
+    canSendToPayment: edit && crewReady && Boolean(canPushToPayment) && s === 'final_checking',
     canMarkRedo: edit && (seeRedo || Boolean(canFailQa)) && REDO_FROM_STATUSES.includes(s),
     /** TL + SA + ASA: send wash/pkg back from final_checking via redo path. */
     canMarkFailedQa: edit && Boolean(canFailQa) && s === 'final_checking',
@@ -512,8 +519,10 @@ export function getQueueCounts(rows = [], { includeRedo = true, statuses = null 
 /** Collapse multi-service visit_group into one board card. */
 export function groupVisitTickets(rows = []) {
   const byKey = new Map()
+  const groupByBookingId = new Map()
   for (const row of rows) {
-    const key = row.visit_group_id || row.booking_id
+    const bookingKey = row.booking_id == null ? null : String(row.booking_id)
+    const key = (bookingKey && groupByBookingId.get(bookingKey)) || row.visit_group_id || bookingKey
     const existing = byKey.get(key)
     if (!existing) {
       byKey.set(key, {
@@ -523,8 +532,18 @@ export function groupVisitTickets(rows = []) {
         service_notes: [{ booking_id: row.booking_id, service_name: row.service_name, notes: row.notes ?? null }],
         final_price_minor: Number(row.final_price_minor || 0),
       })
+      if (bookingKey) groupByBookingId.set(bookingKey, key)
       continue
     }
+    const crewNames = new Set(
+      [...String(existing.assigned_staff_name || '').split(','), ...String(row.assigned_staff_name || '').split(',')]
+        .map((name) => name.trim())
+        .filter(Boolean),
+    )
+    existing.assigned_staff_name = [...crewNames].join(', ')
+    if (bookingKey && groupByBookingId.has(bookingKey)) continue
+
+    if (bookingKey) groupByBookingId.set(bookingKey, key)
     existing.linked_booking_ids.push(row.booking_id)
     existing.service_notes.push({ booking_id: row.booking_id, service_name: row.service_name, notes: row.notes ?? null })
     if (row.service_name) existing.service_names.push(row.service_name)
@@ -793,7 +812,7 @@ export function formatTvClock(date, timeZone = 'Asia/Manila') {
   const d = date instanceof Date ? date : new Date(date)
   if (Number.isNaN(d.getTime())) return ''
   const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone }).format(d)
-  const monthDay = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone }).format(d)
+  const monthDay = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone }).format(d)
   const time = new Intl.DateTimeFormat('en-US', {
     hour: '2-digit',
     minute: '2-digit',

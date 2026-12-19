@@ -109,7 +109,7 @@ export async function loadScopedCashAdvanceLedger(
   if (Array.isArray(scopeList)) {
     slugs = [...new Set(scopeList.filter(Boolean))]
   } else if (typeof listBranchesFn === 'function') {
-    const branches = await listBranchesFn().catch(() => [])
+    const branches = await listBranchesFn()
     slugs = [...new Set((branches || []).map((b) => b?.slug).filter(Boolean))]
   }
   if (!slugs.length) return []

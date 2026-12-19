@@ -151,12 +151,7 @@ function PosCounterPage() {
   const [products, setProducts] = useState([])
   const [query, setQuery] = useState('')
   const [merchFamilyFilter, setMerchFamilyFilter] = useState('all')
-  // Branch Admin sells merch + pays queue tickets only — not freeform service catalog.
-  const [tab, setTab] = useState(() => (isBranchAdmin(profile) ? 'merch' : 'bay'))
-
-  useEffect(() => {
-    if (branchAdmin && tab !== 'merch') setTab('merch')
-  }, [branchAdmin, tab])
+  const [tab, setTab] = useState('bay')
 
   const [cart, setCart] = useState([])
   const [branch, setBranch] = useState(() => (canPickPosBranch ? 'all' : assignedBranch))
@@ -285,8 +280,9 @@ function PosCounterPage() {
     const scopedSlugs = Array.isArray(scopeList) && scopeList.length ? scopeList : null
     let handoffQuery = supabase
       .from('pos_handoffs')
-      .select('id, booking_id, branch, status, amount_minor, created_at, bookings(id, customer_id, customer_name, vehicle_plate, vehicle_make, vehicle_model, service_id, final_price_minor, price_minor, vehicle_type, status, queue_number, visit_group_id, promo_voucher_id, promo_discount_minor, services(id, name, slug, pay_category, price_minor, included_service_ids))')
+      .select('id, booking_id, branch, status, amount_minor, created_at, bookings!inner(id, customer_id, customer_name, vehicle_plate, vehicle_make, vehicle_model, service_id, final_price_minor, price_minor, vehicle_type, status, queue_number, visit_group_id, promo_voucher_id, promo_discount_minor, services(id, name, slug, pay_category, price_minor, included_service_ids))')
       .eq('status', 'pending')
+      .eq('bookings.status', 'for_payment')
       .order('created_at', { ascending: true })
     if (!isAllBranches) {
       handoffQuery = handoffQuery.eq('branch', branch)
@@ -619,7 +615,7 @@ function PosCounterPage() {
       family: fam.id,
       count: (products || []).filter((p) => productMatchesMerchFamily(p, fam.id)).length,
     }))
-    if (branchAdmin) return merch
+    if (branchAdmin) return [{ id: 'bay', label: 'Services & packages', tab: 'bay', family: 'all', count: bayItems.length }, ...merch]
     return [
       { id: 'bay', label: 'Services & packages', tab: 'bay', family: 'all', count: bayItems.length },
       { id: 'detailing', label: 'Detailing', tab: 'detailing', family: 'all', count: detailingItems.length },
@@ -1134,14 +1130,20 @@ function PosCounterPage() {
   }
 
   function addToCart(item, { loyaltyAward = false, birthdayAward = false } = {}) {
+    if (
+      branchAdmin &&
+      normalizePosLineItemType(item?.item_type) === 'service' &&
+      !activeHandoff
+    ) {
+      toast.error('Open a car waiting to pay before adding services or packages.')
+      return
+    }
     if (branchAdmin) {
       const product = (products || []).find((p) => p.id === item?.id)
       if (
-        normalizePosLineItemType(item?.item_type) !== 'product' ||
-        !product ||
-        !productShowsOnPos(product)
+        normalizePosLineItemType(item?.item_type) === 'product' && (!product || !productShowsOnPos(product))
       ) {
-        toast.error('Branch Admin sells merch and coffee only. Open a waiting ticket for bay jobs.')
+        toast.error('This item is not available for POS sales.')
         return
       }
     }
@@ -1383,7 +1385,7 @@ function PosCounterPage() {
     setGuestEmail(prefill.email)
     setCustomerSearch('')
     setCustomerHits([])
-    setTab(branchAdmin ? 'merch' : 'bay')
+    setTab('bay')
     let siblings = []
     let siblingsError = null
     if (booking.visit_group_id) {
@@ -1587,7 +1589,10 @@ function PosCounterPage() {
       toast.error('Choose a payment method from the list.')
       return
     }
-    const baGate = assertBranchAdminCart(cart, { isBranchAdmin: branchAdmin })
+    const baGate = assertBranchAdminCart(cart, {
+      isBranchAdmin: branchAdmin,
+      hasHandoff: Boolean(activeHandoff),
+    })
     if (!baGate.ok) {
       toast.error(baGate.error)
       if (branchAdmin) setCart((c) => sanitizeBranchAdminCart(c))
@@ -2230,7 +2235,7 @@ function PosCounterPage() {
 
           {canCharge ? (
           <>
-          <PointsShopPickup customerId={customerId || ticketBooking?.customer_id} branch={branch} />
+          <PointsShopPickup customerId={customerId || ticketBooking?.customer_id} branch={saleBranch} />
 
           <section aria-label={activeHandoff ? 'Add-ons' : 'Items'} className="flex flex-col">
             <p className="text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">

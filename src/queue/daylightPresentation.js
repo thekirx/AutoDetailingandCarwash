@@ -1,9 +1,9 @@
 /** Display-only labels and grouping. Never changes a ticket or its stored status. */
 export const DAYLIGHT_STAGES = [
   { key: 'waiting', label: 'Waiting', color: 'var(--stage-waiting)' },
-  { key: 'in_progress', label: 'Washing', color: 'var(--stage-washing)' },
+  { key: 'in_progress', label: 'In progress', color: 'var(--stage-washing)' },
   { key: 'final_checking', label: 'Final check', color: 'var(--stage-check)' },
-  { key: 'redo', label: 'Failed QA', color: 'var(--bad)' },
+  { key: 'redo', label: 'Needs rework', color: 'var(--bad)' },
   { key: 'for_payment', label: 'To pay', color: 'var(--stage-payment)' },
   { key: 'completed', label: 'Done', color: 'var(--ok)', collapsed: true },
   { key: 'cancelled', label: 'Cancelled', color: 'var(--ink-3)', collapsed: true },
@@ -53,7 +53,7 @@ export function groupDaylightQueue(tickets, yourMove) {
     return true
   })
   const stages = yourMove
-    ? [{ key: 'your_move', status: 'final_checking', label: 'Your move', color: 'var(--blue)' }, ...DAYLIGHT_STAGES.filter(s => s.key !== 'final_checking')]
+    ? [{ key: 'your_move', status: 'final_checking', label: 'Needs your action', color: 'var(--blue)' }, ...DAYLIGHT_STAGES.filter(s => s.key !== 'final_checking')]
     : DAYLIGHT_STAGES
   const groups = stages.map(stage => ({
     ...stage,
@@ -73,7 +73,7 @@ export function groupDaylightQueue(tickets, yourMove) {
 }
 export function queueSummary(tickets, availableStatuses) {
   return [
-    ['waiting', 'Waiting'], ['in_progress', 'Washing'], ['final_checking', 'Check'], ['for_payment', 'To pay'],
+    ['waiting', 'Waiting'], ['in_progress', 'In progress'], ['final_checking', 'Final check'], ['for_payment', 'To pay'],
   ].map(([key, label]) => ({ key, label, value: availableStatuses.includes(key) ? tickets.filter(t => t.status === key).length : null }))
 }
 export function longestWaitingMinutes(tickets, now = Date.now()) {

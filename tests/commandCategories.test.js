@@ -79,7 +79,7 @@ describe('command category IA', () => {
     assert.ok(!String(queueLinks[0].to).includes('family=detailing'))
     assert.equal(labels.includes('Car Wash Queue'), false)
     assert.equal(labels.includes('Detailing Queue'), false)
-    assert.ok(labels.includes('Team P'))
+    assert.ok(labels.includes('Team Planner'))
     assert.equal(labels.includes('KPI'), false)
     assert.equal(labels.includes('Reviews'), false)
     assert.equal(canAccessSettings({ role: 'BossMich' }), true)
@@ -98,7 +98,7 @@ describe('command category IA', () => {
   it('queue page has no Wash/Detail family switcher', () => {
     const page = readFileSync(join(root, 'src/pages/OperationsPages.jsx'), 'utf8')
     assert.doesNotMatch(page, /aria-label="Service family"/)
-    assert.match(page, /Detailing jobs belong on Bookings/)
+    assert.match(page, /Use Bookings for detailing jobs/)
     assert.match(page, /kinds=\{\['service', 'package'\]\}/)
   })
 
@@ -112,7 +112,7 @@ describe('command category IA', () => {
       'Floor Insight',
       'Carwash Queue',
       'Detailing',
-      'Team P',
+      'Team Planner',
       'POS',
       'Catalog & Inventory',
       'Financials',

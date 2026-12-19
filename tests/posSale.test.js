@@ -14,6 +14,8 @@ import {
   POS_MAX_LINE_QUANTITY,
   resolveMembershipUnitPrice,
   serviceMatchesIncluded,
+  keepQueueHandoffWhenAdding,
+  openHandoffInCart,
 } from '../src/lib/posSale.js'
 
 const walkIn = buildPosSalePayload({
@@ -45,6 +47,23 @@ assert.equal(handoff.pos_handoff_id, 'hand-1')
 assert.equal(handoff.customer_id, 'cust-1')
 assert.equal(handoff.payment_method, 'gcash')
 assert.equal(handoff.notes, 'Walk-in: Ana · Plate ABC123')
+
+const handoffWithAddon = buildPosSalePayload({
+  branch: 'bacoor',
+  paymentMethod: 'cash',
+  cart: [
+    { item_type: 'service', id: 'svc-base', name: 'Wash', quantity: 1, unit_price_minor: 35000, from_handoff: true },
+    { item_type: 'service', id: 'svc-addon', name: 'Interior Detail', quantity: 1, unit_price_minor: 5000 },
+  ],
+  activeHandoff: { id: 'hand-addon', booking_id: 'book-addon' },
+})
+assert.equal(handoffWithAddon.lines[0].is_ticket_service, true)
+assert.equal(handoffWithAddon.lines[1].is_ticket_service, false)
+assert.equal(keepQueueHandoffWhenAdding({ item_type: 'service' }), true)
+assert.deepEqual(
+  openHandoffInCart([{ key: 'addon', item_type: 'service', id: 'svc-addon' }], [{ key: 'ticket', from_handoff: true }]).map((line) => line.key),
+  ['ticket', 'addon'],
+)
 
 const loyalty = buildPosSalePayload({
   branch: 'bacoor',

@@ -2675,10 +2675,22 @@ html:has(.tv-board) {
   border-radius: 1.25rem;
   background: var(--popover, #0f172a);
 }
+.queue-ticket-step-hint {
+  margin: -0.35rem 0 0.9rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.queue-ticket-steps {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 0.4rem;
+  background: var(--popover, #fff);
+}
 .floor-shell .queue-ticket-dialog {
   max-width: min(42rem, calc(100vw - 1rem));
 }
-
 /* FloorAppShell — phone full-bleed; tablet+ rail layout (no phone-on-bay frame) */
 .floor-app-stage {
   min-height: 100dvh;
@@ -7130,6 +7142,41 @@ a.planner-ticket:active {
     "actions"
     "services"
     "price";
+}
+.queue-ticket-grid--team-lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: row;
+}
+.queue-ticket-grid--team-lead .queue-ticket-actions,
+.queue-ticket-grid--team-lead .queue-ticket-crew,
+.queue-ticket-grid--team-lead .queue-ticket-identity-details,
+.queue-ticket-grid--team-lead .queue-ticket-services,
+.queue-ticket-grid--team-lead .queue-ticket-price {
+  grid-area: auto;
+  min-width: 0;
+}
+.queue-ticket-grid--team-lead .queue-ticket-team-lead-crew { order: 0; }
+.queue-ticket-grid--team-lead .queue-ticket-team-lead-actions { order: 1; }
+.queue-ticket-grid--team-lead .queue-ticket-team-lead-notes { order: 2; }
+.queue-ticket-grid--team-lead .queue-ticket-team-lead-secondary { order: 2; }
+.queue-ticket-team-lead-more {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+.queue-ticket-team-lead-more > summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+.queue-ticket-team-lead-more > summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 0.5rem;
 }
 .queue-ticket-identity-details { grid-area: identity; }
 .queue-ticket-actions { grid-area: actions; }

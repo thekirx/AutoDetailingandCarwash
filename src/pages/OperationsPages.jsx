@@ -1601,6 +1601,7 @@ export function QueueTicketPage() {
       <QueueTicketEditor
         bookingId={id}
         variant="page"
+        teamLeadFlow={['team_lead', 'operations_lead'].includes(profile?.role)}
         onClose={() => navigate('/operations/queue')}
       />
     </OpsPageShell>
@@ -1892,7 +1893,7 @@ export function NewQueueTicketPage() {
       className="hakum-new-ticket"
       eyebrow="Create Queue Ticket"
       title="Add vehicle to queue"
-      description="Three quick steps: vehicle, services, then review. The Branch Admin adds the customer at payment. Detailing jobs belong on Bookings."
+      description="Add the vehicle, select its services, then review one queue ticket. Use Bookings for detailing jobs."
     >
       <div className="ntw">
         <ol className="ntw-steps" aria-label="New ticket steps">
@@ -2012,6 +2013,7 @@ export function NewQueueTicketPage() {
                   disabled={submitting}
                   kinds={['service', 'package']}
                 />
+                <p className="sm:col-span-2 -mt-2 text-xs text-muted-foreground">Selected services and packages stay together on one queue ticket.</p>
                 {canChooseBranch ? (
                   <label className="text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase">
                     Branch

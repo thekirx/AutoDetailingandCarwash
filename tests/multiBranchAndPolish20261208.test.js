@@ -134,6 +134,16 @@ describe('2026-12-08 Multi-User, Multi-Branch & Frontend Polish Hardening', () =
     assert.match(panelSrc, /loadScopedCashAdvanceLedger/, 'PosCashAdvancePanel must use loadScopedCashAdvanceLedger')
   })
 
+  it('cash advance branch lookup errors remain errors instead of reporting no debt', async () => {
+    const { loadScopedCashAdvanceLedger } = await import('../src/lib/cashAdvanceBalance.js')
+    let ledgerCalls = 0
+    await assert.rejects(loadScopedCashAdvanceLedger('all', { role: 'operations_lead' }, {
+      listBranchesFn: async () => { throw new Error('Branch lookup unavailable') },
+      loadLedgerFn: async () => { ledgerCalls++; return [] },
+    }), /Branch lookup unavailable/)
+    assert.equal(ledgerCalls, 0)
+  })
+
   it('CrmPage and dailySheetApi paged queries include deterministic .order("id") tie-breakers', () => {
     const crm = read('src/pages/CrmPage.jsx')
     assert.match(crm, /\.from\('customers'\)[\s\S]{0,260}\.order\('id'/, 'CrmPage customers collectPaged query must include .order("id") tie-breaker')

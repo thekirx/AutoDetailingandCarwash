@@ -24,6 +24,7 @@ export default function DaylightQueueCard({
   canFinalCheck,
   canSendToPay,
   canRedo,
+  crewMissing,
   onOpen,
   onFinalCheck,
   onSendToPay,
@@ -64,12 +65,7 @@ export default function DaylightQueueCard({
             <span className="daylight-notes-tag">Note</span>
             <span className="daylight-notes-text">{ticket.notes}</span>
           </span>
-        ) : (
-          <span className="daylight-car-notes daylight-car-notes--empty">
-            <span className="daylight-notes-tag daylight-notes-tag--empty">Note</span>
-            <span className="daylight-notes-text">No notes</span>
-          </span>
-        )}
+        ) : null}
         {crew.length ? (
           <span className="daylight-crew">
             <span className="daylight-avatars" aria-hidden>
@@ -77,12 +73,15 @@ export default function DaylightQueueCard({
             </span>
             <span>{crew.join(', ')}{yourMove ? ' · ready for your final check' : ''}</span>
           </span>
+        ) : crewMissing ? (
+          <span className="daylight-crew daylight-crew-missing">No one is assigned to this car. Tap Assign crew.</span>
         ) : null}
       </button>
       {canStart || canFinalCheck || canSendToPay || canRedo ? (
         <div className="daylight-car-actions">
-          {canStart ? <button type="button" className="daylight-button" onClick={onOpen}><Play size={16} aria-hidden />Start · pick crew</button> : null}
-          {canFinalCheck ? <button type="button" className="daylight-button daylight-button-ok" disabled={Boolean(saving)} onClick={onFinalCheck}><Check size={16} aria-hidden />{saving === 'check' ? 'Saving…' : 'Final Checking'}</button> : null}
+          {canStart ? <button type="button" className="daylight-button" onClick={onOpen}><Play size={16} aria-hidden />Assign crew and start</button> : null}
+          {crewMissing ? <button type="button" className="daylight-button" onClick={onOpen}><Play size={16} aria-hidden />Assign crew</button> : null}
+          {canFinalCheck ? <button type="button" className="daylight-button daylight-button-ok" disabled={Boolean(saving)} onClick={onFinalCheck}><Check size={16} aria-hidden />{saving === 'check' ? 'Saving…' : 'Start final check'}</button> : null}
           {canSendToPay ? <button type="button" className="daylight-button daylight-button-ok" disabled={Boolean(saving)} onClick={onSendToPay}><Check size={16} aria-hidden />{saving === 'payment' ? 'Sending…' : 'Send to pay'}</button> : null}
           {canRedo ? <button type="button" className="daylight-button daylight-button-outline" disabled={Boolean(saving)} onClick={onRedo}><Undo2 size={16} aria-hidden />{saving === 'redo' ? 'Saving…' : 'Mark Redo'}</button> : null}
         </div>

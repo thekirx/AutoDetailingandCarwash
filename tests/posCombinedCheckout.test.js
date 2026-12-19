@@ -27,10 +27,10 @@ const coffee = { key: 'p-coffee', item_type: 'product', id: 'p1', name: 'Latte',
 const walkInService = { key: 's2-medium', item_type: 'service', id: 's2', name: 'Interior', quantity: 1, unit_price_minor: 30000 }
 
 describe('POS combined checkout — ticket + add-ons on one sale', () => {
-  it('opening a ticket keeps merch already rung up and drops the previous ticket and walk-in services', () => {
+  it('opening a ticket keeps existing add-ons and replaces old ticket lines', () => {
     const oldTicket = { ...ticketLine, key: 'handoff-old' }
     const next = openHandoffInCart([oldTicket, walkInService, coffee], [ticketLine])
-    assert.deepEqual(next.map((l) => l.key), ['handoff-h1', 'p-coffee'])
+    assert.deepEqual(next.map((l) => l.key), ['handoff-h1', 's2-medium', 'p-coffee'])
   })
 
   it('detaching a ticket removes only its locked lines', () => {
@@ -106,7 +106,7 @@ describe('POS combined checkout — roles and shell', () => {
     assert.match(pos, /writePosDraft\(branch, \{[^}]*activeHandoff/)
   })
 
-  it('Branch Admin cart keeps ticket + merch and strips walk-in services / discounts', () => {
+  it('Branch Admin cart keeps ticket add-ons, blocks services without a ticket, and clears discounts', () => {
     const dirty = [
       ticketLine,
       coffee,
@@ -121,11 +121,12 @@ describe('POS combined checkout — roles and shell', () => {
       },
     ]
     const clean = sanitizeBranchAdminCart(dirty)
-    assert.deepEqual(clean.map((l) => l.key), ['handoff-h1', 'p-coffee', 'p-disc'])
+    assert.deepEqual(clean.map((l) => l.key), ['handoff-h1', 'p-coffee', 's2-medium', 'p-disc'])
     assert.equal(clean.find((l) => l.key === 'p-disc').unit_price_minor, 15000)
     assert.equal(clean.find((l) => l.key === 'p-disc').adhoc_discount_applied, false)
-    assert.equal(assertBranchAdminCart(dirty, { isBranchAdmin: true }).ok, false)
-    assert.equal(assertBranchAdminCart([ticketLine, coffee], { isBranchAdmin: true }).ok, true)
+    assert.equal(assertBranchAdminCart(clean, { isBranchAdmin: true, hasHandoff: true }).ok, true)
+    assert.equal(assertBranchAdminCart([ticketLine, coffee], { isBranchAdmin: true, hasHandoff: true }).ok, true)
+    assert.equal(assertBranchAdminCart([walkInService], { isBranchAdmin: true }).ok, false)
     assert.equal(assertBranchAdminCart([ticketLine, coffee], { isBranchAdmin: false }).ok, true)
     assert.match(
       assertBranchAdminCart([{ ...coffee, adhoc_discount_applied: true }], { isBranchAdmin: true }).error,
@@ -133,13 +134,13 @@ describe('POS combined checkout — roles and shell', () => {
     )
   })
 
-  it('RPC migration enforces Branch Admin merch-only at complete_pos_sale', () => {
-    const sql = readFileSync(join(root, 'supabase/migrations/20261005140000_ba_pos_merch_only.sql'), 'utf8')
+  it('RPC migration allows catalog service add-ons only with an open ticket', () => {
+    const sql = readFileSync(join(root, 'supabase/migrations/20261218120000_pos_service_addons.sql'), 'utf8')
     assert.match(sql, /assert_branch_admin_pos_cart/)
-    assert.match(sql, /Branch Admin sells merch and coffee only/)
+    assert.match(sql, /Open a queue ticket before adding services or packages/)
+    assert.match(sql, /Service or package is not active in the catalog/)
     assert.match(sql, /cannot apply POS discounts/)
-    assert.match(sql, /perform public\.assert_branch_admin_pos_cart/)
-    assert.match(sql, /do not skip via membership\/award flags/)
+    assert.match(sql, /coalesce\(\(line->>''is_ticket_service''\)::boolean, false\)/)
   })
 
   it('Itemized breakdown keeps Subtotal - discounts - promo = Total Due with 2 services, 2 products, voucher and discount', () => {

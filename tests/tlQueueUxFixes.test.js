@@ -12,12 +12,12 @@ const newTicket = readFileSync(join(root, 'src/pages/OperationsPages.jsx'), 'utf
 const api = readFileSync(join(root, 'src/queue/queueApi.js'), 'utf8')
 
 describe('TL queue UX — size, crew-first, start, price', () => {
-  it('ticket editor puts assign crew before status actions', () => {
-    const crewIdx = editor.indexOf('1 · Assign crew')
-    const statusIdx = editor.indexOf('2 · Status actions')
-    assert.ok(crewIdx > 0 && statusIdx > crewIdx, 'crew panel must appear before status actions in source')
-    assert.match(editor, /Assign present crew first/)
-    assert.match(editor, /Select crew above, then Start/)
+  it('ticket editor guides the crew gate and the next status step', () => {
+    assert.match(editor, /Choose who will handle this car, then start the service/)
+    assert.match(editor, /Assign crew and start service/)
+    assert.match(editor, /When the work is complete, move this car to final check/)
+    assert.match(editor, /Move to final check/)
+    assert.match(editor, /Send to payment/)
   })
 
   it('exposes car size editor and optional price fold', () => {
@@ -29,10 +29,11 @@ describe('TL queue UX — size, crew-first, start, price', () => {
     assert.match(editor, /Services on this visit/)
   })
 
-  it('queue list offers Start · pick crew through the existing ticket modal', () => {
-    assert.match(card, /Start · pick crew/)
+  it('queue list offers one crew-and-start action through the existing ticket modal', () => {
+    assert.match(card, /Assign crew and start/)
+    assert.match(card, /Tap Assign crew/)
     assert.match(card, /ticket\.customer_name/)
-    assert.match(card, /No notes/)
+    assert.match(card, /daylight-car-notes/)
     assert.match(card, /formatQueueNumberForKind/)
     assert.match(card, /Repeat customer/)
     assert.match(tlPage, /customer_id/)

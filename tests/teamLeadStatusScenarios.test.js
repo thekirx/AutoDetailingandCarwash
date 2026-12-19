@@ -64,6 +64,13 @@ describe('TL queue status transitions (principal scenarios)', () => {
     })
   })
 
+  it('requires assigned crew before final check or POS handoff for crew-required services', () => {
+    assert.equal(getQueueTicketActionFlags('in_progress', { ...TL, hasAssignedCrew: false }).canFinalCheck, false)
+    assert.equal(getQueueTicketActionFlags('redo', { ...SA, hasAssignedCrew: false }).canFinalCheck, false)
+    assert.equal(getQueueTicketActionFlags('final_checking', { ...TL, hasAssignedCrew: false }).canSendToPayment, false)
+    assert.equal(getQueueTicketActionFlags('in_progress', { ...TL, hasAssignedCrew: true }).canFinalCheck, true)
+  })
+
   it('TL final_checking: Send to payment + Cancel', () => {
     const f = getQueueTicketActionFlags('final_checking', TL)
     assert.deepEqual(f, {

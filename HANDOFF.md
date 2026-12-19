@@ -1,5 +1,7 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
+**Current UAT checkpoint — 19 December 2026:** Source review started at `main` / `b5d260e1` and includes the local floor/POS fixes documented in the [production floor checklist](docs/qa/PRODUCTION-FLOOR-POS-FIX-CHECKLIST.md), the [Team Lead queue checklist](docs/qa/TL-QUEUE-UAT-CHECKLIST-2026-12-18.md), and the [14 December UAT recheck](docs/qa/UAT-RECHECK-2026-12-14.md). The December 8 verification/deployment metadata below is historical. The database already includes security migration `20261213034925`, operational fixture-cleanup entry `20261213035404`, and the POS add-on migration; the 19 December pre-push check applied no database changes.
+
 **Last Verified:** 2026-12-08 (`Asia/Manila`)  
 **Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`, `2e88e261`)  
 **Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `dpl_DV77UBPvtb67qdg9oQruA74Nr3Yd`, full 3-environment E2E + multi-user/multi-branch isolation + `/break-ui` + `/design-taste-frontend` + `/find-bugs` + `/best-practices` + Chrome DevTools + DB audit verified live)  

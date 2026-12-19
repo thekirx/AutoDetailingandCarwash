@@ -70,22 +70,14 @@ export function buildHandoffCartLine({ handoff, services = [], amountMinor }) {
   }
 }
 
-/** Merch/addons stay on the open queue ticket. A walk-in service starts a new sale. */
+/** Catalog add-ons stay on the open queue ticket. */
 export function keepQueueHandoffWhenAdding(item) {
-  return normalizePosLineItemType(item?.item_type) === 'product'
+  return item != null
 }
 
-/**
- * Branch Admin counter: locked queue ticket lines + product add-ons only.
- * Strips walk-in bay/detailing services and clears crafted ad-hoc discounts.
- */
+/** Branch Admin counter: preserve ticket/add-on lines but clear client-side discounts. */
 export function sanitizeBranchAdminCart(cart = []) {
-  return (cart || [])
-    .filter((line) => {
-      if (line?.from_handoff) return true
-      return normalizePosLineItemType(line?.item_type) === 'product'
-    })
-    .map((line) => {
+  return (cart || []).map((line) => {
       if (!line?.adhoc_discount_applied) return line
       const list = Math.max(0, Math.floor(Number(line.list_price_minor ?? line.unit_price_minor) || 0))
       return {
@@ -99,16 +91,13 @@ export function sanitizeBranchAdminCart(cart = []) {
 }
 
 /** Client gate matching RPC assert_branch_admin_pos_cart. */
-export function assertBranchAdminCart(cart = [], { isBranchAdmin = false } = {}) {
+export function assertBranchAdminCart(cart = [], { isBranchAdmin = false, hasHandoff = false } = {}) {
   if (!isBranchAdmin) return { ok: true }
   for (const line of cart || []) {
-    if (line?.from_handoff) continue
-    if (normalizePosLineItemType(line?.item_type) !== 'product') {
-      return {
-        ok: false,
-        error: 'Branch Admin sells merch and coffee only. Open a waiting ticket for bay jobs.',
-      }
+    if (normalizePosLineItemType(line?.item_type) === 'service' && !hasHandoff) {
+      return { ok: false, error: 'Open a car waiting to pay before adding services or packages.' }
     }
+    if (line?.from_handoff) continue
     if (line?.adhoc_discount_applied) {
       return { ok: false, error: 'Branch Admin cannot discount POS sales.' }
     }
@@ -154,19 +143,17 @@ export function canRemovePosCartLine(line) {
   return !(line?.from_handoff)
 }
 
-/** Drop a queue ticket's locked lines; merch and walk-in lines stay. */
+/** Drop a queue ticket's locked lines; catalog add-ons stay. */
 export function detachHandoffFromCart(cart = []) {
   return (cart || []).filter((line) => canRemovePosCartLine(line))
 }
 
 /**
  * Open a queue ticket: its lines replace any previous ticket or walk-in service,
- * while merch already rung up rides along on the same sale.
+ * while catalog add-ons already selected ride along on the same sale.
  */
 export function openHandoffInCart(cart = [], handoffLines = []) {
-  const addOns = (cart || []).filter(
-    (line) => canRemovePosCartLine(line) && normalizePosLineItemType(line.item_type) === 'product',
-  )
+  const addOns = (cart || []).filter((line) => canRemovePosCartLine(line))
   return [...(handoffLines || []), ...addOns]
 }
 
@@ -939,6 +926,7 @@ export function buildPosSalePayload({
       const item_type = normalizePosLineItemType(line.item_type)
       return {
         item_type,
+        is_ticket_service: Boolean(line.from_handoff && item_type === 'service'),
         // null when handoff has no booking.service_id — never pass a non-service uuid
         service_id: item_type === 'service' && line.id ? line.id : null,
         product_id: item_type === 'product' && line.id ? line.id : null,

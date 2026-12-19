@@ -39,6 +39,7 @@ import {
   sortTicketsFifo,
   STATUS_LABELS,
   ticketElapsedMinutes,
+  crewRequiredForPayCategory,
 } from '../queue/queueLogic'
 import { fetchTeamLeadDayBoard, formatMoney, sendTicketToPayment, markTicketRedo, updateTicketStatus } from '../queue/queueApi'
 import QueueTicketEditModal from '../components/QueueTicketEditModal'
@@ -288,7 +289,10 @@ export default function TeamLeadQueuePage() {
     <section className="qmgr">
       <div className="daylight-queue-hero">
         <header className="qmgr-toolbar">
-          <h1 className="qmgr-title">Queue</h1>
+          <div className="qmgr-heading">
+            <h1 className="qmgr-title">Carwash queue</h1>
+            <p>Work top to bottom. NEXT marks the oldest waiting car.</p>
+          </div>
           <div className="qmgr-toolbar-actions">
             <button type="button" className="floor-icon-btn" onClick={() => { setLoading(true); load() }} aria-label="Refresh queue">
               {loading ? <LoaderCircle className="animate-spin" size={18} /> : <RefreshCw size={18} />}
@@ -300,7 +304,7 @@ export default function TeamLeadQueuePage() {
         </header>
         <label className="qmgr-search">
           <Search size={18} aria-hidden />
-          <input type="search" aria-label="Find plate, phone or name" value={search} onChange={(e) => { setSearch(e.target.value); setHistoryPlate(e.target.value) }} placeholder="Find plate, phone or name" enterKeyHint="search" />
+          <input type="search" aria-label="Find a car by plate, customer or queue number" value={search} onChange={(e) => { setSearch(e.target.value); setHistoryPlate(e.target.value) }} placeholder="Plate, name or queue #" enterKeyHint="search" />
         </label>
         {filtersOpen ? (
           <div className="qmgr-filter-row" id="queue-filters">
@@ -386,9 +390,8 @@ export default function TeamLeadQueuePage() {
 
       ) : null}
       <p className="daylight-longest-wait">
-        Average Waiting Time <strong>{formatDaylightDuration(averageWait)}</strong>
-        {' · '}
-        Longest wait <strong>{formatDaylightDuration(longestWait)}</strong>
+        <span>Average wait <strong>{formatDaylightDuration(averageWait)}</strong></span>
+        <span>Longest wait <strong>{formatDaylightDuration(longestWait)}</strong></span>
       </p>
       {error || cardError ? <p className="qmgr-error" role="alert">{error || cardError}</p> : null}
       <div className="qmgr-list" aria-live="polite">
@@ -397,11 +400,14 @@ export default function TeamLeadQueuePage() {
         ) : groups.length ? groups.map(group => {
           const heading = <><i style={{ background: group.color }} aria-hidden />{group.label}<span>· {group.tickets.length}</span></>
           const cards = group.tickets.map(ticket => {
+            const assignedCrew = Boolean(String(ticket.assigned_staff_name || '').trim())
+            const hasRequiredCrew = !crewRequiredForPayCategory(ticket.service_pay_category || ticket.pay_category) || assignedCrew
             const actions = getQueueTicketActionFlags(ticket.status, {
               canManageQueue,
               canPushToPayment,
               canViewRedoLane: canViewRedoLane(profile),
               canFailQa: canMarkFailedQa(profile),
+              hasAssignedCrew: hasRequiredCrew,
             })
             const finalCheck = ticket.status === 'final_checking'
             return <DaylightQueueCard key={ticket.booking_id} ticket={ticket} yourMove={group.key === 'your_move'} next={ticket.booking_id === nextFifoId}
@@ -409,6 +415,7 @@ export default function TeamLeadQueuePage() {
               canFinalCheck={actions.canFinalCheck && ['in_progress', 'redo'].includes(ticket.status)}
               canSendToPay={finalCheck && actions.canSendToPayment && canPushToPayment}
               canRedo={(finalCheck || ticket.status === 'in_progress') && actions.canMarkRedo}
+              crewMissing={!hasRequiredCrew && ['in_progress', 'final_checking', 'redo'].includes(ticket.status)}
               saving={savingCard?.id === ticket.booking_id ? savingCard.action : null}
               onOpen={() => setEditBookingId(ticket.booking_id)}
               onFinalCheck={() => runCardAction(ticket, 'check', () => updateTicketStatus(ticket, 'final_checking'))}
@@ -447,9 +454,10 @@ export default function TeamLeadQueuePage() {
       />
 
       {canManageQueue ? (
-        <QueueTicketEditModal
+          <QueueTicketEditModal
           bookingId={editBookingId}
           open={Boolean(editBookingId)}
+            teamLeadFlow
           onOpenChange={(next) => {
             if (!next) setEditBookingId(null)
           }}

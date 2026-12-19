@@ -11,10 +11,12 @@ export default function PosCashAdvancePanel({ branch, branchLabel = '' }) {
   const { profile } = useAuth()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
     let live = true
     setLoading(true)
+    setError('')
     loadScopedCashAdvanceLedger(branch || 'all', profile, {
       loadLedgerFn: loadCashAdvanceLedger,
       listBranchesFn: listBranches,
@@ -25,6 +27,7 @@ export default function PosCashAdvancePanel({ branch, branchLabel = '' }) {
       .catch((err) => {
         if (live) {
           setRows([])
+          setError(sheetErrorMessage(err))
           toast.error(sheetErrorMessage(err))
         }
       })
@@ -47,7 +50,8 @@ export default function PosCashAdvancePanel({ branch, branchLabel = '' }) {
         Cash given on the Daily Sheet, minus what has been paid back. This is not an expense.
       </p>
       {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-      {!loading && !owing.length ? (
+      {error ? <p role="alert" className="rounded-xl border border-destructive/40 p-4 text-sm text-destructive">Could not load cash advances. {error}</p> : null}
+      {!loading && !error && !owing.length ? (
         <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">Nobody still owes a cash advance.</p>
       ) : null}
       {owing.length ? (

@@ -67,6 +67,7 @@ const GUARDED = [
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */
 const EXEMPTED = [
+  '20261218120000_pos_service_addons.sql',
   '20261130094700_fix_guard_booking_price_trigger.sql',
   '20261128211000_fix_admin_override_queue_events.sql',
   '20261128205500_fix_require_present_crew_trigger.sql',

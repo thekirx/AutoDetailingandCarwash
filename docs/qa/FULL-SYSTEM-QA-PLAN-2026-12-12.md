@@ -1,5 +1,7 @@
 # Hakum Auto Care full-system QA plan and checklist
 
+Current checkpoint: [14 December UAT recheck](UAT-RECHECK-2026-12-14.md). Open acceptance cases below remain open until their own assertions are verified.
+
 Execution completed through **13 December 2026** across local, built-preview, PGlite, live Supabase RBAC/RPC/Storage, and production Vercel/custom-domain deployments (`d0b9e0a1` / `dpl_JB1DCRKajW62ngKjU9qVhnVh1pnF`). See [final execution report and blocked hardware/infra lanes](FULL-SYSTEM-QA-RESULTS-2026-12-13.md). Unchecked cases below correspond to physical handset/device/Docker/Pro-branching lanes or sub-items intentionally left manual/blocked.
 
 **Prepared 12 December 2026 (Asia/Manila)** · **Source baseline `ae4b6004` → Verified release `d0b9e0a1`** · **Automated & hosted lanes verified; physical device, handset SMS, Docker full-replay, and Pro branching remain Blocked / Manual.**

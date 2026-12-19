@@ -8,11 +8,11 @@ import {
 import QueueTicketEditor from './QueueTicketEditor'
 
 /** Board card → edit ticket without leaving the queue lanes. */
-export default function QueueTicketEditModal({ bookingId, open, onOpenChange, onUpdated }) {
+export default function QueueTicketEditModal({ bookingId, open, onOpenChange, onUpdated, teamLeadFlow = false }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="queue-ticket-dialog flex max-h-[min(92dvh,920px)] w-full max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl"
+        className={`queue-ticket-dialog flex max-h-[min(92dvh,920px)] w-full max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl${teamLeadFlow ? ' queue-ticket-dialog--team-lead' : ''}`}
         showCloseButton
       >
         <DialogHeader className="sr-only">
@@ -24,6 +24,7 @@ export default function QueueTicketEditModal({ bookingId, open, onOpenChange, on
             <QueueTicketEditor
               bookingId={bookingId}
               variant="modal"
+              teamLeadFlow={teamLeadFlow}
               onUpdated={onUpdated}
               onClose={() => onOpenChange(false)}
             />

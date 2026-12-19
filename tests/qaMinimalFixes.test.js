@@ -222,11 +222,12 @@ test('F4: modal queue ticket uses a 3-step wizard (Details & Crew -> Notes -> Ac
   )
 })
 
-test('F4 wiring: QueueTicketEditor renders step-by-step wizard nav and Back/Next controls in modal mode', () => {
+test('F4 wiring: QueueTicketEditor labels section navigation and Back/Next controls in modal mode', () => {
   const editorSrc = readFileSync(resolve(ROOT, 'src/components/QueueTicketEditor.jsx'), 'utf8')
   assert.match(editorSrc, /shouldUseQueueTicketWizard/)
   assert.match(editorSrc, /getQueueTicketWizardSteps/)
-  assert.match(editorSrc, /aria-label="Ticket wizard steps"/)
+  assert.match(editorSrc, /aria-label=\{teamLeadFlow \? 'Ticket sections' : 'Ticket wizard steps'\}/)
+  assert.match(editorSrc, /aria-label=\{item\.title\}/)
 })
 
 // ============================================================================

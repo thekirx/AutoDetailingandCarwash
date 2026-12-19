@@ -313,6 +313,19 @@ describe('queue logic', () => {
     assert.deepEqual(multi.linked_booking_ids, ['a', 'b'])
   })
 
+  it('ignores repeated rows for the same booking without losing distinct services or crew names', () => {
+    const grouped = groupVisitTickets([
+      { booking_id: 'a', visit_group_id: 'g1', service_name: 'Wash', final_price_minor: 10000, status: 'waiting', assigned_staff_name: 'Alex' },
+      { booking_id: 'a', visit_group_id: 'g1', service_name: 'Wash', final_price_minor: 10000, status: 'waiting', assigned_staff_name: 'Jamie' },
+      { booking_id: 'b', visit_group_id: 'g1', service_name: 'Interior', final_price_minor: 20000, status: 'waiting' },
+    ])
+    assert.equal(grouped.length, 1)
+    assert.equal(grouped[0].service_name, 'Wash + Interior')
+    assert.equal(grouped[0].final_price_minor, 30000)
+    assert.deepEqual(grouped[0].linked_booking_ids, ['a', 'b'])
+    assert.deepEqual(grouped[0].assigned_staff_name.split(', '), ['Alex', 'Jamie'])
+  })
+
   it('keeps notes attached to every service when a visit is grouped', () => {
     const rows = [
       { booking_id: 'a', visit_group_id: 'visit', service_name: 'Wash', notes: 'Avoid left mirror', final_price_minor: 10000 },

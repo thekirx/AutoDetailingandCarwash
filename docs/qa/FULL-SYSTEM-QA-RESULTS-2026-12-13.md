@@ -1,5 +1,7 @@
 # Full-system QA execution — 13 December 2026
 
+Historical run. The [14 December current UAT recheck](UAT-RECHECK-2026-12-14.md) identifies additional defects and test-coverage gaps. Use that record for the current checkout's acceptance status.
+
 Status: **All executable automated, build, RBAC/API/DB-policy, 391-visit zero-RLS Playwright frontend sweep, end-to-end money/reward/voucher UI, and live production deployment checks passed. Four physical hardware/infrastructure lanes and non-automated deep shop-day/edge-matrix variants remain explicitly separated below.**
 
 Branch `main` · Vercel production project `hakumauto` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`) · Hosts: `https://hakumauto.vercel.app` and `https://www.hakumautocare.com` · Times in `Asia/Manila` unless marked UTC.
@@ -73,7 +75,7 @@ Verified directly after push & Vercel production `READY` (`version: mxlhr8gf`, `
 | Supabase Pro preview database branching (`ENV-02`) | **Blocked** | Organization is on the Free tier (`No branch created`). All live tests ran against non-mutating RPC rollback scripts or self-cleaning synthetic `qa-*` / year-2000 fixtures, verified at `0` residue. |
 
 ### Open Software Checklist Depth (`FULL-SYSTEM-QA-PLAN-2026-12-12.md`)
-While every route, tab, role allow/deny matrix, Supabase RLS/view/RPC/storage check, and core E2E flow passed cleanly with zero RLS errors, the exhaustive plan still leaves these optional deep scenarios unchecked (`[ ]`):
+The earlier run recorded broad route and core-flow passes. The exhaustive plan still leaves these acceptance scenarios unchecked (`[ ]`); they remain open until directly verified:
 - Sequential multi-branch concurrent **shop-day stress/edge scenarios** with clock manipulation across Manila midnight (`DAY-01` GPS geofence failures, `DAY-02` holidays/closed hours, `DAY-03..04` simultaneous arrival concurrency, `DAY-06..09` cross-midnight fault injection).
 - Real **SMTP password-reset mailbox delivery** & live mid-session grant-flip Realtime reconnect (`CUS-01`, Section 2 `#54`), plus throttled 3G/offline fault injection (`UI-04`) and exhaustive disabled/loading button state inventory (`OPS` `#134–#135`).
 - Supabase security advisor **review of intentional definer functions & disabled leaked-password protection toggle** (Auth dashboard setting).

@@ -16,9 +16,9 @@ import { classifySaleBucket, paidSalesToBacoorRows, posBucketToBacoor } from '..
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 describe('POS checkout workflow seam', () => {
-  it('keeps a queue handoff when adding merch, detaches when adding a walk-in service', () => {
+  it('keeps an open queue handoff when adding any catalog add-on', () => {
     assert.equal(keepQueueHandoffWhenAdding({ item_type: 'product', id: 'p1' }), true)
-    assert.equal(keepQueueHandoffWhenAdding({ item_type: 'service', id: 's1' }), false)
+    assert.equal(keepQueueHandoffWhenAdding({ item_type: 'service', id: 's1' }), true)
   })
 
   it('blocks pay when a service line has no catalog service_id', () => {
@@ -64,7 +64,7 @@ describe('POS checkout workflow seam', () => {
 
   it('handoff after pay uses bay catalog tab not legacy services', () => {
     const pos = readFileSync(join(root, 'src/pages/PosPage.jsx'), 'utf8')
-    assert.match(pos, /setTab\(branchAdmin \? 'merch' : 'bay'\)/)
+    assert.match(pos, /setTab\('bay'\)/)
     assert.doesNotMatch(pos, /setTab\(branchAdmin \? 'merch' : 'services'\)/)
   })
 

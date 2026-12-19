@@ -113,6 +113,10 @@ function CrewPicker({
   staffById,
   saving,
   onSave,
+  submitLabel = 'Save crew',
+  submitDisabled = false,
+  validationMessage = '',
+  primarySubmit = false,
   compact = false,
 }) {
   return (
@@ -129,7 +133,7 @@ function CrewPicker({
               <span>
                 <span className="block font-medium text-foreground">{member.full_name}</span>
                 <span className="text-xs text-muted-foreground">
-                  {busy ? 'Busy on another job' : member.branch_slug || 'Timed in'}
+                  {busy ? 'Already working on another car' : 'Clocked in'}
                 </span>
               </span>
               <input
@@ -146,17 +150,20 @@ function CrewPicker({
             </label>
           )
         })}
-        {!staff.length && (
+        {!staff.some((member) => !member.is_busy_today) && (
           <p className="text-sm text-muted-foreground">
-            No present crew for this branch. Have staff time in inside the 20m geofence first.
+            {staff.length
+              ? 'Everyone who is clocked in is working on another car. Ask someone to clock in when they are available.'
+              : 'No team members are clocked in yet. Ask the team to clock in, then reopen this car.'}
           </p>
         )}
       </div>
       <div>
-        <ActionButton tone={compact ? 'secondary' : 'primary'} loading={saving === 'assign'} onClick={onSave}>
-          Save crew
+        <ActionButton tone={primarySubmit || !compact ? 'primary' : 'secondary'} disabled={submitDisabled} loading={saving === 'assign' || saving === 'start'} onClick={onSave}>
+          {submitLabel}
         </ActionButton>
-        <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
+        {validationMessage ? <p className="mt-2 text-sm text-muted-foreground">{validationMessage}</p> : null}
+        {!compact ? <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
           {assignments.length ? (
             assignments.map((assignment) => (
               <p key={assignment.id}>
@@ -167,7 +174,7 @@ function CrewPicker({
           ) : (
             <p>No assignment history yet.</p>
           )}
-        </div>
+        </div> : null}
       </div>
     </div>
   )
@@ -177,7 +184,7 @@ function CrewPicker({
  * Shared queue ticket editor for full page + board modal.
  * @param {'page' | 'modal'} variant
  */
-export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdated, onClose }) {
+export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdated, onClose, teamLeadFlow = false }) {
   const { user, profile, canManageQueue, canViewQueueOperations } = useAuth()
   const canEditServicePrice = canModifyBookingServicePrice(profile)
   const [ticket, setTicket] = useState(null)
@@ -204,11 +211,13 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
   const [voucherCode, setVoucherCode] = useState('')
   const [promoApplied, setPromoApplied] = useState(null)
   const [wizardStep, setWizardStep] = useState(0)
+  const [crewEditOpen, setCrewEditOpen] = useState(false)
   const crewPanelRef = useRef(null)
   const bayServices = useMemo(() => filterPosBayCatalog(services), [services])
 
   useEffect(() => {
     setWizardStep(0)
+    setCrewEditOpen(false)
   }, [bookingId])
 
   const load = useCallback(async () => {
@@ -297,9 +306,11 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
       await action()
       await load()
       onUpdated?.()
+      return true
     } catch (err) {
       console.error('Queue action failed', err)
       setActionError(err.message)
+      return false
     } finally {
       setSaving('')
     }
@@ -346,6 +357,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
     canViewRedoLane: showRedoBtn,
     canPushToPayment,
     canFailQa: showFailedQa,
+    hasAssignedCrew:
+      !crewRequiredForPayCategory(ticket.service_pay_category || ticket.pay_category) ||
+      assignments.some((assignment) => assignment.status === 'active'),
   })
   // Branch Admin sends a ticket back from POS (Return to Queue), not from here.
   const overrideTargets = canOverrideQueueStatus(profile) && !isBranchAdmin(profile) ? getAdminOverrideTargets(ticket.status) : []
@@ -360,18 +374,65 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
   const showLowPriceWarning = Number.isFinite(parsedPrice) && parsedPrice > 0 && parsedPrice < 50
   const qLabel = formatQueueNumber(ticket.queue_number, ticket.service_pay_category)
   const needCrewToStart = crewRequiredForPayCategory(ticket.service_pay_category || ticket.pay_category)
+  const hasActiveCrew = assignments.some((assignment) => assignment.status === 'active')
+  const assignedCrewNames = assignments
+    .filter((assignment) => assignment.status === 'active')
+    .map((assignment) => staffById.get(assignment.staff_id)?.full_name)
+    .filter(Boolean)
+  const crewPromptRequired = Boolean(
+    needCrewToStart &&
+      !hasActiveCrew &&
+      ['waiting', 'in_progress', 'final_checking', 'redo'].includes(ticket.status),
+  )
   const freeSelectedCrew = selectedStaff.filter((id) => {
     const row = staff.find((m) => m.id === id)
     return row && !row.is_busy_today
   })
   const startBlockedByCrew = Boolean(actions.canStart && needCrewToStart && !freeSelectedCrew.length)
-  const useWizard = shouldUseQueueTicketWizard({ variant, finished })
-  const wizardSteps = getQueueTicketWizardSteps({ showEditActions, finished })
+  const useWizard = !finished && (teamLeadFlow || shouldUseQueueTicketWizard({ variant, finished }))
+  const wizardSteps = teamLeadFlow && useWizard
+    ? [
+      { key: 'work', label: 'Work', title: 'Assign crew and choose the next action' },
+      { key: 'details', label: 'Ticket info', title: 'Customer, services and notes' },
+    ]
+    : getQueueTicketWizardSteps({ showEditActions, finished })
   const safeWizardStep = Math.min(wizardStep, Math.max(0, wizardSteps.length - 1))
   const activeStepKey = useWizard ? wizardSteps[safeWizardStep]?.key : null
+  const showStepCrew = !useWizard || (teamLeadFlow ? activeStepKey === 'work' : activeStepKey === 'details')
   const showStepDetails = !useWizard || activeStepKey === 'details'
-  const showStepNotes = !useWizard || activeStepKey === 'notes'
-  const showStepActions = !useWizard || activeStepKey === 'actions'
+  const showStepNotes = !useWizard || (teamLeadFlow ? activeStepKey === 'details' : activeStepKey === 'notes')
+  const showStepActions = !useWizard || (teamLeadFlow ? activeStepKey === 'work' : activeStepKey === 'actions')
+  const combineCrewAndStart = Boolean(
+    teamLeadFlow && ['waiting', 'redo'].includes(ticket.status) && needCrewToStart && (!hasActiveCrew || crewEditOpen),
+  )
+  const showTeamLeadCrewPanel = !teamLeadFlow || (
+    canAssignCrewAtStatus(ticket.status) && (crewPromptRequired || hasActiveCrew || crewEditOpen)
+  )
+  const nextStepNeedsCrewFirst = Boolean(
+    teamLeadFlow && needCrewToStart && ['in_progress', 'final_checking'].includes(ticket.status) &&
+    (crewPromptRequired || crewEditOpen),
+  )
+  const hasTeamLeadMoreActions = Boolean(
+    teamLeadFlow && ((showRedoBtn || showFailedQa) && (actions.canMarkRedo || actions.canMarkFailedQa) || actions.canCancel),
+  )
+  const canSaveCrew = !needCrewToStart || freeSelectedCrew.length > 0
+  const teamLeadWorkGuidance = teamLeadFlow && crewEditOpen && hasActiveCrew
+    ? 'Choose the replacement crew, then save. The next step will return after it is updated.'
+    : ticket.status === 'waiting'
+    ? 'Choose who will handle this car, then start the service.'
+    : ticket.status === 'redo'
+      ? 'Choose who will repeat the work, then restart the service.'
+      : ticket.status === 'in_progress'
+        ? crewPromptRequired
+          ? 'First, assign and save an available team member. Then move this car to final check.'
+          : 'When the work is complete, move this car to final check.'
+        : ticket.status === 'final_checking'
+          ? crewPromptRequired
+            ? 'Assign and save an available team member before sending this car to payment.'
+            : 'After the final check passes, send this car to payment.'
+          : ticket.status === 'for_payment'
+            ? 'This car is ready for checkout at POS.'
+            : 'Follow the next step below to move this car forward.'
 
   const savePrice = () => {
     const amountMinor = parsePesoInputToMinor(price)
@@ -437,7 +498,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
   const runStart = async () => {
     if (startBlockedByCrew) {
       crewPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      throw new Error('Assign present crew first (checkboxes above), then tap Start Service.')
+      throw new Error(teamLeadFlow
+        ? 'Choose at least one available team member above before starting this car.'
+        : 'Assign present crew first (checkboxes above), then tap Start Service.')
     }
     if (freeSelectedCrew.length) {
       await assignStaff(ticket, freeSelectedCrew)
@@ -520,9 +583,11 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
       )}
 
       {useWizard ? (
-        <ol className={`mb-4 grid gap-2 ${wizardSteps.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} aria-label="Ticket wizard steps">
+        <ol className={`queue-ticket-steps mb-4 grid gap-2 ${wizardSteps.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`} aria-label={teamLeadFlow ? 'Ticket sections' : 'Ticket wizard steps'}>
           {wizardSteps.map((item, index) => {
-            const state = index === safeWizardStep ? 'current' : index < safeWizardStep ? 'done' : 'todo'
+            const state = index === safeWizardStep
+              ? 'current'
+              : !teamLeadFlow && index < safeWizardStep ? 'done' : 'todo'
             return (
               <li key={item.key}>
                 <button
@@ -537,10 +602,13 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                   onClick={() => setWizardStep(index)}
                   disabled={Boolean(saving)}
                   aria-current={state === 'current' ? 'step' : undefined}
+                  aria-label={item.title}
                 >
-                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-background/80 text-[11px] font-bold" aria-hidden>
-                    {state === 'done' ? <CheckCircle2 size={14} /> : index + 1}
-                  </span>
+                  {!teamLeadFlow ? (
+                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-background/80 text-[11px] font-bold" aria-hidden>
+                      {state === 'done' ? <CheckCircle2 size={14} /> : index + 1}
+                    </span>
+                  ) : null}
                   <span className="truncate">{item.label}</span>
                 </button>
               </li>
@@ -548,44 +616,76 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           })}
         </ol>
       ) : null}
-
-      {overrideTargets.length && showStepActions ? (
-        <Panel title="Admin Override" icon={Undo2} className="mb-3">
-          <p className="text-sm text-muted-foreground">
-            Move this ticket back to an earlier lane. Leaving For Payment cancels the pending POS handoff.
-          </p>
-          <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
-            {overrideTargets.map((target) => (
-              <button
-                key={target}
-                type="button"
-                disabled={Boolean(saving)}
-                onClick={() => runAction(`override-${target}`, () => runOverride(target))}
-                className="floor-touch-btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-muted/30 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {saving === `override-${target}` ? <LoaderCircle className="animate-spin" size={16} aria-hidden /> : null}
-                Back to {STATUS_LABELS[target]}
-              </button>
-            ))}
-          </div>
-        </Panel>
+      {teamLeadFlow && useWizard ? (
+        <p className="queue-ticket-step-hint">
+          {activeStepKey === 'work'
+            ? teamLeadWorkGuidance
+              : 'View customer and service information or make an optional change here.'}
+        </p>
       ) : null}
 
-      <div className={useWizard ? 'grid gap-3' : variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
-        {showEditActions && !finished ? (
-          <div ref={crewPanelRef} className={`${useWizard ? 'order-2' : variant === 'modal' ? 'queue-ticket-crew' : 'order-1'}${!showStepDetails ? ' hidden' : ''}`}>
+      {overrideTargets.length && (teamLeadFlow ? activeStepKey === 'details' : showStepActions) ? (
+        teamLeadFlow ? (
+          <details className="queue-ticket-team-lead-more mb-3">
+            <summary>Advanced · Move ticket to an earlier step</summary>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Use this only to correct a ticket that was moved to the wrong step. Sending it back from payment cancels its POS handoff.
+            </p>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+              {overrideTargets.map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  disabled={Boolean(saving)}
+                  onClick={() => runAction(`override-${target}`, () => runOverride(target))}
+                  className="floor-touch-btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-muted/30 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {saving === `override-${target}` ? <LoaderCircle className="animate-spin" size={16} aria-hidden /> : null}
+                  Move back to {STATUS_LABELS[target]}
+                </button>
+              ))}
+            </div>
+          </details>
+        ) : (
+          <Panel title="Admin Override" icon={Undo2} className="mb-3">
+            <p className="text-sm text-muted-foreground">
+              Move this ticket back to an earlier lane. Leaving For Payment cancels the pending POS handoff.
+            </p>
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+              {overrideTargets.map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  disabled={Boolean(saving)}
+                  onClick={() => runAction(`override-${target}`, () => runOverride(target))}
+                  className="floor-touch-btn inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-muted/30 px-4 py-3 text-sm font-semibold text-foreground transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {saving === `override-${target}` ? <LoaderCircle className="animate-spin" size={16} aria-hidden /> : null}
+                  Back to {STATUS_LABELS[target]}
+                </button>
+              ))}
+            </div>
+          </Panel>
+        )
+      ) : null}
+
+      <div className={useWizard ? (teamLeadFlow ? 'grid gap-3 queue-ticket-grid--team-lead' : 'grid gap-3') : variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
+        {showEditActions && !finished && showTeamLeadCrewPanel ? (
+          <div ref={crewPanelRef} className={`${useWizard ? (teamLeadFlow ? 'queue-ticket-team-lead-crew' : 'order-2') : variant === 'modal' ? 'queue-ticket-crew' : 'order-1'}${!showStepCrew ? ' hidden' : ''}`}>
             {variant === 'modal' && !useWizard ? (
               <details
                 className="queue-ticket-crew-fold rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm"
-                open={startBlockedByCrew || undefined}
+                open={startBlockedByCrew || crewPromptRequired || undefined}
               >
                 <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 font-semibold text-foreground">
                   <UserPlus className="text-primary" size={18} aria-hidden />
                   1 · Assign crew
                 </summary>
                 <p className="mb-3 mt-3 text-sm text-muted-foreground">
-                  {needCrewToStart
-                    ? 'Open this list, tick a present crew member, then Start.'
+                  {crewPromptRequired
+                    ? teamLeadFlow ? 'No crew is assigned. Choose a clocked-in team member before continuing.' : 'No crew is assigned. Pick present crew and save before moving this ticket forward.'
+                    : needCrewToStart
+                      ? 'Open this list, tick a present crew member, then Start.'
                     : 'Optional for packages. Only staff timed in today (present or late).'}
                 </p>
                 <CrewPicker
@@ -600,15 +700,36 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                 />
               </details>
             ) : (
-              <Panel title="1 · Assign crew" icon={UserPlus}>
+              <Panel
+                title={teamLeadFlow
+                  ? combineCrewAndStart
+                    ? ticket.status === 'redo' ? 'Step 1 · Choose crew and restart' : 'Step 1 · Choose crew and start'
+                  : crewPromptRequired ? 'Step 1 · Assign a crew member' : 'Crew for this car'
+                  : '1 · Assign crew'}
+                icon={UserPlus}
+              >
                 <p className="mb-3 text-sm text-muted-foreground">
-                  {ticket.status === 'final_checking'
-                    ? 'Assign or update present crew on this ticket (returned POS orders can also resend straight to payment without re-entering In Progress).'
-                    : needCrewToStart
-                      ? 'Required before Start Service. Only staff timed in today (present or late). Busy crew stay locked.'
-                      : 'Optional for packages. Only staff timed in today (present or late).'}
+                  {crewPromptRequired
+                    ? teamLeadFlow ? 'No one is assigned yet. Choose an available team member below.' : 'No crew is assigned. Pick present crew and save before moving this ticket forward.'
+                    : teamLeadFlow && hasActiveCrew
+                      ? crewEditOpen
+                        ? 'Choose the updated crew, then save your change.'
+                        : `Assigned: ${assignedCrewNames.join(', ') || 'team member'}.`
+                    : ticket.status === 'final_checking'
+                      ? teamLeadFlow ? 'Choose a clocked-in team member before sending this car to payment.' : 'Assign or update present crew on this ticket (returned POS orders can also resend straight to payment without re-entering In Progress).'
+                      : needCrewToStart
+                        ? teamLeadFlow ? 'Choose a clocked-in, available team member below.' : 'Required before Start Service. Only staff timed in today (present or late). Busy crew stay locked.'
+                        : 'Optional for packages. Only staff timed in today (present or late).'}
                 </p>
-                {canAssignCrewAtStatus(ticket.status) ? (
+                {teamLeadFlow && hasActiveCrew && !crewEditOpen ? (
+                  <button
+                    type="button"
+                    className="floor-touch-btn min-h-11 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                    onClick={() => setCrewEditOpen(true)}
+                  >
+                    Change crew
+                  </button>
+                ) : canAssignCrewAtStatus(ticket.status) ? (
                   <CrewPicker
                     staff={staff}
                     selectedStaff={selectedStaff}
@@ -616,7 +737,20 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                     assignments={assignments}
                     staffById={staffById}
                     saving={saving}
-                    onSave={() => runAction('assign', () => assignStaff(ticket, selectedStaff))}
+                    onSave={async () => {
+                      const saved = await runAction(
+                        combineCrewAndStart ? 'start' : 'assign',
+                        () => combineCrewAndStart ? runStart() : assignStaff(ticket, selectedStaff),
+                      )
+                      if (saved && teamLeadFlow) setCrewEditOpen(false)
+                    }}
+                    submitLabel={combineCrewAndStart
+                      ? ticket.status === 'redo' ? 'Assign crew and restart service' : 'Assign crew and start service'
+                      : crewPromptRequired && teamLeadFlow ? 'Save crew and continue' : teamLeadFlow ? 'Save crew change' : 'Save crew'}
+                    submitDisabled={!canSaveCrew || Boolean(saving)}
+                    validationMessage={needCrewToStart && !freeSelectedCrew.length && staff.some((member) => !member.is_busy_today) ? 'Choose at least one available team member.' : ''}
+                    primarySubmit={teamLeadFlow}
+                    compact={teamLeadFlow}
                   />
                 ) : (
                   <p className="text-sm text-muted-foreground">
@@ -628,18 +762,32 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
           </div>
         ) : null}
 
-        {showEditActions && !finished ? (
-          <div className={variant === 'modal' ? 'queue-ticket-actions' : 'order-2'} hidden={!showStepActions}>
-            <Panel title="2 · Status actions" icon={ArrowRight} className={variant === 'modal' ? 'shadow-none' : ''}>
+        {showEditActions && !finished && showStepActions && !(teamLeadFlow && combineCrewAndStart) && !nextStepNeedsCrewFirst ? (
+          <div className={`${variant === 'modal' ? 'queue-ticket-actions' : ''}${teamLeadFlow ? ' queue-ticket-team-lead-actions' : variant === 'page' ? ' order-2' : ''}`} hidden={!showStepActions}>
+            <Panel
+              title={teamLeadFlow
+                ? ticket.status === 'final_checking'
+                  ? 'Step 2 · Send to payment'
+                  : ticket.status === 'in_progress'
+                    ? 'Step 2 · Final check'
+                    : ticket.status === 'for_payment' ? 'Waiting for payment'
+                      : ticket.status === 'waiting' ? 'Step 2 · Start service'
+                      : ticket.status === 'redo' ? 'Step 2 · Restart service' : 'Next step'
+                : '2 · Status actions'}
+              icon={ArrowRight}
+              className={variant === 'modal' ? 'shadow-none' : ''}
+            >
               <div className={variant === 'modal' ? 'queue-action-stack' : 'grid gap-2.5'}>
-                {['waiting', 'confirmed', 'redo'].includes(ticket.status) ? (
+                {['waiting', 'confirmed', 'redo'].includes(ticket.status) && !combineCrewAndStart ? (
                   <>
                     <ActionButton
                       disabled={Boolean(saving) || !actions.canStart || startBlockedByCrew}
                       loading={saving === 'start'}
                       onClick={() => runAction('start', runStart)}
                     >
-                      {startBlockedByCrew ? 'Select crew above, then Start' : 'Start Service'}
+                      {teamLeadFlow && ticket.status === 'redo'
+                        ? 'Restart service'
+                        : startBlockedByCrew ? 'Select crew above, then start' : 'Start service'}
                     </ActionButton>
                     {startBlockedByCrew ? (
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-800 dark:text-amber-100">
@@ -658,14 +806,16 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                   </>
                 ) : null}
                 <div className={variant === 'modal' ? 'queue-action-secondary' : 'contents'}>
-                  {['in_progress', 'redo'].includes(ticket.status) ? (
+                  {['in_progress', 'redo'].includes(ticket.status) && !(teamLeadFlow && ticket.status === 'redo') ? (
                     <ActionButton
                       tone={ticket.status === 'in_progress' ? 'primary' : 'secondary'}
                       disabled={Boolean(saving) || !actions.canFinalCheck}
                       loading={saving === 'check'}
                       onClick={() => runAction('check', () => updateTicketStatus(ticket, 'final_checking'))}
                     >
-                      {finalCheckActionLabel(canOpenPos)}
+                      {teamLeadFlow
+                        ? ticket.status === 'redo' ? 'Restart service' : 'Move to final check'
+                        : finalCheckActionLabel(canOpenPos)}
                     </ActionButton>
                   ) : null}
                   {canResendReturnedTicketDirectly(ticket.status, { canManageQueue, canPushToPayment }) ? (
@@ -676,10 +826,10 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                       onClick={() => runAction('payment', () => sendTicketToPayment(ticket.booking_id))}
                     >
                       <Send size={17} aria-hidden />
-                      {sendToPaymentActionLabel()}
+                      {teamLeadFlow ? 'Send to payment' : sendToPaymentActionLabel()}
                     </ActionButton>
                   ) : null}
-                  {(showRedoBtn || showFailedQa) && (actions.canMarkRedo || actions.canMarkFailedQa) ? (
+                  {!teamLeadFlow && (showRedoBtn || showFailedQa) && (actions.canMarkRedo || actions.canMarkFailedQa) ? (
                     <ActionButton
                       tone="secondary"
                       disabled={Boolean(saving)}
@@ -687,11 +837,11 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                       onClick={runRedo}
                     >
                       <Undo2 size={17} aria-hidden />
-                      Mark Redo
+                      Mark as redo
                     </ActionButton>
                   ) : null}
                 </div>
-                {actions.canCancel ? (
+                {!teamLeadFlow && actions.canCancel ? (
                   <button
                     type="button"
                     className="floor-touch-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-5 py-3 font-semibold text-destructive transition disabled:opacity-40 active:scale-[0.98]"
@@ -702,17 +852,52 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                   </button>
                 ) : null}
               </div>
-              {canPushToPayment ? (
-                <p className="mt-3 text-xs text-muted-foreground">
+              {teamLeadFlow && ticket.status === 'for_payment' ? (
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Branch Admin or Super Admin: find this ticket in POS and finish checkout. Team Lead queue work is complete.
+                </p>
+              ) : teamLeadFlow && crewPromptRequired ? (
+                null
+              ) : canPushToPayment ? (
+                <p className="mt-3 text-sm text-muted-foreground">
                   Once the car passes final check, send it to payment. Admin and Super Admin collect it at POS.
                 </p>
               ) : (
-                <p className="mt-3 text-xs text-muted-foreground">
+                <p className="mt-3 text-sm text-muted-foreground">
                   Only the Team Lead sends a checked car to payment. Admin and Super Admin collect it at POS.
                 </p>
               )}
             </Panel>
           </div>
+        ) : null}
+
+        {hasTeamLeadMoreActions && showStepActions && !finished ? (
+          <details className="queue-ticket-team-lead-more queue-ticket-team-lead-secondary">
+            <summary>More actions</summary>
+            <div className="mt-3 grid gap-2">
+              {(showRedoBtn || showFailedQa) && (actions.canMarkRedo || actions.canMarkFailedQa) ? (
+                <ActionButton
+                  tone="secondary"
+                  disabled={Boolean(saving)}
+                  loading={saving === 'redo'}
+                  onClick={runRedo}
+                >
+                  <Undo2 size={17} aria-hidden />
+                  Mark as redo
+                </ActionButton>
+              ) : null}
+              {actions.canCancel ? (
+                <button
+                  type="button"
+                  className="floor-touch-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-destructive/40 bg-destructive/10 px-5 py-3 font-semibold text-destructive transition disabled:opacity-40 active:scale-[0.98]"
+                  disabled={Boolean(saving)}
+                  onClick={() => setCancelOpen(true)}
+                >
+                  Cancel ticket
+                </button>
+              ) : null}
+            </div>
+          </details>
         ) : null}
 
         {showStepDetails ? (
@@ -828,7 +1013,11 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         ) : null}
 
         {useWizard && showStepNotes ? (
-          <Panel title="Customer & ticket notes" icon={StickyNote}>
+          <Panel
+            title="Customer & ticket notes"
+            icon={StickyNote}
+            className={teamLeadFlow && useWizard ? 'queue-ticket-team-lead-notes' : ''}
+          >
             {ticket.notes ? (
               <p className="mb-3 rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-sm text-foreground">
                 <span className="block text-[10px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
@@ -1049,9 +1238,9 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         {canChangeTicket && canEditServicePrice ? (
           <details
             className={
-              `${variant === 'modal'
+                `${variant === 'modal'
                 ? 'queue-ticket-price rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5'
-                : 'order-5 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5'}${!showStepActions ? ' hidden' : ''}`
+                : 'order-5 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5'}${!(teamLeadFlow ? showStepDetails : showStepActions) ? ' hidden' : ''}`
             }
             open={priceOpen}
             onToggle={(event) => setPriceOpen(event.currentTarget.open)}
@@ -1100,7 +1289,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         ) : null}
       </div>
 
-      {useWizard ? (
+      {useWizard && !teamLeadFlow ? (
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-3">
           {safeWizardStep > 0 ? (
             <button

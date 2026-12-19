@@ -63,8 +63,8 @@ test('the server keeps its own rules for finished bookings', () => {
 
 test('the ticket page hides what a finished ticket cannot use', () => {
   assert.match(editor, /showEditActions && canChangeTicketAtStatus\(profile, ticket\.status\)/)
-  assert.match(editor, /\{showEditActions && !finished \? \(\s+<div ref=\{crewPanelRef\}/)
-  assert.match(editor, /\{showEditActions && !finished \? \(\s+<div className=\{variant === 'modal' \? 'queue-ticket-actions'/)
+  assert.match(editor, /\{showEditActions && !finished && showTeamLeadCrewPanel \? \(\s+<div ref=\{crewPanelRef\}/)
+  assert.match(editor, /\{showEditActions && !finished && showStepActions &&/)
   assert.match(editor, /\{showEditActions && \(!finished \|\| promoApplied\) \? \(\s+<Panel title="Voucher code"/)
   assert.equal(editor.split('canChangeTicket && canEditServicePrice ? (').length - 1, 2, 'car size and price')
   assert.doesNotMatch(editor, /showEditActions && canEditServicePrice \? \(/)

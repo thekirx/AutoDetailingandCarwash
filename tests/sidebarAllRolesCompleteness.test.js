@@ -51,7 +51,7 @@ const ALLOWED_COMMAND_LABELS = new Set([
   'Floor Insight',
   'Carwash Queue',
   'Detailing',
-  'Team P',
+  'Team Planner',
   'POS',
   'Catalog & Inventory',
   'Financials',

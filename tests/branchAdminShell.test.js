@@ -67,16 +67,17 @@ describe('Branch Admin simplified shell', () => {
   })
 })
 
-describe('Branch Admin POS UI is checkout-only', () => {
-  it('hides manage tabs and service catalog browse for branch admin', async () => {
+describe('Branch Admin POS checkout and add-ons', () => {
+  it('shows ticket-bound services and packages while hiding catalog management', async () => {
     const { readFile } = await import('node:fs/promises')
     const { fileURLToPath } = await import('node:url')
     const { dirname, join } = await import('node:path')
     const root = join(dirname(fileURLToPath(import.meta.url)), '..')
     const src = await readFile(join(root, 'src/pages/PosPage.jsx'), 'utf8')
     assert.match(src, /Merch, coffee and cars waiting to pay — one counter/)
-    // Branch Admin's category rail is merch families only — no service catalogue.
-    assert.match(src, /if \(branchAdmin\) return merch/)
+    // Service/package lines are additions to an open queue ticket, never walk-in sales.
+    assert.match(src, /if \(branchAdmin\) return \[\{ id: 'bay', label: 'Services & packages'/)
+    assert.match(src, /before adding services or packages/)
     assert.match(src, /<DailySheetPanel /)
     assert.doesNotMatch(src, /ShiftCloseWizard/)
     assert.doesNotMatch(src, /Manage services/)

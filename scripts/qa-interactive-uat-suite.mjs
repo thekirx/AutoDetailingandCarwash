@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url'
 import { loadEnv } from 'vite'
 import { createClient } from '@supabase/supabase-js'
 import { OPS_DEMO_ACCOUNTS } from '../src/lib/demoAccounts.js'
+import { selectOwnedUatSheets } from './qa/fixtureScope.mjs'
 
 const env = { ...loadEnv('development', process.cwd(), ''), ...process.env }
 const supabaseUrl = env.VITE_SUPABASE_URL
@@ -32,12 +33,13 @@ const storageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token
 const tag = randomUUID().slice(0, 6).toUpperCase()
 const num4 = String(Math.floor(1000 + Math.random() * 8999))
 const CAR_PLATE = `QAC ${num4}`
-const QUEUE_PLATE = `QAU ${num4}`
+const QUEUE_PLATE = CAR_PLATE
+const queuePlateRe = new RegExp(`QAC\\s*${num4}`, 'i')
 const SYNTH_EMAIL = `qa-uat-${tag.toLowerCase()}@example.invalid`
 const SYNTH_PASS = `QaUat!${tag}99`
 const SYNTH_PHONE = `0918${Math.floor(1000000 + Math.random() * 8999999)}`
 
-const outDir = 'e2e-evidence/qa-2026-12-13'
+const outDir = process.env.QA_EVIDENCE_DIR || 'e2e-evidence/qa-2026-12-13'
 mkdirSync(outDir, { recursive: true })
 const outFile = `${outDir}/interactive-uat-suite.json`
 const receipt = {
@@ -141,6 +143,7 @@ const created = {
   attendanceId: null,
   sheetIds: [],
 }
+receipt.fixtures = created
 
 const manilaToday = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Manila',
@@ -155,12 +158,18 @@ const browser = await engines.chromium.launch({ headless: true })
 
 try {
   // Preflight: confirm disposable date 2000-01-03 has 0 sheets & 0 sales
-  const [{ data: preSheets }, { data: preSales }] = await Promise.all([
+  const [{ data: preSheets, error: preSheetsError }, { data: preSales, error: preSalesError }] = await Promise.all([
     admin.from('daily_sheets').select('id').eq('branch', 'bacoor').eq('business_date', DISPOSABLE_SHEET_DATE),
     admin.from('sales').select('id').gte('occurred_at', '2000-01-03T00:00:00+08:00').lte('occurred_at', '2000-01-03T23:59:59+08:00'),
   ])
+  assert.equal(preSheetsError, null, 'Disposable sheet preflight must succeed')
+  assert.equal(preSalesError, null, 'Disposable sales preflight must succeed')
   assert.equal((preSheets || []).length, 0, 'Expected empty disposable daily_sheets for 2000-01-03')
   assert.equal((preSales || []).length, 0, 'Expected empty disposable sales for 2000-01-03')
+  const platePreflight = await admin.from('vehicles').select('id')
+    .in('normalized_plate_number', [CAR_PLATE.replace(/\s/g, ''), QUEUE_PLATE.replace(/\s/g, '')])
+  assert.equal(platePreflight.error, null, 'Plate preflight must succeed')
+  assert.equal(platePreflight.data.length, 0, 'Fixture plates already exist; refuse to modify another account')
 
   // Provision temporary synthetic QA customer (SMS + push disabled)
   const { data: userCreated, error: uErr } = await admin.auth.admin.createUser({
@@ -172,6 +181,7 @@ try {
   assert.equal(uErr, null, `Create synthetic customer user: ${uErr?.message}`)
   created.authUserId = userCreated.user.id
   created.customerId = userCreated.user.id
+  save()
 
   await admin.from('customers').upsert({
     id: created.customerId,
@@ -197,6 +207,7 @@ try {
   })
   assert.equal(cAuthErr, null, `Create temp crew auth: ${cAuthErr?.message}`)
   created.staffUserId = crewAuth.user.id
+  save()
   const { error: spErr } = await admin.from('staff_profiles').insert({
     id: created.staffUserId,
     full_name: `QA Crew ${tag}`,
@@ -303,26 +314,29 @@ try {
     // Lookup ticket ID for deterministic cleanup
     const { data: qBooking } = await admin
       .from('bookings')
-      .select('id, vehicle_id, vehicle_plate, status')
+      .select('id, vehicle_id, vehicle_plate, status, customer_id')
       .eq('branch', 'bacoor')
-      .ilike('vehicle_plate', `%${num4}%`)
+      .in('vehicle_plate', [QUEUE_PLATE, QUEUE_PLATE.replace(/\s/g, '')])
+      .gte('created_at', receipt.ranAt)
       .order('created_at', { ascending: false })
       .limit(1)
       .maybeSingle()
     assert.ok(qBooking?.id, 'Queue booking must exist after Create Queue Ticket')
     created.bookingIds.push(qBooking.id)
     if (qBooking.vehicle_id) created.vehicleIds.push(qBooking.vehicle_id)
+    save()
+    assert.equal(qBooking.customer_id, created.customerId, 'Queue ticket must belong to the synthetic customer whose portal is tested')
 
     // Wait for card to appear on /operations/queue & open ticket modal
     tlMon.assertClean('tl-create-queue-ticket')
 
     // Open ticket modal -> assign idle present crew -> Save crew (auto-starts waiting -> in_progress)
-    const ticketArticle = tlPage.locator('article').filter({ hasText: num4 }).first()
+    const ticketArticle = tlPage.locator('article').filter({ hasText: queuePlateRe }).first()
     await ticketArticle.waitFor({ state: 'visible', timeout: 25000 })
     const startPickBtn = ticketArticle.getByRole('button', { name: /Start|Open ticket/i }).first()
     await startPickBtn.click()
     await tlPage.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 15000 })
-    const firstCrewChk = tlPage.locator('[role="dialog"] input[type="checkbox"]:not([disabled])').first()
+    const firstCrewChk = tlPage.getByRole('dialog').getByRole('checkbox', { name: new RegExp(`QA Crew ${tag}`) })
     try {
       await firstCrewChk.waitFor({ state: 'visible', timeout: 15000 })
     } catch (err) {
@@ -339,7 +353,7 @@ try {
     tlMon.assertClean('tl-start-service')
 
     // Final Checking -> Mark Redo -> Final Checking -> Send to pay
-    const article = tlPage.locator('article').filter({ hasText: num4 }).first()
+    const article = tlPage.locator('article').filter({ hasText: queuePlateRe }).first()
     await article.getByRole('button', { name: /Final Checking/i }).click()
     await article.getByRole('button', { name: /Mark Redo/i }).waitFor({ state: 'visible', timeout: 15000 })
     await article.getByRole('button', { name: /Mark Redo/i }).click()
@@ -347,7 +361,7 @@ try {
     await tlPage.locator('[role="dialog"]').getByRole('button', { name: /Mark Redo/i }).click()
 
     // Confirm Failed QA section shows card, move back to Final Checking -> Send to pay
-    const redoArticle = tlPage.locator('article').filter({ hasText: num4 }).first()
+    const redoArticle = tlPage.locator('article').filter({ hasText: queuePlateRe }).first()
     await redoArticle.getByRole('button', { name: /Final Checking/i }).waitFor({ state: 'visible', timeout: 15000 })
     await redoArticle.getByRole('button', { name: /Final Checking/i }).click()
     await redoArticle.getByRole('button', { name: /Send to pay/i }).waitFor({ state: 'visible', timeout: 15000 })
@@ -361,7 +375,7 @@ try {
     await adminPage.locator('section[aria-labelledby="pos-open-tickets-title"] ul li').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
     const showMoreBtn = adminPage.getByRole('button', { name: /Show \d+ more waiting/i }).first()
     if (await showMoreBtn.isVisible().catch(() => false)) await showMoreBtn.click()
-    const handoffBtn = adminPage.locator('button').filter({ hasText: num4 }).first()
+    const handoffBtn = adminPage.locator('button').filter({ hasText: queuePlateRe }).first()
     try {
       await handoffBtn.waitFor({ state: 'visible', timeout: 15000 })
     } catch (err) {
@@ -377,7 +391,7 @@ try {
 
     // Team Lead resends returned ticket cleanly -> Send to pay
     await tlPage.reload({ waitUntil: 'domcontentloaded' })
-    const resendArticle = tlPage.locator('article').filter({ hasText: num4 }).first()
+    const resendArticle = tlPage.locator('article').filter({ hasText: queuePlateRe }).first()
     await resendArticle.waitFor({ state: 'visible', timeout: 15000 })
     const sendBtn = resendArticle.getByRole('button', { name: /Send to pay/i })
     if (await sendBtn.isVisible().catch(() => false)) {
@@ -395,9 +409,16 @@ try {
     await adminPage.locator('section[aria-labelledby="pos-open-tickets-title"] ul li').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {})
     const showMoreBtn2 = adminPage.getByRole('button', { name: /Show \d+ more waiting/i }).first()
     if (await showMoreBtn2.isVisible().catch(() => false)) await showMoreBtn2.click()
-    const handoffBtn2 = adminPage.locator('button').filter({ hasText: num4 }).first()
+    const handoffBtn2 = adminPage.locator('button').filter({ hasText: queuePlateRe }).first()
     await handoffBtn2.waitFor({ state: 'visible', timeout: 15000 })
     await handoffBtn2.click()
+    const customerPhone = adminPage.locator('#pos-ticket-cust-phone')
+    if (await customerPhone.isVisible()) {
+      await customerPhone.fill(SYNTH_PHONE)
+      await adminPage.locator('#pos-ticket-cust-email').fill(SYNTH_EMAIL)
+      await adminPage.getByRole('status').filter({ hasText: 'Existing customer:' }).waitFor({ state: 'visible', timeout: 15000 })
+    }
+    await adminPage.getByText('Loading catalogue…', { exact: true }).waitFor({ state: 'hidden', timeout: 30000 })
     const cashInput = adminPage.locator('#pos-cash-received').first()
     await cashInput.waitFor({ state: 'visible', timeout: 10000 })
     await cashInput.fill('9999')
@@ -418,6 +439,13 @@ try {
     await custPage.goto(`${base}/account/visit`, { waitUntil: 'domcontentloaded', timeout: 30000 })
     await custPage.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {})
     custMon.assertClean('customer-portal-after-visit')
+    const portalResponse = await fetch(`${base}/api/customer?operation=customer-portal`, {
+      headers: { Authorization: `Bearer ${custSession.access_token}` },
+    })
+    assert.equal(portalResponse.status, 200)
+    const portal = await portalResponse.json()
+    assert.ok(portal.history?.some(row => row.id === qBooking.id), 'Completed ticket must appear in this customer’s own history')
+    assert.ok(portal.purchases?.some(row => row.id === paidSales[0].id), 'Paid sale must appear in this customer’s own purchases')
 
     await tlCtx.close()
     await adminCtx.close()
@@ -558,35 +586,49 @@ try {
     await bossCtx.close()
     pass('Lane 4: Public interactive UI & Boss Operations interactive filters/tabs clean')
   }
+} catch (error) {
+  receipt.failure = error.message
+  let capture = 0
+  for (const context of browser.contexts()) {
+    for (const page of context.pages()) {
+      await page.screenshot({ path: `${outDir}/failure-${tag}-${capture++}.png` }).catch(() => {})
+    }
+  }
+  throw error
 } finally {
   // Complete deterministic cleanup
+  if (created.bookingIds.length) {
+    const salesLookup = await admin.from('sales').select('id').in('booking_id', created.bookingIds)
+    if (salesLookup.error) receipt.cleanup.push({ saleLookup: true, ok: false, error: salesLookup.error.message })
+    for (const row of salesLookup.data || []) if (!created.saleIds.includes(row.id)) created.saleIds.push(row.id)
+  }
   for (const sid of created.saleIds) {
-    const r1 = await admin.from('payment_transactions').delete().eq('sale_id', sid)
     const r2 = await admin.from('sale_line_items').delete().eq('sale_id', sid)
     const r3 = await admin.from('sales').delete().eq('id', sid)
-    receipt.cleanup.push({ saleCleanup: sid, ok: !r1.error && !r2.error && !r3.error })
+    receipt.cleanup.push({ saleCleanup: sid, ok: !r2.error && !r3.error })
   }
   for (const bid of created.bookingIds) {
-    await admin.from('queue_assignments').delete().eq('booking_id', bid)
-    await admin.from('queue_events').delete().eq('booking_id', bid)
-    await admin.from('booking_status_history').delete().eq('booking_id', bid)
+    const assigned = await admin.from('queue_assignments').delete().eq('booking_id', bid)
+    const events = await admin.from('queue_events').delete().eq('booking_id', bid)
+    const handoffs = await admin.from('pos_handoffs').delete().eq('booking_id', bid)
+    const transactions = await admin.from('transactions').delete().eq('booking_id', bid)
     const r = await admin.from('bookings').delete().eq('id', bid)
-    receipt.cleanup.push({ bookingCleanup: bid, ok: !r.error })
+    receipt.cleanup.push({ bookingCleanup: bid, ok: !assigned.error && !events.error && !handoffs.error && !transactions.error && !r.error })
   }
   for (const vid of [...new Set(created.vehicleIds)]) {
     const r = await admin.from('vehicles').delete().eq('id', vid)
     receipt.cleanup.push({ vehicleCleanup: vid, ok: !r.error })
   }
   // Clean any disposable 2000-01-03 sheet created during this run even if exited early
-  const { data: cleanupSheets } = await admin.from('daily_sheets').select('id').eq('branch', 'bacoor').eq('business_date', DISPOSABLE_SHEET_DATE)
-  for (const row of cleanupSheets || []) {
-    if (!created.sheetIds.includes(row.id)) created.sheetIds.push(row.id)
-  }
-  for (const shid of created.sheetIds) {
-    await admin.from('audit_logs').delete().eq('record_id', shid)
-    await admin.from('daily_sheet_lines').delete().eq('sheet_id', shid)
+  const { data: cleanupSheets, error: cleanupReadError } = await admin.from('daily_sheets')
+    .select('id,branch,business_date,notes').eq('branch', 'bacoor').eq('business_date', DISPOSABLE_SHEET_DATE)
+  if (cleanupReadError) receipt.cleanup.push({ sheetLookup: true, ok: false, error: cleanupReadError.message })
+  const ownedSheets = selectOwnedUatSheets(cleanupSheets || [], { tag, branch: 'bacoor', businessDate: DISPOSABLE_SHEET_DATE })
+  for (const { id: shid } of ownedSheets) {
+    const auditCleanup = await admin.from('audit_logs').delete().eq('entity_type', 'daily_sheets').eq('entity_id', shid)
+    const lineCleanup = await admin.from('daily_sheet_lines').delete().eq('sheet_id', shid)
     const r = await admin.from('daily_sheets').delete().eq('id', shid)
-    receipt.cleanup.push({ sheetCleanup: shid, ok: !r.error })
+    receipt.cleanup.push({ sheetCleanup: shid, ok: !auditCleanup.error && !lineCleanup.error && !r.error })
   }
   if (created.attendanceId) {
     const r = await admin.from('staff_attendance').delete().eq('id', created.attendanceId)
@@ -599,13 +641,27 @@ try {
     receipt.cleanup.push({ staffCleanup: created.staffUserId, ok: !error })
   }
   if (created.customerId) {
-    await admin.from('user_notifications').delete().eq('user_id', created.customerId)
+    const inboxCleanup = await admin.from('user_notifications').delete().eq('user_id', created.customerId)
+    const ledgerCleanup = await admin.from('loyalty_ledger').delete().eq('customer_id', created.customerId)
+    receipt.cleanup.push({ customerChildrenCleanup: created.customerId, ok: !inboxCleanup.error && !ledgerCleanup.error })
     const r = await admin.from('customers').delete().eq('id', created.customerId)
-    receipt.cleanup.push({ customerCleanup: created.customerId, ok: !r.error })
+    receipt.cleanup.push({ customerCleanup: created.customerId, ok: !r.error, retention: 'archive trigger retains profile' })
   }
   if (created.authUserId) {
     const { error } = await admin.auth.admin.deleteUser(created.authUserId)
     receipt.cleanup.push({ authUserCleanup: created.authUserId, ok: !error })
+  }
+  if (created.bookingIds.length) {
+    const remainingTransactions = await admin.from('transactions').select('id', { count: 'exact', head: true })
+      .in('booking_id', created.bookingIds).eq('is_archived', false)
+    const remainingSales = await admin.from('sales').select('id', { count: 'exact', head: true })
+      .in('booking_id', created.bookingIds)
+    receipt.cleanup.push({ verifyFinancialCleanup: true,
+      ok: !remainingTransactions.error && !remainingSales.error && remainingTransactions.count === 0 && remainingSales.count === 0 })
+  }
+  if (created.customerId) {
+    const remainingLedger = await admin.from('loyalty_ledger').select('id', { count: 'exact', head: true }).eq('customer_id', created.customerId)
+    receipt.cleanup.push({ verifyLoyaltyCleanup: true, ok: !remainingLedger.error && remainingLedger.count === 0 })
   }
   await browser.close()
   save()
@@ -615,3 +671,4 @@ if (receipt.errors.length) {
   console.error('INTERACTIVE SUITE ERRORS:', JSON.stringify(receipt.errors, null, 2))
   process.exitCode = 1
 }
+if (receipt.cleanup.some(row => !row.ok)) process.exitCode = 1

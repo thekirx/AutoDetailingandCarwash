@@ -46,7 +46,8 @@ describe('shop TV board model', () => {
     assert.equal(tvIsMotorcycle({ vehicle_type: 'motorcycle' }), true)
     const clock = formatTvClock(new Date('2026-09-21T17:04:44+08:00'))
     assert.match(clock, /Monday/)
-    assert.match(clock, /September 21, 2026/)
+    assert.match(clock, /September 21/)
+    assert.doesNotMatch(clock, /2026/)
     assert.match(clock, /05:04:44/)
   })
 
