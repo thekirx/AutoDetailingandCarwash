@@ -1,0 +1,8 @@
+.gitignore
+docs\qa\SYSTEM-PLAYWRIGHT-REPORT.md
+package-lock.json
+package.json
+playwright.system.config.js
+system-playwright\fixtures\app.js
+system-playwright\specs\system-smoke.spec.js
+system-playwright\specs\whole-system.spec.js
