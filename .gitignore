@@ -69,4 +69,9 @@ Brand Assets/**/*.pdf
 /tmp-*
 .vscode/
 
+# Playwright system-run artifacts are generated locally.
+/test-results/
+/playwright-report/
+/system-playwright/report/
+
 graphify-out/.graph.tmp.json

@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "node scripts/run-unit-tests.mjs",
     "test:browser": "node --test --test-concurrency=3 tests/*.browser.test.js",
+    "test:system": "playwright test --config=playwright.system.config.js",
     "test:readiness": "node scripts/e2e-ultimate-readiness.mjs",
     "preview": "vite preview",
     "e2e:newrequest": "node scripts/e2e-newrequest.mjs",
@@ -80,6 +81,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.25.0",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.1.0",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
