@@ -44,6 +44,25 @@ export function formatDaylightDuration(minutes) {
   const remHours = hours % 24
   return remHours ? `${days}d ${remHours}h` : `${days}d`
 }
+const TIME_VERBS = {
+  waiting: 'Waiting',
+  in_progress: 'Washing',
+  redo: 'Washing again',
+  final_checking: 'Checking',
+  for_payment: 'At cashier',
+}
+/** "Waiting 12 min": a time on a car card always says what it measures. '' when unknown. */
+export function describeTicketTime(status, minutes) {
+  const time = formatDaylightDuration(minutes)
+  if (time === '—') return ''
+  if (status === 'completed') return `Took ${time}`
+  const verb = TIME_VERBS[status]
+  return verb ? `${verb} ${time}` : time
+}
+/** Hide tiles a role cannot count. A real 0 stays; null means unavailable, not zero. */
+export function visibleQueueSummary(items = []) {
+  return items.filter(item => item.value != null)
+}
 export function groupDaylightQueue(tickets, yourMove) {
   const seen = new Set()
   const rows = tickets.filter(ticket => {

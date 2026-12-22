@@ -30,6 +30,7 @@ import {
   canAssignCrewAtStatus,
   canResendReturnedTicketDirectly,
   formatQueueNumber,
+  formatQueueVehicleLabel,
   getAdminOverrideTargets,
   getQueueTicketActionFlags,
   getQueueTicketWizardSteps,
@@ -550,7 +551,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
             {ticket.service_name || 'Service'} · {formatMoney(ticket.final_price_minor ?? ticket.base_price_minor)}
           </p>
           <p className="queue-ticket-bay-meta">
-            {[ticket.vehicle_year, ticket.vehicle_make, ticket.vehicle_model].filter(Boolean).join(' ') || 'Vehicle'}
+            {formatQueueVehicleLabel(ticket, profile) || 'Vehicle'}
           </p>
         </div>
       )}
@@ -907,7 +908,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
               <Fact label="Customer" value={ticket.customer_name} />
               <Fact label="Contact" value={formatCustomerContactDisplay(ticket.customer_phone, profile, { fallback: 'No contact' })} />
               <Fact label="Plate" value={ticket.vehicle_plate || 'No plate'} />
-              <Fact label="Vehicle" value={[ticket.vehicle_year, ticket.vehicle_make, ticket.vehicle_model].filter(Boolean).join(' ')} />
+              <Fact label="Vehicle" value={formatQueueVehicleLabel(ticket, profile)} />
               <Fact label="Service" value={ticket.service_name || 'Service'} />
               <Fact label="Price" value={formatMoney(ticket.final_price_minor ?? ticket.base_price_minor)} />
               <Fact label="Created" value={new Date(ticket.created_at).toLocaleString()} />
@@ -919,7 +920,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
               <Info label="Customer" value={ticket.customer_name} />
               <Info label="Contact" value={formatCustomerContactDisplay(ticket.customer_phone, profile, { fallback: 'No contact' })} />
               <Info label="Plate" value={ticket.vehicle_plate || 'No plate'} />
-              <Info label="Vehicle" value={[ticket.vehicle_year, ticket.vehicle_make, ticket.vehicle_model].filter(Boolean).join(' ')} />
+              <Info label="Vehicle" value={formatQueueVehicleLabel(ticket, profile)} />
               <Info label="Service" value={ticket.service_name || 'Service'} />
               <Info label="Price" value={formatMoney(ticket.final_price_minor ?? ticket.base_price_minor)} />
               <Info label="Created" value={new Date(ticket.created_at).toLocaleString()} />

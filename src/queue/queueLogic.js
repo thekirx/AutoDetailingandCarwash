@@ -924,6 +924,34 @@ export function normalizePlate(value = '') {
   return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
 
+/**
+ * The unfinished same-day ticket already holding this car at this branch, or null.
+ * Lines of the same visit (matching visitGroupId) and detailing jobs do not count.
+ */
+export function findOpenTicketForPlate(rows, { plate, branch, visitGroupId = null } = {}) {
+  const target = normalizePlate(plate || '')
+  if (!target || !Array.isArray(rows)) return null
+  return (
+    rows.find((row) => {
+      if (!row || row.is_archived) return false
+      if (normalizePlate(row.vehicle_plate || '') !== target) return false
+      if (branch && row.branch !== branch) return false
+      if (!WORKFLOW_STATUSES.includes(row.status)) return false
+      const category = String(row.services?.pay_category || '').toLowerCase()
+      if (category === 'detailing') return false
+      if (visitGroupId && row.visit_group_id === visitGroupId) return false
+      return true
+    }) || null
+  )
+}
+
+export function duplicateOpenTicketMessage(ticket) {
+  const plate = ticket?.vehicle_plate || 'This car'
+  const status = STATUS_LABELS[ticket?.status] || 'In queue'
+  const number = ticket?.queue_number != null ? `queue #${ticket.queue_number}, ${status}` : status
+  return `${plate} already has an open ticket (${number}). Open it and use Add service instead of creating another one.`
+}
+
 export function normalizeVehicleType(value) {
   if (!value) return 'medium'
   const normalized = value.trim().toLowerCase().replace(/\s+/g, '_')
@@ -1083,6 +1111,12 @@ export function getPlateLookupStatus(plateNumber, hasMatch) {
 export function showVehicleYearInQueueIntake(profile) {
   const effective = String(profile?.temp_role || profile?.role || '').trim()
   return effective !== 'team_lead'
+}
+
+/** Vehicle label for queue tickets: "Year Make Model", with the year hidden from Team Leads. */
+export function formatQueueVehicleLabel(ticket, profile) {
+  const year = showVehicleYearInQueueIntake(profile) ? ticket?.vehicle_year : null
+  return [year, ticket?.vehicle_make, ticket?.vehicle_model].filter(Boolean).join(' ')
 }
 
 /** F4: Existing active queue tickets open in a guided 3-step wizard inside the modal. */

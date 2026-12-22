@@ -108,6 +108,16 @@ import { saveCustomerForSale } from '@/lib/posTicketCustomerApi'
  */
 const POS_SPLIT_QUERY = '(min-width: 1024px)'
 
+function uniquePendingHandoffs(rows) {
+  const seen = new Set()
+  return (Array.isArray(rows) ? rows : []).filter((row) => {
+    const key = row?.booking_id ? `booking:${row.booking_id}` : row?.id ? `handoff:${row.id}` : null
+    if (!key || seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
 function usePosSplitView() {
   const [split, setSplit] = useState(() =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -372,7 +382,9 @@ function PosCounterPage() {
     } else {
       setTodayStats(stats.data)
     }
-    const handoffRows = handoffRes.data || []
+    // The database has a unique pending-handoff guard, but stale/legacy joined
+    // rows can still repeat a booking. Show one checkout ticket per booking.
+    const handoffRows = uniquePendingHandoffs(handoffRes.data)
     const contacts = await withBookingContacts(supabase, handoffRows.map((row) => row.bookings))
     if (contacts.error) toast.error(contacts.error.message || 'Unable to load customer contacts')
     const bookingById = new Map(contacts.rows.filter(Boolean).map((b) => [b.id, b]))

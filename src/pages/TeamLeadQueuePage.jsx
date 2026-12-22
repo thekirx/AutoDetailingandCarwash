@@ -16,7 +16,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { getAccessTokenFresh } from '../lib/authToken'
 import { canPushFinalCheckToPayment, canViewRedoLane, canMarkFailedQa } from '../auth/permissions'
 import DaylightQueueCard from '../components/ops/DaylightQueueCard'
-import { averageWaitingMinutes, formatDaylightDuration, groupDaylightQueue, queueSummary, longestWaitingMinutes } from '../queue/daylightPresentation'
+import { averageWaitingMinutes, formatDaylightDuration, groupDaylightQueue, queueSummary, longestWaitingMinutes, visibleQueueSummary } from '../queue/daylightPresentation'
 import {
   filterTicketsByFamily,
   QUEUE_FAMILY_WASH,
@@ -291,7 +291,7 @@ export default function TeamLeadQueuePage() {
         <header className="qmgr-toolbar">
           <div className="qmgr-heading">
             <h1 className="qmgr-title">Carwash queue</h1>
-            <p>Work top to bottom. NEXT marks the oldest waiting car.</p>
+            <p>Start with the top car. Tap a car to open it.</p>
           </div>
           <div className="qmgr-toolbar-actions">
             <button type="button" className="floor-icon-btn" onClick={() => { setLoading(true); load() }} aria-label="Refresh queue">
@@ -321,8 +321,8 @@ export default function TeamLeadQueuePage() {
           </div>
         ) : null}
       </div>
-      <div className="daylight-queue-summary" aria-label="Queue summary">
-        {summary.map(item => <div key={item.key}><strong>{loading && !boardTickets.length ? <span className="daylight-number-skeleton" aria-label="Loading" /> : item.value ?? '—'}</strong><span>{item.label}</span>{item.value == null ? <span className="sr-only">Count unavailable for this role</span> : null}</div>)}
+      <div className="daylight-queue-summary" aria-label="Queue summary" style={{ gridTemplateColumns: `repeat(${Math.max(1, visibleQueueSummary(summary).length)}, minmax(0, 1fr))` }}>
+        {visibleQueueSummary(summary).map(item => <div key={item.key}><strong>{loading && !boardTickets.length ? <span className="daylight-number-skeleton" aria-label="Loading" /> : item.value}</strong><span>{item.label}</span></div>)}
       </div>
       {search.trim() || historyOpen ? (
         <details
@@ -389,10 +389,12 @@ export default function TeamLeadQueuePage() {
         </details>
 
       ) : null}
-      <p className="daylight-longest-wait">
-        <span>Average wait <strong>{formatDaylightDuration(averageWait)}</strong></span>
-        <span>Longest wait <strong>{formatDaylightDuration(longestWait)}</strong></span>
-      </p>
+      {averageWait != null || longestWait != null ? (
+        <p className="daylight-longest-wait">
+          {averageWait != null ? <span>Average wait <strong>{formatDaylightDuration(averageWait)}</strong></span> : null}
+          {longestWait != null ? <span>Longest wait <strong>{formatDaylightDuration(longestWait)}</strong></span> : null}
+        </p>
+      ) : null}
       {error || cardError ? <p className="qmgr-error" role="alert">{error || cardError}</p> : null}
       <div className="qmgr-list" aria-live="polite">
         {loading && !listTickets.length ? (

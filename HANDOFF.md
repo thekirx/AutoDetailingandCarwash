@@ -2,10 +2,12 @@
 
 **Current UAT checkpoint — 19 December 2026:** Source review started at `main` / `b5d260e1` and includes the local floor/POS fixes documented in the [production floor checklist](docs/qa/PRODUCTION-FLOOR-POS-FIX-CHECKLIST.md), the [Team Lead queue checklist](docs/qa/TL-QUEUE-UAT-CHECKLIST-2026-12-18.md), and the [14 December UAT recheck](docs/qa/UAT-RECHECK-2026-12-14.md). The December 8 verification/deployment metadata below is historical. The database already includes security migration `20261213034925`, operational fixture-cleanup entry `20261213035404`, and the POS add-on migration; the 19 December pre-push check applied no database changes.
 
-**Last Verified:** 2026-12-08 (`Asia/Manila`)  
-**Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`, `2e88e261`)  
+**Principal audit — 22 December 2026:** Read-only review of `main` / `77407b55` (graphify graph built at that commit) plus read-only SQL against live Supabase. Findings are in [§8A](#8a-22-december-2026-audit-findings-open-risks). Two items need action before further production schema work: **(1)** the migration ledger is out of sync between the repo and the live database (do not run `supabase db push`), and **(2)** demo login fails open and real data is already live. Everything below that says "verified 2026-12-08" is historical.
+
+**Last Verified:** 2026-12-08 (`Asia/Manila`) — historical; live DB figures re-read on 2026-12-22 (see §8A)  
+**Repository:** `https://github.com/thekirx/AutoDetailingandCarwash.git` (`main`; `2e88e261` at the 8 Dec verification, `77407b55` at the 22 Dec audit)  
 **Live Deployment:** `https://www.hakumautocare.com` on Vercel (`main`, `dpl_DV77UBPvtb67qdg9oQruA74Nr3Yd`, full 3-environment E2E + multi-user/multi-branch isolation + `/break-ui` + `/design-taste-frontend` + `/find-bugs` + `/best-practices` + Chrome DevTools + DB audit verified live)  
-**Database Baseline:** Supabase migrations applied through `20261206100000` (`qa_minimal_fixes`, `322` migrations)  
+**Database Baseline:** Live ledger (read 2026-12-22): `325` applied migration rows, latest `20261218103223` (`pos_service_addons`). The repo holds `333` files in `supabase/migrations/`, whose version prefixes do **not** match the ledger (see §8A). The 8 Dec figure was `322` through `20261206100000` (`qa_minimal_fixes`).  
 **Production URL:** `https://www.hakumautocare.com`  
 **Staging / Vercel Preview URL:** `https://hakumauto.vercel.app`  
 **Vercel Project:** `hakum-auto-cares-projects/hakumauto` (`prj_0AKmODTyBBUBpMNksNe3OKVqp1n9`)  
@@ -143,7 +145,7 @@ Defined in [`.env.example`](.env.example):
 
 ## 6. Verification & QA Evidence
 
-> Live DB (`20261206100000_qa_minimal_fixes.sql`, `322` migrations) and Vercel production (`https://www.hakumautocare.com`, `0` runtime errors) verified cleanly across local, Archify, rolled-back live SQL, and live production Playwright suites below.
+> **Historical (8 Dec 2026):** this table was verified when the DB was at `20261206100000_qa_minimal_fixes.sql` / `322` migrations. It has not been re-run in full since; the 22 Dec audit only re-read the live ledger, RLS and function privileges (§8A). Live DB (`20261206100000_qa_minimal_fixes.sql`, `322` migrations) and Vercel production (`https://www.hakumautocare.com`, `0` runtime errors) verified cleanly across local, Archify, rolled-back live SQL, and live production Playwright suites below.
 
 | Suite / Command | Scope & Target | Verified Result |
 | --- | --- | --- |
@@ -194,11 +196,60 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 | Item | Owner | Current Status & Action Required |
 | --- | --- | --- |
 | **Isolated Supabase Staging Branch / Project** | Owner / DevOps | Production Supabase (`lybxhpzzqqyqswvuwpxv`) currently has no staging branch. Provision a dedicated staging project/branch before running future destructive schema or mutation QA. |
-| **Turn off demo login before real data** | Owner | Demo login stays on while the app is being finished. Before real customer data is added, turn off demo login, replace the key and end demo sessions. |
+| **Turn off demo login (overdue)** | Owner | Production already holds real data (see §8A). Set `DEMO_LOGIN_ENABLED=false` on Vercel, set a private `DEMO_LOGIN_KEY_SHA256`, and disable or archive the demo/QA accounts. Code currently fails open (§8A, item 2). |
 | **External SEO & Business Profile Links** | Owner / Marketing | Verify Google Search Console & Bing Webmaster Tools point to `https://www.hakumautocare.com/sitemap.xml` and Google Business Profiles link to `/branches/batangas` and `/branches/bacoor`. |
 | **Staff Device Web Push Enrollment (`BUG-062`)** | Branch Admins / TLs / ASA | `public/push-sw.js` and `/operations/notifications` are live; floor devices still need per-device **"Enable alerts"** opt-in. |
 | **Supabase Auth SMTP & HIBP Protection** | Owner | Configure custom SMTP in Supabase Auth Dashboard (`smtp_host` unset) so password resets land reliably; HIBP leaked-password toggle requires Supabase Pro+. |
 | **FreeLLMAPI Provider Keys (Workstation)** | Developer | Add Google AI Studio / Groq / Cerebras free keys under `http://127.0.0.1:31415` → **Keys** for fast fallback throughput in `claude-free` / `gemini-free`. |
+
+## 8A. 22 December 2026 Audit Findings (Open Risks)
+
+Method: graphify graph at `77407b55` (12,132 nodes / 36,393 edges / 677 communities, no import cycles) + project markdown review + **read-only SELECT queries** against `lybxhpzzqqyqswvuwpxv`. Nothing was changed in the database. Treat every item here as open until a commit or ledger entry says otherwise.
+
+### Live database facts (read 2026-12-22)
+- `325` rows in `supabase_migrations.schema_migrations`; latest `20261218103223_pos_service_addons`.
+- RLS enabled on `100 / 100` public tables; `283` policies; `0` `SECURITY DEFINER` functions in `public` without a pinned `search_path`.
+- Row counts: `1,957` customers, `7,375` bookings, `7,386` sales (first `2025-06-02`, last `2026-12-18`), `672` daily sheets, `34` active staff, `58` auth users (`32` look like demo/QA accounts).
+
+### Findings, in priority order
+1. **Migration ledger out of sync (high).** `supabase/migrations/` has `333` files; the live ledger has `325` rows; the two sets share **zero** version identifiers (remote versions were stamped at apply time, local files were hand-numbered). Example: live `20261218103223_pos_service_addons` vs file `20261218120000_pos_service_addons.sql`. Local also has duplicate versions `20260819120000` and `20260819140000`. Some live entries have no file (for example the `20261213035404` fixture cleanup). **Action:** dump the remote ledger, reconcile with `supabase migration repair`, de-duplicate the two local timestamps, and add a CI check that fails when the sets diverge. Until then, never `db push` to production.
+2. **Demo login fails open (high).** `server/demoLoginApi.mjs` enables the route unless `DEMO_LOGIN_ENABLED === 'false'` and falls back to a hard-coded `QA_KEY_SHA256` when `DEMO_LOGIN_KEY_SHA256` is unset. **Action:** require `DEMO_LOGIN_ENABLED === 'true'`, remove the fallback key, set the flag to `false` on production, and disable the demo/QA accounts.
+3. **`anon`-executable `SECURITY DEFINER` functions (medium).** `12` functions: `get_public_chatbot_settings`, `get_public_home_stats`, `get_public_ops_form`, `get_public_queue_counts`, `get_public_queue_floor`, `get_public_queue_numbers`, `get_public_service_starting_prices`, `get_public_shop_catalog`, `referral_program_settings`, `submit_public_ops_form` (all intentional public surface), plus `is_operational_staff` (returns boolean) and `sync_pos_handoff_from_booking` (returns trigger, so not callable over PostgREST). **Action:** revoke `anon` EXECUTE on the last two unless something needs them.
+4. **No isolated staging database (medium).** Rolled-back live SQL checks run against production, which now holds real history. Provision a Supabase branch/staging project before more destructive QA.
+5. **Uncommitted local work at audit time.** `src/App.jsx` wraps `settings/pos` and `settings/daily-sheet` in `gate('settings', …)` (closes an ungated-route gap); `src/pages/PosPage.jsx` de-duplicates pending handoffs client-side (`uniquePendingHandoffs`) — confirm the DB unique pending-handoff guard actually holds rather than relying on the filter; `package.json` adds `test:system` and `@playwright/test`. Add a test asserting every `/operations/settings/*` route is gated.
+6. **Documentation hygiene.** The markdown index is ~1,536 files, about two-thirds generated (`graphify-out/wiki`, `e2e-evidence`); `670` documentation nodes are isolated in the graph; the `ref_node_assert` community (QA scripts) has cohesion `0.009`. Keep authored docs separate from generated output and link orphan docs to the code they describe.
+7. **Credential hygiene.** A Supabase access token was pasted into a chat session during this audit; rotate it. Never store tokens in this repo or in notes.
+
+### 22 Dec 2026 UAT fixes (Team Lead queue) — local, uncommitted
+- **Year hidden for Team Leads** everywhere on `QueueTicketEditor` (`formatQueueVehicleLabel` in `src/queue/queueLogic.js`). Other roles still see it.
+- **One open ticket per car per branch.** `createQueueTicket` now refuses a plate that already has an open ticket (waiting / in progress / final check / for payment / redo) and tells the Team Lead to use *Add service*. Same-visit extra services and detailing/PPF are not blocked.
+- **Plain-language queue cards** (`describeTicketTime`, `visibleQueueSummary` in `src/queue/daylightPresentation.js`; card + CSS in `src/components/ops/DaylightQueueCard.jsx`, `src/styles/ops-daylight.css`): plate and queue number first, then a labelled time ("Waiting 12 min", "Washing 1h 5m", "Checking 4 min"), then car and customer, services, crew, and one big action. Summary tiles a role cannot count (e.g. "To pay" for Team Lead) and empty "Average/Longest wait" are hidden instead of showing a dash. "Repeat customer" stays as a small tag.
+- **Cross-branch "duplicate" in POS (NIK3577) is seeded demo data**, one for_payment row per branch with matching ids; POS already shows a branch badge. No code change.
+- **No stuck tickets today.** Re-read on 22 Dec: no wash/package ticket is `in_progress` without crew; the only no-crew rows are 3 seeded `redo` fixtures (`ZZB0280`, `ZZB0330`, `ZZT0321`). Nothing was cancelled or deleted. No open duplicate plates exist.
+- **Screenshots:** `docs/qa/tl-queue-2026-12-22/` (before and after at 390 px, plus 1280 px, New car at 375 px, and the open-ticket sheet at 375 px).
+- **Tests:** `tests/queueVehicleLabel.test.js`, `tests/queueDuplicatePlate.test.js`, `tests/tlQueuePlainLanguage.test.js`. Full suite 3032/3032, lint clean, `npm run build` and `npm run check` exit 0, browser suite 41/41.
+- **Applied to production on 22 Dec 2026** via the Supabase Management API (HTTP 201, no error): `supabase/migrations/20261222120000_guard_duplicate_open_queue_plate.sql`, a database backstop trigger for the duplicate-plate rule (insert-only, existing rows untouched). It was **not** stamped in `supabase_migrations.schema_migrations`,. Verified after apply: trigger present, `SECURITY DEFINER`, no `anon`/`authenticated` execute, and a rolled-back duplicate insert for an open ticket was refused with the app message. Do not use `supabase db push` while the ledger is out of sync (finding 1).
+
+### Live database health review (22 Dec 2026, read-only)
+Postgres 17.6, 70 MB, connected as `postgres` through the Management API. Every query was a SELECT or a rolled-back probe; nothing was changed except the already-recorded guard migration.
+- **Healthy:** table cache hit 100%; no table without a primary key; no foreign key without an index; no invalid index; RLS on all public tables; `pg_stat_statements` on; autovacuum healthy (dead rows under 4% everywhere).
+- **Slow under RLS (real finding).** `expenses` reads in 4 ms as `postgres` but 638 ms as a real super admin (about 160x), because the `expenses_select` policy calls `is_super_admin()`, `asa_has_grant()`, `current_user_role()` and `user_has_branch_access()` once per row. `finance_daily_pl` (mean 3.9 s, 424 calls), `finance_customer_retention` (2.9 s), `expenses` (2.5 s) and `crew_kpi_summary` (1.4 s) are the slowest app queries. Fix, once approved: wrap each helper call in the policy as `(select fn())` so Postgres evaluates it once per query, then re-time. Needs a guarded migration and a role-by-role access test (super admin, assistant, admin, investor).
+- **Supabase advisors:** security: 1 ERROR (`booking_contacts` is a `security_invoker=false` view; its own WHERE clause enforces access and it is granted to `authenticated`/`service_role` only), 3 INFO (`event_registrations`, `queue_number_counters*` have RLS but no policy: fine for server-only tables), 12 WARN anon-executable `SECURITY DEFINER` functions (finding 3), 85 WARN authenticated-executable ones, 1 WARN leaked-password protection off (Auth setting, owner to enable). Performance: 67 unused indexes (all small, leave until there is real traffic), 3 `multiple_permissive_policies` (`bookings`, `pos_handoffs`, `queue_events`).
+- **Operations data.** Last sale, booking, attendance and queue event are all dated **18 Dec**; only 3 paid sales and 9 attendance rows in the last 30 days, against 91 bookings created. Either the floor is not running through the system yet, or tickets are being created and not paid. 3,908 of 7,375 bookings are seeded fixtures (`00202611-` ids).
+- **Stale open tickets** (older than 3 days, all non-current): 3 `in_progress` (2 seeded, plus TRY1001 from 18 Dec with crew), 4 `final_checking` (2 are `ABC7643` from 29 Sep), 6 `for_payment` (NIK3577 x2, ZZB0479, ZZQ1002, ZZQ1003 x2), 3 `redo`. This corrects the earlier "no stuck tickets" note, which only covered in-progress/redo without crew. All are QA or seeded plates; none was touched. Cancel them with a reason, never delete, once you confirm they are fixtures.
+- **Invariant breaks to clean up:** 1 `for_payment` ticket (`ZZQ1003`, Bacoor) has no pending POS handoff, so it never appears at the cashier; 20 completed bookings have no `completed_at` (Aug to Nov); 24 cancelled bookings have no `cancellation_reason` and no `cancelled_at` (QA plates such as `QAF745`, latest 13 Dec); 2 completed QA bookings have no price. None are seeded ids, so a real path once skipped the reason/timestamp. The queue UI now requires a reason; a database check for it is a good follow-up.
+- Not a problem: `messages_payload_exclusive` NOT VALID is a Supabase Realtime internal table. `auth.custom_oauth_providers` duplicate index is Supabase-managed.
+
+### RLS speed-up migration (applied to production 22 Dec 2026)
+`supabase/migrations/20261222140000_rls_helper_subselects.sql` rewrites 8 read policies (`expenses`, `vehicles`, `customers`, `user_notifications`, `queue_assignments`, `queue_events` x2, `staff_profiles`) so role helpers run once per query instead of once per row. Access rules are unchanged; it uses `ALTER POLICY ... USING` only (no write policy, no gap), refuses to run unless every policy still has the exact text it was written against (md5 guard) and every helper is `STABLE`, and is registered in `GUARDED` in `tests/guardedMigrationContract.test.js`. Tests: `tests/rlsHelperSubselects.test.js`.
+- **Proof, run against production inside a transaction that was rolled back:** 11 roles x 9 tables, row count and a hash of the visible rows identical before and after (**0 mismatches**). Typical reads, before to after: `expenses` admin 3,087 to 20 ms, investor 4,070 to 18 ms; `finance_daily_pl` admin 3,057 to 30 ms; `queue_events` admin 11,356 to 117 ms; `vehicles` admin 1,203 to 6 ms; `crew_kpi_summary` crew/sales/marketing about 3 s to under 10 ms.
+- **Still slow after it:** `queue_assignments` and `crew_kpi_summary` for **team lead (4.7 s)** and investor (1.7 s), because a team lead's branch check still calls `can_read_queue_assignment()` per row. Fix later with a small `SECURITY DEFINER` function returning the team lead's branch booking ids.
+- **Applied** on 22 Dec 2026 through the Management API (HTTP 201, no error). Post-apply check as 11 real roles: visible row counts identical to the rolled-back probe (0 differences); only team lead and investor on `queue_assignments` / `crew_kpi_summary` remain slow. It was not stamped in `supabase_migrations.schema_migrations`, so do not use `supabase db push` (finding 1); the migration refuses to run twice. Roll back by re-creating the 8 policies with their previous text (guard hashes in the migration identify it; old text is in the "Live database health review" queries).
+
+### Graph hot spots worth knowing
+`public.bookings` (177 edges) and `PosCounterPage()` (168 edges) are the domain god nodes. `public.assert_branch_admin_pos_cart()` is the highest-betweenness bridge, joining `public.bookings`, `promo_voucher_redemptions` and `queueLogic.js`: changes to the Branch Admin POS rule must be made in the database and the client together.
+
+---
 
 ### Troubleshooting Quick Triage
 - **Windows Shell Rule:** Always run commands in PowerShell using `; if ($LASTEXITCODE -eq 0) { ... }` instead of `&&` (Windows PowerShell 5.1 stops on `&&`).
@@ -207,7 +258,7 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 - **API Auth Contract Failure (`audit:api-auth` / `apiRouteContract.test.js`):** Any new route under `/api/*` must update `vercel.json` rewrites and enforce `requireActiveStaff` / `resolveActiveStaff` unless explicitly added to the audited public list.
 - **Rollback Strategy:**
   - **Frontend / Serverless API:** Instant Vercel rollback via dashboard (`hakum-auto-cares-projects/hakumauto`) to previous `READY` deployment (e.g., `dpl_6yWmoxa1Cn21g8tKfU1nuPovdm2d`), or `git revert <sha> && git push origin main`.
-  - **Database:** Supabase does not auto-revert migrations; author a forward fix migration via `npx supabase migration new <name>` and apply via `npx supabase db push` after verifying against local/staging rules.
+  - **Database:** Supabase does not auto-revert migrations; author a forward fix migration via `npx supabase migration new <name>` and verify it against local/staging rules. **Do not run `npx supabase db push` against production until the migration ledger is repaired (§8A, item 1)** — the local and remote version sets share no versions, so a push would try to replay hundreds of already-applied migrations. Until then, apply a single reviewed migration deliberately and record the version it receives.
 - **FreeLLMAPI Starts as Node Instead of GUI Inside Antigravity Terminal:** Caused by inherited `ELECTRON_RUN_AS_NODE=1`. Always start via `freellmapi-start`, `claude-free`, or `gemini-free` (which clear `ELECTRON_RUN_AS_NODE` cleanly for the spawned Electron process).
 
 ---

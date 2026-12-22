@@ -12,6 +12,9 @@ import {
   canTransitionQueueStatus,
   crewRequiredForPayCategory,
   DEFAULT_TIMING_WARNINGS,
+  duplicateOpenTicketMessage,
+  findOpenTicketForPlate,
+  WORKFLOW_STATUSES,
   getAdminOverrideTargets,
   getOpsBoardStatuses,
   isActiveQueueStatus,
@@ -1125,10 +1128,41 @@ async function ensureCustomer(form, displayName) {
   return { customerId: payload.customer_id, displayName: payload.full_name || fullName }
 }
 
+/** The unfinished same-day ticket already holding this car at this branch, or null. */
+async function fetchOpenTicketForCar({ branch, plate, vehicleId = null }) {
+  let carId = vehicleId
+  if (!carId) {
+    const { data } = await supabase
+      .from('vehicles')
+      .select('id')
+      .eq('normalized_plate_number', normalizePlate(plate || ''))
+      .maybeSingle()
+    carId = data?.id || null
+  }
+  if (!carId) return null
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('id, vehicle_plate, branch, status, queue_number, visit_group_id, is_archived, services(pay_category)')
+    .eq('vehicle_id', carId)
+    .eq('branch', branch)
+    .eq('is_archived', false)
+    .in('status', WORKFLOW_STATUSES)
+  if (error) throw formatQueueActionError(error)
+  return findOpenTicketForPlate(data, { plate, branch })
+}
+
 export async function createQueueTicket(form) {
   if (!form.branch) throw new Error('Your Team Lead account has no assigned branch. Please contact an admin.')
   const identityError = validateQueueTicketIdentity(form)
   if (identityError) throw new Error(identityError)
+
+  // One open ticket per car: a second tap or a second Team Lead must add a service, not a duplicate.
+  const openTicket = await fetchOpenTicketForCar({
+    branch: form.branch,
+    plate: form.vehicle_plate,
+    vehicleId: form.vehicle_id,
+  })
+  if (openTicket) throw new Error(duplicateOpenTicketMessage(openTicket))
 
   const profile = await getCurrentProfile({ required: true })
   const displayName = resolveQueueCustomerDisplayName(form)

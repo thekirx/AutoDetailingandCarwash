@@ -63,10 +63,12 @@ const GUARDED = [
   '20261202100000_handoff_fixes.sql',
   '20261203100000_pos_sale_breakdown_sync.sql',
   '20261206100000_qa_minimal_fixes.sql',
+  '20261222140000_rls_helper_subselects.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */
 const EXEMPTED = [
+  '20261222120000_guard_duplicate_open_queue_plate.sql',
   '20261218120000_pos_service_addons.sql',
   '20261130094700_fix_guard_booking_price_trigger.sql',
   '20261128211000_fix_admin_override_queue_events.sql',

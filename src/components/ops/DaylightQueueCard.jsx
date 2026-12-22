@@ -1,5 +1,5 @@
 import { Check, Play, Undo2 } from 'lucide-react'
-import { formatDaylightDuration } from '../../queue/daylightPresentation'
+import { describeTicketTime } from '../../queue/daylightPresentation'
 import { formatQueueNumberForKind } from '../../lib/serviceKinds'
 import { isOverSla } from '../../lib/ownerRevisionsPhase7'
 
@@ -36,22 +36,26 @@ export default function DaylightQueueCard({
   const size = String(ticket.vehicle_type || '').replace(/_/g, ' ')
   const crew = String(ticket.assigned_staff_name || '').split(',').map(name => name.trim()).filter(Boolean)
   const minutes = elapsedMinutes(ticket)
-  const time = formatDaylightDuration(minutes)
-  const late = time !== '—' && isOverSla(minutes, ticket.service_sla_minutes)
+  const timeLabel = describeTicketTime(ticket.status, minutes)
+  const late = Boolean(timeLabel) && isOverSla(minutes, ticket.service_sla_minutes)
   return (
     <article className={`daylight-car ${yourMove ? 'daylight-car-your-move' : ''}`}>
       <button type="button" className="daylight-car-open" onClick={onOpen} aria-label={`Open ticket ${ticket.vehicle_plate || 'No plate'} · ${vehicle}`}>
         <span className="daylight-car-top">
-          {ticket.queue_number != null && ticket.queue_number !== '' ? (
-            <span className="tabular-nums">{formatQueueNumberForKind(ticket.queue_number, ticket.service_pay_category)}</span>
-          ) : null}
           <span className="daylight-plate">{ticket.vehicle_plate || 'NO PLATE'}</span>
+          {ticket.queue_number != null && ticket.queue_number !== '' ? (
+            <span className="daylight-qnum tabular-nums">{formatQueueNumberForKind(ticket.queue_number, ticket.service_pay_category)}</span>
+          ) : null}
+          {timeLabel ? (
+            <span className={`daylight-time ${late ? 'daylight-time-late' : ''}`}>
+              {late ? <span className="sr-only">Over service time: </span> : null}{timeLabel}
+            </span>
+          ) : null}
+        </span>
+        <span className="daylight-car-who">
           <strong>{vehicle}</strong>
           {ticket.customer_name ? <span>{ticket.customer_name}</span> : null}
-          {ticket.customer_id ? <span>Repeat customer</span> : null}
-          <span className={`daylight-time ${late ? 'daylight-time-late' : ''}`}>
-            {late ? <span className="sr-only">Over service time: </span> : null}{time}
-          </span>
+          {ticket.customer_id ? <span className="daylight-tag">Repeat customer</span> : null}
         </span>
         <span className="daylight-car-meta">
           {services || 'No service'}{size ? ` · ${size}` : ''}
