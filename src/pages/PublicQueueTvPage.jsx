@@ -4,7 +4,7 @@ import { Bike, Car } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { fetchPublicBranches } from '../lib/branches'
 import { publicBranchName } from '../lib/homeBranches'
-import { PUBLIC_TV_POLL_MS } from '../lib/liveQueuePath'
+import { PUBLIC_TV_POLL_MS, isTvScreen, publicQueueErrorText, shopTvRedirectPath } from '../lib/liveQueuePath'
 import { usePageMeta } from '../lib/pageMeta'
 import { createCoalescedReload } from '../lib/coalesceReload'
 import {
@@ -97,8 +97,20 @@ const TvCard = memo(function TvCard({ card }) {
   )
 })
 
+function useIsTvScreen() {
+  const read = () => (typeof window === 'undefined' ? false : isTvScreen({ width: window.innerWidth, height: window.innerHeight }))
+  const [tv, setTv] = useState(read)
+  useEffect(() => {
+    const onResize = () => setTv(read())
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  return tv
+}
+
 export default function PublicQueueTvPage() {
   const { branch } = useParams()
+  const tvScreen = useIsTvScreen()
   const [branchDetails, setBranchDetails] = useState(null)
   const [floorRows, setFloorRows] = useState([])
   const [loading, setLoading] = useState(true)
@@ -117,7 +129,7 @@ export default function PublicQueueTvPage() {
     const floorResult = await supabase.rpc('get_public_queue_floor', { p_branch: branch })
 
     if (floorResult.error) {
-      setError(floorResult.error.message || 'Unable to load shop TV.')
+      setError(publicQueueErrorText(floorResult.error))
       setLoading(false)
       return
     }
@@ -175,6 +187,10 @@ export default function PublicQueueTvPage() {
 
   if (!branch) {
     return <Navigate to="/queue" replace />
+  }
+  // The TV board is for TVs. Phones and portrait screens get the customer view instead.
+  if (!tvScreen) {
+    return <Navigate to={shopTvRedirectPath(branch)} replace />
   }
 
   return (

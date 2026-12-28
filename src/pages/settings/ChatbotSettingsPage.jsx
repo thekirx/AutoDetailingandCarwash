@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel } from '@/auth/permissions'
 import {
   CHATBOT_ACCENT_PRESETS,
   CHATBOT_PROMO_DESTINATIONS,
@@ -83,7 +83,7 @@ export default function ChatbotSettingsPage() {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
-  const allowed = isSuperAdmin(profile)
+  const allowed = isOwnerLevel(profile, 'content')
 
   const syncFromSettings = useCallback((settings) => {
     setForm(settings)

@@ -1,7 +1,8 @@
 /** Customer auth helpers shared by login UI and tests. */
 
 export function phoneDigits(phone) {
-  return String(phone || '').replace(/\D/g, '')
+  // NFKC first: full-width letters and digits from some phone keyboards (ＤＢ４１３５) become DB4135 (D-009).
+  return String(phone || '').normalize('NFKC').replace(/\D/g, '')
 }
 
 /** Canonical PH mobile: 09XXXXXXXXX when the number is +63 / 63 / 9XXXXXXXXX. */
@@ -32,7 +33,8 @@ export function phoneLoginEmailAliases(phone) {
 }
 
 export function normalizePlate(value = '') {
-  return String(value).trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+  // NFKC first: full-width letters and digits from some phone keyboards (ＤＢ４１３５) become DB4135 (D-009).
+  return String(value).normalize('NFKC').trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
 
 function looksLikePhMobilePlate(plate, raw) {

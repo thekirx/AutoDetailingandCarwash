@@ -8,6 +8,7 @@ import { computeSheetTotals, formatAccounting, hourlyNetSales, manilaHour, METHO
 import { pctChange } from '@/lib/financeData'
 import { loadDaySales, loadSheet, previousDay, sheetErrorMessage } from '@/lib/dailySheetApi'
 import { SheetStatusChip } from '@/pages/pos/DailySheetPanel'
+import PosTodaySales from '@/pages/pos/PosTodaySales'
 
 const chartConfig = {
   today: { label: 'Today', color: '#052699' },
@@ -203,6 +204,7 @@ export default function PosTodayPanel({ branch, branchLabel, waitingCount = 0, w
           </section>
         </div>
       </div>
+      <PosTodaySales sales={today} onChanged={load} />
     </div>
   )
 }

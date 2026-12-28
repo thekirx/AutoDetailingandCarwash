@@ -58,7 +58,10 @@
   min-height: 44px;
 }
 
+/* A text count ("3 tasks"), not the navy number pill the older .planner-v2-count rule in styles.css draws. */
 .planner-v2-count {
+  background: none;
+  min-width: 0;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;

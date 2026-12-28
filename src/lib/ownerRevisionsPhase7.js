@@ -141,7 +141,8 @@ export function canCreateStaffRoleOverride(actor) {
 }
 
 export function canRevokeStaffRoleOverride(actor) {
-  return actor?.role === 'BossMich'
+  // The Owner, or an assistant owner with rbac_edit (inline: permissions.js re-exports this file).
+  return actor?.role === 'BossMich' || (actor?.role === 'assistant_super_admin' && actor?.permission_grants?.rbac_edit === true)
 }
 
 /** Customer CRM prefs for notifyBooking — skip when disabled or channel muted. */

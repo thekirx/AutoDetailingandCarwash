@@ -10,7 +10,7 @@ import { hydrateBookingForNotify } from './notifyBooking.mjs'
 import { loadTemplateMap, templateEnabled } from './notificationTemplatesDb.mjs'
 import { notifyRecipients, resolveStaffRecipients } from './webPush.mjs'
 
-export const OPS_EVENTS = ['crew_assigned', 'sheet_submitted', 'sheet_reviewed', 'cash_advance_submitted', 'cash_advance_approved', 'attendance_location_alert']
+export const OPS_EVENTS = ['crew_assigned', 'sheet_submitted', 'sheet_reviewed', 'cash_advance_submitted', 'cash_advance_approved', 'attendance_location_alert', 'sale_void_requested', 'sale_void_decided']
 
 /** Replayed calls for old records are ignored. */
 const FRESH_MS = 10 * 60_000
@@ -85,6 +85,23 @@ export function buildOpsEventCopy(event, c = {}, tpl = null) {
         title: `Time-in blocked · ${c.branchName || 'branch'}`,
         body: `${c.staff || 'A team member'} tried to time in with a faked or tampered location. Review it on Attendance.`,
         tag: `geo-alert-${c.alertId}`,
+      }
+      break
+    // Same words and tag as the bell request_sale_void / decide_sale_void wrote, so the phone and the bell match.
+    case 'sale_void_requested':
+      base = {
+        kind: 'system',
+        title: 'A Branch Admin asked to void a sale',
+        body: [c.branchName || 'branch', pesos(c.amountMinor), c.reason].filter(Boolean).join(' · '),
+        tag: `sale-void-${c.requestId}`,
+      }
+      break
+    case 'sale_void_decided':
+      base = {
+        kind: 'system',
+        title: c.approved ? 'Void approved' : 'Void rejected',
+        body: String(c.note || '').trim() || c.reason || '',
+        tag: `sale-void-${c.requestId}`,
       }
       break
     case 'inquiry':
@@ -249,6 +266,38 @@ const LOADERS = {
       inbox: false,
     }
   },
+}
+
+/** A void request with its sale's total (D-036). */
+async function voidRequest(db, id) {
+  const { data } = await db
+    .from('sale_void_requests')
+    .select('id, sale_id, branch, reason, status, requested_by, requested_at, decided_by, decided_at, decision_note, sales(total_minor)')
+    .eq('id', id)
+    .maybeSingle()
+  return data || null
+}
+
+LOADERS.sale_void_requested = async (db, id, actor) => {
+  const r = await voidRequest(db, id)
+  if (!r) return gone
+  if (r.requested_by !== actor.id || r.status !== 'pending' || !fresh(r.requested_at)) return deny
+  return {
+    rule: { ...NOTIFY_EVENTS.sale_void_requested, excludeId: actor.id },
+    ctx: { requestId: r.id, branchName: await branchName(db, r.branch), amountMinor: r.sales?.total_minor, reason: r.reason },
+    inbox: false, // request_sale_void already wrote the bell rows
+  }
+}
+
+LOADERS.sale_void_decided = async (db, id, actor) => {
+  const r = await voidRequest(db, id)
+  if (!r) return gone
+  if (r.decided_by !== actor.id || !['approved', 'rejected'].includes(r.status) || !fresh(r.decided_at)) return deny
+  return {
+    rule: { ...NOTIFY_EVENTS.sale_void_decided, ids: [r.requested_by], excludeId: actor.id },
+    ctx: { requestId: r.id, approved: r.status === 'approved', note: r.decision_note, reason: r.reason },
+    inbox: false, // decide_sale_void already wrote the bell row
+  }
 }
 
 export async function notifyOpsEvent(db, { event, id, actor }) {

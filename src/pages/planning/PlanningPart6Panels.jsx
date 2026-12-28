@@ -262,6 +262,7 @@ export function PlanningEventsPanel({ canEdit, highlightId }) {
               <div className="flex flex-col gap-2">
                 <Label>Branch</Label>
                 <NamedSelect
+                  aria-label="Branch"
                   value={form.branch || ''}
                   onChange={(branch) => setForm({ ...form, branch })}
                   className="min-h-11"
@@ -271,7 +272,7 @@ export function PlanningEventsPanel({ canEdit, highlightId }) {
               <div className="flex flex-col gap-2">
                 <Label>Published</Label>
                 <Select value={form.is_published ? 'yes' : 'no'} onValueChange={(v) => setForm({ ...form, is_published: v === 'yes' })}>
-                  <SelectTrigger className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Published" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="yes">Published</SelectItem>
                     <SelectItem value="no">Draft</SelectItem>
@@ -448,6 +449,7 @@ export function PlanningEventsPanel({ canEdit, highlightId }) {
                   <TableCell>
                     {canEdit ? (
                       <NamedSelect
+                        aria-label="Attached form"
                         value={ev.form_id || ''}
                         onChange={(v) => assignForm(ev, v)}
                         emptyLabel="None"
@@ -482,7 +484,7 @@ export function PlanningEventsPanel({ canEdit, highlightId }) {
                             <Edit3 size={13} className="mr-1" aria-hidden />
                             Edit
                           </Button>
-                          <Button size="sm" variant="ghost" className="cursor-pointer text-red-500 max-xl:min-h-11" onClick={() => handleDeleteEvent(ev)}>
+                          <Button size="sm" variant="ghost" className="cursor-pointer text-red-500 max-xl:min-h-11" aria-label={`Delete event ${ev.title}`} onClick={() => handleDeleteEvent(ev)}>
                             <Trash2 size={13} aria-hidden />
                           </Button>
                         </>

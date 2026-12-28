@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, Minus } from 'lucide-react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { formatMoney } from '@/queue/queueApi'
+import { formatAccounting } from '@/lib/dailySheet'
 import { salesPeriodLabel } from '@/lib/salesSummary'
 import { FinanceEmpty } from './FinanceChrome'
 
@@ -140,7 +140,7 @@ export function SalesLocationsTable({ rows, branchOptions = [] }) {
               <TableCell className="font-medium">{r.name}</TableCell>
               <TableCell className="text-right tabular-nums">
                 <span className="finance-cell-stack">
-                  {formatMoney(r.netMinor)}
+                  {formatAccounting(r.netMinor)}
                   <DeltaChip pct={r.netPct} />
                 </span>
               </TableCell>
@@ -170,7 +170,7 @@ export function PaymentTypesList({ types, collectedMinor }) {
     <dl className="finance-paytypes">
       <div className="finance-paytypes-row" data-total>
         <dt>Total collected</dt>
-        <dd className="tabular-nums">{formatMoney(collectedMinor)}</dd>
+        <dd className="tabular-nums">{formatAccounting(collectedMinor)}</dd>
       </div>
       {types.map((t) => (
         <div key={t.id} className="finance-paytypes-row">
@@ -178,7 +178,7 @@ export function PaymentTypesList({ types, collectedMinor }) {
             {t.label}
             <span className="finance-paytypes-share tabular-nums">{t.share}%</span>
           </dt>
-          <dd className="tabular-nums">{formatMoney(t.minor)}</dd>
+          <dd className="tabular-nums">{formatAccounting(t.minor)}</dd>
           <div className="finance-share-track" aria-hidden>
             <div className="finance-share-fill" data-method={t.id} style={{ width: `${t.share}%` }} />
           </div>
@@ -186,7 +186,7 @@ export function PaymentTypesList({ types, collectedMinor }) {
       ))}
       <div className="finance-paytypes-row" data-total>
         <dt>Net total</dt>
-        <dd className="tabular-nums">{formatMoney(collectedMinor)}</dd>
+        <dd className="tabular-nums">{formatAccounting(collectedMinor)}</dd>
       </div>
     </dl>
   )
@@ -212,7 +212,7 @@ export function TopItemsTable({ items }) {
             <TableRow key={`${item.name}-${i}`}>
               <TableCell className="font-medium">{item.name}</TableCell>
               <TableCell className="text-right tabular-nums">{item.count.toLocaleString('en-PH')}</TableCell>
-              <TableCell className="text-right tabular-nums">{formatMoney(item.grossMinor)}</TableCell>
+              <TableCell className="text-right tabular-nums">{formatAccounting(item.grossMinor)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

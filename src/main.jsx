@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ThemeProvider } from 'next-themes'
 import { BrowserRouter } from 'react-router-dom'
+import RouteThemeProvider from '@/components/RouteThemeProvider'
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import AppErrorBoundary from '@/components/AppErrorBoundary'
@@ -96,8 +96,8 @@ window.setTimeout(() => {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="hakum-theme" disableTransitionOnChange>
-      <BrowserRouter>
+    <BrowserRouter>
+      <RouteThemeProvider>
         <AuthProvider>
           <AppErrorBoundary>
             <App />
@@ -105,7 +105,7 @@ createRoot(document.getElementById('root')).render(
           <CookieConsent />
           <Toaster richColors position="top-right" />
         </AuthProvider>
-      </BrowserRouter>
-    </ThemeProvider>
+      </RouteThemeProvider>
+    </BrowserRouter>
   </StrictMode>,
 )

@@ -1,5 +1,6 @@
 /** POS › Sheet history — every Daily Sheet for this branch as a weekly / monthly / daily table. */
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createLatestLoadGuard } from '@/lib/latestLoadGuard'
 import { Download, RefreshCw, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -66,17 +67,23 @@ export default function PosSheetHistory({ branch, branchLabel, onOpenSheet }) {
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  // D-114: a range or status switch starts a new load; an older answer arriving late must not replace it.
+  const loadGuardRef = useRef(null)
+  if (!loadGuardRef.current) loadGuardRef.current = createLatestLoadGuard()
 
   const load = useCallback(async () => {
     if (!branch) return
+    const isCurrent = loadGuardRef.current.begin()
     setLoading(true)
     try {
-      setRows(await listSheets({ branch, status, from: range.from, to: range.to, limit: 500 }))
+      const next = await listSheets({ branch, status, from: range.from, to: range.to, limit: 500 })
+      if (!isCurrent()) return
+      setRows(next)
       setError('')
     } catch (err) {
-      setError(sheetErrorMessage(err))
+      if (isCurrent()) setError(sheetErrorMessage(err))
     } finally {
-      setLoading(false)
+      if (isCurrent()) setLoading(false)
     }
   }, [branch, status, range.from, range.to])
 
@@ -202,7 +209,7 @@ export default function PosSheetHistory({ branch, branchLabel, onOpenSheet }) {
             <p className="text-sm text-muted-foreground">{filtered ? 'Clear the search or status filter, or widen the dates.' : 'Pick a longer date range, or fill today’s sheet in the Daily sheet tab.'}</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
             <table className="xero-table min-w-[820px]">
               <thead>
                 <tr>

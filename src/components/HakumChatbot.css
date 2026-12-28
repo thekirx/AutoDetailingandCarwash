@@ -102,12 +102,23 @@
   transform: translateY(-1px);
 }
 
+.hakum-bot-tooltip-open {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+/* 24px: the smallest tap target WCAG 2.5.8 allows. */
 .hakum-bot-tooltip-dismiss {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   border: 0;
   background: rgba(255, 255, 255, 0.08);

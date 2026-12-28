@@ -251,7 +251,6 @@ export function BdPhotos() {
                     className={`bd-gallery-video bd-slot-${tile.slot}`}
                     key={tile.slot}
                     data-gallery-video={copy ? undefined : clip.serviceId}
-                    aria-label={copy ? undefined : `Play ${clip.caption}`}
                     tabIndex={copy ? -1 : undefined}
                     onClick={() => setActiveClip(clip)}
                   >
@@ -260,6 +259,7 @@ export function BdPhotos() {
                     <span className="bd-gallery-play" aria-hidden="true">
                       <Play size={22} fill="currentColor" />
                     </span>
+                    <span className="sr-only">Play </span>
                     <span className="bd-gallery-kind">Video</span>
                     <span className="bd-gallery-caption">
                       <strong>{clip.serviceName}</strong>

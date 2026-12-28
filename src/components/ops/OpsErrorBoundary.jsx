@@ -39,7 +39,7 @@ export default class OpsErrorBoundary extends Component {
       return (
         <section className="mx-auto my-8 max-w-lg rounded-3xl border border-border bg-card p-6 text-center text-card-foreground shadow-sm sm:p-8">
           <p className="text-[11px] font-bold tracking-[0.2em] text-primary uppercase">Hakum Ops</p>
-          <AlertTriangle className="mx-auto mt-4 text-amber-600 dark:text-amber-300" size={38} aria-hidden />
+          <AlertTriangle className="mx-auto mt-4 text-amber-800 dark:text-amber-300" size={38} aria-hidden />
           <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">This screen hit an error</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Something unexpected broke while rendering this operations view. Retry the view, reload the app, or head back to your home screen.

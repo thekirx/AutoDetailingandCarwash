@@ -13,7 +13,7 @@ import { cashAdvanceReleaseError } from '@/lib/cashAdvanceCode'
 import { calculateProjectedCashAdvance, cashAdvanceBalances } from '@/lib/cashAdvanceBalance'
 import { parsePesosToMinor } from '@/lib/shiftClose'
 import { notifyOpsEvent } from '@/lib/opsEventNotify'
-import { ROLES } from '@/auth/permissions'
+import { isOwnerLevel } from '@/auth/permissions'
 import { useAuth } from '@/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { downloadCsv, downloadExcel, printAsPdf } from '@/lib/financeData'
@@ -311,7 +311,8 @@ export default function DailySheetPanel({ branch, branchLabel, mode = 'edit', sh
   const isReturned = status === 'returned'
   const isDraft = !sheet || status === 'draft'
   const editable = canEdit && (isDraft || isReturned)
-  const isOwner = profile?.role === ROLES.SUPER_ADMIN
+  // Owner override of a sent sheet: the Owner or an assistant owner with finance_write.
+  const isOwner = isOwnerLevel(profile, 'finance_write')
   const [ownerOverride, setOwnerOverride] = useState(false)
   useEffect(() => {
     setOwnerOverride(false)
@@ -492,7 +493,7 @@ export default function DailySheetPanel({ branch, branchLabel, mode = 'edit', sh
   const expenseLines = lines.filter((l) => l.kind === 'expense')
   const salaryLines = lines.filter((l) => l.kind === 'salary')
   const caLines = lines.filter((l) => l.kind === 'ca_release' || l.kind === 'ca_repay')
-  const isSuperAdmin = profile?.role === ROLES.SUPER_ADMIN
+  const isSuperAdmin = isOwnerLevel(profile, 'finance_write')
   const sheetBranchSlug = review ? sheet?.branch : branch
   const sheetBranchLabel = branchNames[sheetBranchSlug] || (review ? sheet?.branch : branchLabel)
   const sheetDate = review ? sheet?.business_date : date
@@ -811,13 +812,13 @@ export default function DailySheetPanel({ branch, branchLabel, mode = 'edit', sh
                               <>
                                 <div className="flex items-center justify-between text-muted-foreground">
                                   <span>{l.kind === 'ca_release' ? 'Additional payout:' : 'Payment / deduction:'}</span>
-                                  <span className={`font-semibold tabular-nums ${l.kind === 'ca_release' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                  <span className={`font-semibold tabular-nums ${l.kind === 'ca_release' ? 'text-amber-800 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                     {l.kind === 'ca_release' ? `+${formatAccounting(currentAmount)}` : `-${formatAccounting(currentAmount)}`}
                                   </span>
                                 </div>
                                 <div className="flex items-center justify-between border-t border-border/60 pt-1 font-bold">
                                   <span className="text-foreground">New remaining balance:</span>
-                                  <span className={`tabular-nums ${projected.newRemainingMinor > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                                  <span className={`tabular-nums ${projected.newRemainingMinor > 0 ? 'text-amber-800 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                                     {formatAccounting(projected.newRemainingMinor)} ({projected.label})
                                   </span>
                                 </div>

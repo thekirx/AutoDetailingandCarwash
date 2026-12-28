@@ -252,7 +252,10 @@ export default defineConfig({
         navigateFallback: null,
         // Missing hashed assets must 404, not fall back to index.html (MIME text/html breaks modules).
         navigateFallbackDenylist: [/^\/api\//, /^\/assets\//],
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
+        // Precache the app itself only. Photos (about 14 MB) are cached as they are viewed (D-101):
+        // precaching them made every first visit and every deploy download 21 MB before the
+        // service worker was ready, which also delayed push opt-in.
+        globPatterns: ['**/*.{js,css,html,ico,svg,woff2}'],
         // Scroll-sequence frames are fetched on demand by the PPF section —
         // precaching ~220 of them would balloon the install payload.
         globIgnores: ['**/ppf-frames/**', '**/version.json'],
@@ -269,6 +272,17 @@ export default defineConfig({
                 maxAgeSeconds: 24 * 60 * 60,
               },
               precacheFallback: { fallbackURL: '/index.html' },
+            },
+          },
+          {
+            urlPattern: ({ request, url }) => request.destination === 'image' && url.origin === self.location.origin,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'hakum-images',
+              expiration: {
+                maxEntries: 300,
+                maxAgeSeconds: 30 * 24 * 60 * 60,
+              },
             },
           },
           {
@@ -300,9 +314,14 @@ export default defineConfig({
         // ponytail: split heavy vendors so main chunk stays under Vite's 500kb warn when possible
         manualChunks(id) {
           if (!id.includes('node_modules')) return
-          if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) return 'react-vendor'
+          // Exact package names: a loose "/react/" also caught @base-ui/react and put it in every page's start-up.
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react-vendor'
+          if (/[\\/]node_modules[\\/]@(base-ui|floating-ui)[\\/]/.test(id)) return 'base-ui'
           if (id.includes('react-router')) return 'router'
           if (id.includes('@radix-ui') || id.includes('cmdk') || id.includes('sonner')) return 'ui-vendor'
+          // Tiny helpers every page uses. Left unassigned, clsx landed in "charts", so every page downloaded
+          // the whole charts library (~109 KB compressed) for it (K08, 24 Dec; tests/entryChunkBudget.test.js).
+          if (/[\\/]node_modules[\\/](clsx|tailwind-merge|class-variance-authority)[\\/]/.test(id)) return 'ui-vendor'
           if (id.includes('papaparse')) return 'csv'
           if (id.includes('@supabase')) return 'supabase'
           if (id.includes('recharts') || id.includes('d3-')) return 'charts'

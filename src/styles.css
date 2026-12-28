@@ -25,7 +25,7 @@
   --muted-foreground: #475569;
   --accent: var(--color-brand-primary-soft);
   --accent-foreground: var(--color-brand-primary);
-  --destructive: #dc2626;
+  --destructive: #b91c1c; /* red-700: readable on white and on the pale red error boxes (axe, 24 Dec) */
   --border: #e2e8f0;
   --input: #e2e8f0;
   --ring: var(--color-brand-primary);
@@ -543,6 +543,8 @@ button.header-auth:focus-visible,.menu-button:focus-visible { outline:2px solid 
 .rbc-month-view, .rbc-time-view, .rbc-time-header, .rbc-header, .rbc-day-bg, .rbc-timeslot-group, .rbc-time-content { border-color: rgba(255,255,255,.075) !important; }
 .rbc-month-view, .rbc-time-view { border-radius: 12px; overflow: hidden; }
 .rbc-header { padding: 10px 5px; color: #64748b; font-size: 10px; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
+/* Day headers open that day: keep the tap target at least 24 px tall (WCAG 2.5.8; the phone walk measured 13 px). */
+.rbc-header .rbc-button-link { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; min-width: 24px; }
 .rbc-off-range-bg { background: rgba(0,0,0,.16); }
 .rbc-today { background: rgba(163,230,53,.055); }
 .rbc-date-cell { padding: 7px 8px 3px 0; color: #94a3b8; font-size: 11px; }
@@ -822,8 +824,8 @@ button.header-auth:focus-visible,.menu-button:focus-visible { outline:2px solid 
 .form-legal-notice input[type="checkbox"] {
   width:18px; height:18px; margin-top:2px; flex-shrink:0; accent-color:#052699; cursor:pointer;
 }
-.form-legal-notice a { color:#052699; font-weight:600; text-decoration:none; }
-.form-legal-notice a:hover { text-decoration:underline; }
+/* Same colour as the sentence, underlined: readable on the light booking form and the dark Complaints panel alike. */
+.form-legal-notice a { color:inherit; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
 .hakum-form-legal { margin: 8px 0 16px; color: inherit; }
 .cookie-prefs-btn {
   background:none; border:0; padding:0; cursor:pointer; font:inherit;
@@ -833,7 +835,7 @@ button.header-auth:focus-visible,.menu-button:focus-visible { outline:2px solid 
 .hakum-auth-legal-links { font-size:0.85rem !important; color:#4b5563 !important; }
 .hakum-auth-legal-links a { color:#052699; font-weight:600; }
 .hakum-auth-panel-foot { width:min(100%,420px); margin:28px auto 0; text-align:center; font-size:0.9rem; color:#4b5563; display:flex; flex-direction:column; gap:10px; }
-.hakum-auth-panel-foot a { color:#052699; font-weight:600; text-decoration:none; }
+.hakum-auth-panel-foot a { color:#052699; font-weight:600; text-decoration:none; display:inline-block; padding-block:4px; } /* 24 px+ tap target, WCAG 2.5.8 (D-012) */
 .hakum-auth-panel-foot a:hover { text-decoration:underline; }
 .hakum-auth-team-link a { color:#4b5563; font-weight:500; font-size:0.85rem; }
 @media (max-width:900px) {
@@ -852,6 +854,9 @@ button.header-auth:focus-visible,.menu-button:focus-visible { outline:2px solid 
   border-top:1px solid rgba(255,255,255,.08);
   box-shadow:0 -12px 40px rgba(0,0,0,.35);
 }
+html.has-cookie-consent { scroll-padding-bottom:var(--cookie-consent-h,0px); } html.has-cookie-consent body { padding-bottom:var(--cookie-consent-h,0px); } /* D-013 */
+/* D-071: preview-only QA Switch gets its own bottom strip on phones (below the floor dock), so it never covers the page. */
+@media (max-width: 767.98px) { html.has-qa-switch body:not(:has(.floor-shell)) { padding-bottom:calc(var(--cookie-consent-h,0px) + 3rem + env(safe-area-inset-bottom)); } html.has-qa-switch .floor-shell { padding-bottom:calc(3rem + env(safe-area-inset-bottom)); } }
 .cookie-consent-inner {
   width:min(100%,77.5rem); margin:0 auto;
   display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 24px;
@@ -3971,7 +3976,8 @@ html:has(.tv-board) {
   color: var(--foreground);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
+  /* D-108: no fade on the fill. Mid-fade the white label sat on a pale blue (2.93:1); the active fill is #052699. */
+  transition: border-color 0.15s, transform 0.15s cubic-bezier(0.32, 0.72, 0, 1);
 }
 .qmgr-status-card:active { transform: scale(0.98); }
 .qmgr-status-card-active {
@@ -7148,11 +7154,18 @@ a.planner-ticket:active {
   grid-template-columns: minmax(0, 1fr);
   grid-auto-flow: row;
 }
+/* Wizards (Team Lead, Owner/admin) stack one step's panels; the named areas belong to the classic grid only.
+   Without this reset the panels named "actions" and "price" landed on the same spot (D-068). */
 .queue-ticket-grid--team-lead .queue-ticket-actions,
 .queue-ticket-grid--team-lead .queue-ticket-crew,
 .queue-ticket-grid--team-lead .queue-ticket-identity-details,
 .queue-ticket-grid--team-lead .queue-ticket-services,
-.queue-ticket-grid--team-lead .queue-ticket-price {
+.queue-ticket-grid--team-lead .queue-ticket-price,
+.queue-ticket-grid--wizard .queue-ticket-actions,
+.queue-ticket-grid--wizard .queue-ticket-crew,
+.queue-ticket-grid--wizard .queue-ticket-identity-details,
+.queue-ticket-grid--wizard .queue-ticket-services,
+.queue-ticket-grid--wizard .queue-ticket-price {
   grid-area: auto;
   min-width: 0;
 }
@@ -7729,7 +7742,6 @@ button.bk-ticket-compact {
   margin: 0.25rem 0 0;
   font-size: 0.68rem;
   color: var(--muted-foreground);
-  opacity: 0.65;
   font-weight: 500;
 }
 .bk-edit-stage-actions {
@@ -8981,4 +8993,5 @@ button.bk-ticket-compact {
   font-size: 0.95rem;
   line-height: 1.65;
 }
+
 

@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { toast } from 'sonner'
+import { checkedWrite } from '@/lib/checkedWrite'
 import '@/styles/vouchers.css'
 
 const DISCOUNT_KIND_OPTIONS = [
@@ -318,10 +319,10 @@ export default function VouchersPage({ embedded = false } = {}) {
     }
 
     const { error } = editingRow
-      ? await supabase
+      ? await checkedWrite(supabase
           .from('promo_vouchers')
           .update({ ...payload, updated_at: new Date().toISOString() })
-          .eq('id', editingRow.id)
+          .eq('id', editingRow.id))
       : await supabase.from('promo_vouchers').insert({
           ...payload,
           created_by: profile?.id || null,
@@ -341,10 +342,10 @@ export default function VouchersPage({ embedded = false } = {}) {
     if (!canMint || saving) return
     setSaving(true)
     try {
-      const { error } = await supabase
+      const { error } = await checkedWrite(supabase
         .from('promo_vouchers')
         .update({ is_active: !row.is_active, updated_at: new Date().toISOString() })
-        .eq('id', row.id)
+        .eq('id', row.id))
       if (error) toast.error(error.message)
       else {
         toast.success(row.is_active ? `${row.code} paused.` : `${row.code} turned back on.`)
@@ -359,7 +360,7 @@ export default function VouchersPage({ embedded = false } = {}) {
     if (!canMint || saving || Number(row.uses_count || 0) > 0) return
     setSaving(true)
     try {
-      const { error } = await supabase.from('promo_vouchers').delete().eq('id', row.id)
+      const { error } = await checkedWrite(supabase.from('promo_vouchers').delete().eq('id', row.id))
       setConfirmDeleteId('')
       if (error) {
         toast.error(error.message)
@@ -430,8 +431,8 @@ export default function VouchersPage({ embedded = false } = {}) {
                         className="min-h-11 shrink-0 gap-1.5 px-3"
                         disabled={Boolean(editingRow && Number(editingRow.uses_count || 0) > 0)}
                         onClick={() => setForm((f) => ({ ...f, code: mintPromoCode() }))}
-                        aria-label="Generate random code"
-                        title="Generate random code"
+                        aria-label="Mint a random code"
+                        title="Mint a random code"
                       >
                         <Dices className="size-4" aria-hidden />
                         <span className="hidden sm:inline">Mint</span>
@@ -709,7 +710,7 @@ export default function VouchersPage({ embedded = false } = {}) {
           </div>
 
           {loading ? (
-            <div className="grid gap-3" aria-busy="true" aria-label="Loading vouchers">
+            <div className="grid gap-3" role="status" aria-busy="true" aria-label="Loading vouchers">
               <div className="planner-skel h-16" />
               <div className="planner-skel h-16" />
               <div className="planner-skel h-16" />

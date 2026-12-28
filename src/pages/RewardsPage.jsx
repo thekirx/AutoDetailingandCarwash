@@ -3,12 +3,11 @@ import { Navigate, useSearchParams } from 'react-router-dom'
 import { Crown, Gift, ShoppingBag, Sparkles, TicketPercent } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import {
-  canAccessMemberships,
+  isOwnerLevel, canAccessMemberships,
   canAccessRewardsHub,
   canManageMerchShop,
   canManageServices,
   canViewVouchers,
-  isSuperAdmin,
 } from '@/auth/permissions'
 import OpsGuideCard from '@/components/ops/OpsGuideCard'
 import OpsPageShell from '@/components/ops/OpsPageShell'
@@ -59,7 +58,7 @@ export default function RewardsPage() {
   const canMemberships = canAccessMemberships(profile)
   const canVouchers = canViewVouchers(profile)
   const canMerch = canManageMerchShop(profile)
-  const canReferrals = isSuperAdmin(profile) || canManageServices(profile)
+  const canReferrals = isOwnerLevel(profile, 'crm') || canManageServices(profile)
 
   const visibleTabs = useMemo(
     () =>

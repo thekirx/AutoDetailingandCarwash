@@ -31,6 +31,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const BRANCH_STOCK_TABS = [
   { id: 'restock', label: 'Restock', icon: Package },
@@ -269,11 +270,11 @@ export default function BranchInventoryPage({
     }
     setSaving(true)
     try {
-      const { error } = await supabase
+      const { error } = await checkedWrite(supabase
         .from('product_branch_stock')
         .delete()
         .eq('product_id', product.id)
-        .eq('branch_slug', branch)
+        .eq('branch_slug', branch))
       if (error) throw error
       toast.success(`${product.name} is off this branch`)
       await load()
@@ -325,12 +326,12 @@ export default function BranchInventoryPage({
         })
         if (error) throw error
       } else {
-        const { error } = await supabase
+        const { error } = await checkedWrite(supabase
           .from('product_branch_stock')
           .update({ qty: next })
           .eq('product_id', product.id)
           .eq('branch_slug', branch)
-          .eq('size_key', '')
+          .eq('size_key', ''))
         if (error) throw error
       }
       const { error: movErr } = await supabase.from('product_stock_movements').insert({
@@ -388,7 +389,7 @@ export default function BranchInventoryPage({
 
   async function onOwnerSet(product) {
     if (!canEditStock) {
-      toast.error('Only Owner, Lucy, and Robert can modify stock counts directly.')
+      toast.error('Only the Owner or an Assistant Super Admin can change stock counts directly.')
       return
     }
     if (!assertCanMutate()) return
@@ -411,12 +412,12 @@ export default function BranchInventoryPage({
         })
         if (error) throw error
       } else {
-        const { error } = await supabase
+        const { error } = await checkedWrite(supabase
           .from('product_branch_stock')
           .update({ qty: next })
           .eq('product_id', product.id)
           .eq('branch_slug', branch)
-          .eq('size_key', '')
+          .eq('size_key', ''))
         if (error) throw error
       }
       const { error: movErr } = await supabase.from('product_stock_movements').insert({
@@ -539,14 +540,14 @@ export default function BranchInventoryPage({
           .insert(movements)
         if (movErr) throw movErr
       }
-      const { error: upErr } = await supabase
+      const { error: upErr } = await checkedWrite(supabase
         .from('inventory_recons')
         .update({
           status: 'approved',
           reviewed_by: profile?.id || user?.id,
           reviewed_at: new Date().toISOString(),
         })
-        .eq('id', recon.id)
+        .eq('id', recon.id))
       if (upErr) throw upErr
       toast.success('Recon approved — branch stock updated')
       await load()
@@ -562,14 +563,14 @@ export default function BranchInventoryPage({
     if (!canCatalog) return
     setSaving(true)
     try {
-      const { error } = await supabase
+      const { error } = await checkedWrite(supabase
         .from('inventory_recons')
         .update({
           status: 'rejected',
           reviewed_by: profile?.id || user?.id,
           reviewed_at: new Date().toISOString(),
         })
-        .eq('id', recon.id)
+        .eq('id', recon.id))
       if (error) throw error
       toast.success('Recon rejected')
       await load()
@@ -647,17 +648,17 @@ export default function BranchInventoryPage({
         >
           <CardContent className="flex items-center justify-between p-4">
             <div>
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+              <p className="text-xs font-medium text-amber-800 dark:text-amber-400 uppercase tracking-wider">
                 Needs Restock
               </p>
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+              <p className="text-2xl font-bold tracking-tight text-amber-800 dark:text-amber-400">
                 {branchKpis.lowStockCount}
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {stockFilter === 'needs_restock' ? 'Filtered (click to reset)' : `≤ ${LOW_STOCK_THRESHOLD} units on-hand`}
               </p>
             </div>
-            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-600 dark:text-amber-400">
+            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-800 dark:text-amber-400">
               <AlertTriangle size={22} aria-hidden />
             </div>
           </CardContent>
@@ -770,19 +771,19 @@ export default function BranchInventoryPage({
               <CardHeader className="py-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Clock size={18} className="text-amber-600 dark:text-amber-400" />
+                    <Clock size={18} className="text-amber-800 dark:text-amber-400" />
                     <CardTitle className="text-base font-semibold text-amber-900 dark:text-amber-200">
                       Restock Requests Waiting for Approval ({pendingRestocks.length})
                     </CardTitle>
                   </div>
-                  <Badge variant="outline" className="border-amber-500/40 text-xs text-amber-700 dark:text-amber-300">
+                  <Badge variant="outline" className="border-amber-500/40 text-xs text-amber-800 dark:text-amber-300">
                     {canEditStock ? 'Review required' : 'Pending Super Admin'}
                   </Badge>
                 </div>
                 <CardDescription className="text-xs text-muted-foreground">
                   {canEditStock
                     ? 'Branch Admins requested to restock these items. Approving will reconcile the quantity directly into branch on-hand.'
-                    : 'Your submitted restock requests are waiting for approval by Owner, Lucy, or Robert before reconciling.'}
+                    : 'Your restock requests are waiting for the Owner or an Assistant Super Admin to approve them.'}
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-0">
@@ -818,7 +819,7 @@ export default function BranchInventoryPage({
                           </Button>
                         </div>
                       ) : (
-                        <Badge variant="secondary" className="self-start text-xs text-amber-700 dark:text-amber-300">
+                        <Badge variant="secondary" className="self-start text-xs text-amber-800 dark:text-amber-300">
                           Awaiting approval
                         </Badge>
                       )}
@@ -857,12 +858,12 @@ export default function BranchInventoryPage({
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         {p.sku ? <span>{p.sku}</span> : null}
                         {p.stock_category === 'coffee_menu' ? (
-                          <Badge variant="outline" className="border-amber-500/40 text-[10px] text-amber-600 dark:text-amber-400">
+                          <Badge variant="outline" className="border-amber-500/40 text-[10px] text-amber-800 dark:text-amber-400">
                             Recipe: 1 Cup + 20g Beans
                           </Badge>
                         ) : null}
                         {p.material_role ? (
-                          <Badge variant="outline" className="border-orange-500/40 text-[10px] text-orange-600 dark:text-orange-400">
+                          <Badge variant="outline" className="border-orange-500/40 text-[10px] text-orange-800 dark:text-orange-400">
                             Role: {materialRoleLabel(p.material_role)}
                           </Badge>
                         ) : null}
@@ -878,15 +879,15 @@ export default function BranchInventoryPage({
                         <span className="text-muted-foreground">—</span>
                       ) : p.on_hand > LOW_STOCK_THRESHOLD ? (
                         <div className="flex items-center justify-end gap-1.5">
-                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">{p.on_hand}</span>
-                          <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px]">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-bold">{p.on_hand}</span>
+                          <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 text-[10px]">
                             In Stock
                           </Badge>
                         </div>
                       ) : p.on_hand > 0 ? (
                         <div className="flex items-center justify-end gap-1.5">
-                          <span className="text-amber-600 dark:text-amber-400 font-bold">{p.on_hand}</span>
-                          <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px]">
+                          <span className="text-amber-800 dark:text-amber-400 font-bold">{p.on_hand}</span>
+                          <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[10px]">
                             Low Stock
                           </Badge>
                         </div>
@@ -1078,6 +1079,7 @@ export default function BranchInventoryPage({
                         <TableCell className="text-right tabular-nums">{prev}</TableCell>
                         <TableCell>
                           <Input
+                            aria-label={`Count for ${p.name}`}
                             type="number"
                             min="0"
                             className="w-28"

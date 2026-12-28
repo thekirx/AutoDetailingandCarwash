@@ -3,7 +3,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { RefreshCw, Search } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
-import { isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel } from '@/auth/permissions'
 import { supabase } from '@/lib/supabase'
 import { TINT_VEHICLES, TINT_QUESTIONS, tintPeso, validateTintConfig } from '@/lib/tintFinder'
 import OpsPageShell from '@/components/ops/OpsPageShell'
@@ -19,7 +19,7 @@ const LEAD_COLUMNS = 'id, name, phone, branch, preferred_date, vehicle_model, re
 
 export default function TintFinderSettingsPage() {
   const { profile } = useAuth()
-  const allowed = isSuperAdmin(profile)
+  const allowed = isOwnerLevel(profile, 'content')
   const [config, setConfig] = useState(null)
   const [leads, setLeads] = useState([])
   const [error, setError] = useState('')

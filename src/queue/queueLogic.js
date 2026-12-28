@@ -136,6 +136,8 @@ export const CANCELABLE_STATUSES = [
   'in_progress',
   'final_checking',
   'for_releasing',
+  // D-067: a redo with nobody clocked in must not be stuck; the database allows redo -> cancelled.
+  'redo',
 ]
 
 export const VISIT_PROGRESS_STEPS = ['waiting', 'in_progress', 'final_checking', 'for_payment']
@@ -199,6 +201,48 @@ const ACTIVE_SET = new Set(ACTIVE_QUEUE_STATUSES)
 
 export function isActiveQueueStatus(status) {
   return ACTIVE_SET.has(status)
+}
+
+/**
+ * Staff ids busy right now: on an open ticket of today. A ticket left open on an earlier day (never closed) does
+ * not keep its crew busy forever; one with no queue date still counts, since its day is unknown.
+ * @param {{ staff_id: string, booking_status: string, queue_date?: string|null }[]} rows
+ */
+/**
+ * The bookings update for a queue status move. In progress, for payment and completed get their time from the
+ * database (trg_handle_queue_timestamps, server clock), never the device: a device clock ahead of the server made
+ * the crew finish time earlier than its start and blocked Send to payment (D-064).
+ */
+export function queueStatusPatch(ticket, nextStatus, { now = new Date().toISOString(), profileId = null } = {}) {
+  const patch = { status: nextStatus }
+  if (nextStatus === 'waiting') patch.waiting_at = now
+  if (nextStatus === 'final_checking') {
+    patch.final_checking_at = now
+    if (profileId) patch.final_checked_by = profileId
+  }
+  if (nextStatus === 'redo') {
+    patch.redo_at = now
+    if (profileId) patch.redo_by = profileId
+  }
+  return patch
+}
+
+/** Who an assignment row is about, for the crew history: a name, never a raw id (D-069). */
+export function assignmentPersonLabel(assignment, staffById = new Map()) {
+  return staffById.get(assignment?.staff_id)?.full_name || assignment?.staff_name || 'A crew member'
+}
+
+/** True unless the row's ticket is from another day (a missing queue date counts as today). */
+export function isOnTodaysTicket(row, today = '') {
+  return !row?.queue_date || String(row.queue_date).slice(0, 10) === today
+}
+
+export function busyStaffIdsToday(rows = [], today = '') {
+  return new Set(
+    (rows || [])
+      .filter((row) => isActiveQueueStatus(row.booking_status) && isOnTodaysTicket(row, today))
+      .map((row) => row.staff_id),
+  )
 }
 
 export function isOpsBoardStatus(status) {
@@ -921,7 +965,8 @@ export function isStaffAssignmentBusy(assignment) {
 }
 
 export function normalizePlate(value = '') {
-  return value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+  // NFKC first: full-width letters and digits from some phone keyboards (ＤＢ４１３５) become DB4135 (D-009).
+  return String(value ?? '').normalize('NFKC').trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
 }
 
 /**

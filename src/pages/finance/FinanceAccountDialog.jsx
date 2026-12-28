@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NamedSelect } from '@/components/ui/named-select'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const KIND_OPTIONS = [
   { value: 'general', label: 'General & administrative' },
@@ -62,7 +63,7 @@ export function FinanceAccountDialog({ open, onOpenChange, account, onSaved }) {
         const sortOrder = cleanCode && /^\d+$/.test(cleanCode) ? Number(cleanCode) : 99
         const payload = { ...built.row, sort_order: sortOrder, ...(account?.id ? {} : { is_archived: false }) }
         const res = account?.id
-          ? await supabase.from('expense_categories').update(payload).eq('id', account.id)
+          ? await checkedWrite(supabase.from('expense_categories').update(payload).eq('id', account.id))
           : await supabase.from('expense_categories').insert(payload)
         if (res.error) throw new Error(catalogWriteError(res.error, 'category') || apiErr?.message)
       }

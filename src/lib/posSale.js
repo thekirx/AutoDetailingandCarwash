@@ -946,18 +946,6 @@ export function buildPosSalePayload({
   }
 }
 
-/** Ceramic/payroll/report drafts — do not inflate Bacoor close until paid. */
-export function expenseCountsOnDailyClose(row = {}) {
-  const status = String(row?.status || 'draft').toLowerCase()
-  if (status === 'void' || status === 'rejected' || status === 'cancelled') return false
-  if (status === 'pending_payment' || status === 'pending_approval') return false
-  const desc = String(row?.description || '')
-  if (/^(ceramic|compensation|payroll|expense_report):/i.test(desc)) {
-    return status === 'paid' || status === 'posted'
-  }
-  return true
-}
-
 /** One receipt line per visit-group booking; single tickets stay one line. */
 /**
  * Choices for POS Modify. They follow the chosen service's own type, not the first service's, and

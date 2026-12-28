@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { supabase } from '@/lib/supabase'
-import { formatMoney } from '@/queue/queueApi'
 import { shiftCloseDiffRows } from '@/lib/shiftClose'
 import { shiftClosePayrollCoverage } from '@/lib/payroll'
 import { toast } from 'sonner'
@@ -15,6 +14,7 @@ import {
   FinanceMetricStrip,
   FinancePanel,
 } from './FinanceChrome'
+import { formatAccounting } from '@/lib/dailySheet'
 
 function statusVariant(status) {
   if (status === 'accepted' || status === 'locked') return 'default'
@@ -210,9 +210,9 @@ export default function FinanceShiftCloseTab({ range, branchFilter, sheetsHref =
                           <p className="text-xs text-muted-foreground">{selected.override_reasons[d.key]}</p>
                         ) : null}
                       </TableCell>
-                      <TableCell className="tabular-nums">{formatMoney(d.baseline_minor)}</TableCell>
-                      <TableCell className="tabular-nums">{formatMoney(d.submitted_minor)}</TableCell>
-                      <TableCell className="tabular-nums">{formatMoney(d.delta_minor)}</TableCell>
+                      <TableCell className="tabular-nums">{formatAccounting(d.baseline_minor)}</TableCell>
+                      <TableCell className="tabular-nums">{formatAccounting(d.submitted_minor)}</TableCell>
+                      <TableCell className="tabular-nums">{formatAccounting(d.delta_minor)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

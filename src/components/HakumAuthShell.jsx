@@ -22,10 +22,10 @@ export default function HakumAuthShell({
       style={{ '--hakum-auth-img': `url(${authHeroPoster})` }}
     >
       <aside className="hakum-auth-brand">
-        <Link className="hakum-auth-wordmark" to="/home" aria-label="Hakum Auto Care home">
+        <Link className="hakum-auth-wordmark" to="/home">
           <img src="/branding/hakum-lw-ow.png" alt="" width="92" height="52" />
           <span>
-            HAKUM<small>AUTO CARE</small>
+            HAKUM{' '}<small>AUTO CARE</small>
           </span>
         </Link>
         <div className="hakum-auth-brand-body">

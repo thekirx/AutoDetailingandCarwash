@@ -32,6 +32,21 @@ function parkingFailure(baseUrl, text, path) {
   }
 }
 
+/**
+ * Every send goes out with Is_Unicode=false, so typographic characters that creep in from
+ * service names, edited templates or stock copy (… — – ’ “ ” ₱) would be garbled or rejected.
+ * Map them to plain ASCII once, here, for every SMS the system sends.
+ */
+export function toSmsSafeText(text) {
+  return String(text ?? '')
+    .replace(/[\u2018\u2019\u201B]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/\u20B1/g, 'PHP ')
+    .replace(/[\u00A0\u2007\u202F]/g, ' ')
+}
+
 /** Normalize PH mobiles to digits BusyBee expects (63XXXXXXXXXX). */
 export function normalizePhMobile(phone) {
   const digits = String(phone || '').replace(/\D/g, '')
@@ -61,6 +76,20 @@ export function busybeeErrorKind(providerResponse) {
   if (code === 429) return 'rate_limited'
   if (Number.isFinite(code)) return 'provider'
   return 'unknown'
+}
+
+/**
+ * What a BrandTxt MessageStatus report really proves (D-070).
+ * Network reports come back later (and rounded to the minute); a DELIVRD stamped the exact second of the
+ * submit was never confirmed by the phone network, so it is 'unconfirmed', not delivered.
+ * @returns {'delivered'|'unconfirmed'|'failed'|'pending'|'no_report'}
+ */
+export function smsDeliveryVerdict(report) {
+  if (!report || typeof report !== 'object') return 'no_report'
+  const status = String(report.Status || '').toUpperCase()
+  if (status === 'DELIVRD') return report.DoneDate && report.DoneDate === report.SubmitDate ? 'unconfirmed' : 'delivered'
+  if (['FAILED', 'UNDELIV', 'REJECTD', 'EXPIRED', 'DELETED'].includes(status)) return 'failed'
+  return status ? 'pending' : 'no_report'
 }
 
 export async function busybeeBalance() {
@@ -136,6 +165,7 @@ export async function busybeeSendSmsDirect({ phone, message }) {
   const mobile = normalizePhMobile(phone)
   if (!mobile) return { ok: false, status: 'failed', providerResponse: 'Invalid phone' }
   if (!message?.trim()) return { ok: false, status: 'failed', providerResponse: 'Empty message' }
+  message = toSmsSafeText(message)
 
   // Prefer v2 first — live DLR showed DELIVRD on v2; several v3 accepts stayed Report Not Found.
   const bodies = [

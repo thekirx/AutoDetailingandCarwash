@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { BarChart3, Car, GitCompare, MessageSquareWarning, Receipt, Users } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { canAccessInquiries, canAccessKpi, canSeeAllBranches, canSeeAllKpiBranches, getBranchScopeList, isSuperAdmin, ROLES } from '@/auth/permissions'
+import { isOwnerLevel, canAccessInquiries, canAccessKpi, canSeeAllBranches, canSeeAllKpiBranches, getBranchScopeList, ROLES } from '@/auth/permissions'
 import { listBranches } from '@/lib/adminApi'
 import { applyBranchScope, collectPaged, resolveKpiRpcBranch } from '@/lib/crmInsights'
 import { aggregateByService, averageCycleMinutes, averageWaitMinutes, compareBranchesByCompleted, failedQaInRange, finishedForAverage, inTimeRange, kpiStatHover } from '@/lib/kpiPart8'
@@ -288,7 +288,7 @@ export default function KpiPage({ embedded = false } = {}) {
     sales: Receipt,
   }
 
-  if (!embedded && isSuperAdmin(profile)) {
+  if (!embedded && isOwnerLevel(profile, 'kpi_all')) {
     return <Navigate to="/operations/dashboard#month" replace />
   }
 

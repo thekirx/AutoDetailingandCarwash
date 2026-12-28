@@ -7,7 +7,8 @@ import { canAccessMyAdvances, canAccessMyPayslips, canEditFinanceBooks, isSuperA
 import { formatAccounting } from '@/lib/dailySheet'
 import { callFinanceOwnerOps } from '@/lib/financeOwnerClient'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
-import { payHalf, payslipStatusLabel, payslipTakeHome, rangeLabel } from '@/lib/payslip'
+import { isDayCrewRole, payHalf, payslipStatusLabel, payslipTakeHome, rangeLabel } from '@/lib/payslip'
+import MyDayPayView from './MyDayPayView'
 import { supabase } from '@/lib/supabase'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import { Badge } from '@/components/ui/badge'
@@ -20,6 +21,7 @@ export default function MyPayslipsPage() {
   const isOwner = isSuperAdmin(profile)
   const canManagePayroll = canEditFinanceBooks(profile)
   const showAdvances = canAccessMyAdvances(profile)
+  const dayCrew = isDayCrewRole(profile?.role)
 
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
@@ -54,11 +56,13 @@ export default function MyPayslipsPage() {
   }, [profile?.id])
 
   useEffect(() => {
-    if (!profile?.id || !canAccessMyPayslips(profile)) return
+    if (!profile?.id || !canAccessMyPayslips(profile) || dayCrew) return
     load()
-  }, [load, profile])
+  }, [load, profile, dayCrew])
 
   if (!canAccessMyPayslips(profile)) return <Navigate to="/operations/access-denied" replace />
+  // Day crew are paid per day on the Daily Sheet, not by payslip.
+  if (isDayCrewRole(profile?.role)) return <MyDayPayView profile={profile} />
 
   async function receive(id) {
     setBusyId(id)
@@ -129,7 +133,7 @@ export default function MyPayslipsPage() {
       className="hakum-my-payslips"
       eyebrow="Human Resource"
       title="Payslips"
-      description="Each slip covers a half month (1st–15th or 16th–end of month). Salary plus any incentive Lucy or Super Admin typed. No tax. Mark it received, then sign with your name."
+      description="Each slip covers a half month (1st–15th or 16th–end of month). Salary plus any incentive added by the Owner or an Assistant Super Admin. No tax. Mark it received, then sign with your name."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {canManagePayroll ? (
@@ -302,7 +306,7 @@ export default function MyPayslipsPage() {
                     </div>
                   ) : null}
                   {row.status === 'signed' ? (
-                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                    <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-800 dark:text-emerald-400">
                       <CheckCircle2 className="size-4" aria-hidden />
                       Signed as {row.signed_name}
                     </p>

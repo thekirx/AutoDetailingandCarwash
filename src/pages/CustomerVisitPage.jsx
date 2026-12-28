@@ -203,7 +203,7 @@ export default function CustomerVisitPage() {
               {visit.promo_discount_minor ? (
                 <div>
                   <dt>Voucher discount</dt>
-                  <dd className="text-emerald-600 dark:text-emerald-400 font-semibold">-{formatMoney(visit.promo_discount_minor)}</dd>
+                  <dd className="text-emerald-700 dark:text-emerald-400 font-semibold">-{formatMoney(visit.promo_discount_minor)}</dd>
                 </div>
               ) : null}
               {visit.final_price_minor != null ? (

@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { supabase } from '@/lib/supabase'
 import { collectPaged } from '@/lib/crmInsights'
-import { formatMoney } from '@/queue/queueApi'
 import { formatAccounting } from '@/lib/dailySheet'
 import {
   FINANCE_LINE_KINDS,
@@ -192,7 +191,7 @@ function PivotTable({
   }
   const net = sum(pivot.totals.net)
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
       <table className="xero-table" style={{ minWidth: `${Math.max(520, 200 + headings.length * 112)}px` }}>
         <thead>
           <tr>
@@ -276,8 +275,8 @@ export default function FinancePLTab({
     const line = (section, category, current, priorMinor, pct) => ({
       section,
       category,
-      amount: formatMoney(current),
-      compare: comparing ? formatMoney(priorMinor) : '',
+      amount: formatAccounting(current),
+      compare: comparing ? formatAccounting(priorMinor) : '',
       change: comparing && pct != null ? `${pct}%` : '',
     })
     return [
@@ -325,16 +324,15 @@ export default function FinancePLTab({
     <div className="finance-dash flex flex-col gap-5">
       <p className="text-xs text-muted-foreground" data-testid="finance-pl-provenance">
         Income is paid POS sales, split by service family; the discounts row keeps it equal to what customers paid.
-        Expenses are paid or posted bills and approved daily sheets · view{' '}
-        <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.7rem]">finance_daily_pl</code>.
+        Expenses are paid bills and the lines of approved daily sheets.
       </p>
       <FinanceMetricStrip label="P&L totals">
-        <FinanceMetricCell label="Income" value={formatMoney(pl.income)} hint="POS paid" tone="ink" />
-        <FinanceMetricCell label="Expenses" value={formatMoney(pl.expenses)} hint="Paid + posted" tone="muted" />
+        <FinanceMetricCell label="Income" value={formatAccounting(pl.income)} hint="POS paid" tone="ink" />
+        <FinanceMetricCell label="Expenses" value={formatAccounting(pl.expenses)} hint="Paid + posted" tone="muted" />
         <FinanceMetricCell
           label={pl.net >= 0 ? 'Net profit' : 'Net loss'}
-          value={formatMoney(pl.net)}
-          hint={comparing ? `Prior ${formatMoney(prior.net)}` : 'Income − expenses'}
+          value={formatAccounting(pl.net)}
+          hint={comparing ? `Prior ${formatAccounting(prior.net)}` : 'Income − expenses'}
           tone={pl.net >= 0 ? 'up' : 'down'}
         />
         <FinanceMetricCell label="Margin" value={`${pl.margin}%`} hint={comparing ? `Prior ${prior.margin}%` : 'Net ÷ income'} tone="ink" />
@@ -511,7 +509,7 @@ export default function FinancePLTab({
                     <YAxis type="category" dataKey="category" width={96} tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                     <ChartTooltip
                       content={
-                        <ChartTooltipContent formatter={(value) => <span className="tabular-nums font-medium">{formatMoney(Math.round(Number(value) * 100))}</span>} />
+                        <ChartTooltipContent formatter={(value) => <span className="tabular-nums font-medium">{formatAccounting(Math.round(Number(value) * 100))}</span>} />
                       }
                     />
                     <Bar dataKey="amount" fill="var(--color-amount)" radius={[0, 2, 2, 0]} maxBarSize={22} />
@@ -677,6 +675,6 @@ function TotalRow({
 
 function formatDelta(deltaMinor, pct) {
   const sign = deltaMinor > 0 ? '+' : ''
-  const money = `${sign}${formatMoney(deltaMinor)}`
+  const money = `${sign}${formatAccounting(deltaMinor)}`
   return pct == null ? money : `${money} (${sign}${pct}%)`
 }

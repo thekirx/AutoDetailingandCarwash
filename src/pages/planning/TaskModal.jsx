@@ -10,7 +10,8 @@ import { allowedStaffPlanAssigneePatch } from '@/queue/staffTaskLogic'
 import { hasPlannerProof, planProofObjectPath, toggleStaffId } from '@/lib/plannerTasks'
 import { defaultPlanListId, nextPlanCardPosition, plannerListOptions } from '@/lib/plannerBoard'
 import { datetimeLocalToIso, isoToDatetimeLocalValue } from '@/lib/localCalendarDate'
-import { toast } from 'sonner'
+import { toast } from 'sonner'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 function sortByPos(a, b) {
   return (a.position ?? 0) - (b.position ?? 0)
@@ -147,7 +148,7 @@ export default function TaskModal({
 
   async function persistCard(id) {
     const moving = Boolean(listId && listId !== card?.list_id)
-    const { error } = await supabase
+    const { error } = await checkedWrite(supabase
       .from('plan_cards')
       .update({
         list_id: listId || card?.list_id,
@@ -160,7 +161,7 @@ export default function TaskModal({
         ...(moving ? { position: nextPlanCardPosition(lists, listId) } : {}),
         updated_at: new Date().toISOString(),
       })
-      .eq('id', id)
+      .eq('id', id))
     return error
   }
 
@@ -249,7 +250,7 @@ export default function TaskModal({
     if (!canEdit || isCreate) return
     setSaving(true)
     try {
-      const { error } = await supabase.from('plan_cards').delete().eq('id', workingId)
+      const { error } = await checkedWrite(supabase.from('plan_cards').delete().eq('id', workingId))
       if (error) return toast.error(error.message)
       toast.success('Task deleted')
       setDeleteConfirmOpen(false)
@@ -268,7 +269,7 @@ export default function TaskModal({
     }
     const existing = assignees.find((a) => a.staff_id === staff.id)
     if (existing) {
-      const { error } = await supabase.from('plan_card_assignees').delete().eq('id', existing.id)
+      const { error } = await checkedWrite(supabase.from('plan_card_assignees').delete().eq('id', existing.id))
       if (error) return toast.error(error.message)
       setAssignees((prev) => prev.filter((a) => a.id !== existing.id))
       toast.success(`Unassigned ${staff.full_name}`)
@@ -320,7 +321,7 @@ export default function TaskModal({
       setItems((prev) => prev.filter((row) => row.id !== item.id))
       return
     }
-    const { error } = await supabase.from('plan_checklist_items').delete().eq('id', item.id)
+    const { error } = await checkedWrite(supabase.from('plan_checklist_items').delete().eq('id', item.id))
     if (error) return toast.error(error.message)
     setItems((prev) => prev.filter((row) => row.id !== item.id))
   }
@@ -331,7 +332,7 @@ export default function TaskModal({
       setItems((prev) => prev.map((row) => (row.id === item.id ? { ...row, done: nextDone } : row)))
       return
     }
-    const { error } = await supabase.from('plan_checklist_items').update({ done: nextDone }).eq('id', item.id)
+    const { error } = await checkedWrite(supabase.from('plan_checklist_items').update({ done: nextDone }).eq('id', item.id))
     if (error) return toast.error(error.message)
     setItems((prev) => prev.map((row) => (row.id === item.id ? { ...row, done: nextDone } : row)))
   }
@@ -373,7 +374,7 @@ export default function TaskModal({
       proof_note: proofNote || myAssignee.proof_note,
     }, { proofRequired })
     if (!patch) return toast.error(proofRequired && (toStatus === 'for_review' || toStatus === 'done') ? 'Photo proof is required for this task' : 'That status change is not allowed')
-    const { error } = await supabase.from('plan_card_assignees').update(patch).eq('id', myAssignee.id)
+    const { error } = await checkedWrite(supabase.from('plan_card_assignees').update(patch).eq('id', myAssignee.id))
     if (error) return toast.error(error.message)
     finish(toStatus === 'for_review' ? 'Submitted for review' : 'Marked done')
   }
@@ -523,7 +524,7 @@ export default function TaskModal({
                   })
                 : assignees.map((a) => (
                     <Badge key={a.id} variant="secondary">
-                      {a.staff_profiles?.full_name || a.staff_id} · {a.status === 'for_review' ? 'For review' : a.status}
+                      {a.staff_profiles?.full_name || 'A team member'} · {a.status === 'for_review' ? 'For review' : a.status}
                     </Badge>
                   ))}
             </div>

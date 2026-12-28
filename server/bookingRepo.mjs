@@ -95,12 +95,13 @@ export async function listUpcomingDetailingBookings(db, { fromIso, toIso, limit 
 }
 
 /** List non-archived open bookings for a specific service and candidate plates. */
-export async function findOpenBookingByPlates(db, { serviceId, plates }) {
+export async function findOpenBookingByPlates(db, { serviceId, serviceIds, plates }) {
+  const ids = (serviceIds?.length ? serviceIds : [serviceId]).filter(Boolean)
   return db
     .from('bookings')
     .select('id, status, branch')
     .eq('is_archived', false)
-    .eq('service_id', serviceId)
+    .in('service_id', ids)
     .in('vehicle_plate', plates)
     .not('status', 'in', '(completed,cancelled)')
     .limit(1)

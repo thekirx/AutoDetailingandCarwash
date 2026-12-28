@@ -418,65 +418,87 @@ export async function loadCustomerPortal({ accessToken, origin = '' }) {
   }
 }
 
+/** My garage → Add car. Exported for tests (runs against the in-memory database). */
+export async function addGarageVehicle(admin, userId, body) {
+  const plate = String(body.plate_number || body.vehicle_plate || '').trim()
+  const normalized = normalizePlate(plate)
+  if (!normalized) throw Object.assign(new Error('Plate number is required.'), { status: 400 })
+  if (!isValidCustomerPlate(plate)) {
+    throw Object.assign(new Error(plateValidationError(plate)), { status: 400 })
+  }
+
+  const payload = {
+    customer_id: userId,
+    plate_number: plate.toUpperCase(),
+    normalized_plate_number: normalized,
+    vehicle_make: String(body.vehicle_make || '').trim() || null,
+    vehicle_model: String(body.vehicle_model || '').trim() || null,
+    vehicle_type: resolveGarageSize(body),
+    color: String(body.color || '').trim() || null,
+    photo_url: safeVehiclePhotoUrl(body.photo_url),
+    icon: String(body.icon || '').trim().toLowerCase() || null,
+    is_archived: false,
+  }
+
+  // Own row only — never upsert across customer_id (plate hijack)
+  const { data: ownUpdate, error: ownErr } = await admin
+    .from('vehicles')
+    .update(payload)
+    .eq('normalized_plate_number', normalized)
+    .eq('customer_id', userId)
+    .select('id, plate_number, vehicle_make, vehicle_model, vehicle_year, vehicle_type, color, photo_url, icon')
+    .maybeSingle()
+  if (ownErr) throw Object.assign(new Error(ownErr.message), { status: 400 })
+  if (ownUpdate) return { ok: true, vehicle: ownUpdate }
+
+  const { data: taken, error: takenErr } = await admin
+    .from('vehicles')
+    .select('id, customer_id')
+    .eq('normalized_plate_number', normalized)
+    .maybeSingle()
+  if (takenErr) throw Object.assign(new Error(takenErr.message), { status: 400 })
+  if (taken?.customer_id) {
+    throw Object.assign(new Error('This plate is already linked to another account.'), { status: 409 })
+  }
+
+  // A Team Lead saved this car at intake with no owner (walk-in, no contact). It becomes this
+  // customer's car: the same row (earlier walk-in tickets stay unattributed), and what the Team Lead typed is kept
+  // where the customer left a field blank. Only an ownerless row is taken (guards a race). Same rule
+  // as signing up with a plate (garagePlatePlan → claim in src/lib/vehicleTransfer.js).
+  if (taken) {
+    const claim = Object.fromEntries(Object.entries(payload).filter(([, v]) => v !== null && v !== ''))
+    const { data: claimed, error: claimErr } = await admin
+      .from('vehicles')
+      .update(claim)
+      .eq('id', taken.id)
+      .is('customer_id', null)
+      .select('id, plate_number, vehicle_make, vehicle_model, vehicle_year, vehicle_type, color, photo_url, icon')
+      .maybeSingle()
+    if (claimErr) throw Object.assign(new Error(claimErr.message), { status: 400 })
+    if (!claimed) throw Object.assign(new Error('This plate is already linked to another account.'), { status: 409 })
+    return { ok: true, vehicle: claimed }
+  }
+
+  const { data, error } = await admin
+    .from('vehicles')
+    .insert(payload)
+    .select('id, plate_number, vehicle_make, vehicle_model, vehicle_year, vehicle_type, color, photo_url, icon')
+    .single()
+  if (error) {
+    // Race: another writer claimed the plate between select and insert
+    if (error.code === '23505') {
+      throw Object.assign(new Error('This plate is already linked to another account.'), { status: 409 })
+    }
+    throw Object.assign(new Error(error.message), { status: 400 })
+  }
+  return { ok: true, vehicle: data }
+}
+
 export async function mutateCustomerPortal({ accessToken, body }) {
   const { admin, userId } = await requireCustomer(accessToken)
   const action = String(body?.action || '').trim()
 
-  if (action === 'add-vehicle') {
-    const plate = String(body.plate_number || body.vehicle_plate || '').trim()
-    const normalized = normalizePlate(plate)
-    if (!normalized) throw Object.assign(new Error('Plate number is required.'), { status: 400 })
-    if (!isValidCustomerPlate(plate)) {
-      throw Object.assign(new Error(plateValidationError(plate)), { status: 400 })
-    }
-
-    const payload = {
-      customer_id: userId,
-      plate_number: plate.toUpperCase(),
-      normalized_plate_number: normalized,
-      vehicle_make: String(body.vehicle_make || '').trim() || null,
-      vehicle_model: String(body.vehicle_model || '').trim() || null,
-      vehicle_type: resolveGarageSize(body),
-      color: String(body.color || '').trim() || null,
-      photo_url: safeVehiclePhotoUrl(body.photo_url),
-      icon: String(body.icon || '').trim().toLowerCase() || null,
-      is_archived: false,
-    }
-
-    // Own row only — never upsert across customer_id (plate hijack)
-    const { data: ownUpdate, error: ownErr } = await admin
-      .from('vehicles')
-      .update(payload)
-      .eq('normalized_plate_number', normalized)
-      .eq('customer_id', userId)
-      .select('id, plate_number, vehicle_make, vehicle_model, vehicle_year, vehicle_type, color, photo_url, icon')
-      .maybeSingle()
-    if (ownErr) throw Object.assign(new Error(ownErr.message), { status: 400 })
-    if (ownUpdate) return { ok: true, vehicle: ownUpdate }
-
-    const { data: taken } = await admin
-      .from('vehicles')
-      .select('customer_id')
-      .eq('normalized_plate_number', normalized)
-      .maybeSingle()
-    if (taken?.customer_id) {
-      throw Object.assign(new Error('This plate is already linked to another account.'), { status: 409 })
-    }
-
-    const { data, error } = await admin
-      .from('vehicles')
-      .insert(payload)
-      .select('id, plate_number, vehicle_make, vehicle_model, vehicle_year, vehicle_type, color, photo_url, icon')
-      .single()
-    if (error) {
-      // Race: another writer claimed the plate between select and insert
-      if (error.code === '23505') {
-        throw Object.assign(new Error('This plate is already linked to another account.'), { status: 409 })
-      }
-      throw Object.assign(new Error(error.message), { status: 400 })
-    }
-    return { ok: true, vehicle: data }
-  }
+  if (action === 'add-vehicle') return addGarageVehicle(admin, userId, body)
 
   if (action === 'update-vehicle') {
     const vehicleId = String(body.vehicle_id || '').trim()

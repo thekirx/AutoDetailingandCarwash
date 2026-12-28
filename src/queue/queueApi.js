@@ -1,3 +1,4 @@
+import { createOrderedPerKey } from '../lib/orderedPerKey'
 import { isBirthdayToday } from '../lib/birthdayPerk'
 import { attendanceRoleHeadcount } from '../lib/attendanceInsights'
 import { supabase } from '../lib/supabase'
@@ -17,11 +18,11 @@ import {
   WORKFLOW_STATUSES,
   getAdminOverrideTargets,
   getOpsBoardStatuses,
-  isActiveQueueStatus,
+  busyStaffIdsToday,
+  queueStatusPatch,
   REDO_FROM_STATUSES,
   STATUS_LABELS,
   formatQueueActionError,
-  getBranchScope,
   getBranchScopeFilter,
   getCrewAttendanceModel,
   MISSING_QUEUE_PROFILE_ERROR,
@@ -33,9 +34,10 @@ import {
   resolveBranchFilter,
   shouldAutoStartOnCrewAssign,
   validateCancellationReason,
-  validateCrewUsername,
 } from './queueLogic'
 import { writeAudit } from '../lib/audit'
+import { checkedWrite } from '../lib/checkedWrite'
+import { todaysBusyRows, withQueueDates } from './busyToday'
 import { aggregateBestSellers, collectInChunks, collectPaged } from '../lib/crmInsights'
 import { mergeTimelineFailedQa, splitFloorBoardLanes, sumFloorLaneCounts } from '../lib/floorBoardLanes'
 import {
@@ -63,7 +65,7 @@ import {
 } from '../lib/queueCustomerName'
 import { isValidCustomerPlate } from '../lib/customerAuth'
 import { plateSuggestPrefix, PLATE_SUGGEST_LIMIT, rankPlateSuggestions } from '../lib/plateSuggest'
-import { isFinishedTicket, ROLES } from '../auth/permissions'
+import { isOwnerLevel, isFinishedTicket } from '../auth/permissions'
 
 const timingWarningsCache = createTtlCache(120_000)
 const CREW_OBSERVER_STAFF_SELECT = 'id, full_name, role, branch_slug, is_active'
@@ -231,6 +233,17 @@ async function fillAssignedStaffNames(rows) {
   return rows
 }
 
+/** Adds staff_name to assignment rows (names only, via staff_display_names), so history never shows an id. */
+async function fillAssignmentNames(rows) {
+  const ids = [...new Set((rows || []).map((row) => row.staff_id).filter(Boolean))]
+  if (!ids.length) return rows
+  const { data, error } = await supabase.rpc('staff_display_names', { p_ids: ids })
+  if (error) console.warn('Crew names unavailable', error)
+  const nameById = new Map((data || []).map((person) => [person.id, person.full_name]))
+  for (const row of rows) row.staff_name = nameById.get(row.staff_id) || row.staff_name || null
+  return rows
+}
+
 export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', family = 'wash' } = {}) {
   if (requiresTeamLeadBranchSetup(profile)) {
     return { queue: [], activeQueue: [], waitRows: [], staffPool: [], availableStaff: [], busyStaff: [], events: [], handoffs: [], timingWarnings: DEFAULT_TIMING_WARNINGS }
@@ -304,7 +317,7 @@ export async function fetchOperationsSnapshot(profile, { branchFilter = 'all', f
   const crewModel = getCrewAttendanceModel({
     staffPool: staffPool.data || [],
     attendance: attendanceRows,
-    busyStaff: busyStaff.data || [],
+    busyStaff: await todaysBusyRows(busyStaff.data || [], getTodayDate()),
   })
 
   const timingValue = settings.data?.value && typeof settings.data.value === 'object' ? settings.data.value : null
@@ -810,7 +823,7 @@ async function fetchCrewForAssignment(profile, branchScope) {
         error: null,
       },
       busyResult: {
-        data: rows.filter((row) => row.booking_id).map((row) => ({ staff_id: row.id, booking_id: row.booking_id, booking_status: row.booking_status })),
+        data: await withQueueDates(rows.filter((row) => row.booking_id).map((row) => ({ staff_id: row.id, booking_id: row.booking_id, booking_status: row.booking_status }))),
         error: null,
       },
     }
@@ -825,7 +838,7 @@ async function fetchCrewForAssignment(profile, branchScope) {
     scopedStaffQuery(staffQuery, branchScope).order('full_name'),
     scopedStaffQuery(busyQuery, branchScope).limit(200),
   ])
-  return { staffResult, busyResult }
+  return { staffResult, busyResult: busyResult.error ? busyResult : { ...busyResult, data: await withQueueDates(busyResult.data) } }
 }
 
 export async function fetchTicket(bookingId, profile) {
@@ -854,16 +867,16 @@ export async function fetchTicket(bookingId, profile) {
 
   const error = ticketResult.error || assignmentsResult.error || staffResult.error
   if (error) throw error
+  await fillAssignmentNames(assignmentsResult.data)
   const attendanceResult = await attendanceQuery
   if (attendanceResult.error) {
     console.warn('Staff attendance unavailable for ticket staff picker', attendanceResult.error)
     return { ticket: ticketResult.data, assignments: assignmentsResult.data || [], staff: [] }
   }
   const presentIds = new Set((attendanceResult.data || []).map((row) => row.staff_id))
-  const busyIds = new Set(
-    (busyResult.error ? [] : busyResult.data || [])
-      .filter((row) => row.booking_id !== bookingId && isActiveQueueStatus(row.booking_status))
-      .map((row) => row.staff_id),
+  const busyIds = busyStaffIdsToday(
+    (busyResult.error ? [] : busyResult.data || []).filter((row) => row.booking_id !== bookingId),
+    getTodayDate(),
   )
   return {
     ticket: ticketResult.data,
@@ -897,112 +910,6 @@ export async function fetchBranches() {
   const { data, error } = await supabase.from('branches').select('slug, name').eq('is_active', true).order('name')
   if (error) throw error
   return data || []
-}
-
-export async function addStaffMember(form, profile) {
-  const currentProfile = await getCurrentProfile({ required: true })
-  const branchSlug =
-    profile?.role === 'BossMich' || profile?.role === 'assistant_super_admin'
-      ? form.branch_slug
-      : getBranchScope(profile)
-  if (!branchSlug || branchSlug === NO_BRANCH_SCOPE) {
-    throw new Error('Your account has no assigned branch. Please contact BossMich.')
-  }
-  const username = validateCrewUsername(form.username)
-  const name = String(form.full_name || '').trim()
-  const email = String(form.email || '').trim().toLowerCase()
-  if (!name) throw new Error('Staff name is required.')
-  if (!email || !email.includes('@')) throw new Error('Valid email is required.')
-
-  const { provisionStaff } = await import('../lib/adminApi.js')
-  const provisioned = await provisionStaff({
-    email,
-    full_name: name,
-    phone: form.phone?.trim() || null,
-    username,
-    temporary_password: form.password?.trim() || form.temporary_password?.trim() || undefined,
-    role: 'staff',
-    branch_slug: branchSlug,
-    branch_slugs: [branchSlug],
-  })
-
-  const staffId = provisioned.user_id
-  const { error: attendanceError } = await supabase
-    .from('staff_attendance')
-    .upsert({
-      staff_id: staffId,
-      branch_slug: branchSlug,
-      attendance_date: getTodayDate(),
-      status: form.present_today ? 'present' : 'absent',
-      checked_in_at: form.present_today ? new Date().toISOString() : null,
-      checked_out_at: form.present_today ? null : new Date().toISOString(),
-      marked_by: currentProfile.id,
-      source: 'admin',
-    }, { onConflict: 'staff_id,attendance_date' })
-
-  if (attendanceError) {
-    console.error('Unable to mark new staff attendance', attendanceError)
-    throw formatQueueActionError(attendanceError)
-  }
-
-  return { id: staffId }
-}
-
-export async function setStaffAttendance(member, status, profile) {
-  const currentProfile = await getCurrentProfile({ required: true })
-  const branchSlug = member.branch_slug || getBranchScope(profile)
-  if (!branchSlug) throw new Error('Staff member has no assigned branch.')
-  const present = status === 'present'
-
-  const { error } = await supabase
-    .from('staff_attendance')
-    .upsert({
-      staff_id: member.id || member.staff_id,
-      branch_slug: branchSlug,
-      attendance_date: getTodayDate(),
-      status: present ? 'present' : 'absent',
-      checked_in_at: present ? new Date().toISOString() : member.attendance?.checked_in_at || null,
-      checked_out_at: present ? null : new Date().toISOString(),
-      marked_by: currentProfile.id,
-    }, { onConflict: 'staff_id,attendance_date' })
-
-  if (error) {
-    console.error('Unable to update staff attendance', error)
-    throw formatQueueActionError(error)
-  }
-}
-
-export async function updateCrewStaffMember(memberId, patch) {
-  if (!memberId) throw new Error('Staff id is required.')
-  const { updateStaffAccountFields } = await import('../lib/adminApi.js')
-  const body = {
-    id: memberId,
-    full_name: patch.full_name,
-    phone: patch.phone,
-    username: patch.username,
-  }
-  if (patch.branch_slug) body.branch_slug = patch.branch_slug
-  if (patch.email?.trim()) body.email = patch.email.trim()
-  if (patch.password?.trim()) body.temporary_password = patch.password.trim()
-  return updateStaffAccountFields(body)
-}
-
-export async function deactivateCrewStaffMember(memberId) {
-  if (!memberId) throw new Error('Staff id is required.')
-  const { data, error } = await supabase
-    .from('staff_profiles')
-    .update({
-      is_active: false,
-      is_archived: true,
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', memberId)
-    .eq('role', 'staff')
-    .select('id')
-    .maybeSingle()
-  if (error) throw formatQueueActionError(error)
-  if (!data) throw new Error('Staff member not found or not editable.')
-  return data
 }
 
 export async function lookupPlate(plateNumber, profile) {
@@ -1290,11 +1197,6 @@ export async function createQueueTicket(form) {
     }
   }
 
-  try {
-    await notifyBookingClient(primaryId, 'waiting')
-  } catch {
-    /* ignore */
-  }
   let voucherError = ''
   if (primaryId && form.voucher_code && form.voucher_code.trim()) {
     try {
@@ -1310,7 +1212,21 @@ export async function createQueueTicket(form) {
     }
   }
 
+  // After the voucher, so the message reflects the final ticket; not awaited (D-042).
+  notifyInBackground(primaryId, 'waiting')
   return { id: primaryId, visit_group_id: visitGroupId, voucher_error: voucherError }
+}
+
+/**
+ * Tells the customer (SMS / in-app / push) without making the Team Lead wait for it. The request keeps
+ * running after the screen moves on; failures are logged server-side in sms_events. D-042: awaiting it froze
+ * intake when a push or SMS provider was slow or never answered.
+ * D-115: one car's notices go out in the order they were tapped (two quick taps used to race, so "final
+ * inspection" could reach the customer before "in progress"); different cars still go out side by side.
+ */
+const notifyOrder = createOrderedPerKey()
+function notifyInBackground(bookingId, status) {
+  notifyOrder.run(bookingId, () => notifyBookingClient(bookingId, status)).catch(() => {})
 }
 
 async function notifyBookingClient(bookingId, status) {
@@ -1355,12 +1271,8 @@ export async function updateTicketStatus(ticket, nextStatus) {
   }
 
   const profile = await getCurrentProfile({ required: false })
-  const now = new Date().toISOString()
-  const patch = { status: nextStatus }
-  if (nextStatus === 'waiting') patch.waiting_at = now
+  const patch = queueStatusPatch(ticket, nextStatus, { profileId: profile?.id })
   if (nextStatus === 'in_progress') {
-    patch.in_progress_at = now
-    if (!ticket.actual_start) patch.actual_start = now
     if (crewRequiredForPayCategory(ticket.service_pay_category || ticket.pay_category)) {
       const { data: activeCrew, error: crewError } = await supabase
         .from('queue_assignments')
@@ -1374,28 +1286,14 @@ export async function updateTicketStatus(ticket, nextStatus) {
       }
     }
   }
-  if (nextStatus === 'final_checking') {
-    patch.final_checking_at = now
-    if (profile?.id) patch.final_checked_by = profile.id
-  }
-  if (nextStatus === 'for_payment') patch.for_payment_at = now
-  if (nextStatus === 'completed') patch.completed_at = now
-  if (nextStatus === 'redo') {
-    patch.redo_at = now
-    if (profile?.id) patch.redo_by = profile.id
-  }
 
   const lineIds = await getVisitLineIds(ticket)
-  const { error } = await supabase.from('bookings').update(patch).in('id', lineIds)
+  const { error } = await checkedWrite(supabase.from('bookings').update(patch).in('id', lineIds))
   if (error) {
     console.error('Unable to update queue ticket status', error)
     throw formatQueueActionError(error)
   }
-  try {
-    await notifyBookingClient(ticket.booking_id, nextStatus)
-  } catch {
-    /* ignore */
-  }
+  notifyInBackground(ticket.booking_id, nextStatus)
 }
 
 /** Cancel open ticket/booking with required reason (TL may cancel; never hard-delete). */
@@ -1409,18 +1307,25 @@ export async function cancelQueueTicket(ticket, reason) {
   await getCurrentProfile({ required: true })
   const now = new Date().toISOString()
   const lineIds = await getVisitLineIds(ticket)
-  const { error } = await supabase
+  const { error } = await checkedWrite(supabase
     .from('bookings')
     .update({
       status: 'cancelled',
       cancelled_at: now,
       cancellation_reason: checked.reason,
     })
-    .in('id', lineIds)
+    .in('id', lineIds))
   if (error) {
     console.error('Unable to cancel queue ticket', error)
     throw formatQueueActionError(error)
   }
+  await writeAudit({
+    action: 'cancel',
+    entityType: 'booking',
+    entityId: ticket.booking_id,
+    summary: `Cancelled ${STATUS_LABELS[ticket.status] || ticket.status} ticket${lineIds.length > 1 ? ` (${lineIds.length} lines)` : ''}`,
+    meta: { branch: ticket.branch || null, from: ticket.status, reason: checked.reason, line_ids: lineIds },
+  })
 }
 
 /**
@@ -1455,11 +1360,7 @@ export async function adminOverrideTicketStatus(ticket, nextStatus, reason = '')
       visit_group_id: ticket.visit_group_id || null,
     },
   })
-  try {
-    await notifyBookingClient(ticket.booking_id, nextStatus)
-  } catch {
-    /* ignore */
-  }
+  notifyInBackground(ticket.booking_id, nextStatus)
   return data
 }
 
@@ -1503,10 +1404,10 @@ export async function addServiceToVisit(ticket, service, { priceMinor = null } =
   let visitGroupId = ticket.visit_group_id
   if (!visitGroupId) {
     visitGroupId = crypto.randomUUID()
-    const { error: groupError } = await supabase
+    const { error: groupError } = await checkedWrite(supabase
       .from('bookings')
       .update({ visit_group_id: visitGroupId })
-      .eq('id', ticket.booking_id)
+      .eq('id', ticket.booking_id))
     if (groupError) throw formatQueueActionError(groupError)
   }
 
@@ -1575,7 +1476,7 @@ export async function markTicketRedo(ticket, reason = '') {
     .in('booking_id', lineIds)
     .is('released_at', null)
   const priorStaffIds = [...new Set((priorAssign || []).map((r) => r.staff_id).filter(Boolean))]
-  const { error } = await supabase
+  const { error } = await checkedWrite(supabase
     .from('bookings')
     .update({
       status: 'redo',
@@ -1584,11 +1485,11 @@ export async function markTicketRedo(ticket, reason = '') {
       redo_reason: note || null,
       redo_staff_ids: priorStaffIds.length ? priorStaffIds : null,
     })
-    .in('id', lineIds)
+    .in('id', lineIds))
   if (error) {
     // Column may be missing pre-migration — retry without redo_staff_ids
     if (/redo_staff_ids/i.test(error.message || '')) {
-      const retry = await supabase
+      const retry = await checkedWrite(supabase
         .from('bookings')
         .update({
           status: 'redo',
@@ -1596,7 +1497,7 @@ export async function markTicketRedo(ticket, reason = '') {
           redo_by: profile.id,
           redo_reason: note || null,
         })
-        .in('id', lineIds)
+        .in('id', lineIds))
       if (retry.error) throw formatQueueActionError(retry.error)
     } else {
       throw formatQueueActionError(error)
@@ -1630,7 +1531,7 @@ export async function markTicketRedo(ticket, reason = '') {
 
 export async function updateTicketPrice(ticket, amountMinor, reason, userId) {
   await getCurrentProfile({ required: true })
-  const { error } = await supabase
+  const { error } = await checkedWrite(supabase
     .from('bookings')
     .update({
       final_price_minor: Number(amountMinor),
@@ -1638,7 +1539,7 @@ export async function updateTicketPrice(ticket, amountMinor, reason, userId) {
       price_edit_reason: reason?.trim() || null,
       price_edited_by: userId,
     })
-    .eq('id', ticket.booking_id)
+    .eq('id', ticket.booking_id))
   if (error) {
     console.error('Unable to update queue ticket price', error)
     throw formatQueueActionError(error)
@@ -1684,7 +1585,7 @@ export async function updateTicketService(
     price_edit_reason: `Modified service to ${svc.name}`,
   }
 
-  const { error } = await supabase.from('bookings').update(patch).eq('id', targetBookingId)
+  const { error } = await checkedWrite(supabase.from('bookings').update(patch).eq('id', targetBookingId))
   if (error) {
     console.error('Unable to modify ticket service', error)
     throw formatQueueActionError(error)
@@ -1720,8 +1621,8 @@ export async function updateTicketService(
 /** Update car size (pricing tier) on the ticket + linked vehicle; recalc catalog price when not overridden. */
 export async function updateTicketVehicleType(ticket, vehicleType, { servicesCatalog = [], reason = '' } = {}) {
   const profile = await getCurrentProfile({ required: true })
-  if (isFinishedTicket(ticket?.status) && profile.role !== ROLES.SUPER_ADMIN) {
-    throw new Error('Only Super Admin can adjust finished tickets.')
+  if (isFinishedTicket(ticket?.status) && !isOwnerLevel(profile, 'pos')) {
+    throw new Error('Only the Owner or an assistant owner can adjust finished tickets.')
   }
   const trimmedReason = String(reason || '').trim()
   if (isFinishedTicket(ticket?.status) && !trimmedReason) {
@@ -1750,7 +1651,7 @@ export async function updateTicketVehicleType(ticket, vehicleType, { servicesCat
     }
   }
 
-  const { error } = await supabase.from('bookings').update(patch).in('id', lineIds)
+  const { error } = await checkedWrite(supabase.from('bookings').update(patch).in('id', lineIds))
   if (error) {
     console.error('Unable to update ticket vehicle type', error)
     throw formatQueueActionError(error)
@@ -1819,11 +1720,7 @@ export async function fetchPresentAssignableStaff(profile, branchSlug) {
     throw attendanceResult.error || staffResult.error
   }
   const presentIds = new Set((attendanceResult.data || []).map((row) => row.staff_id))
-  const busyIds = new Set(
-    (busyResult.error ? [] : busyResult.data || [])
-      .filter((row) => isActiveQueueStatus(row.booking_status))
-      .map((row) => row.staff_id),
-  )
+  const busyIds = busyStaffIdsToday(busyResult.error ? [] : busyResult.data || [], getTodayDate())
   return (staffResult.data || [])
     .filter((member) => presentIds.has(member.id))
     .map((member) => ({
@@ -1839,11 +1736,7 @@ export async function sendTicketToPayment(bookingId) {
     console.error('Unable to send queue ticket to payment', error)
     throw formatQueueActionError(error)
   }
-  try {
-    await notifyBookingClient(bookingId, 'for_payment')
-  } catch {
-    /* ignore */
-  }
+  notifyInBackground(bookingId, 'for_payment')
   return data
 }
 

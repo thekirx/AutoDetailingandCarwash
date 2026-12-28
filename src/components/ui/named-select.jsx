@@ -1,8 +1,11 @@
 /**
  * Native select that always shows human labels (avoids Base UI Select UUID display bug).
+ * Give it an id with a <Label htmlFor>, or an aria-label when there is no visible label (table rows).
  */
 export function NamedSelect({
   id,
+  name,
+  'aria-label': ariaLabel,
   value,
   onChange,
   options = [],
@@ -15,6 +18,8 @@ export function NamedSelect({
   return (
     <select
       id={id}
+      name={name}
+      aria-label={ariaLabel}
       required={required}
       disabled={disabled}
       value={value ?? ''}

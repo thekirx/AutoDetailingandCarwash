@@ -1,7 +1,7 @@
 /**
  * Office payroll: semi-monthly (1st–15th and 16th–end of month) + Pro-Rated Day Calculator Wizard.
  * Day crew stay on the Daily Sheet.
- * Owner (BossMich), Lucy, Robert, and Super Admin can view, edit, adjust, process,
+ * Owner (BossMich), Super Admin and ASAs with the finance write grant can view, edit, adjust, process,
  * set base monthly salaries, run pro-rated or fixed half-month cutoffs in a filterable table,
  * and edit or delete historical payslips with automatic Finance Books (`public.expenses`) sync.
  */
@@ -27,7 +27,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
-import { canEditFinanceBooks, getBranchScopeList, isSuperAdmin, isAssistantSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel, canEditFinanceBooks, getBranchScopeList, isSuperAdmin, isAssistantSuperAdmin } from '@/auth/permissions'
 import { listStaffPeople, setStaffMonthlySalary } from '@/lib/adminApi'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
 import { formatAccounting } from '@/lib/dailySheet'
@@ -81,7 +81,8 @@ function formatPesos(minor) {
 
 export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}) {
   const { profile } = useAuth()
-  const isOwner = isSuperAdmin(profile)
+  // Owner-level for payroll after lock and deleting a payslip: the Owner or an assistant owner with finance_write (D-104).
+  const isOwner = isOwnerLevel(profile, 'finance_write')
   const canWrite = canEditFinanceBooks(profile)
   const isManager = isSuperAdmin(profile) || isAssistantSuperAdmin(profile)
   const scope = getBranchScopeList(profile)
@@ -431,7 +432,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
     setFormError('')
     const targetBranch = branch === 'all' ? person.branch_slug || branches[0]?.slug || 'bacoor' : branch
     if (locked && !isOwner) {
-      setFormError('This period is locked. Lucy or Owner can unlock it.')
+      setFormError('This period is locked. The Owner or an Assistant Super Admin can unlock it.')
       return false
     }
     if (!targetBranch || !period) {
@@ -629,7 +630,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
 
   async function confirmDeleteHistorySlip() {
     if (!deleteSlipTarget) return
-    if (!isOwner) return toast.error('Only Owner (BossMich) can delete a payslip.')
+    if (!isOwner) return toast.error('Only the Owner or an assistant owner can delete a payslip.')
     setDeletingSlip(true)
     try {
       await callFinanceOwnerOps({
@@ -913,7 +914,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                       <p>Standard semi-monthly window: {period?.start} to {period?.end}.</p>
                     )}
                     {readiness.isDelayed ? (
-                      <p className="text-amber-700 dark:text-amber-300 font-medium">
+                      <p className="text-amber-800 dark:text-amber-300 font-medium">
                         <Clock className="inline size-3.5 mr-1" aria-hidden />
                         +{readiness.delayExtraDays} extra day(s) since last payroll — you can pro-rate for {readiness.elapsedDays} days below.
                       </p>
@@ -1078,7 +1079,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                   </div>
                   <p className="text-sm text-muted-foreground mt-0.5">
                     {locked
-                      ? 'Locked period. Owner (BossMich) can still override any row or unlock the period.'
+                      ? 'Locked period. The Owner can still override any row or unlock the period.'
                       : 'Fixed cutoff: 1st–15th or 16th–end of month. Every issued or edited slip automatically posts to Finance Books (Account 14).'}
                   </p>
                 </div>
@@ -1143,7 +1144,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
               ) : null}
 
               {filteredOffice.length ? (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -1188,7 +1189,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                                       <strong className="text-foreground">{formatPesos(dailyRateMinor)}/d</strong>
                                     </span>
                                   ) : (
-                                    <span className="text-amber-600 dark:text-amber-400">No base monthly set</span>
+                                    <span className="text-amber-800 dark:text-amber-400">No base monthly set</span>
                                   )}
                                   {isManager && (!locked || isOwner) ? (
                                     <button
@@ -1206,6 +1207,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                               <Input
                                 id={`mp-salary-${person.id}`}
                                 name={`salary-${person.id}`}
+                                aria-label={`Salary for ${person.full_name}`}
                                 className="min-h-10 text-right tabular-nums font-medium"
                                 inputMode="decimal"
                                 autoComplete="off"
@@ -1219,6 +1221,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                               <Input
                                 id={`mp-incentive-${person.id}`}
                                 name={`incentive-${person.id}`}
+                                aria-label={`Incentive for ${person.full_name}`}
                                 className="min-h-10 text-right tabular-nums"
                                 inputMode="decimal"
                                 autoComplete="off"
@@ -1235,6 +1238,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                               <NamedSelect
                                 id={`mp-paid-${person.id}`}
                                 name={`paid-${person.id}`}
+                                aria-label={`Paid with, ${person.full_name}`}
                                 className="min-h-10"
                                 disabled={frozen}
                                 value={payrollPaidFrom(frozen ? slip?.paid_from : draft.paidFrom, slip?.paid_from)}
@@ -1249,6 +1253,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                               <Input
                                 id={`mp-note-${person.id}`}
                                 name={`note-${person.id}`}
+                                aria-label={`Note for ${person.full_name}`}
                                 className="min-h-10 text-xs"
                                 autoComplete="off"
                                 disabled={frozen}
@@ -1471,7 +1476,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
 
             {/* History Table */}
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
                 <Table>
                   <TableHeader>
                     <TableRow>

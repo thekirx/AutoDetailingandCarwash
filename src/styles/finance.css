@@ -179,18 +179,28 @@
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
 }
-.finance-tabs-list {
-  display: flex !important;
+.finance-tabs-bar {
+  display: flex;
   width: max-content;
   min-width: 100%;
-  max-width: none;
-  height: auto !important;
   flex-wrap: nowrap;
+  align-items: center;
   gap: 0.2rem;
   padding: 0.25rem;
   border-radius: 0.75rem;
   border: 1px solid var(--border);
   background: color-mix(in oklab, var(--muted) 70%, var(--card));
+}
+.finance-tabs-list {
+  display: flex !important;
+  width: auto;
+  max-width: none;
+  height: auto !important;
+  flex-wrap: nowrap;
+  gap: 0.2rem;
+  padding: 0 !important;
+  border: 0;
+  background: transparent !important;
 }
 .finance-tabs-list [data-slot='tabs-trigger'] {
   flex: 0 0 auto;

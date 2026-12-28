@@ -9,7 +9,8 @@ import {
   slugifyContentTitle,
 } from '@/lib/contentBlocks'
 import { slugifyEventTitle } from '@/lib/planningPart6'
-import { findBuiltInBlogPost } from '@/lib/seoLocalGuides'
+import { findBuiltInBlogPost } from '@/lib/seoLocalGuides'
+import { checkedWrite } from './checkedWrite'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -348,7 +349,7 @@ export async function deleteCmsBlog(postOrId, profile = null) {
   }
 
   if (id) {
-    const { error } = await supabase.from('blogs').delete().eq('id', id)
+    const { error } = await checkedWrite(supabase.from('blogs').delete().eq('id', id))
     if (!error) return { ok: true }
   }
 
@@ -431,7 +432,7 @@ export async function saveCmsEvent(editorState, options = null) {
 
 export async function deleteCmsEvent(id) {
   if (!id) throw new Error('Event ID is required.')
-  const { error } = await supabase.from('events').delete().eq('id', id)
+  const { error } = await checkedWrite(supabase.from('events').delete().eq('id', id))
   if (!error) return { ok: true }
   const res = await callManageContentApi({ action: 'delete-event', id })
   return { ...res, ok: true }

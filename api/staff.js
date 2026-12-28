@@ -5,10 +5,12 @@ import {
   handleProvisionStaffRequest,
   handleUpdateStaffRequest,
 } from '../server/provisionStaff.mjs'
+import { handleMyDayPayRequest } from '../server/myDayPayApi.mjs'
 import { handleSmartSearchRequest } from '../server/smartSearchApi.mjs'
 
 export const operations = Object.freeze({
   'smart-search': handleSmartSearchRequest,
+  'my-day-pay': handleMyDayPayRequest,
   'provision-staff': (req, res) => {
     setCors(res, 'POST, OPTIONS')
     const proto = req.headers['x-forwarded-proto'] || 'https'

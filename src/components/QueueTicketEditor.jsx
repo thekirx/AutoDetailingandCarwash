@@ -31,6 +31,7 @@ import {
   canResendReturnedTicketDirectly,
   formatQueueNumber,
   formatQueueVehicleLabel,
+  assignmentPersonLabel,
   getAdminOverrideTargets,
   getQueueTicketActionFlags,
   getQueueTicketWizardSteps,
@@ -168,7 +169,7 @@ function CrewPicker({
           {assignments.length ? (
             assignments.map((assignment) => (
               <p key={assignment.id}>
-                {staffById.get(assignment.staff_id)?.full_name || assignment.staff_id}:{' '}
+                {assignmentPersonLabel(assignment, staffById)}:{' '}
                 <span className="capitalize text-foreground">{assignment.status}</span>
               </p>
             ))
@@ -318,7 +319,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
   }
 
   if (!canViewQueueOperations) {
-    return <p className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100">You cannot view this ticket.</p>
+    return <p className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-950 dark:text-red-100">You cannot view this ticket.</p>
   }
 
   if (loading) {
@@ -331,7 +332,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
 
   if (loadError) {
     return (
-      <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-100" role="alert">
+      <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-950 dark:text-red-100" role="alert">
         <p>{loadError}</p>
         <button type="button" onClick={load} className="mt-3 font-semibold text-foreground underline">
           Try again
@@ -597,7 +598,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
                     state === 'current'
                       ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
                       : state === 'done'
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
                         : 'border-border bg-muted/20 text-muted-foreground hover:border-primary/40 hover:text-foreground'
                   }`}
                   onClick={() => setWizardStep(index)}
@@ -670,7 +671,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
         )
       ) : null}
 
-      <div className={useWizard ? (teamLeadFlow ? 'grid gap-3 queue-ticket-grid--team-lead' : 'grid gap-3') : variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
+      <div className={useWizard ? (teamLeadFlow ? 'grid gap-3 queue-ticket-grid--team-lead' : 'grid gap-3 queue-ticket-grid--wizard') : variant === 'modal' ? 'queue-ticket-grid' : 'grid gap-3'}>
         {showEditActions && !finished && showTeamLeadCrewPanel ? (
           <div ref={crewPanelRef} className={`${useWizard ? (teamLeadFlow ? 'queue-ticket-team-lead-crew' : 'order-2') : variant === 'modal' ? 'queue-ticket-crew' : 'order-1'}${!showStepCrew ? ' hidden' : ''}`}>
             {variant === 'modal' && !useWizard ? (

@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Lock, LockOpen, Package } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
-import { canManageMerchShop, getBranchScopeList, isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel, canManageMerchShop, getBranchScopeList } from '@/auth/permissions'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import { PickupHandover } from '@/components/merch/PickupHandover'
 import ProductsManagePage from '@/pages/ProductsManagePage'
@@ -64,7 +64,7 @@ export default function MerchShopPage({ embedded = false } = {}) {
     ['Expired this month', history.filter((r) => r.status === 'expired' && monthKey(r.expired_at) === thisMonth).length, 'Points went back'],
   ]
   const visible = (tab === 'waiting' ? waiting : history).filter((r) => String(r.customers?.full_name || '').toLowerCase().includes(query.trim().toLowerCase()))
-  const lockBtn = isSuperAdmin(profile) ? (
+  const lockBtn = isOwnerLevel(profile, 'services_merch') ? (
     <Button type="button" variant="outline" className="min-h-11 gap-2" disabled={!lockReady || lockBusy} onClick={toggleLock}>
       {locked ? <LockOpen className="size-4" /> : <Lock className="size-4" />}
       {locked ? 'Unlock merch' : 'Lock merch'}

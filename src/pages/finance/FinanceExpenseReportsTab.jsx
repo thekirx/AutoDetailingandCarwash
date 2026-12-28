@@ -16,9 +16,8 @@ import { Badge } from '@/components/ui/badge'
 import { NamedSelect } from '@/components/ui/named-select'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
 import { supabase } from '@/lib/supabase'
-import { formatMoney } from '@/queue/queueApi'
 import { activeAccounts } from '@/lib/financeBooks'
-import { isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel } from '@/auth/permissions'
 import { toast } from 'sonner'
 import {
   FinanceEmpty,
@@ -26,6 +25,8 @@ import {
   FinanceMetricStrip,
   FinancePanel,
 } from './FinanceChrome'
+import { formatAccounting } from '@/lib/dailySheet'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 export default function FinanceExpenseReportsTab({
   profile,
@@ -140,7 +141,7 @@ export default function FinanceExpenseReportsTab({
   async function performDeleteDraft(id) {
     if (!id) return
     setBusy(true)
-    const { error } = await supabase.from('expense_reports').delete().eq('id', id)
+    const { error } = await checkedWrite(supabase.from('expense_reports').delete().eq('id', id))
     setBusy(false)
     setDeleteConfirmId(null)
     if (error) toast.error(error.message)
@@ -205,7 +206,7 @@ export default function FinanceExpenseReportsTab({
         <FinanceMetricCell label="Draft / rejected" value={String(metrics.draft)} tone="muted" />
         <FinanceMetricCell label="Submitted" value={String(metrics.submitted)} hint="Awaiting SA" tone="muted" />
         <FinanceMetricCell label="Approved" value={String(metrics.approved)} hint="Pending payment" tone="up" />
-        <FinanceMetricCell label="Line total" value={formatMoney(metrics.totalMinor)} hint="All open reports" tone="ink" />
+        <FinanceMetricCell label="Line total" value={formatAccounting(metrics.totalMinor)} hint="All open reports" tone="ink" />
       </FinanceMetricStrip>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -324,7 +325,7 @@ export default function FinanceExpenseReportsTab({
                     <div>
                       <p className="font-medium">{r.title || `${r.branch} · ${r.period_start}`}</p>
                       <p className="text-sm text-muted-foreground">
-                        {r.branch} · {r.period_start} to {r.period_end} · {formatMoney(total)}
+                        {r.branch} · {r.period_start} to {r.period_end} · {formatAccounting(total)}
                       </p>
                       {r.review_note ? (
                         <p className="mt-1 text-xs text-muted-foreground">Note: {r.review_note}</p>
@@ -332,7 +333,7 @@ export default function FinanceExpenseReportsTab({
                     </div>
                     <Badge>{r.status}</Badge>
                   </div>
-                  {isSuperAdmin(profile) && r.status === 'submitted' ? (
+                  {isOwnerLevel(profile, 'finance_write') && r.status === 'submitted' ? (
                     <div className="mt-3 flex flex-col gap-1.5 sm:max-w-md">
                       <Label htmlFor={`er-review-${r.id}`}>Review note (required to reject)</Label>
                       <Input
@@ -357,7 +358,7 @@ export default function FinanceExpenseReportsTab({
                         ) : null}
                       </>
                     ) : null}
-                    {isSuperAdmin(profile) && r.status === 'submitted' ? (
+                    {isOwnerLevel(profile, 'finance_write') && r.status === 'submitted' ? (
                       <>
                         <Button type="button" size="sm" className="min-h-10 cursor-pointer" disabled={busy} onClick={() => review(r.id, 'approve')}>
                           Approve · pending payment
@@ -384,7 +385,7 @@ export default function FinanceExpenseReportsTab({
                         </Button>
                       </>
                     ) : null}
-                    {isSuperAdmin(profile) && r.status === 'approved' ? (
+                    {isOwnerLevel(profile, 'finance_write') && r.status === 'approved' ? (
                       <Button type="button" size="sm" className="min-h-10 cursor-pointer" disabled={busy} onClick={() => review(r.id, 'mark_paid')}>
                         Mark paid
                       </Button>

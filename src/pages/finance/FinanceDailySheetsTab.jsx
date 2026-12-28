@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NamedSelect } from '@/components/ui/named-select'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { ROLES } from '@/auth/permissions'
+import { isOwnerLevel } from '@/auth/permissions'
 import { cn } from '@/lib/utils'
 import { filterSheets, formatAccounting, sheetSubmitters, SHEET_STATUS_LABELS } from '@/lib/dailySheet'
 import { listSheets, sheetErrorMessage } from '@/lib/dailySheetApi'
@@ -258,7 +258,7 @@ export default function FinanceDailySheetsTab({
             body={status === 'submitted' && !extraFilters ? 'All good — every submitted sheet in this window has been reviewed.' : 'Try another status, branch, date range or clear the filters.'}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
             <table className="xero-table min-w-[760px]">
               <thead>
                 <tr>
@@ -313,7 +313,7 @@ export default function FinanceDailySheetsTab({
                             >
                               Edit &amp; correct
                             </Button>
-                          ) : profile?.role === ROLES.SUPER_ADMIN ? (
+                          ) : isOwnerLevel(profile, 'finance_write') ? (
                             <Button
                               type="button"
                               variant="outline"

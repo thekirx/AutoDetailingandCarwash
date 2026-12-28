@@ -40,5 +40,20 @@ export function formatAuditDetail(row = {}) {
   }
 
   if (summary) return summary
-  return `${action || 'event'} on ${entity || 'record'}${row.entity_id ? ` (${row.entity_id})` : ''}`
+  return `${action || 'event'} on ${entity ? auditEntityLabel(entity) : 'record'}${row.entity_id ? ` (${row.entity_id})` : ''}`
+}
+
+// What the Audit screen calls each kind of record. Anything not listed is turned into words (D-085, K15).
+const ENTITY_WORDS = {
+  staff_attendance: 'Crew attendance',
+  daily_sheets: 'Daily Sheet',
+  finance_quotes: 'Finance quote',
+}
+
+export function auditEntityLabel(entityType) {
+  const raw = String(entityType ?? '').trim()
+  if (!raw) return '—'
+  if (ENTITY_WORDS[raw]) return ENTITY_WORDS[raw]
+  const words = raw.replace(/_/g, ' ')
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }

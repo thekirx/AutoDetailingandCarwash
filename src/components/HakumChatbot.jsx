@@ -397,14 +397,11 @@ export default function HakumChatbot({ settings }) {
       {!open ? (
         <div className={`hakum-bot-launcher-wrap${tooltipOnRight ? ' is-tooltip-right' : ''}`}>
           {!tooltipDismissed && settings.launcher_label ? (
-            <div
-              className="hakum-bot-tooltip"
-              role="button"
-              tabIndex={0}
-              onClick={() => setOpen(true)}
-              onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setOpen(true)}
-            >
-              <span>{settings.launcher_label}</span>
+            // Two side-by-side buttons, not a button inside a button (axe nested-interactive).
+            <div className="hakum-bot-tooltip">
+              <button type="button" className="hakum-bot-tooltip-open" onClick={() => setOpen(true)}>
+                {settings.launcher_label}
+              </button>
               <button
                 type="button"
                 className="hakum-bot-tooltip-dismiss"

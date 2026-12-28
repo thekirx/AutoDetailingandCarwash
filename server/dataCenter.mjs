@@ -1,7 +1,8 @@
 /**
  * Super Admin Data Center API (service role).
- * Export / import / purge / status — BossMich only.
+ * Export / import / purge / status — the Owner, or an assistant owner with the rbac_edit grant (owner decision 28 Dec 2026; off by default for a new assistant owner).
  */
+import { isOwnerLevel } from '../src/auth/permissions.js'
 import { collectInChunks, collectPaged } from '../src/lib/crmInsights.js'
 import {
   DATA_CENTER_EXPORT_TABLES,
@@ -30,9 +31,9 @@ async function requireSuperAdmin(accessToken) {
   }
   const admin = adminClient()
   const staff = await requireActiveStaff(admin, accessToken, {
-    select: 'id, role, is_active, full_name',
-    authorize: (s) => s.role === 'BossMich',
-    forbiddenMessage: 'Super Admin only.',
+    select: 'id, role, is_active, full_name, permission_grants',
+    authorize: (s) => isOwnerLevel(s, 'rbac_edit'),
+    forbiddenMessage: 'Owner or assistant owner only.',
     hydrateBranches: false,
   })
   return { admin, user: { id: staff.id }, staff }

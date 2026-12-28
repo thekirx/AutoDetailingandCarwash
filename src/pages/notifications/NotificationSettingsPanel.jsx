@@ -103,8 +103,8 @@ function formatManilaTime(iso) {
 }
 
 const EVENT_STATUS_STYLES = {
-  sent: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
-  disabled: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400',
+  sent: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400',
+  disabled: 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400',
   skipped: 'border-border bg-muted text-muted-foreground',
   opted_out: 'border-border bg-muted text-muted-foreground',
   failed: 'border-destructive/40 bg-destructive/10 text-destructive',
@@ -505,11 +505,11 @@ export default function NotificationSettingsPanel({
             </h2>
             {canEdit ? (
               isDirty ? (
-                <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                <Badge variant="outline" className="border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-400">
                   Unsaved changes
                 </Badge>
               ) : (
-                <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400">
                   Synced
                 </Badge>
               )
@@ -1099,7 +1099,7 @@ export default function NotificationSettingsPanel({
                         variant={pushStats?.vapid_configured ? 'outline' : 'destructive'}
                         className={
                           pushStats?.vapid_configured
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
                             : ''
                         }
                       >
@@ -1109,7 +1109,7 @@ export default function NotificationSettingsPanel({
                         variant={clientMatched ? 'outline' : 'destructive'}
                         className={
                           clientMatched
-                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                            ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
                             : ''
                         }
                       >
@@ -1314,8 +1314,8 @@ export default function NotificationSettingsPanel({
                     variant="outline"
                     className={
                       automationState?.cron_secret_configured
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-                        : 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
+                        : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-400'
                     }
                   >
                     {automationState?.cron_secret_configured ? 'CRON_SECRET Ready' : 'CRON_SECRET Unset'}
@@ -1324,7 +1324,7 @@ export default function NotificationSettingsPanel({
                     variant="outline"
                     className={
                       automationState?.webhook_configured
-                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-400'
                         : 'border-border text-muted-foreground'
                     }
                   >

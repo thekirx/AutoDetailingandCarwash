@@ -16,7 +16,6 @@ import { Badge } from '@/components/ui/badge'
 import {
   POS_LONG_WAIT_MIN,
   POS_WORKFLOW_STEPS,
-  formatQueueTicket,
   formatWaitMinutes,
   waitMinutes,
 } from '@/lib/posInsights'
@@ -228,7 +227,6 @@ export function PosOpenTickets({
                 <button
                   type="button"
                   aria-pressed={active}
-                  aria-label={`${formatQueueTicket(booking)} · ${plate} · ${name} · ${amount}${waited != null ? ` · waiting ${formatWaitMinutes(waited)}` : ''}`}
                   onClick={() => onOpen(row)}
                   className={`flex min-h-[7.5rem] w-full items-stretch overflow-hidden rounded-2xl border text-left transition-[border-color,background-color,transform] duration-150 ease-out active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none ${
                     active ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'border-border bg-card hover:border-primary/50'

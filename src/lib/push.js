@@ -56,8 +56,13 @@ export async function getPushStatus() {
   }
 }
 
-/** Ensure a push-capable service worker is registered and active (also works in vite dev without Workbox SW). */
-export async function ensurePushServiceWorker(sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null, timeoutMs = 8000) {
+/**
+ * Ensure a push-capable service worker is registered and active (also works in vite dev without Workbox SW).
+ * The first visit (and the first visit after a deploy) installs the offline cache before the worker is
+ * active; on a slow phone that takes a while, so wait for it up to `timeoutMs` in total (D-101).
+ */
+export async function ensurePushServiceWorker(sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : null, timeoutMs = 45000) {
+  const startedAt = Date.now()
   if (!sw) throw new Error('Push service worker unavailable in this browser.')
   let reg = await sw.getRegistration?.().catch(() => null)
   if ((!reg || (!reg.active && !reg.installing && !reg.waiting)) && typeof sw.register === 'function') {
@@ -76,17 +81,18 @@ export async function ensurePushServiceWorker(sw = typeof navigator !== 'undefin
         if (swTarget.state === 'activated' || swTarget.state === 'redundant') done()
       }
       swTarget.addEventListener('statechange', onChange)
-      globalThis.setTimeout(done, Math.min(timeoutMs, 4000))
+      globalThis.setTimeout(done, timeoutMs)
     })
     if (reg?.active) return reg
   }
+  const remainingMs = Math.max(1000, timeoutMs - (Date.now() - startedAt))
 
   return Promise.race([
     sw.ready,
     new Promise((_, reject) => {
       globalThis.setTimeout(
         () => reject(new Error('Service worker did not start. Refresh and try again.')),
-        timeoutMs,
+        remainingMs,
       )
     }),
   ])

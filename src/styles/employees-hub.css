@@ -113,7 +113,7 @@
 
 .hakum-employees .emp-status-pill.is-active {
   background: color-mix(in srgb, #16a34a 12%, var(--card));
-  color: #15803d;
+  color: #166534; /* green-800: readable on the tinted pill (axe) */
 }
 
 .hakum-employees .emp-status-pill.is-inactive {

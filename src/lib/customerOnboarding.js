@@ -56,7 +56,8 @@ export function validateOnboardingField(key, value, draft = {}) {
     case 'phone': {
       const digits = phoneDigits(raw)
       if (!digits) return 'Enter your mobile number.'
-      if (digits.length < 10 || digits.length > 13) return 'Use a PH mobile like 09XXXXXXXXX.'
+      // A PH mobile in any typed form (09…, 9…, 63…, +63 …) must reduce to 09 + 9 digits, as sign-in does (D-004).
+      if (!/^09\d{9}$/.test(canonicalPhMobile(digits))) return 'Use a PH mobile like 09XXXXXXXXX.'
       return ''
     }
     case 'full_name': {

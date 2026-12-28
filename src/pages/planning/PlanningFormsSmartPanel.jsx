@@ -16,6 +16,7 @@ import BrandedOpsForm from '@/components/BrandedOpsForm'
 import FormQrCard from '@/components/FormQrCard'
 import { useAuth } from '@/auth/AuthProvider'
 import {
+  allowRoute,
   canApproveCashAdvance,
   canEditDeleteFormResults,
   canManageOpsFormTemplates,
@@ -61,6 +62,7 @@ import {
 } from '@/lib/opsForms'
 import { toast } from 'sonner'
 import { enrichCashAdvancePayload } from '@/lib/payroll'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const ACTIVE_FORM_KINDS = FORM_KINDS
 const FIELD_TYPE_LABELS = new Map(FIELD_TYPES.map((t) => [t.value, t.label]))
@@ -259,6 +261,8 @@ export default function PlanningFormsSmartPanel({ canEdit, lists, resultsId }) {
   const manageTemplates = canEdit && canManageOpsFormTemplates(profile)
   const canEditDeleteSubmissions = canEditDeleteFormResults(profile)
   const approveCash = canApproveCashAdvance(profile)
+  // Only people who can open the Detailing Schedule see a button to it (D-102).
+  const canOpenSchedule = allowRoute(profile, 'bookings')
   const scopeList = getBranchScopeList(profile)
   const [forms, setForms] = useState([])
   const [branchSlugs, setBranchSlugs] = useState([])
@@ -434,10 +438,10 @@ export default function PlanningFormsSmartPanel({ canEdit, lists, resultsId }) {
       updated_at: new Date().toISOString(),
     }
 
-    const { error } = await supabase
+    const { error } = await checkedWrite(supabase
       .from('ops_forms')
       .update(updateRow)
-      .eq('id', selectedTemplate.id)
+      .eq('id', selectedTemplate.id))
 
     setSaving(false)
     if (error) {
@@ -729,7 +733,7 @@ export default function PlanningFormsSmartPanel({ canEdit, lists, resultsId }) {
                         <ClipboardList className="size-3.5" /> Results board
                       </Link>
                     </Button>
-                    {selectedTemplate?.kind === 'detailing' ? (
+                    {canOpenSchedule && selectedTemplate?.kind === 'detailing' ? (
                       <Button size="sm" variant="default" className="cursor-pointer" asChild>
                         <Link to="/operations/bookings">
                           <ExternalLink className="size-3.5" /> Detailing Schedule
@@ -972,7 +976,7 @@ export default function PlanningFormsSmartPanel({ canEdit, lists, resultsId }) {
                 </Link>
               </Button>
             ) : null}
-            {resultsForm?.kind === 'detailing' ? (
+            {canOpenSchedule && resultsForm?.kind === 'detailing' ? (
               <Button type="button" variant="default" className="cursor-pointer" asChild>
                 <Link to="/operations/bookings">
                   <ExternalLink className="size-3.5" /> Open Detailing Schedule →
@@ -995,7 +999,7 @@ export default function PlanningFormsSmartPanel({ canEdit, lists, resultsId }) {
                   {row.plan_card_id ? <Badge variant="secondary">On Tasks</Badge> : null}
                 </div>
                 <Select value={row.status || 'new'} onValueChange={(status) => setSubmissionStatus(row.id, status)} disabled={!canEditDeleteSubmissions}>
-                  <SelectTrigger className="h-10 cursor-pointer"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Submission status" className="h-10 cursor-pointer"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {SUBMISSION_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                   </SelectContent>
@@ -1052,7 +1056,7 @@ export default function PlanningFormsSmartPanel({ canEdit, lists, resultsId }) {
                   <TableCell className="capitalize">{row.source}</TableCell>
                   <TableCell>
                     <Select value={row.status || 'new'} onValueChange={(status) => setSubmissionStatus(row.id, status)} disabled={!canEditDeleteSubmissions}>
-                      <SelectTrigger className="h-8 w-32 cursor-pointer"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Submission status" className="h-8 w-32 cursor-pointer"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {SUBMISSION_STATUSES.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                       </SelectContent>

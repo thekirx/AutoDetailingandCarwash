@@ -43,7 +43,7 @@ import {
   TicketPercent,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, Fragment } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import Papa from 'papaparse'
 import '../styles/finance.css'
@@ -112,6 +112,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -259,12 +260,11 @@ function FloorAppShell({
         <button
           type="button"
           className="floor-rail-search"
-          aria-label="Open smart search"
           onClick={() => setCmdOpen(true)}
         >
           <Search size={18} aria-hidden />
           <span>Search…</span>
-          <kbd>⌘K</kbd>
+          <kbd aria-hidden>⌘K</kbd>
         </button>
       </div>
       <ul className="floor-rail-list">
@@ -339,12 +339,11 @@ function FloorAppShell({
               <button
                 type="button"
                 className="floor-topbar-search hidden lg:inline-flex"
-                aria-label="Open smart search"
                 onClick={() => setCmdOpen(true)}
               >
                 <Search size={15} aria-hidden />
                 <span>Search</span>
-                <kbd>⌘K</kbd>
+                <kbd aria-hidden>⌘K</kbd>
               </button>
               <button
                 type="button"
@@ -377,7 +376,8 @@ function FloorAppShell({
           </header>
 
           <main className="floor-main ops-page-chrome min-h-0 flex-1 overflow-y-auto overscroll-y-contain pt-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] sm:pt-4 md:max-w-5xl md:self-stretch md:px-6 md:pb-6">
-            <OpsErrorBoundary key={`${location.pathname}${location.search}`} homeTo={homeUrl}>
+            {/* Path only: keying on the query string rebuilt the page on every filter/search change and lost its state (D-044). */}
+            <OpsErrorBoundary key={location.pathname} homeTo={homeUrl}>
               <Outlet />
             </OpsErrorBoundary>
           </main>
@@ -726,8 +726,8 @@ function CommandNavList({ items }) {
                 data-command-more-toggle="true"
                 className="command-nav-btn command-nav-more-btn justify-between"
                 tooltip={moreOpen ? 'Hide extra modules' : 'More modules'}
+                aria-label="More modules"
                 aria-expanded={moreOpen}
-                aria-label={moreOpen ? 'Hide extra modules' : 'Show more modules'}
                 onClick={() => setMoreManual((prev) => !(prev ?? moreOpen))}
               >
                 <MoreHorizontal className="size-4 shrink-0" aria-hidden />
@@ -781,7 +781,7 @@ function CommandRailHeaderContent({ homeTo, caption, onOpenSearch }) {
           <SidebarMenuButton
             className="command-nav-btn command-rail-search"
             tooltip="Search everything (⌘K)"
-            aria-label="Sidebar smart search"
+            aria-label="Search all… ⌘K"
             onClick={() => {
               setOpenMobile(false)
               onOpenSearch()
@@ -789,7 +789,7 @@ function CommandRailHeaderContent({ homeTo, caption, onOpenSearch }) {
           >
             <Search aria-hidden />
             <span className="truncate">Search all…</span>
-            <kbd className="command-rail-kbd group-data-[collapsible=icon]:hidden">⌘K</kbd>
+            <kbd aria-hidden className="command-rail-kbd group-data-[collapsible=icon]:hidden">⌘K</kbd>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -813,6 +813,7 @@ function CommandRailFooterContent({ profile, user, scope, onOpenSettings, onSign
           <SidebarMenuButton
             className="command-nav-btn"
             tooltip="Account"
+            aria-label="Account"
             onClick={() => {
               setOpenMobile(false)
               onOpenSettings()
@@ -826,6 +827,7 @@ function CommandRailFooterContent({ profile, user, scope, onOpenSettings, onSign
           <SidebarMenuButton
             className="command-nav-btn"
             tooltip="Sign out"
+            aria-label="Sign out"
             onClick={() => {
               setOpenMobile(false)
               onSignOut()
@@ -897,7 +899,12 @@ function CommandShell({ profile, user, signOut, navigation, adminShell }) {
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <span>Ops</span>
               <span aria-hidden>/</span>
-              <span className="truncate font-medium text-foreground">{crumb}</span>
+              {String(crumb).split(' / ').map((part, i, all) => (
+                <Fragment key={`${part}-${i}`}>
+                  {i > 0 ? <span aria-hidden>/</span> : null}
+                  <span className={i === all.length - 1 ? 'truncate font-medium text-foreground' : 'whitespace-nowrap'}>{part}</span>
+                </Fragment>
+              ))}
             </nav>
             <p className="truncate text-sm text-muted-foreground">
               {isBranchAdmin(profile)
@@ -912,11 +919,10 @@ function CommandShell({ profile, user, signOut, navigation, adminShell }) {
             variant="outline"
             className="hidden min-h-11 gap-2 lg:inline-flex"
             onClick={() => setCmdOpen(true)}
-            aria-label="Open command menu"
           >
             <Search className="size-4" aria-hidden />
             <span className="text-muted-foreground">Search</span>
-            <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+            <kbd aria-hidden className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
           </Button>
           <Button
             type="button"
@@ -941,12 +947,14 @@ function CommandShell({ profile, user, signOut, navigation, adminShell }) {
               <Settings size={16} />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-48">
-              <DropdownMenuLabel>
-                <div className="flex flex-col gap-0.5">
-                  <span>{profile?.full_name || 'Account'}</span>
-                  <span className="font-normal text-muted-foreground">{formatRole(profile?.role)}</span>
-                </div>
-              </DropdownMenuLabel>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  <div className="flex flex-col gap-0.5">
+                    <span>{profile?.full_name || 'Account'}</span>
+                    <span className="font-normal text-muted-foreground">{formatRole(profile?.role)}</span>
+                  </div>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setSettingsOpen(true)}>Settings</DropdownMenuItem>
               <DropdownMenuItem onClick={signOut}>Sign out</DropdownMenuItem>
@@ -955,7 +963,8 @@ function CommandShell({ profile, user, signOut, navigation, adminShell }) {
         </header>
         <main className="ops-page-chrome mx-auto min-w-0 w-full max-w-7xl flex-1 p-3 sm:p-5 lg:p-8">
           <OpsErrorBoundary
-            key={`${location.pathname}${location.search}`}
+            // Path only: keying on the query string rebuilt the page on every filter/search change and lost its state (D-044).
+            key={location.pathname}
             homeTo={resolvePostLoginPath(profile, null) || '/operations'}
           >
             <Outlet />

@@ -27,6 +27,7 @@ import { canTransferVehicle } from '@/lib/vehicleTransfer'
 import { listBranches } from '@/lib/adminApi'
 import { getAccessTokenFresh } from '@/lib/authToken'
 import { applyBranchScope, chunkIds, collectPaged } from '@/lib/crmInsights'
+import { CRM_LIST_STEP, limitRows } from '@/lib/crmListLimit'
 import { supabase } from '@/lib/supabase'
 import { plateValidationError, PLATE_FIELD_HINT, normalizePlate } from '@/lib/customerAuth'
 import { normalizePricingSize, PRICING_SIZES } from '@/lib/servicePricing'
@@ -385,6 +386,14 @@ export default function CrmPage() {
         .includes(q)
     })
   }, [customers, archivedCustomers, dirFilter, query, tierByCustomer, vehiclesByCustomer])
+
+  // One batch at a time (D-092); a new search or filter starts again from the first batch.
+  const listKey = `${dirFilter}|${query.trim().toLowerCase()}`
+  const [listLimit, setListLimit] = useState({ key: listKey, n: CRM_LIST_STEP })
+  const visibleCustomers = useMemo(
+    () => limitRows(filtered, listLimit.key === listKey ? listLimit.n : CRM_LIST_STEP),
+    [filtered, listLimit, listKey],
+  )
 
   async function createCustomer(event) {
     event.preventDefault()
@@ -748,7 +757,7 @@ export default function CrmPage() {
           </div>
 
           {loadingList ? (
-            <div className="grid gap-3" aria-busy="true" aria-label="Loading customers">
+            <div className="grid gap-3" role="status" aria-busy="true" aria-label="Loading customers">
               <div className="planner-skel h-16" />
               <div className="planner-skel h-16" />
               <div className="planner-skel h-16" />
@@ -774,7 +783,7 @@ export default function CrmPage() {
           ) : (
             <>
               <div className="crm-mobile-cards">
-                {filtered.map((row) => {
+                {visibleCustomers.rows.map((row) => {
                   const veh = vehiclesByCustomer.get(row.id) || []
                   const tier = tierByCustomer.get(row.id)
                   const email = visibleEmail(row.email)
@@ -856,7 +865,7 @@ export default function CrmPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filtered.map((row) => {
+                    {visibleCustomers.rows.map((row) => {
                       const veh = vehiclesByCustomer.get(row.id) || []
                       const tier = tierByCustomer.get(row.id)
                       const email = visibleEmail(row.email)
@@ -930,6 +939,21 @@ export default function CrmPage() {
                     })}
                   </TableBody>
                 </Table>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
+                  Showing {visibleCustomers.shown.toLocaleString()} of {visibleCustomers.total.toLocaleString()} customers
+                </p>
+                {visibleCustomers.hasMore ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="min-h-11"
+                    onClick={() => setListLimit({ key: listKey, n: visibleCustomers.shown + CRM_LIST_STEP })}
+                  >
+                    Show {visibleCustomers.next} more
+                  </Button>
+                ) : null}
               </div>
             </>
           )}
@@ -1171,7 +1195,7 @@ export default function CrmPage() {
                 <div className="flex flex-col gap-1.5">
                   <Label>Car size</Label>
                   <Select value={normalizePricingSize(vehicleForm.vehicle_type)} onValueChange={(v) => setVehicleForm({ ...vehicleForm, vehicle_type: v })} items={PRICING_SIZE_ITEMS}>
-                    <SelectTrigger className="h-11 w-full cursor-pointer"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Car size" className="h-11 w-full cursor-pointer"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {PRICING_SIZE_ITEMS.map((t) => (
                         <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -1180,7 +1204,7 @@ export default function CrmPage() {
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1.5"><Label>Year</Label><Input type="number" min="1950" max="2100" className="min-h-11" value={vehicleForm.vehicle_year} onChange={(e) => setVehicleForm({ ...vehicleForm, vehicle_year: e.target.value })} placeholder="2024" /></div>
-                <div className="flex flex-col gap-1.5"><Label>Color</Label><Input className="min-h-11" value={vehicleForm.color} onChange={(e) => setVehicleForm({ ...vehicleForm, color: e.target.value })} /></div>
+                <div className="flex flex-col gap-1.5"><Label>Color</Label><Input aria-label="Color" className="min-h-11" value={vehicleForm.color} onChange={(e) => setVehicleForm({ ...vehicleForm, color: e.target.value })} /></div>
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label>Icon</Label>
@@ -1215,7 +1239,7 @@ export default function CrmPage() {
               <form onSubmit={saveVehicleEdit} className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <Label>Plate / sticker</Label>
-                  <Input className="min-h-11 uppercase placeholder:normal-case" required value={editingVehicle.plate_number || ''} onChange={(e) => setEditingVehicle({ ...editingVehicle, plate_number: e.target.value.toUpperCase() })} />
+                  <Input aria-label="Plate / sticker" className="min-h-11 uppercase placeholder:normal-case" required value={editingVehicle.plate_number || ''} onChange={(e) => setEditingVehicle({ ...editingVehicle, plate_number: e.target.value.toUpperCase() })} />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <VehicleMakeModelFields
@@ -1234,7 +1258,7 @@ export default function CrmPage() {
                   <div className="flex flex-col gap-1.5">
                     <Label>Car size</Label>
                     <Select value={normalizePricingSize(editingVehicle.vehicle_type)} onValueChange={(val) => setEditingVehicle({ ...editingVehicle, vehicle_type: val })} items={PRICING_SIZE_ITEMS}>
-                      <SelectTrigger className="h-11 w-full cursor-pointer"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label="Car size" className="h-11 w-full cursor-pointer"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {PRICING_SIZE_ITEMS.map((t) => (
                           <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -1242,8 +1266,8 @@ export default function CrmPage() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="flex flex-col gap-1.5"><Label>Year</Label><Input type="number" min="1950" max="2100" className="min-h-11" value={editingVehicle.vehicle_year || ''} onChange={(e) => setEditingVehicle({ ...editingVehicle, vehicle_year: e.target.value })} /></div>
-                  <div className="flex flex-col gap-1.5"><Label>Color</Label><Input className="min-h-11" value={editingVehicle.color || ''} onChange={(e) => setEditingVehicle({ ...editingVehicle, color: e.target.value })} /></div>
+                  <div className="flex flex-col gap-1.5"><Label>Year</Label><Input aria-label="Year" type="number" min="1950" max="2100" className="min-h-11" value={editingVehicle.vehicle_year || ''} onChange={(e) => setEditingVehicle({ ...editingVehicle, vehicle_year: e.target.value })} /></div>
+                  <div className="flex flex-col gap-1.5"><Label>Color</Label><Input aria-label="Color" className="min-h-11" value={editingVehicle.color || ''} onChange={(e) => setEditingVehicle({ ...editingVehicle, color: e.target.value })} /></div>
                 </div>
                 <DialogFooter>
                   <Button type="button" variant="outline" className="min-h-11" onClick={() => setEditingVehicle(null)}>Cancel</Button>
@@ -1282,7 +1306,7 @@ export default function CrmPage() {
               </p>
               <div className="flex flex-col gap-2">
                 <Label>Title</Label>
-                <Input className="min-h-11" required value={messageForm.title} onChange={(e) => setMessageForm({ ...messageForm, title: e.target.value })} />
+                <Input aria-label="Title" className="min-h-11" required value={messageForm.title} onChange={(e) => setMessageForm({ ...messageForm, title: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Message</Label>

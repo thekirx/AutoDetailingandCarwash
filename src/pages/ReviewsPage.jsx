@@ -88,7 +88,7 @@ export default function ReviewsPage() {
       meta={
         seeAll || branchOptions.length > 1 ? (
           <Select value={branchFilter} onValueChange={setBranchFilter}>
-            <SelectTrigger className="min-h-11 w-full sm:w-48">
+            <SelectTrigger aria-label="Filter by branch" className="min-h-11 w-full sm:w-48">
               <SelectValue placeholder="Branch" />
             </SelectTrigger>
             <SelectContent>

@@ -13,7 +13,7 @@ export const TEMPLATE_CATEGORIES = [
   { id: 'birthday', label: 'Birthday', hint: 'Push & In-App Inbox greeting + free-service perk' },
   { id: 'lifecycle', label: 'Lifecycle', hint: 'Push & In-App Inbox welcome, loyalty & visit milestones' },
   { id: 'ops_forms', label: 'Ops forms', hint: 'Staff Push & Inbox complaint and form alerts' },
-  { id: 'reminder', label: 'Reminders', hint: 'Push & In-App Inbox paint-maintenance copy' },
+  { id: 'reminder', label: 'Reminders', hint: 'Paint-maintenance copy: in-app + push, and SMS when the app reaches no one' },
   { id: 'custom', label: 'Custom templates', hint: 'Push & In-App Inbox promotions and branch alerts' },
 ]
 
@@ -59,7 +59,7 @@ const TRIGGER_META_BY_KEY = {
   'ops.booking_reschedule': { trigger_event: 'Customer requests booking reschedule', trigger_route: '/operations/bookings', recipient_summary: 'Admin, TL, Sales, ASA & BossMich (In-App + Push)' },
   'ops.complaint': { trigger_event: 'Customer complaint form submitted', trigger_route: '/operations/forms/results', recipient_summary: 'BossMich, ASA & Branch Admin (In-App + Push)' },
   'ops.review': { trigger_event: 'Customer visit feedback submitted', trigger_route: '/operations/forms/results', recipient_summary: 'BossMich, ASA, Ops Lead & Admin (In-App + Push)' },
-  'reminder.paint_maintenance': { trigger_event: '6-month Ceramic/PPF maintenance schedule', trigger_route: '/book', recipient_summary: 'Detailing customers (In-App Inbox & Web Push)' },
+  'reminder.paint_maintenance': { trigger_event: '6-month Ceramic/PPF maintenance schedule', trigger_route: '/book', recipient_summary: 'Detailing customers (In-App Inbox and Web Push; SMS when the app reaches no one)' },
 }
 
 export function templateTriggerMeta(sys) {
@@ -472,7 +472,7 @@ export const SYSTEM_TEMPLATES = [
     category: 'reminder',
     channel: 'push',
     label: 'Paint maintenance default',
-    description: 'Default Push + Inbox copy for paint-maintenance reminder rules',
+    description: 'Default copy for paint-maintenance reminders (push + inbox; the SMS text is used when the app reaches no one)',
     kind: 'paint_maintenance',
     title: 'Hakum Auto Care: Time for paint maintenance',
     body: 'Hi {name}, {plate} is due for paint maintenance. Book your next visit at hakumautocare.com/book.',

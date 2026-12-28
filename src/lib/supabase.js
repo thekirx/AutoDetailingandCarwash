@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { resolveSupabaseConfig } from './supabaseConfig.js'
+import { withUniqueChannelTopics } from './uniqueChannels.js'
 
 const config = resolveSupabaseConfig({
   url: (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SUPABASE_URL) || globalThis.process?.env?.VITE_SUPABASE_URL || '',
@@ -7,7 +8,7 @@ const config = resolveSupabaseConfig({
   isDev: typeof import.meta !== 'undefined' && import.meta.env ? Boolean(import.meta.env.DEV) : true,
 })
 
-export const supabase = createClient(config.url, config.key, {
+export const supabase = withUniqueChannelTopics(createClient(config.url, config.key, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
@@ -16,4 +17,4 @@ export const supabase = createClient(config.url, config.key, {
     storage: typeof window !== 'undefined' ? window.localStorage : undefined,
     flowType: 'pkce',
   },
-})
+}))

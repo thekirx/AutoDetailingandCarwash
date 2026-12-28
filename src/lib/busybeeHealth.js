@@ -47,6 +47,12 @@ export function busybeeProviderStatusLabel(health) {
     return { tone: 'warn', text: 'BusyBee rate-limited — try again in a minute.' }
   }
 
+  // The server answered (2xx) but gave no balance and no reason: reachable, so say what is actually missing.
+  const answered = Number(health.http) >= 200 && Number(health.http) < 300
+  if (answered && !health.json?.ErrorDescription && !health.providerResponse && !health.error) {
+    return { tone: 'warn', text: 'BusyBee answered but sent no balance — open SMS settings to check the account.' }
+  }
+
   const detail =
     health.json?.ErrorDescription ||
     health.providerResponse ||

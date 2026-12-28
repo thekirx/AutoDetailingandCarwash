@@ -10,16 +10,15 @@ export default function DemoAccountChips({ accounts, onPick, title = 'Demo accou
       <div className="hakum-demo-chips">
         {accounts.map((a) => (
           <button
-            key={a.id || a.email}
+            key={a.id}
             type="button"
             className="hakum-demo-chip"
             disabled={disabled}
             onClick={() => onPick(a)}
-            title={a.email || a.label}
+            title={a.label}
           >
             <span>{a.label}</span>
             {a.hint ? <small>{a.hint}</small> : null}
-            {a.email ? <small className="hakum-demo-email">{a.email}</small> : null}
           </button>
         ))}
       </div>

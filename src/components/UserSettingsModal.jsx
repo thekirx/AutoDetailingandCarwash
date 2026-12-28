@@ -28,7 +28,8 @@ import { BIRTHDAY_GIFT_LABEL } from '@/lib/birthdayPerk'
 import { loadCashAdvanceLedger } from '@/lib/dailySheetApi'
 import { cashAdvanceBalances } from '@/lib/cashAdvanceBalance'
 import { formatAccounting } from '@/lib/dailySheet'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 async function portalAction(action, payload) {
   const token = await getAccessTokenFresh()
@@ -142,7 +143,7 @@ export default function UserSettingsModal({
       if (isCustomer) {
         await portalAction('sync-email', { email: trimmed })
       } else if (profile?.id) {
-        const { error: staffErr } = await supabase.from('staff_profiles').update({ login_email: trimmed }).eq('id', profile.id)
+        const { error: staffErr } = await checkedWrite(supabase.from('staff_profiles').update({ login_email: trimmed }).eq('id', profile.id))
         if (staffErr) throw staffErr
       }
       toast.success('Check your inbox to confirm the new email')
@@ -291,6 +292,8 @@ export default function UserSettingsModal({
         <div className="space-y-4 p-4 sm:p-5">
           {tab === 'alerts' ? (
             <div className="space-y-4">
+              {/* Staff screens are always light (fixed Daylight design, src/lib/forcedTheme.js): no choice to offer. */}
+              {audience === 'ops' ? null : (
               <div className="space-y-2">
                 <p className="text-sm font-semibold">Appearance</p>
                 <p className="text-sm text-muted-foreground">Switch light or dark for this device.</p>
@@ -315,8 +318,9 @@ export default function UserSettingsModal({
                   </Button>
                 </div>
               </div>
+              )}
 
-              <div className="space-y-2 border-t border-border pt-4">
+              <div className={audience === 'ops' ? 'space-y-2' : 'space-y-2 border-t border-border pt-4'}>
                 <p className="text-sm font-semibold">Push notifications</p>
                 <p className="text-sm text-muted-foreground">
                   Visit and floor updates on this device when allowed.

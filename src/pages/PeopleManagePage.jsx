@@ -15,7 +15,7 @@ import {
 import { useAuth } from '@/auth/AuthProvider'
 import { useUrlQueryState } from '@/hooks/useUrlQueryState'
 import {
-  ROLES,
+  isOwnerLevel, ROLES,
   ASSISTANT_GRANT_KEYS,
   ASSISTANT_GRANT_LABELS,
   DEFAULT_ASSISTANT_GRANTS,
@@ -23,7 +23,6 @@ import {
   canEditAssistantGrants,
   canManagePeople,
   countEnabledAssistantGrants,
-  isSuperAdmin,
   normalizeAssistantGrants,
 } from '@/auth/permissions'
 import AssistantGrantsEditor from '@/components/AssistantGrantsEditor'
@@ -67,6 +66,7 @@ import {
 import { BASELINE_TEMPLATES, validateRoleDefinition } from '@/lib/roleDefinitions'
 import { generalAdminSheetGrants, internalRoleLabel, roleAccessSummary } from '@/auth/internalRoles'
 import { cn } from '@/lib/utils'
+import { checkedWrite } from '@/lib/checkedWrite'
 import '@/styles/employees-hub.css'
 
 const ROLE_LABELS = {
@@ -114,7 +114,7 @@ function formatBranchScopeLabel(row, branchMap) {
 
 function canMutateDirectoryPerson(actor, target) {
   if (!target || target.role === 'BossMich') return false
-  if (isSuperAdmin(actor)) return true
+  if (isOwnerLevel(actor, 'rbac_edit')) return true
   if (target.role === 'assistant_super_admin' || target.role === 'admin') return false
   return canManagePeople(actor)
 }
@@ -221,7 +221,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
 
   const showDirectory = view === 'all' || view === 'directory'
   const showAccess = view === 'all' || view === 'access'
-  const needRbacData = showAccess && (isSuperAdmin(profile) || canCreateStaffRoleOverride(profile))
+  const needRbacData = showAccess && (isOwnerLevel(profile, 'rbac_edit') || canCreateStaffRoleOverride(profile))
   const lastCreateSignalRef = useRef(0)
 
   useEffect(() => {
@@ -258,7 +258,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
       const [p, b, defs, ov] = await Promise.all([
         listStaffPeople({ includeInactive: true }),
         listBranches(),
-        needRbacData && isSuperAdmin(profile)
+        needRbacData && isOwnerLevel(profile, 'rbac_edit')
           ? supabase.from('role_definitions').select(ROLE_DEF_COLS).eq('is_active', true).order('label')
           : Promise.resolve({ data: null, error: null }),
         needRbacData && canCreateStaffRoleOverride(profile)
@@ -385,7 +385,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
     }
     setSaving(true)
     try {
-      const { error } = await supabase.from('staff_role_overrides').delete().eq('id', id)
+      const { error } = await checkedWrite(supabase.from('staff_role_overrides').delete().eq('id', id))
       if (error) throw error
       toast.success('Override revoked')
       await load()
@@ -543,7 +543,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                       )}
                       onClick={() => setDirTab(pill.id)}
                     >
-                      {pill.label} <span className="ml-1 font-mono opacity-80">{count}</span>
+                      {pill.label} <span className="ml-1 font-mono">{count}</span>
                     </button>
                   )
                 })}
@@ -650,7 +650,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                 })}
               </ul>
 
-              <div className="emp-dir-table overflow-x-auto">
+              <div className="emp-dir-table overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -729,7 +729,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
 
   const accessSection = showAccess ? (
     <div className="flex flex-col gap-5">
-      {canEditAssistantGrants(profile) || isSuperAdmin(profile) ? (
+      {canEditAssistantGrants(profile) || isOwnerLevel(profile, 'rbac_edit') ? (
         <Card className="border-border/80 shadow-sm">
           <CardHeader>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -742,7 +742,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                   Fine-grained permissions for each General Admin (Assistant Super Admin). Edit grants directly without leaving the Employees hub.
                 </CardDescription>
               </div>
-              {isSuperAdmin(profile) ? (
+              {isOwnerLevel(profile, 'rbac_edit') ? (
                 <Button type="button" variant="outline" className="min-h-11 gap-1.5" onClick={() => setCreateOpen(true)}>
                   <UserPlus className="size-4" aria-hidden />
                   Add General Admin
@@ -867,13 +867,13 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
         </Card>
       ) : null}
 
-      {isSuperAdmin(profile) ? (
+      {isOwnerLevel(profile, 'rbac_edit') ? (
         <Card className="border-border/80 shadow-sm">
           <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-1.5">
               <CardTitle>Custom role templates</CardTitle>
               <CardDescription>
-                Baseline system role + grant overlay (`role_definitions`). Assign via custom role key on an employee account.
+                Start from a system role, then switch extra permissions on or off. Give a template to someone by choosing it as their custom role on their employee record.
               </CardDescription>
             </div>
             <Button type="button" variant="outline" className="min-h-11 gap-1.5" onClick={() => setRoleOpen(true)}>
@@ -993,7 +993,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
               value={roleDefForm.baseline_template}
               onValueChange={(baseline_template) => setRoleDefForm((f) => ({ ...f, baseline_template }))}
             >
-              <SelectTrigger className="min-h-11 w-full"><SelectValue placeholder="Baseline template" /></SelectTrigger>
+              <SelectTrigger aria-label="Baseline template" className="min-h-11 w-full"><SelectValue placeholder="Baseline template" /></SelectTrigger>
               <SelectContent>
                 {BASELINE_TEMPLATES.map((t) => (
                   <SelectItem key={t} value={t}>{ROLE_LABELS[t] || t}</SelectItem>
@@ -1025,7 +1025,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                 value={overrideForm.staff_id}
                 onValueChange={(staff_id) => setOverrideForm((f) => ({ ...f, staff_id }))}
               >
-                <SelectTrigger className="min-h-11 w-full"><SelectValue placeholder="Select staff" /></SelectTrigger>
+                <SelectTrigger aria-label="Crew" className="min-h-11 w-full"><SelectValue placeholder="Select staff" /></SelectTrigger>
                 <SelectContent>
                   {people
                     .filter((p) => p.is_active && ['staff', 'team_lead'].includes(p.role))
@@ -1043,7 +1043,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                 value={overrideForm.branch_slug}
                 onValueChange={(branch_slug) => setOverrideForm((f) => ({ ...f, branch_slug }))}
               >
-                <SelectTrigger className="min-h-11 w-full"><SelectValue placeholder="Branch" /></SelectTrigger>
+                <SelectTrigger aria-label="Branch" className="min-h-11 w-full"><SelectValue placeholder="Branch" /></SelectTrigger>
                 <SelectContent>
                   {branches.map((b) => (
                     <SelectItem key={b.slug} value={b.slug}>{b.name || b.slug}</SelectItem>
@@ -1053,7 +1053,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
             </div>
             <div className="flex flex-col gap-2">
               <Label>Date</Label>
-              <Input
+              <Input aria-label="Date"
                 type="date"
                 className="min-h-11"
                 value={overrideForm.on_date}
@@ -1106,7 +1106,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                   }))
                 }
               >
-                <SelectTrigger className="min-h-11"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Role" className="min-h-11"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {roleOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
@@ -1143,9 +1143,9 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                 <Select
                   value={form.branch_slug}
                   onValueChange={(branch_slug) => setForm((f) => ({ ...f, branch_slug, branch_slugs: [branch_slug] }))}
-                  disabled={!isSuperAdmin(profile) && Boolean(profile?.branch_slug)}
+                  disabled={!isOwnerLevel(profile, 'rbac_edit') && Boolean(profile?.branch_slug)}
                 >
-                  <SelectTrigger className="min-h-11"><SelectValue placeholder="Select branch" /></SelectTrigger>
+                  <SelectTrigger aria-label="Branch" className="min-h-11"><SelectValue placeholder="Select branch" /></SelectTrigger>
                   <SelectContent>
                     {branches.map((b) => (
                       <SelectItem key={b.slug} value={b.slug}>{b.name}</SelectItem>
@@ -1173,7 +1173,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
               <div className="flex flex-col gap-1">
                 <Label className="text-sm">Employment type</Label>
                 <Select value={form.employment_type} onValueChange={(employment_type) => setForm((f) => ({ ...f, employment_type }))}>
-                  <SelectTrigger className="min-h-11"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Employment type" className="min-h-11"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="permanent">Permanent</SelectItem>
                     <SelectItem value="on_call">On-call</SelectItem>
@@ -1181,7 +1181,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                 </Select>
               </div>
             </div>
-            {isSuperAdmin(profile) ? (
+            {isOwnerLevel(profile, 'rbac_edit') ? (
               <div className="flex flex-col gap-3 rounded-xl border border-border p-3">
                 <label className="flex cursor-pointer items-center gap-2 text-sm">
                   <input
@@ -1197,7 +1197,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                     value={form.reports_to || 'none'}
                     onValueChange={(v) => setForm((f) => ({ ...f, reports_to: v === 'none' ? '' : v }))}
                   >
-                    <SelectTrigger className="min-h-11"><SelectValue placeholder="No supervisor" /></SelectTrigger>
+                    <SelectTrigger aria-label="Reports to" className="min-h-11"><SelectValue placeholder="No supervisor" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">No supervisor</SelectItem>
                       {supervisors.map((p) => (
@@ -1243,17 +1243,17 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <Label>Full name</Label>
-                  <Input className="min-h-11" required value={editing.full_name} onChange={(e) => setEditing((r) => ({ ...r, full_name: e.target.value }))} />
+                  <Input aria-label="Full name" className="min-h-11" required value={editing.full_name} onChange={(e) => setEditing((r) => ({ ...r, full_name: e.target.value }))} />
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>Phone</Label>
-                  <Input className="min-h-11" value={editing.phone || ''} onChange={(e) => setEditing((r) => ({ ...r, phone: e.target.value }))} />
+                  <Input aria-label="Phone" className="min-h-11" value={editing.phone || ''} onChange={(e) => setEditing((r) => ({ ...r, phone: e.target.value }))} />
                 </div>
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Role</Label>
                 <Select value={editing.role} onValueChange={(role) => setEditing((r) => ({ ...r, role }))}>
-                  <SelectTrigger className="min-h-11"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Role" className="min-h-11"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {roleOptions.map((opt) => (
                       <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
@@ -1290,7 +1290,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                       value={editing.branch_slug || editing.branch_slugs?.[0] || ''}
                       onValueChange={(branch_slug) => setEditing((r) => ({ ...r, branch_slug, branch_slugs: [branch_slug] }))}
                     >
-                      <SelectTrigger className="min-h-11"><SelectValue placeholder="Select branch" /></SelectTrigger>
+                      <SelectTrigger aria-label="Branch" className="min-h-11"><SelectValue placeholder="Select branch" /></SelectTrigger>
                       <SelectContent>
                         {branches.map((b) => (
                           <SelectItem key={b.slug} value={b.slug}>{b.name}</SelectItem>
@@ -1319,7 +1319,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                 <div className="flex flex-col gap-1">
                   <Label className="text-sm">Employment type</Label>
                   <Select value={editing.employment_type || 'permanent'} onValueChange={(employment_type) => setEditing((r) => ({ ...r, employment_type }))}>
-                    <SelectTrigger className="min-h-11"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Employment type" className="min-h-11"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="permanent">Permanent</SelectItem>
                       <SelectItem value="on_call">On-call</SelectItem>
@@ -1339,7 +1339,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                   placeholder="Leave blank to keep current password (min 8 chars)"
                 />
               </div>
-              {isSuperAdmin(profile) ? (
+              {isOwnerLevel(profile, 'rbac_edit') ? (
                 <div className="flex flex-col gap-3 rounded-xl border border-border p-3">
                   <label className="flex cursor-pointer items-center gap-2 text-sm">
                     <input
@@ -1355,7 +1355,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                       value={editing.reports_to || 'none'}
                       onValueChange={(v) => setEditing((r) => ({ ...r, reports_to: v === 'none' ? null : v }))}
                     >
-                      <SelectTrigger className="min-h-11"><SelectValue placeholder="No supervisor" /></SelectTrigger>
+                      <SelectTrigger aria-label="Reports to" className="min-h-11"><SelectValue placeholder="No supervisor" /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">No supervisor</SelectItem>
                         {supervisors
@@ -1376,7 +1376,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                   value={editing.is_active ? 'active' : 'inactive'}
                   onValueChange={(v) => setEditing((r) => ({ ...r, is_active: v === 'active' }))}
                 >
-                  <SelectTrigger className="min-h-11"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label="Status" className="min-h-11"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="active">Active</SelectItem>
                     <SelectItem value="inactive">Inactive</SelectItem>
@@ -1457,7 +1457,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
       eyebrow="Human Resource"
       title="Employees & RBAC"
       description={
-        isSuperAdmin(profile)
+        isOwnerLevel(profile, 'rbac_edit')
           ? 'Manage employee accounts, role permissions, custom role templates, and temporary Team Lead delegation.'
           : canEditAssistantGrants(profile)
             ? 'Manage employee profiles and General Admin grants across assigned branches.'

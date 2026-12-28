@@ -320,7 +320,7 @@ export default function BranchesManagePage() {
           <CardDescription>
             <p>
               After create: assign staff under{' '}
-              <Link className="text-primary underline-offset-2 hover:underline" to="/operations/employees?tab=employees">
+              <Link className="text-primary underline underline-offset-2" to="/operations/employees?tab=employees">
                 Employees
               </Link>
               . Live queue and shop TV exist as soon as the slug does — pin the TV link on the shop display.
@@ -405,7 +405,7 @@ export default function BranchesManagePage() {
                     </TableCell>
                     <TableCell>
                       <code className="text-xs">{row.slug}</code>
-                      {shopLinks(row, 'flex flex-col items-start', 'inline-flex min-h-11 items-center xl:min-h-0')}
+                      {shopLinks(row, 'flex flex-col items-start', 'inline-flex min-h-11 items-center xl:min-h-6')}
                     </TableCell>
                     <TableCell>{row.code}</TableCell>
                     <TableCell>{statusBadge(row)}</TableCell>

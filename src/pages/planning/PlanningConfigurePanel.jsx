@@ -34,6 +34,7 @@ import {
   roleLabelForId,
 } from '@/lib/planCategoryRoles'
 import { toast } from 'sonner'
+import { checkedWrite } from '@/lib/checkedWrite'
 import '@/styles/plannerConfigure.css'
 
 const SWATCH_NAMES = ['Hakum Navy', 'Deep Ink', 'Brass Gold', 'Slate', 'Steel']
@@ -407,14 +408,14 @@ export default function PlanningConfigurePanel({
       return toast.error('Pick at least one role, or switch access to Everyone.')
     }
     setSavingBoard(true)
-    const { error } = await supabase
+    const { error } = await checkedWrite(supabase
       .from('plan_boards')
       .update({
         name: trimmedBoardName,
         visible_roles: draftVisibleRoles,
         updated_at: new Date().toISOString(),
       })
-      .eq('id', board.id)
+      .eq('id', board.id))
     setSavingBoard(false)
     if (error) return toast.error(error.message)
     toast.success('Board settings saved')
@@ -486,7 +487,7 @@ export default function PlanningConfigurePanel({
   async function saveList(e) {
     e.preventDefault()
     if (!editingListId || !editListTitle.trim()) return
-    const { error } = await supabase.from('plan_lists').update({ title: editListTitle.trim() }).eq('id', editingListId)
+    const { error } = await checkedWrite(supabase.from('plan_lists').update({ title: editListTitle.trim() }).eq('id', editingListId))
     if (error) return toast.error(error.message)
     toast.success('List saved')
     setEditingListId(null)
@@ -497,7 +498,7 @@ export default function PlanningConfigurePanel({
     const patch = reorderPlanRows(lists, list.id, dir)
     if (!patch.length) return
     const results = await Promise.all(
-      patch.map((row) => supabase.from('plan_lists').update({ position: row.position }).eq('id', row.id)),
+      patch.map((row) => checkedWrite(supabase.from('plan_lists').update({ position: row.position }).eq('id', row.id))),
     )
     const err = results.find((row) => row.error)?.error
     if (err) return toast.error(err.message)
@@ -545,14 +546,14 @@ export default function PlanningConfigurePanel({
     if (editCatAccessMode === 'selected' && nextRoles.length === 0) {
       return toast.error('Pick at least one role, or switch access to Everyone.')
     }
-    const { error } = await supabase
+    const { error } = await checkedWrite(supabase
       .from('plan_categories')
       .update({
         name: editCatName.trim(),
         color: editCatColor,
         visible_roles: nextRoles,
       })
-      .eq('id', editingCatId)
+      .eq('id', editingCatId))
     if (error) return toast.error(error.message)
     toast.success('Category saved')
     setEditingCatId(null)
@@ -595,7 +596,7 @@ export default function PlanningConfigurePanel({
     if (!editingTmplId || !editTmplName.trim() || !titles.length) {
       return toast.error('Name and at least one checklist line required')
     }
-    const { error } = await supabase.from('plan_checklist_templates').update({ name: editTmplName.trim() }).eq('id', editingTmplId)
+    const { error } = await checkedWrite(supabase.from('plan_checklist_templates').update({ name: editTmplName.trim() }).eq('id', editingTmplId))
     if (error) return toast.error(error.message)
     const { error: delErr } = await supabase.from('plan_checklist_template_items').delete().eq('template_id', editingTmplId)
     if (delErr) return toast.error(delErr.message)
@@ -622,22 +623,22 @@ export default function PlanningConfigurePanel({
     setDeletingConfig(true)
     try {
       if (confirmDelete.kind === 'board') {
-        const { error } = await supabase.from('plan_boards').delete().eq('id', confirmDelete.id)
+        const { error } = await checkedWrite(supabase.from('plan_boards').delete().eq('id', confirmDelete.id))
         if (error) return toast.error(error.message)
         toast.success('Board deleted')
         const next = boards.find((b) => b.id !== confirmDelete.id)
         if (next) onSelectBoard?.(next.id)
       } else if (confirmDelete.kind === 'list') {
-        const { error } = await supabase.from('plan_lists').delete().eq('id', confirmDelete.id)
+        const { error } = await checkedWrite(supabase.from('plan_lists').delete().eq('id', confirmDelete.id))
         if (error) return toast.error(error.message)
         toast.success('List deleted')
       } else if (confirmDelete.kind === 'category') {
-        const { error } = await supabase.from('plan_categories').delete().eq('id', confirmDelete.id)
+        const { error } = await checkedWrite(supabase.from('plan_categories').delete().eq('id', confirmDelete.id))
         if (error) return toast.error(error.message)
         toast.success('Category deleted')
         if (editingCatId === confirmDelete.id) setEditingCatId(null)
       } else if (confirmDelete.kind === 'template') {
-        const { error } = await supabase.from('plan_checklist_templates').delete().eq('id', confirmDelete.id)
+        const { error } = await checkedWrite(supabase.from('plan_checklist_templates').delete().eq('id', confirmDelete.id))
         if (error) return toast.error(error.message)
         toast.success('Template deleted')
         if (editingTmplId === confirmDelete.id) setEditingTmplId(null)
@@ -883,7 +884,7 @@ export default function PlanningConfigurePanel({
                   <li key={list.id} className="rounded-xl border border-border bg-background/50 px-3 py-2">
                     {editingListId === list.id ? (
                       <form onSubmit={saveList} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                        <Input required value={editListTitle} onChange={(e) => setEditListTitle(e.target.value)} />
+                        <Input required aria-label="List name" value={editListTitle} onChange={(e) => setEditListTitle(e.target.value)} />
                         <div className="flex gap-1.5">
                           <Button type="submit" size="sm" className="min-h-11">
                             Save
@@ -1029,7 +1030,7 @@ export default function PlanningConfigurePanel({
                   <li key={c.id} className="rounded-xl border border-border bg-background/50 px-3 py-2.5">
                     {editingCatId === c.id ? (
                       <form onSubmit={saveCategory} className="grid gap-3">
-                        <Input required value={editCatName} onChange={(e) => setEditCatName(e.target.value)} />
+                        <Input required aria-label="Category name" value={editCatName} onChange={(e) => setEditCatName(e.target.value)} />
                         <Swatches value={editCatColor} onChange={setEditCatColor} previewName={editCatName} />
                         <RoleChecks
                           mode={editCatAccessMode}
@@ -1162,9 +1163,10 @@ export default function PlanningConfigurePanel({
                   <li key={t.id} className="rounded-xl border border-border bg-background/50 px-3 py-2.5 text-sm">
                     {editingTmplId === t.id ? (
                       <form onSubmit={saveTemplate} className="grid gap-2">
-                        <Input required value={editTmplName} onChange={(e) => setEditTmplName(e.target.value)} />
+                        <Input required aria-label="Checklist name" value={editTmplName} onChange={(e) => setEditTmplName(e.target.value)} />
                         <textarea
                           required
+                          aria-label="Checklist items, one per line"
                           className="min-h-24 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
                           value={editTmplItems}
                           onChange={(e) => setEditTmplItems(e.target.value)}

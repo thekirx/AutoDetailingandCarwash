@@ -22,7 +22,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import {
-  canAccessApprovals,
+  isOwnerLevel, canAccessApprovals,
   canAccessFinance,
   canEditFinanceBooks,
   canOpenFinanceHub,
@@ -62,15 +62,14 @@ import {
   validateFinanceCustomRange,
 } from '@/lib/financeData'
 import {
-  canAccessCorporateFinance,
   canManageFinanceVendors,
   filterFinanceBranchOptions,
   labelFinanceBranch,
+  visibleFinanceTabs,
 } from '@/lib/financeCorporate'
 import { collectPaged } from '@/lib/crmInsights'
 import { salesCompareWindow } from '@/lib/salesSummary'
 import { saleMoneySelect } from '@/lib/paymentMethods'
-import { formatMoney } from '@/queue/queueApi'
 import FinanceFilters from './finance/FinanceFilters'
 import FinanceHomeTab from './finance/FinanceHomeTab'
 import FinanceSalesTab from './finance/FinanceSalesTab'
@@ -80,7 +79,7 @@ import FinanceCategoriesTab from './finance/FinanceCategoriesTab'
 import FinanceReportsTab from './finance/FinanceReportsTab'
 import FinanceShiftCloseTab from './finance/FinanceShiftCloseTab'
 import FinanceDailySheetsTab from './finance/FinanceDailySheetsTab'
-import { canReviewDailySheet } from '@/lib/dailySheet'
+import { canReviewDailySheet, formatAccounting } from '@/lib/dailySheet'
 import FinanceExpenseReportsTab from './finance/FinanceExpenseReportsTab'
 import FinanceVendorsTab from './finance/FinanceVendorsTab'
 import FinanceQuotesTab from './finance/FinanceQuotesTab'
@@ -116,7 +115,6 @@ export default function FinancePage() {
   const booksAccess = canAccessFinance(profile)
   const canWrite = booksAccess && canEditFinanceBooks(profile)
   const canManageVendors = canManageFinanceVendors(profile)
-  const showCorporate = canAccessCorporateFinance(profile)
   const showSheets = canReviewDailySheet(profile)
   const showSalaries = canEditFinanceBooks(profile)
   const showApprovals = canAccessApprovals(profile)
@@ -135,18 +133,7 @@ export default function FinancePage() {
   const comparePreset = parsed.compare
   const branchFilter = parsed.branch || defaultBranch
   const extras = parsed.extras
-  const visibleTabs = useMemo(() => {
-    if (reportsOnly) return FINANCE_TABS.filter((t) => t.id === 'reports')
-    return FINANCE_TABS.filter((t) => {
-      if (t.id === 'corporate') return showCorporate
-      if (t.id === 'sheets') return showSheets
-      if (t.id === 'salaries') return showSalaries
-      if (t.id === 'approvals') return showApprovals
-      // Quotes write is SA/ASA/admin; investor has no SELECT on finance_quotes
-      if (t.id === 'quotes' && profile?.role === ROLES.INVESTOR) return false
-      return true
-    })
-  }, [reportsOnly, showCorporate, showSheets, showSalaries, showApprovals, profile?.role])
+  const visibleTabs = useMemo(() => visibleFinanceTabs(profile), [profile])
   const primaryTabs = useMemo(
     () => visibleTabs.filter((t) => FINANCE_PRIMARY_TAB_IDS.includes(t.id)),
     [visibleTabs],
@@ -490,7 +477,8 @@ export default function FinancePage() {
   }
   const moreActive = overflowMoreTabs.some((item) => item.id === tab)
   const railTabs = reportsOnly ? visibleTabs : [...primaryTabs, ...pinnedMoreTabs]
-  const isSuperAdmin = profile?.role === ROLES.SUPER_ADMIN
+  // Owner-level for the books (locked expenses, categories): the Owner or an assistant owner with finance_write.
+  const isSuperAdmin = isOwnerLevel(profile, 'finance_write')
 
   return (
     <OpsPageShell
@@ -503,7 +491,7 @@ export default function FinancePage() {
         <>
           <div className="finance-net-chip" data-tone={headlinePl.net >= 0 ? 'up' : 'down'}>
             <p className="finance-net-label">{headlinePl.net >= 0 ? 'Net profit' : 'Net loss'}</p>
-            <p className="finance-net-value tabular-nums">{loading ? '—' : formatMoney(headlinePl.net)}</p>
+            <p className="finance-net-value tabular-nums">{loading ? '—' : formatAccounting(headlinePl.net)}</p>
             <p className="finance-net-label">{windowLabel}</p>
           </div>
           {canWrite ? (
@@ -608,7 +596,7 @@ export default function FinancePage() {
             <div key={cue.id} role="status" className="finance-statement-cue">
               <p>
                 {cue.id === 'last-paid-outside' && cue.lastPaidMinor
-                  ? `${cue.text.replace(/\.$/, '')} · ${formatMoney(cue.lastPaidMinor)}.`
+                  ? `${cue.text.replace(/\.$/, '')} · ${formatAccounting(cue.lastPaidMinor)}.`
                   : cue.text}
               </p>
               <div className="flex flex-wrap gap-2">
@@ -636,6 +624,8 @@ export default function FinancePage() {
 
       <Tabs value={tab} onValueChange={setTab} className="finance-tabs">
         <div className="finance-tabs-rail">
+          {/* The bar holds the tab list and, beside it (not inside: a tablist may only hold tabs), the More menu. */}
+          <div className="finance-tabs-bar">
           <TabsList className="finance-tabs-list">
             {railTabs.map((item) => {
               const Icon = TAB_ICONS[item.id]
@@ -646,12 +636,12 @@ export default function FinancePage() {
                 </TabsTrigger>
               )
             })}
+          </TabsList>
             {!reportsOnly && overflowMoreTabs.length ? (
               <DropdownMenu>
                 <DropdownMenuTrigger
                   className="finance-tabs-more"
                   data-active={moreActive ? '' : undefined}
-                  aria-label="More finance pages"
                   title="Reports, quotes, vendors, and settings"
                 >
                   <span>More</span>
@@ -672,7 +662,7 @@ export default function FinancePage() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}
-          </TabsList>
+          </div>
         </div>
 
         <Separator className="finance-tabs-sep" />

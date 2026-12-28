@@ -45,7 +45,8 @@ import {
   productStockSizeKeys,
   sizeDraftFromOptions,
 } from '@/lib/productSizes'
-import { toast } from 'sonner'
+import { toast } from 'sonner'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const empty = {
   name: '',
@@ -469,12 +470,12 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
         })
         if (error) throw error
       } else {
-        const { error } = await supabase
+        const { error } = await checkedWrite(supabase
           .from('product_branch_stock')
           .update({ qty: next })
           .eq('product_id', productId)
           .eq('branch_slug', branchSlug)
-          .eq('size_key', key)
+          .eq('size_key', key))
         if (error) throw error
       }
       const { error: movErr } = await supabase.from('product_stock_movements').insert({
@@ -540,12 +541,12 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
         })
         if (error) throw error
       } else {
-        const { error } = await supabase
+        const { error } = await checkedWrite(supabase
           .from('product_branch_stock')
           .update({ qty: next })
           .eq('product_id', productId)
           .eq('branch_slug', branchSlug)
-          .eq('size_key', key)
+          .eq('size_key', key))
         if (error) throw error
       }
       const { error: movErr } = await supabase.from('product_stock_movements').insert({
@@ -620,12 +621,12 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
           })
           if (error) throw error
         } else {
-          const { error } = await supabase
+          const { error } = await checkedWrite(supabase
             .from('product_branch_stock')
             .update({ qty: next })
             .eq('product_id', productId)
             .eq('branch_slug', branchSlug)
-            .eq('size_key', '')
+            .eq('size_key', ''))
           if (error) throw error
         }
         const { error: moveErr } = await supabase.from('product_stock_movements').insert({
@@ -648,7 +649,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
       }
     } else if (actionType === 'set') {
       if (!canEditStock) {
-        toast.error('Only Owner, Lucy, and Robert can modify stock counts directly.')
+        toast.error('Only the Owner or an Assistant Super Admin can change stock counts directly.')
         return
       }
       setSaving(true)
@@ -664,12 +665,12 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
           })
           if (error) throw error
         } else {
-          const { error } = await supabase
+          const { error } = await checkedWrite(supabase
             .from('product_branch_stock')
             .update({ qty: num })
             .eq('product_id', productId)
             .eq('branch_slug', branchSlug)
-            .eq('size_key', '')
+            .eq('size_key', ''))
           if (error) throw error
         }
         const { error: moveErr } = await supabase.from('product_stock_movements').insert({
@@ -697,7 +698,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
     switch (cat) {
       case 'coffee_menu':
         return (
-          <Badge variant="outline" className="gap-1 border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+          <Badge variant="outline" className="gap-1 border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300">
             <Coffee size={12} aria-hidden /> Coffee Menu
           </Badge>
         )
@@ -733,7 +734,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
       )
     }
     return (
-      <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs">
+      <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 text-xs">
         Shows on POS
       </Badge>
     )
@@ -760,7 +761,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
         </div>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Branch on-hand determines what POS can sell. Super Admin (Owner, Lucy, Robert) can modify stock directly; Branch Admins submit restock requests for approval.
+          Branch on-hand determines what POS can sell. The Owner and Assistant Super Admins can change stock directly; Branch Admins submit restock requests for approval.
         </p>
       )}
 
@@ -804,17 +805,17 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
         >
           <CardContent className="flex items-center justify-between p-4">
             <div>
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wider">
+              <p className="text-xs font-medium text-amber-800 dark:text-amber-400 uppercase tracking-wider">
                 Needs Reorder / Restock
               </p>
-              <p className="text-2xl font-bold tracking-tight text-amber-600 dark:text-amber-400">
+              <p className="text-2xl font-bold tracking-tight text-amber-800 dark:text-amber-400">
                 {inventoryKpis.needsRestockCount}
               </p>
               <p className="text-[11px] text-muted-foreground">
                 {availabilityFilter === 'needs_restock' ? 'Filtered (click to reset)' : `≤ ${LOW_STOCK_THRESHOLD} units on-hand`}
               </p>
             </div>
-            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-600 dark:text-amber-400">
+            <div className="rounded-xl bg-amber-500/10 p-2.5 text-amber-800 dark:text-amber-400">
               <AlertTriangle size={22} aria-hidden />
             </div>
           </CardContent>
@@ -1043,7 +1044,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-2">
                 <Label>SKU</Label>
-                <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} disabled={!canMutate} />
+                <Input aria-label="SKU" value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} disabled={!canMutate} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label htmlFor="merch-stock-cat">Inventory Category</Label>
@@ -1106,14 +1107,14 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
 
             {/* Coffee Menu Info banner */}
             {form.stock_category === 'coffee_menu' ? (
-              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
                 <strong>Coffee Menu:</strong> Shows up on POS to choose from to sell. Every sale automatically deducts 1 cup and 20 grams of beans from this branch&apos;s inventory.
               </div>
             ) : null}
 
             <div className="flex flex-col gap-2">
               <Label>Price (₱)</Label>
-              <Input
+              <Input aria-label="Price (₱)"
                 required
                 type="number"
                 min="0"
@@ -1135,7 +1136,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                   onValueChange={(v) => setForm({ ...form, usage_kind: v })}
                   disabled={!canMutate}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Usage Kind">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1252,12 +1253,12 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         {!merchShop && row.sku ? <span>SKU: {row.sku}</span> : null}
                         {row.stock_category === 'coffee_menu' ? (
-                          <Badge variant="outline" className="border-amber-500/40 text-[10px] text-amber-600 dark:text-amber-400">
+                          <Badge variant="outline" className="border-amber-500/40 text-[10px] text-amber-800 dark:text-amber-400">
                             Recipe: 1 Cup + 20g Beans
                           </Badge>
                         ) : null}
                         {row.material_role ? (
-                          <Badge variant="outline" className="border-orange-500/40 text-[10px] text-orange-600 dark:text-orange-400">
+                          <Badge variant="outline" className="border-orange-500/40 text-[10px] text-orange-800 dark:text-orange-400">
                             Role: {materialRoleLabel(row.material_role)}
                           </Badge>
                         ) : null}
@@ -1281,11 +1282,11 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                               Reorder Needed
                             </Badge>
                           ) : totalEval.status === 'low_stock' ? (
-                            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-semibold">
+                            <Badge variant="outline" className="border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[10px] font-semibold">
                               Low (Order Soon)
                             </Badge>
                           ) : (
-                            <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
+                            <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 text-[10px] font-semibold">
                               In Stock
                             </Badge>
                           )}
@@ -1318,11 +1319,11 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                         <div className="flex flex-col gap-1.5">
                           <div className="flex items-center gap-2">
                             {onHandQty > 5 ? (
-                              <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                              <Badge variant="secondary" className="bg-emerald-500/15 text-emerald-800 dark:text-emerald-400">
                                 {onHandQty} in stock
                               </Badge>
                             ) : onHandQty > 0 ? (
-                              <Badge variant="secondary" className="bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                              <Badge variant="secondary" className="bg-amber-500/15 text-amber-800 dark:text-amber-400">
                                 {onHandQty} low stock
                               </Badge>
                             ) : (
@@ -1424,7 +1425,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
               </MerchItemFields> : <>
               <div className="flex flex-col gap-2">
                 <Label>Name</Label>
-                <Input
+                <Input aria-label="Name"
                   required
                   value={editing.name}
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })}
@@ -1434,7 +1435,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <Label>SKU</Label>
-                  <Input
+                  <Input aria-label="SKU"
                     value={editing.sku}
                     onChange={(e) => setEditing({ ...editing, sku: e.target.value })}
                     disabled={!canMutate}
@@ -1501,14 +1502,14 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
 
               {/* Coffee Menu Info banner */}
               {editing.stock_category === 'coffee_menu' ? (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300">
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
                   <strong>Coffee Menu:</strong> Shows up on POS to choose from to sell. Every sale automatically deducts 1 cup and 20 grams of beans from this branch&apos;s inventory.
                 </div>
               ) : null}
 
               <div className="flex flex-col gap-2">
                 <Label>Price (₱)</Label>
-                <Input
+                <Input aria-label="Price (₱)"
                   required
                   type="number"
                   min="0"
@@ -1548,7 +1549,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                     onValueChange={(v) => setEditing({ ...editing, usage_kind: v })}
                     disabled={!canMutate}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Usage Kind">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1607,7 +1608,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                   <p className="text-sm font-medium">{merchShop ? 'Stock at each branch' : 'Branch On-Hand Management'}</p>
                   <div className="flex items-center gap-1 text-xs text-muted-foreground">
                     <ShieldCheck size={14} className="text-primary" />
-                    {canEditStock ? 'Direct set enabled (Super Admin / Lucy / Robert)' : 'Restock requests require approval'}
+                    {canEditStock ? 'Direct set enabled (Owner / Assistant Super Admin)' : 'Restock requests require approval'}
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground">

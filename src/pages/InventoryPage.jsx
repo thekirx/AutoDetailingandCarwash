@@ -5,11 +5,10 @@ import { CarFront, ClipboardCheck, Layers, Lock, LockOpen, ShoppingBag } from 'l
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
 import {
-  canAccessInventory,
+  isOwnerLevel, canAccessInventory,
   canManageServices,
   canManageVehicleCatalog,
   canRestockInventory,
-  isSuperAdmin,
 } from '@/auth/permissions'
 import OpsGuideCard from '@/components/ops/OpsGuideCard'
 import OpsPageShell from '@/components/ops/OpsPageShell'
@@ -75,7 +74,7 @@ export default function InventoryPage() {
   }, [profile, refreshLock])
 
   const canMutate = canMutateInventoryCrud(profile, crudLocked)
-  const saLockToggle = isSuperAdmin(profile)
+  const saLockToggle = isOwnerLevel(profile, 'services_merch')
 
   const visibleTabs = useMemo(
     () =>

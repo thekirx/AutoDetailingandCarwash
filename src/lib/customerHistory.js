@@ -14,7 +14,9 @@ export const HISTORY_ROLES = Object.freeze([
 ])
 
 export function normalizeHistoryPlate(value) {
+  // NFKC first: full-width letters and digits from some phone keyboards (ＤＢ４１３５) become DB4135 (D-009).
   return String(value || '')
+    .normalize('NFKC')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
 }

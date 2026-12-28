@@ -377,14 +377,15 @@ export function BookingPage() {
                 />
               ))}
               {!services.length && !error ? (
-                <div className="grid gap-3" aria-busy="true" aria-label="Loading services">
+                <div className="grid gap-3" role="status" aria-busy="true">
+                  <p className="text-sm">Loading services…</p>
                   {[0, 1, 2, 3].map((idx) => (
                     <div
                       key={`bk-skel-${idx}`}
                       className="bk-opt animate-pulse opacity-60 pointer-events-none"
                       aria-hidden="true"
                     >
-                      <span className="bk-opt-title">{idx === 0 ? 'Loading services…' : '\u00a0'}</span>
+                      <span className="bk-opt-title">{'\u00a0'}</span>
                       <span className="bk-opt-sub">{'\u00a0'}</span>
                     </div>
                   ))}

@@ -248,6 +248,8 @@ export default function PlanningBoardPage() {
   loadRef.current = load
   const scheduleReload = useMemo(() => createCoalescedReload(() => loadRef.current(), 450), [])
 
+  // B-005 (28 Dec): plan_cards, plan_lists and plan_card_assignees are published, so a teammate's change shows live.
+  // RLS decides which cards each person hears about; a delete carries only the row id.
   useEffect(() => {
     const channel = supabase
       .channel('planner-board')
@@ -399,7 +401,7 @@ export default function PlanningBoardPage() {
   if (!canViewPlanning(profile)) return <Navigate to="/operations/access-denied" replace />
   if (loading) {
     return (
-      <div className="planner-v2" aria-busy="true" aria-label="Loading planner">
+      <div className="planner-v2" role="status" aria-busy="true" aria-label="Loading planner">
         <div className="planner-skel planner-skel-head" />
         <div className="planner-skel-tabs">
           <span className="planner-skel" />

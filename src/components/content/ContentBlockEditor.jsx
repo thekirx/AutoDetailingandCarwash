@@ -650,7 +650,7 @@ export default function ContentBlockEditor({
                 value={block.type}
                 onValueChange={(type) => transformBlockType(index, type)}
               >
-                <SelectTrigger className="h-8 w-44 cursor-pointer text-xs">
+                <SelectTrigger aria-label="Block type" className="h-8 w-44 cursor-pointer text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -729,7 +729,7 @@ export default function ContentBlockEditor({
                   value={String(block.level)}
                   onValueChange={(v) => update(index, { level: Number(v) })}
                 >
-                  <SelectTrigger className="cursor-pointer">
+                  <SelectTrigger aria-label="Level" className="cursor-pointer">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -804,7 +804,7 @@ export default function ContentBlockEditor({
                         if (found) insertParagraphLink(index, found.href, found.label)
                       }}
                     >
-                      <SelectTrigger className="h-7 w-40 cursor-pointer text-[11px]">
+                      <SelectTrigger aria-label="Insert internal link" className="h-7 w-40 cursor-pointer text-[11px]">
                         <SelectValue placeholder="+ Internal SEO Link" />
                       </SelectTrigger>
                       <SelectContent>
@@ -951,7 +951,7 @@ export default function ContentBlockEditor({
                     value={block.layout || 'normal'}
                     onValueChange={(layout) => update(index, { layout })}
                   >
-                    <SelectTrigger className="cursor-pointer">
+                    <SelectTrigger aria-label="Display Width" className="cursor-pointer">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -968,7 +968,7 @@ export default function ContentBlockEditor({
                     value={block.aspect || 'auto'}
                     onValueChange={(aspect) => update(index, { aspect })}
                   >
-                    <SelectTrigger className="cursor-pointer">
+                    <SelectTrigger aria-label="Aspect Ratio" className="cursor-pointer">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1009,7 +1009,7 @@ export default function ContentBlockEditor({
                     value={String(block.columns || 2)}
                     onValueChange={(v) => update(index, { columns: Number(v) })}
                   >
-                    <SelectTrigger className="h-8 w-32 cursor-pointer text-xs">
+                    <SelectTrigger aria-label="Gallery columns" className="h-8 w-32 cursor-pointer text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1146,7 +1146,7 @@ export default function ContentBlockEditor({
                   value={block.tone || 'tip'}
                   onValueChange={(tone) => update(index, { tone })}
                 >
-                  <SelectTrigger className="cursor-pointer">
+                  <SelectTrigger aria-label="Callout Style" className="cursor-pointer">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1199,7 +1199,7 @@ export default function ContentBlockEditor({
               />
               <div className="flex flex-col gap-1.5">
                 <Label>Caption</Label>
-                <Input
+                <Input aria-label="Caption"
                   disabled={disabled}
                   value={block.caption}
                   onChange={(e) => update(index, { caption: e.target.value })}
@@ -1259,7 +1259,7 @@ export default function ContentBlockEditor({
             <div className="grid gap-2 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <Label>Button label</Label>
-                <Input
+                <Input aria-label="Button label"
                   disabled={disabled}
                   value={block.label}
                   onChange={(e) => update(index, { label: e.target.value })}
@@ -1272,7 +1272,7 @@ export default function ContentBlockEditor({
                   value={block.style || 'primary'}
                   onValueChange={(style) => update(index, { style })}
                 >
-                  <SelectTrigger className="cursor-pointer">
+                  <SelectTrigger aria-label="Style" className="cursor-pointer">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1294,6 +1294,7 @@ export default function ContentBlockEditor({
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <Label>Optional form button (events)</Label>
                   <NamedSelect
+                    aria-label="Optional form button (events)"
                     disabled={disabled}
                     value={block.form_id || ''}
                     onChange={(form_id) => {

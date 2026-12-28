@@ -21,11 +21,10 @@ import {
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
 import {
-  ROLES,
+  isOwnerLevel, ROLES,
   canAccessNotifications,
   canManageNotifications,
   canSendBroadcast,
-  isSuperAdmin,
 } from '@/auth/permissions'
 import { getSmsNotificationsEnabled } from '@/lib/adminApi'
 import { getAccessTokenFresh } from '@/lib/authToken'
@@ -95,7 +94,7 @@ export default function NotificationsPage() {
   const [params, setParams] = useSearchParams()
   const canReminders = canManageNotifications(profile)
   const canBroadcast = canSendBroadcast(profile)
-  const showSuperAdminBalance = isSuperAdmin(profile)
+  const showSuperAdminBalance = isOwnerLevel(profile, 'notifications')
   const [smsHealth, setSmsHealth] = useState(null)
   const [smsGateOn, setSmsGateOn] = useState(null)
   const [loadingSmsHealth, setLoadingSmsHealth] = useState(false)
@@ -175,7 +174,17 @@ export default function NotificationsPage() {
                   <Wallet className="size-4 text-primary" aria-hidden />
                   BusyBee BrandTxt SMS Balance:
                 </span>
-                <span className="text-base font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                {/* Green only for a real balance; a problem shows in its own tone (it used to show errors in green). */}
+                <span
+                  className={cn(
+                    'text-base font-bold tabular-nums',
+                    smsBalanceText || (loadingSmsHealth && !smsHealth)
+                      ? 'text-emerald-800 dark:text-emerald-400'
+                      : smsProviderStatus?.tone === 'warn'
+                        ? 'text-amber-800 dark:text-amber-300'
+                        : 'text-destructive',
+                  )}
+                >
                   {loadingSmsHealth && !smsHealth
                     ? 'Checking…'
                     : smsBalanceText || smsProviderStatus?.text || 'Unavailable'}
@@ -851,7 +860,7 @@ function ReminderRulesPanel() {
                           Every {s.frequency_months} mo
                         </span>
                         {s.enabled ? (
-                          <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                          <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                             <span className="size-1.5 rounded-full bg-emerald-500" />
                             Active
                           </span>
@@ -1478,7 +1487,7 @@ function BroadcastPanel({ canManageKinds = false }) {
                         {smsAnalysis.error}
                       </p>
                     ) : smsAnalysis?.warning ? (
-                      <p className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+                      <p className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
                         <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
                         {smsAnalysis.warning}
                       </p>
@@ -1985,7 +1994,7 @@ function BroadcastKindsManager({ kinds, onChanged }) {
                     {k.label}{' '}
                     <span className="font-normal text-muted-foreground">· {k.slug}</span>
                     {!k.is_active ? (
-                      <span className="ml-2 text-xs font-medium text-amber-700 dark:text-amber-300">archived</span>
+                      <span className="ml-2 text-xs font-medium text-amber-800 dark:text-amber-300">archived</span>
                     ) : null}
                   </p>
                   {k.description ? <p className="mt-0.5 text-xs text-muted-foreground">{k.description}</p> : null}

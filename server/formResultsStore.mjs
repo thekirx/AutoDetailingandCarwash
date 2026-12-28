@@ -3,13 +3,12 @@
  * Extracted from `server/provisionStaff.mjs` to isolate planning/form results state,
  * Owner-only enforcement, and linked `public.bookings` synchronization.
  */
-import { canViewPlanning, getBranchScopeList } from '../src/auth/permissions.js'
+import { canViewPlanning, getBranchScopeList, isOwnerLevel } from '../src/auth/permissions.js'
 import { bookingStatusToSubmissionStatus, VALID_DETAILING_BOARD_STATUSES } from '../src/lib/formResults.js'
 import { filterSubmissionsByBranchScope } from '../src/lib/opsForms.js'
 import { canTransitionBookingStatus } from './bookingStatusTransitions.mjs'
 import { notifyBookingStatus } from './notifyBooking.mjs'
 
-const SUPER = 'BossMich'
 const VALID_SUBMISSION_STATUSES = new Set(['new', 'in_review', 'resolved', 'archived'])
 const TERMINAL_BOOKING_STATUSES = new Set(['completed', 'cancelled', 'no_show'])
 
@@ -28,8 +27,8 @@ export async function assertFormResultsCaller(admin, accessToken, { ownerOnly = 
   if (error) throw error
   if (!staff) throw Object.assign(new Error('Forbidden'), { status: 403 })
   if (ownerOnly) {
-    if (staff.role !== SUPER) {
-      throw Object.assign(new Error('Only Owner may edit or delete form responses.'), { status: 403 })
+    if (!isOwnerLevel(staff, 'planning_edit')) {
+      throw Object.assign(new Error('Only the Owner or an assistant owner may edit or delete form responses.'), { status: 403 })
     }
     return { user: userData.user, staff }
   }

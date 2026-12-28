@@ -7,7 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { toast } from 'sonner'
+import { toast } from 'sonner'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 /**
  * Refer a friend controls (Super Admin). Every number the site, app and POS show
@@ -73,7 +74,7 @@ export default function ReferralSettingsCard({ canEdit = false }) {
       yearly_cap: Math.max(1, Math.min(100, Math.floor(Number(form.yearly_cap) || 5))),
       updated_at: new Date().toISOString(),
     }
-    const { error } = await supabase.from('referral_program_settings').update(patch).eq('id', 1)
+    const { error } = await checkedWrite(supabase.from('referral_program_settings').update(patch).eq('id', 1))
     setSaving(false)
     if (error) {
       toast.error(error.message)
@@ -116,7 +117,7 @@ export default function ReferralSettingsCard({ canEdit = false }) {
             <div className="flex flex-col gap-2">
               <Label>Reward type</Label>
               <Select value={form.reward_kind} disabled={!canEdit} onValueChange={(reward_kind) => set({ reward_kind })}>
-                <SelectTrigger className="min-h-11 w-full">
+                <SelectTrigger aria-label="Reward type" className="min-h-11 w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

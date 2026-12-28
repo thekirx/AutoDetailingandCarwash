@@ -1,7 +1,18 @@
 /** Owner Revisions P5 — vendors, quote payload, corporate/HQ finance helpers. */
 
 import { FIXED_SALARY_BOOKS_BRANCH } from './payroll.js'
-import { isAssistantSuperAdmin, isSuperAdmin, hasGrant, ROLES } from '../auth/permissions.js'
+import {
+  canAccessApprovals,
+  canAccessFinance,
+  canEditFinanceBooks,
+  canOpenFinanceHub,
+  canReviewDailySheet,
+  hasGrant,
+  isAssistantSuperAdmin,
+  isSuperAdmin,
+  ROLES,
+} from '../auth/permissions.js'
+import { FINANCE_TABS } from './financeData.js'
 
 /** Books slug for corporate / HQ (same as fixed-salary posts). */
 export const CORPORATE_BRANCH_SLUG = FIXED_SALARY_BOOKS_BRANCH || 'hq'
@@ -137,4 +148,22 @@ export function rollupCorporatePeriod({ closes = [], hqExpenses = [] } = {}) {
     /** Remitted closes minus booked HQ expenses (manual balance is separate). */
     rollupNetMinor: closeSalesMinor - hqExpenseMinor,
   }
+}
+
+/**
+ * Finance tabs this person sees, in rail order. FinancePage renders exactly
+ * this list; docs/system/FINANCE.md is checked against it.
+ */
+export function visibleFinanceTabs(profile) {
+  if (!canOpenFinanceHub(profile)) return []
+  if (!canAccessFinance(profile)) return FINANCE_TABS.filter((t) => t.id === 'reports')
+  return FINANCE_TABS.filter((t) => {
+    if (t.id === 'corporate') return canAccessCorporateFinance(profile)
+    if (t.id === 'sheets') return canReviewDailySheet(profile)
+    if (t.id === 'salaries') return canEditFinanceBooks(profile)
+    if (t.id === 'approvals') return canAccessApprovals(profile)
+    // Quotes write is SA/ASA/admin; investor has no SELECT on finance_quotes
+    if (t.id === 'quotes' && profile?.role === ROLES.INVESTOR) return false
+    return true
+  })
 }

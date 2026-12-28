@@ -1,7 +1,9 @@
 import { canEditAttendanceRoles, canEditAttendanceSettings } from '../auth/permissions.js'
+import { writeAudit } from '../lib/audit'
 import { getLocalCalendarDate } from '../lib/localCalendarDate'
 import { notifyOpsEvent } from '../lib/opsEventNotify'
 import { supabase } from '../lib/supabase'
+import { requireChangedRows } from '../lib/checkedWrite.js'
 import {
   attendanceDateRange,
   geoAlertReasonText,
@@ -20,6 +22,7 @@ import {
   peopleInAttendanceRoles,
 } from '../lib/attendanceRoles'
 import { getCurrentProfile } from './queueApi'
+import { todaysBusyRows } from './busyToday'
 import { formatQueueActionError, getBranchScope, getCrewAttendanceModel, NO_BRANCH_SCOPE } from './queueLogic'
 
 const ATTENDANCE_ROLES_KEY = 'attendance_roles'
@@ -148,7 +151,8 @@ export async function applyNetworkAttendanceSettings(patch, profile) {
     .not('slug', 'is', null)
     .select('slug')
   if (error) throw formatQueueActionError(error)
-  return { updated: (data || []).length, geofence_radius_m: radius, shift_start, shift_end }
+  const updated = requireChangedRows(data, 'Nothing was saved: your account may not change branch geofence and shifts.').length
+  return { updated, geofence_radius_m: radius, shift_start, shift_end }
 }
 
 export async function fetchAttendanceMatrix({ branchSlug, period, anchor }) {
@@ -339,6 +343,14 @@ export async function adminOverrideAttendance({
     .select('id, status, checked_in_at, checked_out_at')
     .single()
   if (error) throw formatQueueActionError(error)
+  // An override changes pay: keep who did it, for whom, which day and branch (J12).
+  await writeAudit({
+    action: 'attendance_override',
+    entityType: 'staff_attendance',
+    entityId: data.id,
+    summary: `Marked ${data.status} on ${date}`,
+    meta: { branch: branchSlug, staff_id: staffId, date, status: data.status, checked_in_at: data.checked_in_at, checked_out_at: data.checked_out_at, notes: notes || null },
+  })
   return data
 }
 
@@ -391,7 +403,7 @@ export async function fetchCrewFloorSnapshot(branchSlug) {
   return getCrewAttendanceModel({
     staffPool: pool,
     attendance: attRes.data || [],
-    busyStaff: busyRes.error ? [] : busyRes.data || [],
+    busyStaff: busyRes.error ? [] : await todaysBusyRows(busyRes.data || [], today),
   })
 }
 

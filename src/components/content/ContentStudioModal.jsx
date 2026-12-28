@@ -515,6 +515,7 @@ export default function ContentStudioModal({
                     <div className="flex flex-col gap-1.5">
                       <Label className="text-xs text-muted-foreground">Publication Status</Label>
                       <NamedSelect
+                        aria-label="Publication Status"
                         value={draft.status || 'draft'}
                         onChange={(status) =>
                           updateDraft({
@@ -537,6 +538,7 @@ export default function ContentStudioModal({
                     <div className="flex flex-col gap-1.5">
                       <Label className="text-xs text-muted-foreground">Event Visibility</Label>
                       <NamedSelect
+                        aria-label="Event Visibility"
                         value={draft.is_published ? 'yes' : 'no'}
                         onChange={(v) => updateDraft({ is_published: v === 'yes' })}
                         options={[
@@ -576,6 +578,7 @@ export default function ContentStudioModal({
                       <div className="flex flex-col gap-1.5">
                         <Label>Target Region / City SEO Hub</Label>
                         <NamedSelect
+                          aria-label="Target Region / City SEO Hub"
                           value={draft.region || 'all'}
                           onChange={(region) => updateDraft({ region })}
                           options={BLOG_REGION_OPTIONS}
@@ -584,6 +587,7 @@ export default function ContentStudioModal({
                       <div className="flex flex-col gap-1.5">
                         <Label>Article Category Badge</Label>
                         <NamedSelect
+                          aria-label="Article Category Badge"
                           value={draft.category || 'Regional Authority Guide'}
                           onChange={(category) => updateDraft({ category })}
                           options={BLOG_CATEGORY_OPTIONS}
@@ -599,7 +603,7 @@ export default function ContentStudioModal({
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label>Estimated Reading Time (minutes)</Label>
-                        <Input
+                        <Input aria-label="Estimated Reading Time (minutes)"
                           type="number"
                           min={1}
                           max={60}
@@ -612,6 +616,7 @@ export default function ContentStudioModal({
                           {isScheduled ? 'Scheduled Publish Date & Time' : 'Publish Timestamp'}
                         </Label>
                         <Input
+                          aria-label={isScheduled ? 'Scheduled Publish Date & Time' : 'Publish Timestamp'}
                           type="datetime-local"
                           value={toLocalDatetimeInput(draft.published_at)}
                           onChange={(e) =>
@@ -820,6 +825,7 @@ export default function ContentStudioModal({
                       <div className="flex flex-col gap-1.5">
                         <Label>Branch Location</Label>
                         <NamedSelect
+                          aria-label="Branch Location"
                           value={draft.branch || ''}
                           onChange={(branch) => updateDraft({ branch })}
                           options={[{ value: '', label: 'All Branches / Community' }, ...branchOptions]}
@@ -828,6 +834,7 @@ export default function ContentStudioModal({
                       <div className="flex flex-col gap-1.5">
                         <Label>Attached Smart Form</Label>
                         <NamedSelect
+                          aria-label="Attached Smart Form"
                           value={draft.form_id || ''}
                           onChange={(form_id) => updateDraft({ form_id })}
                           emptyLabel="None (no form attached)"
@@ -836,7 +843,7 @@ export default function ContentStudioModal({
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label>Starts At</Label>
-                        <Input
+                        <Input aria-label="Starts At"
                           type="datetime-local"
                           disabled={Boolean(draft.is_date_tba)}
                           required={!draft.is_date_tba}
@@ -846,7 +853,7 @@ export default function ContentStudioModal({
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label>Ends At (Optional)</Label>
-                        <Input
+                        <Input aria-label="Ends At (Optional)"
                           type="datetime-local"
                           disabled={Boolean(draft.is_date_tba)}
                           value={draft.ends_at || ''}

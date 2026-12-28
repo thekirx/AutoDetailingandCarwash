@@ -9,7 +9,7 @@ import LoadingScreen from '../components/LoadingScreen'
 import HakumAuthShell, { TEAM_AUTH_BULLETS } from '../components/HakumAuthShell'
 import DemoAccountChips from '../components/DemoAccountChips'
 import { describeAuthError } from '../lib/authErrorMessage'
-import { OPS_DEMO_ACCOUNTS } from '../lib/demoAccounts'
+import { OPS_DEMO_CARDS } from '../lib/demoAccountCards'
 import { switchToDemoAccount, unlockDemoLoginFromUrl, isDemoLoginVisible } from '../lib/demoSignIn'
 import { usePageMeta } from '../lib/pageMeta'
 
@@ -27,7 +27,9 @@ export default function LoginPage() {
   const [info, setInfo] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [resetting, setResetting] = useState(false)
-  const [demoAccounts, setDemoAccounts] = useState(() => (isDemoLoginVisible() ? OPS_DEMO_ACCOUNTS : []))
+  const emailRef = useRef(null)
+  const passwordRef = useRef(null)
+  const [demoAccounts, setDemoAccounts] = useState(() => (isDemoLoginVisible() ? OPS_DEMO_CARDS : []))
   const { user, profile, loading, signOut, refreshProfile } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -38,7 +40,7 @@ export default function LoginPage() {
     let cancelled = false
     unlockDemoLoginFromUrl().then((on) => {
       if (cancelled) return
-      setDemoAccounts(on ? OPS_DEMO_ACCOUNTS : [])
+      setDemoAccounts(on ? OPS_DEMO_CARDS : [])
     })
     return () => {
       cancelled = true
@@ -168,6 +170,14 @@ export default function LoginPage() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    // B-002: our own message (like every other form error), not the browser's bubble.
+    const missing = !email.trim() ? 'email' : !password ? 'password' : null
+    if (missing) {
+      setInfo('')
+      setError(missing === 'email' ? 'Enter your team email.' : 'Enter your password.')
+      ;(missing === 'email' ? emailRef : passwordRef).current?.focus()
+      return
+    }
     await signInWithCredentials(email, password)
   }
 
@@ -228,10 +238,11 @@ export default function LoginPage() {
         </p>
       ) : null}
 
-      <form onSubmit={handleSubmit} className="hakum-auth-form">
+      <form onSubmit={handleSubmit} className="hakum-auth-form" noValidate>
         <label>
           <span>Email address</span>
           <input
+            ref={emailRef}
             type="email"
             autoComplete="email"
             required
@@ -244,6 +255,7 @@ export default function LoginPage() {
           <span>Password</span>
           <div className="hakum-auth-password">
             <input
+              ref={passwordRef}
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
@@ -275,7 +287,6 @@ export default function LoginPage() {
         accounts={demoAccounts}
         disabled={submitting}
         onPick={async (a) => {
-          setEmail(a.email || '')
           setError('')
           setInfo('')
           setSubmitting(true)

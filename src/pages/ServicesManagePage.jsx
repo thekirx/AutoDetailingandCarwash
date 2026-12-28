@@ -425,7 +425,7 @@ export default function ServicesManagePage({
           <form onSubmit={onCreate} className="grid gap-4 md:grid-cols-2">
             <div className="flex flex-col gap-2">
               <Label>Name</Label>
-              <Input required minLength={2} className="min-h-11" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+              <Input aria-label="Name" required minLength={2} className="min-h-11" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div className="flex flex-col gap-2">
               <Label>Slug</Label>
@@ -434,7 +434,7 @@ export default function ServicesManagePage({
             <div className="flex flex-col gap-2">
               <Label>Category</Label>
               <Select value={form.pay_category} onValueChange={(pay_category) => setForm({ ...form, pay_category })}>
-                <SelectTrigger className="min-h-11 w-full">
+                <SelectTrigger aria-label="Category" className="min-h-11 w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -448,7 +448,7 @@ export default function ServicesManagePage({
             </div>
             <div className="flex flex-col gap-2">
               <Label>Catalog price (₱)</Label>
-              <Input
+              <Input aria-label="Catalog price (₱)"
                 required
                 type="number"
                 min="0"
@@ -480,7 +480,7 @@ export default function ServicesManagePage({
             </div>
             <div className="flex flex-col gap-2">
               <Label>Duration (minutes)</Label>
-              <Input
+              <Input aria-label="Duration (minutes)"
                 type="number"
                 min="1"
                 step="1"
@@ -526,7 +526,7 @@ export default function ServicesManagePage({
                   })
                 }
               >
-                <SelectTrigger className="min-h-11 w-full"><SelectValue placeholder="Not a package" /></SelectTrigger>
+                <SelectTrigger aria-label="Package of" className="min-h-11 w-full"><SelectValue placeholder="Not a package" /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="none">Not a package</SelectItem>
                   {services
@@ -737,7 +737,7 @@ export default function ServicesManagePage({
               <fieldset disabled={!canMutate} className="contents">
               <div className="flex flex-col gap-2">
                 <Label>Name</Label>
-                <Input required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
+                <Input aria-label="Name" required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Category</Label>
@@ -745,7 +745,7 @@ export default function ServicesManagePage({
                   value={editing.pay_category || defaultPayCategoryForCatalogScope(catalogScope)}
                   onValueChange={(pay_category) => setEditing({ ...editing, pay_category })}
                 >
-                  <SelectTrigger className="min-h-11 w-full">
+                  <SelectTrigger aria-label="Category" className="min-h-11 w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -773,7 +773,7 @@ export default function ServicesManagePage({
               ) : null}
               <div className="flex flex-col gap-2">
                 <Label>Catalog price (₱)</Label>
-                <Input
+                <Input aria-label="Catalog price (₱)"
                   required
                   type="number"
                   min="0"
@@ -803,7 +803,7 @@ export default function ServicesManagePage({
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <Label>Duration (minutes)</Label>
-                  <Input
+                  <Input aria-label="Duration (minutes)"
                     type="number"
                     min="1"
                     step="1"
@@ -849,7 +849,7 @@ export default function ServicesManagePage({
                       })
                     }
                   >
-                    <SelectTrigger className="min-h-11 w-full"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label="Package of" className="min-h-11 w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Not a package</SelectItem>
                       {services
@@ -863,7 +863,7 @@ export default function ServicesManagePage({
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Description</Label>
-                <Input
+                <Input aria-label="Description"
                   value={editing.description || ''}
                   onChange={(e) => setEditing({ ...editing, description: e.target.value })}
                 />

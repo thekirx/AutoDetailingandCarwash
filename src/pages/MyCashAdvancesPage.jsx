@@ -4,7 +4,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { Check, RefreshCw, Search, Trash2, Wallet, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/AuthProvider'
-import { canAccessMyAdvances, canAccessMyPayslips, canApproveCashAdvance, canEditFinanceBooks, canSeeAllBranches, getBranchScopeList, isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel, canAccessMyAdvances, canAccessMyPayslips, canApproveCashAdvance, canEditFinanceBooks, canSeeAllBranches, getBranchScopeList } from '@/auth/permissions'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
 import { listBranches } from '@/lib/adminApi'
@@ -24,7 +24,8 @@ import { supabase } from '@/lib/supabase'
 
 export default function MyCashAdvancesPage({ embedded = false } = {}) {
   const { profile, user } = useAuth()
-  const isOwner = isSuperAdmin(profile)
+  // Owner-level: the whole ledger and deleting a request (finance_write).
+  const isOwner = isOwnerLevel(profile, 'finance_write')
   const canApprove = canApproveCashAdvance(profile)
   const scopedBranches = useMemo(() => getBranchScopeList(profile), [profile])
   const defaultScopedBranch =
@@ -274,7 +275,7 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
               Total borrowed: <strong className="tabular-nums text-foreground">{formatAccounting(balance.givenMinor)}</strong>
             </span>
             <span>
-              Total paid back: <strong className="tabular-nums text-emerald-600 dark:text-emerald-400">{formatAccounting(balance.repaidMinor)}</strong>
+              Total paid back: <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">{formatAccounting(balance.repaidMinor)}</strong>
             </span>
             <span>
               Remaining debt: <strong className="tabular-nums text-foreground">{formatAccounting(balance.remainingMinor)}</strong>
@@ -315,7 +316,7 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
                   .filter((b) => b.remainingMinor > 0)
                   .map((b) => (
                     <Badge key={b.staffId} variant="outline" className="py-1 px-2.5 text-xs bg-background">
-                      {b.staffName}: <strong className="ml-1 tabular-nums text-amber-700 dark:text-amber-300">{formatAccounting(b.remainingMinor)}</strong>
+                      {b.staffName}: <strong className="ml-1 tabular-nums text-amber-800 dark:text-amber-300">{formatAccounting(b.remainingMinor)}</strong>
                       <span className="ml-1 text-muted-foreground">
                         (borrowed {formatAccounting(b.givenMinor)} · repaid {formatAccounting(b.repaidMinor)})
                       </span>
@@ -359,7 +360,7 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
             </select>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-border">
+          <div className="overflow-x-auto rounded-xl border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
             <Table>
               <TableHeader>
                 <TableRow>

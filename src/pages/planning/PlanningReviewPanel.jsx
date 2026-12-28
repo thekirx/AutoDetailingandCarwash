@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { allowedReviewAssigneePatch } from '@/lib/plannerTasks'
-import { toast } from 'sonner'
+import { toast } from 'sonner'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 export default function PlanningReviewPanel({ items = [], canEdit, onChanged }) {
   const [previews, setPreviews] = useState({})
@@ -35,7 +36,7 @@ export default function PlanningReviewPanel({ items = [], canEdit, onChanged }) 
     if (!canEdit) return
     const patch = allowedReviewAssigneePatch(row.assignee, action)
     if (!patch) return
-    const { error } = await supabase.from('plan_card_assignees').update(patch).eq('id', row.assignee.id)
+    const { error } = await checkedWrite(supabase.from('plan_card_assignees').update(patch).eq('id', row.assignee.id))
     if (error) return toast.error(error.message)
     toast.success(action === 'accept' ? 'Accepted' : 'Sent back')
     onChanged()

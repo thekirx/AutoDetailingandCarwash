@@ -18,6 +18,9 @@ export const PAINT_MAINTENANCE_ENROLL_SLUGS = Object.freeze([
   'ppf-basic',
   'ppf-ultimate',
   'ppf-platinum',
+  // D-062: the two PPF packages added to the menu in Dec also protect the paint.
+  'colored-ppf-package',
+  'satin-matte-ppf-package',
 ])
 
 /**
@@ -48,18 +51,37 @@ export const DETAILING_SCHEDULE_TYPES = Object.freeze([
   },
 ])
 
+/**
+ * Services a maintenance visit (Arrive) can be booked on, preferred first. Production retired
+ * "Paint Maintenance" (paint-maintenance) and sells "Ceramic Paint Maintenance".
+ */
+export const MAINTENANCE_VISIT_SLUGS = Object.freeze(['ceramic-paint-maintenance', PAINT_MAINTENANCE_SLUG])
+
+/** The live (active, not archived) maintenance-visit service, in MAINTENANCE_VISIT_SLUGS order; null if none. */
+export function pickMaintenanceVisitService(rows = []) {
+  const live = (rows || []).filter((s) => s && s.is_active !== false && s.is_archived !== true)
+  for (const slug of MAINTENANCE_VISIT_SLUGS) {
+    const hit = live.find((s) => String(s.slug || '').toLowerCase() === slug)
+    if (hit) return hit
+  }
+  return null
+}
+
 export function isPaintMaintenanceEnrollSlug(slug) {
   return PAINT_MAINTENANCE_ENROLL_SLUGS.includes(String(slug || '').toLowerCase())
 }
 
 export function isPaintMaintenanceSlug(slug) {
   const s = String(slug || '').toLowerCase()
-  return s === PAINT_MAINTENANCE_SLUG || s === 'ceramic-paint-maintenance'
+  // D-062: every paid maintenance visit on the menu restarts the clock.
+  return s === PAINT_MAINTENANCE_SLUG || s === 'ceramic-paint-maintenance' || s === 'paint-maintenance-package'
 }
 
 /** Normalize plate for dedupe (uppercase, strip spaces/dashes). */
 export function normalizeMaintPlate(plate) {
+  // NFKC first: full-width letters and digits from some phone keyboards (ＤＢ４１３５) become DB4135 (D-009).
   return String(plate || '')
+    .normalize('NFKC')
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '')
 }

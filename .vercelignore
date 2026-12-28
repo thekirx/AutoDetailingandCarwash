@@ -1,0 +1,25 @@
+# Keep the deploy upload small: only what `npm run build` and /api need.
+# (Without this the CLI uploaded 1.7 GB / thousands of files and hit the free-plan upload limit.)
+/graphify-out
+/e2e
+/e2e-evidence
+/docs
+/tests
+/test-results
+/dist
+/dev-dist
+/design-mocks
+/design-system
+/audit
+/audits
+/Brand Assets
+/supabase
+/tmp-*
+/*.pdf
+/*.csv
+/*.md
+!/README.md
+/list.title
+/*.webp
+/playwright.config.js
+/schema.sql

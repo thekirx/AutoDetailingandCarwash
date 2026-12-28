@@ -90,9 +90,10 @@
   --transition-base: 260ms ease;
 
   /* Status (ops workflows) */
-  --status-queued: #6366f1;
+  /* Status text on its own -soft fill must reach 4.5:1 (WCAG 1.4.3; axe 24 Dec). */
+  --status-queued: #4338ca;
   --status-queued-soft: #eef2ff;
-  --status-washing: #0284c7;
+  --status-washing: #0369a1;
   --status-washing-soft: #e0f2fe;
   --status-detailing: #7c3aed;
   --status-detailing-soft: #f5f3ff;
@@ -100,11 +101,11 @@
   --status-ready-soft: #f0fdf4;
   --status-paid: #052699;
   --status-paid-soft: #e8edff;
-  --status-void: #dc2626;
+  --status-void: #b91c1c;
   --status-void-soft: #fef2f2;
-  --status-late: #d97706;
+  --status-late: #b45309;
   --status-late-soft: #fffbeb;
-  --status-absent: #64748b;
+  --status-absent: #475569;
   --status-absent-soft: #f1f5f9;
 
   /* Chart series. The floor money panel compares a current period against the
@@ -218,3 +219,12 @@
 }
 
 .hakum-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-card-hover); }
+
+/* Toasts (sonner richColors): the stock light-mode error red is 4.34:1 on its pink fill; WCAG 1.4.3 needs 4.5 (axe, 24 Dec). */
+/* :root raises it above sonner's own rule, which the library injects after our stylesheet. */
+:root [data-sonner-toaster][data-sonner-theme='light'] {
+  --error-text: #b91c1c;
+  --warning-text: #92400e;
+  --info-text: #1e40af;
+  --success-text: #166534;
+}

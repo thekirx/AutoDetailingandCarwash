@@ -305,7 +305,7 @@ export default function PhilippinesSmartPinField({
             ) : null}
 
             {dropdownOpen && hits.length > 0 ? (
-              <ul className="smart-loc-dropdown" role="listbox" aria-label="Philippines location suggestions">
+              <ul className="smart-loc-dropdown" aria-label="Philippines location suggestions">
                 {hits.map((hit) => (
                   <li key={hit.id}>
                     <button

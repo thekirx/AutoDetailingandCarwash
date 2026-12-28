@@ -24,7 +24,7 @@ import ConfirmDialog from '@/components/ops/ConfirmDialog'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import OpsTabList from '@/components/ops/OpsTabBar'
 import { useAuth } from '@/auth/AuthProvider'
-import { canApproveCashAdvance, canEditDeleteFormResults, getBranchScopeList } from '@/auth/permissions'
+import { allowRoute, canApproveCashAdvance, canEditDeleteFormResults, getBranchScopeList } from '@/auth/permissions'
 import { downloadCsv as downloadCsvText, insightsToCsv } from '@/lib/crmInsightsExport'
 import { notifyOpsEvent } from '@/lib/opsEventNotify'
 import { Badge } from '@/components/ui/badge'
@@ -117,6 +117,8 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
   const { profile } = useAuth()
   const isOwner = canEditDeleteFormResults(profile)
   const approveCash = canApproveCashAdvance(profile)
+  // Only people who can open the Detailing Schedule see a button to it (D-102).
+  const canOpenSchedule = allowRoute(profile, 'bookings')
   const scopeList = getBranchScopeList(profile)
 
   const [loading, setLoading] = useState(true)
@@ -160,6 +162,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
     load()
     const channel = supabase
       ?.channel?.('form-results-board-live')
+      // D-111: only published tables (src/lib/realtimeTables.js); one unpublished table refuses the whole channel.
       ?.on('postgres_changes', { event: '*', schema: 'public', table: 'ops_form_submissions' }, () => {
         load({ silent: true })
       })
@@ -515,11 +518,13 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
             <span className="text-muted-foreground">
               Detailing service requests go straight into the <strong className="text-foreground">Booking Placeholder</strong> lane and stay synced with the Detailing Schedule.
             </span>
-            <Button type="button" size="sm" variant="default" asChild>
-              <Link to="/operations/bookings">
-                <ExternalLink className="size-3.5" /> Open Detailing Schedule →
-              </Link>
-            </Button>
+            {canOpenSchedule ? (
+              <Button type="button" size="sm" variant="default" asChild>
+                <Link to="/operations/bookings">
+                  <ExternalLink className="size-3.5" /> Open Detailing Schedule →
+                </Link>
+              </Button>
+            ) : null}
           </div>
         ) : null}
 
@@ -549,6 +554,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
 
             <div className="frb-filter-selects">
               <NamedSelect
+                aria-label="Filter by status"
                 value={filters.status}
                 onChange={(status) => setFilters((prev) => ({ ...prev, status }))}
                 className="min-h-11 w-full sm:w-44"
@@ -562,6 +568,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
 
               {availableBranchSlugs.length > 0 ? (
                 <NamedSelect
+                  aria-label="Filter by branch"
                   value={filters.branch}
                   onChange={(branch) => setFilters((prev) => ({ ...prev, branch }))}
                   className="min-h-11 w-full sm:w-40"
@@ -576,6 +583,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
               ) : null}
 
               <NamedSelect
+                aria-label="Filter by source"
                 value={filters.source}
                 onChange={(source) => setFilters((prev) => ({ ...prev, source }))}
                 className="min-h-11 w-full sm:w-36"
@@ -636,6 +644,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
 
             <div className="frb-date-range-inputs">
               <NamedSelect
+                aria-label="Date to filter by"
                 value={filters.dateField}
                 onChange={(dateField) => setFilters((prev) => ({ ...prev, dateField }))}
                 className="min-h-11 w-full sm:w-44"
@@ -885,7 +894,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
                     </Badge>
                     <Badge variant="outline" className="capitalize">{activeItem.source}</Badge>
                     {activeItem.branchLabel ? <Badge variant="outline">{activeItem.branchLabel}</Badge> : null}
-                    {activeItem.isDetailing && activeItem.bookingId ? (
+                    {canOpenSchedule && activeItem.isDetailing && activeItem.bookingId ? (
                       <Button type="button" size="sm" variant="outline" asChild>
                         <Link to="/operations/bookings">
                           <ExternalLink className="size-3.5" /> Open Detailing Schedule →
@@ -918,7 +927,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
               {!isOwner ? (
                 <div className="frb-readonly-banner" role="note">
                   <Lock className="size-4 shrink-0" aria-hidden />
-                  <span>Read-only inspection. Only Owner (BossMich) can edit or permanently delete submitted responses.</span>
+                  <span>Read-only inspection. Only the Owner can edit or permanently delete submitted responses.</span>
                 </div>
               ) : null}
 
@@ -1112,6 +1121,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
                   item={activeItem}
                   copiedKey={copiedKey}
                   onCopyLink={() => copyPermanentUrl(activeItem.permanentResultsPath, 'modal')}
+                  canOpenSchedule={canOpenSchedule}
                 />
               )}
             </>
@@ -1230,7 +1240,7 @@ export default function FormResultsBoardPage({ embedded = false, initialFormSlug
   )
 }
 
-function FullFormAnswerView({ item, copiedKey, onCopyLink }) {
+function FullFormAnswerView({ item, copiedKey, onCopyLink, canOpenSchedule = false }) {
   const rows = buildSubmissionAnswerRows(item)
   const settings = normalizeFormSettings(item.settings, item.formKind)
   const hasSteps = settings.layout === 'wizard' && settings.steps?.length > 0
@@ -1290,7 +1300,7 @@ function FullFormAnswerView({ item, copiedKey, onCopyLink }) {
           ) : null}
         </div>
         <div className="flex flex-wrap gap-2">
-          {item.isDetailing ? (
+          {canOpenSchedule && item.isDetailing ? (
             <Button type="button" size="sm" variant="default" asChild>
               <Link to="/operations/bookings">
                 <ExternalLink className="size-3.5" /> Open Detailing Schedule →

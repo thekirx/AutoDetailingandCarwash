@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
 import { fetchPublicBranches } from '../lib/branches'
-import { customerQueuePath, PUBLIC_QUEUE_POLL_MS } from '../lib/liveQueuePath'
+import { customerQueuePath, PUBLIC_QUEUE_POLL_MS, publicQueueErrorText } from '../lib/liveQueuePath'
 import { usePageMeta } from '../lib/pageMeta'
 import {
   ACTIVE_QUEUE_STATUSES,
@@ -142,12 +142,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
     ])
 
     if (branchResult.error || countsResult.error || floorResult.error) {
-      setError(
-        branchResult.error?.message ||
-          countsResult.error?.message ||
-          floorResult.error?.message ||
-          'Unable to load queue.',
-      )
+      setError(publicQueueErrorText(branchResult.error || countsResult.error || floorResult.error))
       setLoading(false)
       return
     }

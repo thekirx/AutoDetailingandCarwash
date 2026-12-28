@@ -20,6 +20,8 @@ const TABS = [
   { key: 'form_results', label: 'Form Results', table: null },
 ]
 
+// Row-level security hides a row without an error: an update that changed 0 rows did not save.
+const NOT_SAVED = 'Nothing was saved: this inquiry was not found or your account may not change it.'
 const COMPLAINT_STATUSES = ['submitted', 'review', 'resolved', 'closed']
 
 const COLUMNS = {
@@ -170,8 +172,9 @@ export default function InquiriesPage({ embedded = false } = {}) {
   const setPartnershipStatus = useCallback(async (id, status) => {
     setBusyId(id)
     try {
-      const { error } = await supabase.from('partnership_inquiries').update({ status }).eq('id', id)
+      const { data, error } = await supabase.from('partnership_inquiries').update({ status }).eq('id', id).select('id')
       if (error) toast.error(error.message)
+      else if (!data?.length) toast.error(NOT_SAVED)
       else load()
     } finally {
       setBusyId('')
@@ -181,8 +184,9 @@ export default function InquiriesPage({ embedded = false } = {}) {
   const setComplaintStatus = useCallback(async (id, status) => {
     setBusyId(id)
     try {
-      const { error } = await supabase.from('complaints').update({ status }).eq('id', id)
+      const { data, error } = await supabase.from('complaints').update({ status }).eq('id', id).select('id')
       if (error) toast.error(error.message)
+      else if (!data?.length) toast.error(NOT_SAVED)
       else load()
     } finally {
       setBusyId('')
@@ -226,8 +230,9 @@ export default function InquiriesPage({ embedded = false } = {}) {
   const setContactStatus = useCallback(async (id, status) => {
     setBusyId(id)
     try {
-      const { error } = await supabase.from('contact_inquiries').update({ status }).eq('id', id)
+      const { data, error } = await supabase.from('contact_inquiries').update({ status }).eq('id', id).select('id')
       if (error) toast.error(error.message)
+      else if (!data?.length) toast.error(NOT_SAVED)
       else load()
     } finally {
       setBusyId('')

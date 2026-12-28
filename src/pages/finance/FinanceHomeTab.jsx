@@ -24,7 +24,7 @@ const pesoTick = (v) => (Math.abs(v) >= 1000 ? `₱${Math.round(v / 1000)}k` : `
 function Amount({ minor, onClick, label }) {
   if (!minor) return <span className="ds-num text-muted-foreground">—</span>
   return (
-    <button type="button" className="ds-link ds-num min-h-11 px-1" onClick={onClick} aria-label={label}>
+    <button type="button" className="ds-link ds-num min-h-11 px-1" onClick={onClick} aria-label={`${label} ${formatAccounting(minor)}`}>
       {formatAccounting(minor)}
     </button>
   )
@@ -165,7 +165,7 @@ export default function FinanceHomeTab({ profile, branchFilter = 'all', branchNa
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <FinancePanel title="Account watchlist" description={`This month and year to date · ${branchName}. Tap an amount to see the transactions.`}>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
             <table className="xero-table min-w-[520px]">
               <thead>
                 <tr>

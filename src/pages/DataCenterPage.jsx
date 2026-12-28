@@ -336,7 +336,7 @@ export default function DataCenterPage({ embedded = false } = {}) {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
-            <Input ref={importInputRef} type="file" accept="application/json,.json" onChange={(e) => onImportFile(e.target.files?.[0])} />
+            <Input ref={importInputRef} type="file" aria-label="Choose a JSON backup file to import" accept="application/json,.json" onChange={(e) => onImportFile(e.target.files?.[0])} />
             {importBundle ? (
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>
@@ -405,7 +405,7 @@ export default function DataCenterPage({ embedded = false } = {}) {
               setPurgeConfirm('')
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger aria-label="What to clear">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

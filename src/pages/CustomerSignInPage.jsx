@@ -12,7 +12,7 @@ import { classifyIdentifier, resolveLoginEmail } from '../lib/customerAuth'
 import { canOfferPasswordEmailReset } from '../lib/uiDeadControls'
 import { describeAuthError, describeCustomerAuthFailure } from '../lib/authErrorMessage'
 import { activateSignupHref, resolveCustomerAuthIntent } from '../lib/customerAccountLifecycle'
-import { CUSTOMER_DEMO_ACCOUNT } from '../lib/demoAccounts'
+import { CUSTOMER_DEMO_CARD } from '../lib/demoAccountCards'
 import DemoAccountChips from '../components/DemoAccountChips'
 import { usePageMeta } from '../lib/pageMeta'
 
@@ -79,7 +79,7 @@ export default function CustomerSignInPage() {
   const [sendingSetup, setSendingSetup] = useState(false)
   const [sendingReset, setSendingReset] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [demoCustomer, setDemoCustomer] = useState(() => (isDemoLoginVisible() ? CUSTOMER_DEMO_ACCOUNT : null))
+  const [demoCustomer, setDemoCustomer] = useState(() => (isDemoLoginVisible() ? CUSTOMER_DEMO_CARD : null))
   const { user, profile, loading, signOut } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -100,7 +100,7 @@ export default function CustomerSignInPage() {
     let cancelled = false
     unlockDemoLoginFromUrl().then((on) => {
       if (cancelled) return
-      setDemoCustomer(on ? CUSTOMER_DEMO_ACCOUNT : null)
+      setDemoCustomer(on ? CUSTOMER_DEMO_CARD : null)
     })
     return () => {
       cancelled = true
@@ -460,7 +460,6 @@ export default function CustomerSignInPage() {
         disabled={submitting}
         onPick={async (a) => {
           setIdMode('other')
-          setIdentifier(a.email)
           setError('')
           setInfo('')
           setSetupStatus(null)

@@ -37,14 +37,8 @@ import {
   QUEUE_FAMILY_DETAILING,
   ticketQueueFamily,
 } from '../lib/queueFamilies'
-import { allowRoute, canAccessFloorBoard, canAccessPos, canEditQueueTicket, canManagePeople, canSeeAllBranches, canViewPlanning, canViewQueueBoard, canViewQueueOperations, canViewRedoLane, isAdmin, isAssistantSuperAdmin, isInvestor, isSalesRole, ROLES, isSuperAdmin } from '../auth/permissions'
+import { allowRoute, canAccessFloorBoard, canAccessPos, canEditQueueTicket, canSeeAllBranches, canViewPlanning, canViewQueueBoard, canViewQueueOperations, canViewRedoLane, isAdmin, isAssistantSuperAdmin, isInvestor, isSalesRole, ROLES } from '../auth/permissions'
 import ReferralRank from '../components/bookings/ReferralRank'
-import {
-  DEFAULT_COMPENSATION_RULES,
-  normalizeCompensationSettings,
-  buildCompensationPostPlan,
-} from '../lib/compensation'
-import { collectPaged } from '../lib/crmInsights'
 import { formatCustomerContactDisplay } from '../lib/bookingContacts'
 import CustomerNotesPanel from '../components/CustomerNotesPanel'
 import QueueTicketEditModal from '../components/QueueTicketEditModal'
@@ -79,19 +73,15 @@ import {
 import { averageWaitingMinutes, formatDaylightDuration } from '../queue/daylightPresentation'
 import { getLocalCalendarDate } from '../lib/localCalendarDate'
 import {
-  addStaffMember,
   acknowledgeQueueAssignment,
   completeQueueAssignment,
   createQueueTicket,
-  deactivateCrewStaffMember,
   fetchBranches,
   fetchBranchSalesBoard,
   fetchOperationsSnapshot,
   fetchServices,
   formatMoney,
   searchPlates,
-  setStaffAttendance,
-  updateCrewStaffMember,
 } from '../queue/queueApi'
 import { allowedStaffPlanAssigneePatch } from '../queue/staffTaskLogic'
 import { hasPlannerProof, isHttpProofUrl, planProofObjectPath } from '../lib/plannerTasks'
@@ -185,7 +175,6 @@ function QueueStatusStrip({ statuses, grouped, total, focusLane, onSelect, label
             type="button"
             className={cn('bk-status-chip cursor-pointer', active && 'bk-status-chip-active')}
             aria-pressed={active}
-            aria-controls={`queue-lane-${status}`}
             onClick={() => onSelect(active ? null : status, count)}
           >
             <span>{statusShortLabel(status)}</span>
@@ -377,7 +366,6 @@ function TicketCard({
         type="button"
         onClick={() => onOpen(ticket.booking_id)}
         className={cardClasses}
-        aria-label={`Open ticket · ${label}`}
       >
         {body}
       </button>
@@ -394,7 +382,6 @@ function TicketCard({
     <Link
       to={`/operations/queue/${ticket.booking_id}`}
       className={cardClasses}
-      aria-label={`Open ticket · ${label}`}
     >
       {body}
     </Link>
@@ -635,7 +622,7 @@ function ScopedFloorDashboard() {
       }
       meta={
         live ? (
-          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300" aria-live="polite">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300" aria-live="polite">
             <span className="floor-live-dot" aria-hidden />
             <span>Live board</span>
           </span>
@@ -1179,7 +1166,7 @@ function OperationsQueueBoardPage() {
       icon={CarFront}
       meta={
         live ? (
-          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300" aria-live="polite">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800 dark:text-emerald-300" aria-live="polite">
             <span className="floor-live-dot" aria-hidden />
             <span>Live board</span>
           </span>
@@ -1374,7 +1361,7 @@ function OperationsQueueBoardPage() {
                           {tickets.length}
                         </button>
                       </div>
-                      <div className="floor-lane-body">
+                      <div className="floor-lane-body" tabIndex={0}>
                         {loading
                           ? Array.from({ length: 2 }, (_, index) => (
                             <div key={index} className="h-24 animate-pulse rounded-xl bg-muted" />
@@ -1481,7 +1468,7 @@ function OperationsQueueBoardPage() {
                               <span className="line-clamp-1 break-words">{ticket.notes}</span>
                             </div>
                           ) : (
-                            <div className="text-[11px] font-normal text-muted-foreground/60">No notes</div>
+                            <div className="text-[11px] font-normal text-muted-foreground">No notes</div>
                           )}
                         </TableCell>
                         <TableCell>
@@ -1935,12 +1922,11 @@ export function NewQueueTicketPage() {
                     spellCheck={false}
                     placeholder="ABC 1234 · CS 123456 · TMP 1234"
                     className="floor-control"
-                    aria-autocomplete="list"
-                    aria-expanded={plateSuggestions.length > 0}
                     aria-invalid={Boolean(form.vehicle_plate.trim() && plateValidationError(form.vehicle_plate) && !plateSuggestions.length)}
                   />
+                  {/* A plain list of buttons (Tab reaches them). listbox / aria-expanded need a full combobox pattern (axe). */}
                   {plateSuggestions.length > 0 ? (
-                    <ul className="suggest-list" role="listbox">
+                    <ul className="suggest-list" aria-label="Matching cars">
                       {plateSuggestions.map((row) => (
                         <li key={row.vehicle_id || row.id}>
                           <button
@@ -2103,326 +2089,6 @@ export function NewQueueTicketPage() {
   )
 }
 
-export function CrewPage() {
-  const { profile, canManageCrew, canViewQueueOperations } = useAuth()
-  const { staffPool, availableStaff, busyStaff, loading, error, reload } = useOperationsSnapshot()
-  const [form, setForm] = useState({
-    full_name: '',
-    username: '',
-    email: '',
-    password: '',
-    phone: '',
-    branch_slug: getBranchScope(profile) || '',
-    present_today: true,
-  })
-  const [branches, setBranches] = useState([])
-  const [saving, setSaving] = useState('')
-  const [actionError, setActionError] = useState('')
-  const [deactivateTarget, setDeactivateTarget] = useState(null)
-  const [crewTab, setCrewTab] = useState('pool')
-  const presentCount = staffPool.filter((member) => member.is_present_today).length
-  const presentRows = useMemo(() => staffPool.filter((m) => m.is_present_today), [staffPool])
-  const canPickBranch = canSeeAllBranches(profile)
-  const canViewCompensation = profile?.role !== ROLES.STAFF
-
-  useEffect(() => {
-    if (!canPickBranch) return
-    fetchBranches()
-      .then((rows) => {
-        setBranches(rows)
-        setForm((current) => ({ ...current, branch_slug: current.branch_slug || getBranchScope(profile) || rows[0]?.slug || '' }))
-      })
-      .catch((err) => setActionError(err.message))
-  }, [canPickBranch, profile])
-
-  const runCrewAction = async (label, action) => {
-    setSaving(label)
-    setActionError('')
-    try {
-      await action()
-      await reload()
-    } catch (err) {
-      console.error('Crew action failed', err)
-      setActionError(err.message)
-    } finally {
-      setSaving('')
-    }
-  }
-
-  const submitStaff = (event) => {
-    event.preventDefault()
-    runCrewAction('add-staff', async () => {
-      await addStaffMember(form, profile)
-      setForm((current) => ({ ...current, full_name: '', username: '', email: '', password: '', phone: '' }))
-    })
-  }
-
-  if (!canViewQueueOperations) return <Navigate to="/operations/access-denied" replace />
-  if (requiresTeamLeadBranchSetup(profile)) return <BranchSetupError />
-  if (error) return <ErrorState error={error} onRetry={reload} />
-  return (
-    <OpsPageShell
-      className="hakum-crew"
-      eyebrow="Crew"
-      title="Crew pool"
-      description="Present crew only can be assigned to jobs. Time in / out lives on Attendance."
-      actions={(
-        <div className="flex flex-wrap gap-2">
-          <Link
-            to="/operations/attendance"
-            className="floor-touch-btn inline-flex items-center rounded-2xl border border-border px-4 py-2.5 text-sm font-semibold text-foreground no-underline"
-          >
-            Open Attendance
-          </Link>
-          <RefreshButton loading={loading} onClick={reload} />
-        </div>
-      )}
-    >
-      {actionError && <p className="rounded-2xl border border-red-300/20 bg-red-500/10 p-4 text-sm text-red-100">{actionError}</p>}
-
-      <div className="grid grid-cols-3 gap-3 text-center text-xs text-muted-foreground">
-        <span className="rounded-xl border border-border bg-card px-3 py-2"><strong className="block text-lg text-foreground">{staffPool.length}</strong>Pool</span>
-        <span className="rounded-xl border border-border bg-card px-3 py-2"><strong className="block text-lg text-foreground">{presentCount}</strong>Present</span>
-        <span className="rounded-xl border border-border bg-card px-3 py-2"><strong className="block text-lg text-foreground">{availableStaff.length}</strong>Deployable</span>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {[
-          { key: 'pool', label: `Pool (${staffPool.length})` },
-          { key: 'present', label: `Present (${presentCount})` },
-          { key: 'busy', label: `Busy (${busyStaff.length})` },
-          ...(canViewCompensation ? [{ key: 'compensation', label: 'Compensation' }] : []),
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setCrewTab(tab.key)}
-            className={`min-h-10 rounded-2xl px-4 text-sm font-semibold transition ${crewTab === tab.key ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:bg-muted'}`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {crewTab === 'pool' && (
-        <Panel title="Staff Pool" icon={UserPlus} className="mt-5">
-          {canManageCrew && canManagePeople(profile) ? (
-            <p className="mb-5 rounded-2xl border border-border bg-muted/20 px-4 py-3 text-sm text-muted-foreground">
-              New accounts are created in{' '}
-              <Link to="/operations/employees?tab=employees" className="font-semibold text-primary underline-offset-4 hover:underline">
-                Employees
-              </Link>
-              . Use this tab to mark present and deploy crew on the floor.
-            </p>
-          ) : null}
-          {canManageCrew && !canManagePeople(profile) ? (
-            <form onSubmit={submitStaff} className="mb-5 grid gap-3 md:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Staff name
-                <input value={form.full_name} onChange={(event) => setForm((current) => ({ ...current, full_name: event.target.value }))} required placeholder="Full name" className="min-h-11 rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-ring" />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Username *
-                <input value={form.username} onChange={(event) => setForm((current) => ({ ...current, username: event.target.value }))} required minLength={3} placeholder="login handle" className="min-h-11 rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-ring" />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Email *
-                <input type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} required placeholder="staff@hakumautocare.com" className="min-h-11 rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-ring" />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Password *
-                <input type="text" value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} required minLength={8} placeholder="Temp password (min 8)" className="min-h-11 rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-ring" />
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Phone
-                <input value={form.phone} onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} placeholder="09…" className="min-h-11 rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none focus:border-ring" />
-              </label>
-              {canPickBranch && (
-                <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Branch
-                  <select value={form.branch_slug} onChange={(event) => setForm((current) => ({ ...current, branch_slug: event.target.value }))} required className="min-h-11 rounded-xl border border-input bg-background px-4 py-3 text-sm text-foreground outline-none">
-                    {branches.map((branch) => <option key={branch.slug} value={branch.slug}>{branch.name}</option>)}
-                  </select>
-                </label>
-              )}
-              <label className="md:col-span-2 flex items-center gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm text-foreground">
-                <input type="checkbox" checked={form.present_today} onChange={(event) => setForm((current) => ({ ...current, present_today: event.target.checked }))} />
-                Mark as attended today
-              </label>
-              <button disabled={saving === 'add-staff'} className="md:col-span-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{saving === 'add-staff' ? <LoaderCircle className="animate-spin" size={16} /> : <Plus size={16} />}Add crew member</button>
-            </form>
-          ) : null}
-          <StaffPoolList
-            rows={staffPool}
-            canManage={canManageCrew}
-            canPickBranch={canPickBranch}
-            branches={branches}
-            saving={saving}
-            onAttendance={(member, status) => runCrewAction(`${member.id}-${status}`, () => setStaffAttendance(member, status, profile))}
-            onEdit={(member, patch) => runCrewAction(`${member.id}-edit`, () => updateCrewStaffMember(member.id, patch))}
-            onDeactivate={(member) => setDeactivateTarget(member)}
-          />
-        </Panel>
-      )}
-      {crewTab === 'present' && (
-        <div className="mt-5 grid gap-6 xl:grid-cols-2">
-          <Panel title="Present today" icon={CheckCircle2}>
-            <StaffPoolList
-              rows={presentRows}
-              canManage={canManageCrew}
-              canPickBranch={canPickBranch}
-              branches={branches}
-              saving={saving}
-              onAttendance={(member, status) => runCrewAction(`${member.id}-${status}`, () => setStaffAttendance(member, status, profile))}
-              onEdit={(member, patch) => runCrewAction(`${member.id}-edit`, () => updateCrewStaffMember(member.id, patch))}
-              onDeactivate={(member) => setDeactivateTarget(member)}
-            />
-          </Panel>
-          <Panel title="Deployable (not on a ticket)" icon={Users}><CrewList rows={availableStaff} empty="No attended staff available" /></Panel>
-        </div>
-      )}
-      {crewTab === 'busy' && (
-        <Panel title="Busy Staff" icon={Users} className="mt-5"><CrewList rows={busyStaff} empty="No busy staff" busy /></Panel>
-      )}
-      {crewTab === 'compensation' && (
-        <CrewCompensationPanel profile={profile} staffPool={staffPool} branchFilter={getBranchScope(profile) || 'all'} />
-      )}
-      <ConfirmDialog
-        open={Boolean(deactivateTarget)}
-        onOpenChange={(open) => {
-          if (!open) setDeactivateTarget(null)
-        }}
-        title={`Remove ${deactivateTarget?.full_name || 'crew member'} from the active crew pool?`}
-        description="They will no longer appear for active queue assignments."
-        confirmLabel="Remove"
-        destructive
-        pending={Boolean(deactivateTarget && saving === `${deactivateTarget.id}-off`)}
-        onConfirm={async () => {
-          if (!deactivateTarget) return
-          const member = deactivateTarget
-          setDeactivateTarget(null)
-          await runCrewAction(`${member.id}-off`, () => deactivateCrewStaffMember(member.id))
-        }}
-      />
-    </OpsPageShell>
-  )
-}
-
-function CrewCompensationPanel({ profile, staffPool, branchFilter }) {
-  const [salesRows, setSalesRows] = useState([])
-  const [rules, setRules] = useState(DEFAULT_COMPENSATION_RULES)
-  const [loading, setLoading] = useState(true)
-  const isTL = profile?.role === ROLES.TEAM_LEAD
-  const canSeePay = isSuperAdmin(profile) || isTL
-  const today = getLocalCalendarDate()
-
-  const load = useCallback(async () => {
-    setLoading(true)
-    const startIso = `${today}T00:00:00+08:00`
-    const endIso = `${today}T23:59:59.999+08:00`
-    try {
-      const [sales, r] = await Promise.all([
-        collectPaged(async (from, to) => {
-          let q = supabase
-            .from('sales')
-            .select('id, branch, total_minor, sale_line_items(line_total_minor, services(pay_category))')
-            .eq('status', 'paid')
-            .gte('occurred_at', startIso)
-            .lte('occurred_at', endIso)
-            .order('occurred_at', { ascending: false })
-            .order('id', { ascending: false })
-            .range(from, to)
-          if (branchFilter && branchFilter !== 'all') q = q.eq('branch', branchFilter)
-          const { data, error } = await q
-          if (error) throw error
-          return data || []
-        }, 1000),
-        supabase
-          .from('compensation_settings')
-          .select(
-            'wash_pool_pct, ceramic_shirt_deduction_minor, ceramic_card_fee_pct, ceramic_crew_solo_pct, ceramic_crew_split_pct, ceramic_detailer_split_pct',
-          )
-          .eq('id', 1)
-          .maybeSingle()
-          .then(({ data, error }) => {
-            if (error) throw error
-            return normalizeCompensationSettings(data)
-          }),
-      ])
-      setSalesRows(sales)
-      setRules({ ...DEFAULT_COMPENSATION_RULES, ...r })
-    } catch (err) {
-      toast.error(err.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [branchFilter, today])
-
-  useEffect(() => {
-    load()
-  }, [load])
-
-  const roster = staffPool.filter((m) => m.is_present_today)
-  const result = buildCompensationPostPlan({
-    date: today,
-    salesRows,
-    roster,
-    poolPct: rules.wash_pool_pct,
-    posted: [],
-    branchFilter,
-  })
-  const totalSales = result.totalSales
-  const showBranch = new Set(result.rows.map((row) => row.branch)).size > 1
-  const myPayRows = result.rows.filter(
-    (row) => row.id === profile?.id || row.staff_id === profile?.id,
-  )
-  const visiblePayRows = canSeePay ? result.rows : myPayRows
-
-  if (loading) return <Panel title="Compensation estimate" icon={Wallet} className="mt-5"><p className="text-sm text-muted-foreground">Loading…</p></Panel>
-
-  return (
-    <Panel title="Compensation estimate · today" icon={Wallet} className="mt-5">
-      <p className="mb-4 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-950 dark:text-amber-100">
-        Estimate only — not posted pay. Crew pay is settled on the Daily Sheet.
-      </p>
-      <div className="grid gap-3 sm:grid-cols-3 mb-4">
-        <div className="rounded-xl border border-border bg-muted/20 px-4 py-3">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">Total sales</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(totalSales)}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-muted/20 px-4 py-3">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">Pool ({rules.wash_pool_pct}%)</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(result.pool_minor)}</p>
-        </div>
-        <div className="rounded-xl border border-border bg-muted/20 px-4 py-3">
-          <p className="text-[11px] font-bold tracking-[0.14em] text-muted-foreground uppercase">Present crew</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{roster.length}</p>
-        </div>
-      </div>
-      {visiblePayRows.length > 0 ? (
-        <div className="grid gap-2">
-          {!canSeePay ? (
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground">Your pay</p>
-          ) : null}
-          {visiblePayRows.map((row) => (
-            <div key={`${row.branch}-${row.id || row.staff_id}`} className="flex items-center justify-between rounded-xl border border-border bg-muted/20 px-4 py-3">
-              <div>
-                <p className="font-medium text-foreground">{canSeePay ? row.full_name : 'Wash pool share'}</p>
-                <p className="text-xs text-muted-foreground">Weight {row.weight}{showBranch ? ` · ${row.branch}` : ''}</p>
-              </div>
-              <p className="text-lg font-semibold tabular-nums text-foreground">{formatMoney(row.pay_minor)}</p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p className="text-sm text-muted-foreground">{!canSeePay ? 'Your pay shows here after you time in and wash sales post.' : 'No present crew for salary split.'}</p>
-      )}
-      <p className="mt-3 text-xs text-muted-foreground">
-        Estimate from today&apos;s paid wash sales. Pay is posted when SA or ASA approves the Daily Sheet, not from this tab.
-      </p>
-    </Panel>
-  )
-}
-
 export { default as KpiPage } from './KpiPage.jsx'
 
 export function MyTasksPage() {
@@ -2471,6 +2137,7 @@ export function MyTasksPage() {
     if (!staffId) return undefined
     const channel = supabase
       .channel(`my-tasks-${staffId}`)
+      // D-111: only published tables (src/lib/realtimeTables.js); one unpublished table refuses the whole channel.
       .on('postgres_changes', { event: '*', schema: 'public', table: 'queue_assignments', filter: `staff_id=eq.${staffId}` }, scheduleMyTasks)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_card_assignees', filter: `staff_id=eq.${staffId}` }, scheduleMyTasks)
       .subscribe()
@@ -2521,11 +2188,11 @@ export function MyTasksPage() {
       return
     }
     setSaving(row.id)
-    const { error: uError } = await supabase
+    const { error: uError } = await checkedWrite(supabase
       .from('plan_card_assignees')
       .update(patch)
       .eq('id', row.id)
-      .eq('staff_id', user.id)
+      .eq('staff_id', user.id))
     setSaving('')
     if (uError) setActionError(uError.message)
     else load()
@@ -2670,7 +2337,7 @@ export function MyTasksPage() {
                     <span className="break-words leading-relaxed"><span className="font-semibold">Customer instruction:</span> {booking.notes}</span>
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-muted-foreground/70">No customer notes</p>
+                  <p className="mt-2 text-xs text-muted-foreground">No customer notes</p>
                 )}
                 {row.task_notes && <p className="mt-2 text-sm text-muted-foreground"><span className="font-semibold">Task instructions:</span> {row.task_notes}</p>}
               </article>
@@ -2683,6 +2350,7 @@ export function MyTasksPage() {
 }
 
 export { default as AccessDeniedPage } from './AccessDeniedPage'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 function ProofSubmit({ row, saving, userId, onSubmit, onSkip }) {
   const [open, setOpen] = useState(false)
@@ -2769,137 +2437,6 @@ function CrewList({ title, rows, empty, busy = false }) {
           </div>
         )) : <EmptyLine text={empty} />}
       </div>
-    </div>
-  )
-}
-
-function StaffPoolList({ rows, canManage, canPickBranch, branches = [], saving, onAttendance, onEdit, onDeactivate }) {
-  const [editingId, setEditingId] = useState(null)
-  const [editForm, setEditForm] = useState({
-    full_name: '',
-    username: '',
-    phone: '',
-    email: '',
-    password: '',
-    branch_slug: '',
-  })
-
-  if (!rows.length) return <EmptyLine text="No staff in this branch pool yet." />
-
-  return (
-    <div className="grid gap-3">
-      {rows.map((member) => {
-        const present = member.is_present_today
-        const busy = member.is_busy_today
-        const isEditing = editingId === member.id
-        return (
-          <div key={member.id} className="rounded-2xl border border-border bg-muted/20 p-4">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-medium text-foreground">{member.full_name}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {member.username ? `@${member.username} · ` : ''}
-                  {member.login_email ? `${member.login_email} · ` : ''}
-                  {member.branch_slug || 'No branch'}
-                  {member.phone ? ` · ${member.phone}` : ''}
-                </p>
-              </div>
-              <span className={`w-fit rounded-full border px-3 py-1 text-[10px] font-bold uppercase ${present ? 'border-emerald-600/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200' : 'border-border bg-muted text-muted-foreground'}`}>
-                {present ? (busy ? 'Deployed' : 'Present') : 'Not attended'}
-              </span>
-            </div>
-            {canManage && isEditing && (
-              <form
-                className="mt-4 grid gap-2 md:grid-cols-2"
-                onSubmit={async (event) => {
-                  event.preventDefault()
-                  await onEdit(member, editForm)
-                  setEditingId(null)
-                }}
-              >
-                <input
-                  required
-                  aria-label="Staff name"
-                  value={editForm.full_name}
-                  onChange={(e) => setEditForm((f) => ({ ...f, full_name: e.target.value }))}
-                  className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none"
-                />
-                <input
-                  required
-                  minLength={3}
-                  aria-label="Username"
-                  value={editForm.username}
-                  onChange={(e) => setEditForm((f) => ({ ...f, username: e.target.value }))}
-                  placeholder="Username"
-                  className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none"
-                />
-                <input
-                  type="email"
-                  aria-label="Email"
-                  value={editForm.email}
-                  onChange={(e) => setEditForm((f) => ({ ...f, email: e.target.value }))}
-                  placeholder="Email (leave blank to keep)"
-                  className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none"
-                />
-                <input
-                  type="text"
-                  aria-label="New password"
-                  value={editForm.password}
-                  onChange={(e) => setEditForm((f) => ({ ...f, password: e.target.value }))}
-                  placeholder="New password (optional)"
-                  minLength={8}
-                  className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none"
-                />
-                <input
-                  aria-label="Phone"
-                  value={editForm.phone}
-                  onChange={(e) => setEditForm((f) => ({ ...f, phone: e.target.value }))}
-                  placeholder="Phone"
-                  className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none"
-                />
-                {canPickBranch && (
-                  <select
-                    aria-label="Branch"
-                    value={editForm.branch_slug}
-                    onChange={(e) => setEditForm((f) => ({ ...f, branch_slug: e.target.value }))}
-                    className="min-h-11 rounded-xl border border-input bg-background px-3 py-2 text-sm text-foreground outline-none"
-                  >
-                    {branches.map((branch) => (
-                      <option key={branch.slug} value={branch.slug}>{branch.name}</option>
-                    ))}
-                  </select>
-                )}
-                <button type="submit" disabled={saving === `${member.id}-edit`} className="min-h-11 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground">Save</button>
-                <button type="button" onClick={() => setEditingId(null)} className="min-h-11 rounded-xl border border-border px-3 py-2 text-sm text-foreground">Cancel</button>
-              </form>
-            )}
-            {canManage && !isEditing && (
-              <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <button type="button" disabled={present || saving === `${member.id}-present`} onClick={() => onAttendance(member, 'present')} className="floor-touch-btn rounded-xl border border-emerald-600/30 px-3 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40 dark:text-emerald-100">Mark present</button>
-                <button type="button" disabled={!present || saving === `${member.id}-absent`} onClick={() => onAttendance(member, 'absent')} className="floor-touch-btn rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40">Mark absent</button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingId(member.id)
-                    setEditForm({
-                      full_name: member.full_name || '',
-                      username: member.username || '',
-                      phone: member.phone || '',
-                      email: member.login_email || '',
-                      password: '',
-                      branch_slug: member.branch_slug || '',
-                    })
-                  }}
-                  className="floor-touch-btn rounded-xl border border-border px-3 py-2 text-sm font-semibold text-foreground transition hover:bg-muted"
-                >
-                  Edit
-                </button>
-                <button type="button" disabled={saving === `${member.id}-off`} onClick={() => onDeactivate(member)} className="floor-touch-btn rounded-xl border border-red-500/30 px-3 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-500/10 disabled:opacity-40 dark:text-red-200">Remove</button>
-              </div>
-            )}
-          </div>
-        )
-      })}
     </div>
   )
 }

@@ -6,6 +6,13 @@ export const PUBLIC_QUEUE_POLL_MS = 8_000
 /** Shop TV polls the public floor view faster — still no bookings WAL. */
 export const PUBLIC_TV_POLL_MS = 2_000
 
+/** Public visitors never see a raw network or database message (D-011): one plain sentence for any load error. */
+export const PUBLIC_QUEUE_ERROR_TEXT = "The live queue can't load right now. Check your connection — it will try again on its own."
+
+export function publicQueueErrorText(error) {
+  return error ? PUBLIC_QUEUE_ERROR_TEXT : ''
+}
+
 /** Prefer branch slug when set; otherwise public branch picker. */
 export function liveQueuePath(branchSlug) {
   const slug = String(branchSlug || '').trim()
@@ -16,6 +23,21 @@ export function liveQueuePath(branchSlug) {
 export function shopTvPath(branchSlug) {
   const slug = String(branchSlug || '').trim()
   return slug ? `/queue/${encodeURIComponent(slug)}/tv` : '/queue'
+}
+
+/**
+ * The shop TV board is for a TV: landscape and at least 900px wide. Phones and portrait screens
+ * belong on the customer view (/queue/:slug). Unknown or broken sizes fail safe to the customer view.
+ */
+export function isTvScreen({ width, height } = {}) {
+  const w = Number(width)
+  const h = Number(height)
+  return Number.isFinite(w) && Number.isFinite(h) && h > 0 && w >= 900 && w > h
+}
+
+/** Where a non-TV screen that opened the TV link should land. */
+export function shopTvRedirectPath(branchSlug) {
+  return liveQueuePath(branchSlug)
 }
 
 export function absolutePublicUrl(path, origin = '') {

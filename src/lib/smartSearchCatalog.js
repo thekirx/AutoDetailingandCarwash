@@ -1,5 +1,5 @@
 import {
-  ROLES,
+  isOwnerLevel, ROLES,
   allowRoute,
   canAccessInquiries,
   canAccessMemberships,
@@ -28,7 +28,6 @@ import {
   getTeamLeadMore,
   getVideoEditorDock,
   getVideoEditorMore,
-  isSuperAdmin,
   canAccessCrm,
   canAccessHistory,
   canAccessBookingBoard,
@@ -266,7 +265,7 @@ const SUB_DESTINATIONS = [
     to: '/operations/rewards?tab=referrals',
     group: 'Rewards & Loyalty',
     keywords: 'referral bonus reward points invite friend code settings',
-    allow: (p) => canAccessRewardsHub(p) && (isSuperAdmin(p) || canManageServices(p)),
+    allow: (p) => canAccessRewardsHub(p) && (isOwnerLevel(p, 'crm') || canManageServices(p)),
   },
   {
     routeKey: 'employees',
@@ -306,7 +305,7 @@ const SUB_DESTINATIONS = [
     to: '/operations/employees?tab=settings',
     group: 'People & Time',
     keywords: 'geofence radius shift hours attendance roles late arrival pay policy',
-    allow: (p) => allowRoute(p, 'employees') && isSuperAdmin(p),
+    allow: (p) => allowRoute(p, 'employees') && isOwnerLevel(p, 'people'),
   },
   {
     routeKey: 'inquiries',
@@ -330,7 +329,7 @@ const SUB_DESTINATIONS = [
     to: '/operations/settings/tint-finder',
     group: 'Configuration',
     keywords: 'tint film vlt recommendation pricing',
-    allow: (p) => isSuperAdmin(p),
+    allow: (p) => allowRoute(p, 'settings-owner'),
   },
   {
     routeKey: 'settings',
@@ -346,7 +345,7 @@ const SUB_DESTINATIONS = [
     to: '/operations/settings/daily-sheet',
     group: 'Configuration',
     keywords: 'payroll split pool commission weight rate',
-    allow: (p) => canOpenFinanceHub(p) || isSuperAdmin(p),
+    allow: (p) => canOpenFinanceHub(p) || isOwnerLevel(p, 'finance_write'),
   },
   {
     routeKey: 'inventory',

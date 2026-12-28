@@ -11,7 +11,6 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart'
-import { formatMoney } from '@/queue/queueApi'
 import {
   downloadCsv,
   formatFinanceWindow,
@@ -26,6 +25,7 @@ import {
   FinanceTabSkeleton,
 } from './FinanceChrome'
 import FinanceSalesSummary from './FinanceSalesSummary'
+import { formatAccounting } from '@/lib/dailySheet'
 
 const PAYMENT_FILTERS = [
   { value: 'all', label: 'All methods' },
@@ -91,10 +91,10 @@ export default function FinanceSalesTab({ salesRows, branchOptions, range, loadi
         label: 'Branch',
         value: (row) => branchOptions.find((b) => b.slug === row.branch)?.name || row.branch || '—',
       },
-      { key: 'total_sales_minor', label: 'Total', value: (row) => formatMoney(row.total_sales_minor) },
-      { key: 'cash_minor', label: 'Cash', value: (row) => formatMoney(row.cash_minor) },
-      { key: 'gcash_minor', label: 'GCash', value: (row) => formatMoney(row.gcash_minor) },
-      { key: 'card_minor', label: 'Card', value: (row) => formatMoney(row.card_minor) },
+      { key: 'total_sales_minor', label: 'Total', value: (row) => formatAccounting(row.total_sales_minor) },
+      { key: 'cash_minor', label: 'Cash', value: (row) => formatAccounting(row.cash_minor) },
+      { key: 'gcash_minor', label: 'GCash', value: (row) => formatAccounting(row.gcash_minor) },
+      { key: 'card_minor', label: 'Card', value: (row) => formatAccounting(row.card_minor) },
       { key: 'paid_count', label: 'Paid tickets' },
       { key: 'transaction_count', label: 'Transactions' },
     ],
@@ -113,10 +113,10 @@ export default function FinanceSalesTab({ salesRows, branchOptions, range, loadi
     <div className="finance-dash flex flex-col gap-5">
       {summary ? <FinanceSalesSummary {...summary} branchOptions={branchOptions} /> : null}
       <FinanceMetricStrip label="Ledger totals">
-        <FinanceMetricCell label="Ledger total" value={formatMoney(totals.total)} hint="Rows below" tone="ink" />
-        <FinanceMetricCell label="Cash" value={formatMoney(totals.cash)} hint="Till" tone="ink" />
-        <FinanceMetricCell label="GCash" value={formatMoney(totals.gcash)} hint="Wallet" tone="ink" />
-        <FinanceMetricCell label="Card" value={formatMoney(totals.card)} hint="Terminal" tone="muted" />
+        <FinanceMetricCell label="Ledger total" value={formatAccounting(totals.total)} hint="Rows below" tone="ink" />
+        <FinanceMetricCell label="Cash" value={formatAccounting(totals.cash)} hint="Till" tone="ink" />
+        <FinanceMetricCell label="GCash" value={formatAccounting(totals.gcash)} hint="Wallet" tone="ink" />
+        <FinanceMetricCell label="Card" value={formatAccounting(totals.card)} hint="Terminal" tone="muted" />
         <FinanceMetricCell
           label="Paid tickets"
           value={totals.paid.toLocaleString('en-PH')}
@@ -150,7 +150,7 @@ export default function FinanceSalesTab({ salesRows, branchOptions, range, loadi
                     <ChartTooltipContent
                       formatter={(value) => (
                         <span className="tabular-nums font-medium">
-                          {formatMoney(Math.round(Number(value) * 100))}
+                          {formatAccounting(Math.round(Number(value) * 100))}
                         </span>
                       )}
                     />
@@ -246,11 +246,11 @@ export default function FinanceSalesTab({ salesRows, branchOptions, range, loadi
                       </p>
                     </div>
                     <div className="finance-mobile-amount">
-                      <span className="tabular-nums">{formatMoney(row.total_sales_minor)}</span>
+                      <span className="tabular-nums">{formatAccounting(row.total_sales_minor)}</span>
                       <div className="finance-mobile-meta">
-                        {row.cash_minor > 0 && <Badge variant="secondary">Cash {formatMoney(row.cash_minor)}</Badge>}
-                        {row.gcash_minor > 0 && <Badge variant="secondary">GCash {formatMoney(row.gcash_minor)}</Badge>}
-                        {row.card_minor > 0 && <Badge variant="secondary">Card {formatMoney(row.card_minor)}</Badge>}
+                        {row.cash_minor > 0 && <Badge variant="secondary">Cash {formatAccounting(row.cash_minor)}</Badge>}
+                        {row.gcash_minor > 0 && <Badge variant="secondary">GCash {formatAccounting(row.gcash_minor)}</Badge>}
+                        {row.card_minor > 0 && <Badge variant="secondary">Card {formatAccounting(row.card_minor)}</Badge>}
                       </div>
                     </div>
                   </article>
@@ -280,10 +280,10 @@ export default function FinanceSalesTab({ salesRows, branchOptions, range, loadi
                           {branchOptions.find((b) => b.slug === row.branch)?.name || row.branch}
                         </TableCell>
                       ) : null}
-                      <TableCell className="text-right tabular-nums">{formatMoney(row.total_sales_minor)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatMoney(row.cash_minor)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatMoney(row.gcash_minor)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatMoney(row.card_minor)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatAccounting(row.total_sales_minor)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatAccounting(row.cash_minor)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatAccounting(row.gcash_minor)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatAccounting(row.card_minor)}</TableCell>
                       <TableCell className="text-right tabular-nums">{row.paid_count}</TableCell>
                       <TableCell className="text-right tabular-nums">{row.transaction_count}</TableCell>
                     </TableRow>

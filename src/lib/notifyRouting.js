@@ -8,6 +8,9 @@ import { ROLES, allowRoute, hasGrant } from '../auth/permissions.js'
 const R = ROLES
 const EMPLOYEES = [R.STAFF, R.DETAILER, R.TEAM_LEAD, R.ADMIN, R.OPERATIONS_LEAD, R.SALES, R.MARKETING, R.VIDEO_EDITOR, R.ASSISTANT_SUPER_ADMIN]
 const BOOKING_ROLES = [R.ADMIN, R.TEAM_LEAD, R.OPERATIONS_LEAD, R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN, R.DETAILER]
+// B-003: floor steps (waiting, washing, checking, redo, done) are the branch's business. The Owner and assistant
+// owners hear money and exceptions only (new, cancelled, for payment, sheets, void asks).
+const FLOOR_ROLES = BOOKING_ROLES.filter((r) => r !== R.SUPER_ADMIN && r !== R.ASSISTANT_SUPER_ADMIN)
 
 /** Network-wide roles; everyone else only hears about their assigned branch. */
 export const GLOBAL_NOTIFY_ROLES = [R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN, R.OPERATIONS_LEAD, R.MARKETING]
@@ -18,7 +21,7 @@ export const NOTIFY_EVENTS = {
     roles: [R.ADMIN, R.TEAM_LEAD, R.SALES, R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN],
     urls: ['/operations/bookings'],
   },
-  booking_floor: { roles: BOOKING_ROLES, urls: ['/operations/queue', '/operations/bookings', '/operations/dashboard'] },
+  booking_floor: { roles: FLOOR_ROLES, urls: ['/operations/queue', '/operations/bookings', '/operations/dashboard'] },
   booking_payment: { roles: BOOKING_ROLES, urls: ['/operations/pos', '/operations/queue', '/operations/bookings', '/operations/dashboard'] },
   crew_assigned: { roles: [R.STAFF, R.DETAILER, R.TEAM_LEAD, R.ADMIN], urls: ['/operations/my-tasks', '/operations/queue', '/operations/dashboard'] },
   sheet_submitted: { roles: [R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN], grant: 'finance_view', urls: ['/operations/finance?tab=sheets'] },
@@ -32,6 +35,9 @@ export const NOTIFY_EVENTS = {
   review: { roles: [R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN, R.OPERATIONS_LEAD, R.ADMIN], urls: ['/operations/forms/results'] },
   complaint: { roles: [R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN, R.ADMIN], urls: ['/operations/forms/results'] },
   pos: { roles: [R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN, R.ADMIN], urls: ['/operations/pos'] },
+  // D-109: void requests (D-036). The database writes the bell rows; these only push, to the same people.
+  sale_void_requested: { roles: [R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN], grant: 'finance_write', urls: ['/operations/finance?tab=approvals'] },
+  sale_void_decided: { roles: [R.ADMIN, R.SUPER_ADMIN, R.ASSISTANT_SUPER_ADMIN], urls: ['/operations/pos'] },
   planner_task: {
     roles: [...EMPLOYEES, R.SUPER_ADMIN],
     urls: ['/operations/my-tasks', '/operations/planning', '/operations/bookings'],

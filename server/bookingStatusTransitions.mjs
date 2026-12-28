@@ -61,7 +61,7 @@ export function transitionAllowedForRole(from, to, role) {
   const next = String(to || '')
   if (next === 'for_payment') return canHandOffToPayment(current)
   if (next === 'completed' || current === 'completed') return false
-  if (role === 'BossMich') {
+  if (role === 'BossMich' || role === 'assistant_super_admin') {
     if (current === next || !(next in BOOKING_STATUS_TRANSITIONS)) return false
     if (current === 'for_payment') return next === 'cancelled'
     return current in BOOKING_STATUS_TRANSITIONS

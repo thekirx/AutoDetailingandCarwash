@@ -16,7 +16,6 @@ import { FinanceCategoriesTab } from './FinanceCategoriesTab'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { supabase } from '@/lib/supabase'
 import { toast } from 'sonner'
-import { formatMoney } from '@/queue/queueApi'
 import { downloadCsv, formatFinanceWindow } from '@/lib/financeData'
 import { writeAudit } from '@/lib/audit'
 import {
@@ -26,6 +25,7 @@ import {
   FinancePanel,
   FinanceTabSkeleton,
 } from './FinanceChrome'
+import { formatAccounting } from '@/lib/dailySheet'
 
 const STATUS_FLOW = ['draft', 'pending_approval', 'approved', 'pending_payment', 'paid', 'posted']
 const STATUS_LABEL = {
@@ -119,7 +119,7 @@ export default function FinancePurchasesTab({
         label: 'Account',
         value: (row) => categories.find((c) => c.id === row.category_id)?.name || 'Uncategorized',
       },
-      { key: 'total_minor', label: 'Amount', value: (row) => formatMoney(row.total_minor) },
+      { key: 'total_minor', label: 'Amount', value: (row) => formatAccounting(row.total_minor) },
       { key: 'status', label: 'Status', value: (row) => STATUS_LABEL[row.status] || row.status },
       { key: 'created_at', label: 'Date', value: (row) => new Date(row.created_at).toLocaleDateString('en-PH') },
     ],
@@ -303,13 +303,13 @@ export default function FinancePurchasesTab({
   return (
     <div className="finance-dash flex flex-col gap-5">
       <FinanceMetricStrip label="Bills totals">
-        <FinanceMetricCell label="Filtered total" value={formatMoney(metrics.total)} hint={subtitle} tone="ink" />
+        <FinanceMetricCell label="Filtered total" value={formatAccounting(metrics.total)} hint={subtitle} tone="ink" />
         <FinanceMetricCell label="Drafts" value={String(metrics.draft)} hint="In window" tone="muted" />
         <FinanceMetricCell label="For approval" value={String(metrics.forApproval)} hint="Waiting for the owner" tone="muted" />
-        <FinanceMetricCell label="Awaiting payment" value={formatMoney(metrics.awaitingPayMinor)} hint={`${metrics.awaitingPayCount} bills`} tone="muted" />
+        <FinanceMetricCell label="Awaiting payment" value={formatAccounting(metrics.awaitingPayMinor)} hint={`${metrics.awaitingPayCount} bills`} tone="muted" />
         <FinanceMetricCell
           label="Paid + posted"
-          value={formatMoney(metrics.bookedMinor)}
+          value={formatAccounting(metrics.bookedMinor)}
           hint={`${metrics.bookedCount} bills hit P&L`}
           tone="up"
         />
@@ -424,7 +424,7 @@ export default function FinancePurchasesTab({
                     </p>
                   </div>
                   <div className="finance-mobile-amount">
-                    <span className="tabular-nums">{formatMoney(row.total_minor)}</span>
+                    <span className="tabular-nums">{formatAccounting(row.total_minor)}</span>
                     <Badge variant={STATUS_BADGE[row.status] || 'secondary'}>
                       {STATUS_LABEL[row.status] || row.status}
                     </Badge>
@@ -454,7 +454,7 @@ export default function FinancePurchasesTab({
                           {STATUS_LABEL[nextStatus(row.status)]}
                         </Button>
                       ) : null}
-                      <Button size="sm" variant="ghost" className="cursor-pointer" onClick={() => remove(row)}>
+                      <Button size="sm" variant="ghost" className="cursor-pointer" aria-label="Delete purchase" onClick={() => remove(row)}>
                         <Trash2 data-icon="inline-start" />
                       </Button>
                     </div>
@@ -488,7 +488,7 @@ export default function FinancePurchasesTab({
                       <TableCell>{categories.find((c) => c.id === row.category_id)?.name || 'Uncategorized'}</TableCell>
                       <TableCell>{branches.find((b) => b.slug === row.branch)?.name || row.branch}</TableCell>
                       <TableCell className="tabular-nums">{row.due_date || '—'}</TableCell>
-                      <TableCell className="text-right tabular-nums">{formatMoney(row.total_minor)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatAccounting(row.total_minor)}</TableCell>
                       <TableCell>
                         <Badge variant={STATUS_BADGE[row.status] || 'secondary'}>
                           {STATUS_LABEL[row.status] || row.status}
@@ -535,7 +535,7 @@ export default function FinancePurchasesTab({
                             </Button>
                           ) : null}
                           {canWrite && !row.daily_sheet_line_id ? (
-                            <Button size="sm" variant="ghost" className="cursor-pointer" onClick={() => remove(row)}>
+                            <Button size="sm" variant="ghost" className="cursor-pointer" aria-label="Delete purchase" onClick={() => remove(row)}>
                               <Trash2 data-icon="inline-start" />
                             </Button>
                           ) : null}

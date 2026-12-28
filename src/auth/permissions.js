@@ -199,6 +199,17 @@ export function resolveAssistantGrants(profile) {
   return normalizeAssistantGrants(profile?.permission_grants)
 }
 
+/**
+ * The Owner, or an assistant owner holding this area's grant (owner decision 28 Dec 2026: assistant owners have
+ * the Owner's access; the grant lets the Owner switch one area off per person). Mirrors the database rule
+ * `is_super_admin() or asa_has_grant(key)` (migration 20261228130000_assistant_owner_parity.sql).
+ */
+export function isOwnerLevel(profile, key) {
+  if (!profile) return false
+  if (isSuperAdmin(profile)) return true
+  return isAssistantSuperAdmin(profile) && hasGrant(profile, key)
+}
+
 export function hasGrant(profile, key) {
   if (isSuperAdmin(profile)) return true
   const grants = resolveAssistantGrants(profile)
@@ -287,15 +298,8 @@ export function canWriteFinance(profile) {
 /** Finance books (categories, bills, vendors). Not the counter, and not shift-close accept. */
 export function canEditFinanceBooks(profile) {
   if (isSuperAdmin(profile)) return true
-  if (isAssistantSuperAdmin(profile)) {
-    if (hasGrant(profile, 'finance_write')) return true
-    const name = String(profile?.full_name || '').toLowerCase()
-    const email = String(profile?.login_email || profile?.email || '').toLowerCase()
-    if (name.includes('lucy') || name.includes('luci') || name.includes('robert') || email.includes('lucy') || email.includes('assistant') || email.includes('robert')) {
-      return true
-    }
-  }
-  return false
+  // Role and grant only, never a name or email (D-056).
+  return isAssistantSuperAdmin(profile) && hasGrant(profile, 'finance_write')
 }
 
 /** Matches ops_pos_settings + shift_close_field_config write RLS (SA / ASA finance_write). */
@@ -323,7 +327,7 @@ export function canManageServices(profile) {
 
 /**
  * Direct stock modification (overriding on-hand counts) and restock approvals.
- * Allowed for Owner (BossMich), Lucy, and Robert (assistant_super_admin).
+ * Allowed for the Owner (BossMich) and any Assistant Super Admin.
  * Branch Admin cannot directly modify stock; they can only submit restock requests.
  */
 export function canModifyStock(profile) {
@@ -374,7 +378,7 @@ export function canManagePeople(profile) {
 }
 
 export function canCreateAdminAccounts(profile) {
-  return isSuperAdmin(profile)
+  return isOwnerLevel(profile, 'rbac_edit')
 }
 
 export function canEditAssistantGrants(profile) {
@@ -389,26 +393,12 @@ export function canAccessAudit(profile) {
   return profile?.role === ROLES.ADMIN
 }
 
-/** SA / ASA (including Lucy & Robert) / Marketing: blogs + event rich content on landing and customer app. */
+/** SA / ASA with the content grant / Marketing: blogs + event rich content on landing and customer app. */
 export function canManageSiteContent(profile) {
   if (isSuperAdmin(profile)) return true
   if (profile?.role === ROLES.MARKETING) return true
-  if (isAssistantSuperAdmin(profile)) {
-    if (hasGrant(profile, 'content')) return true
-    const name = String(profile?.full_name || '').toLowerCase()
-    const email = String(profile?.login_email || profile?.email || '').toLowerCase()
-    if (
-      name.includes('lucy') ||
-      name.includes('luci') ||
-      name.includes('robert') ||
-      email.includes('lucy') ||
-      email.includes('assistant') ||
-      email.includes('robert')
-    ) {
-      return true
-    }
-  }
-  return false
+  // Role and grant only, never a name or email (D-056).
+  return isAssistantSuperAdmin(profile) && hasGrant(profile, 'content')
 }
 
 /** Settings hub (branches / people / audit / permissions). Notifications live on their own nav item. */
@@ -449,9 +439,9 @@ export function canAccessHistory(profile) {
   )
 }
 
-/** Super Admin only — master make/model catalog for TL picker */
+/** Owner or assistant owner (services_merch) — master make/model catalog for TL picker */
 export function canManageVehicleCatalog(profile) {
-  return isSuperAdmin(profile)
+  return isOwnerLevel(profile, 'services_merch')
 }
 
 export function canOverrideAttendance(profile) {
@@ -474,9 +464,9 @@ export function canEditAttendanceSettings(profile) {
   return false
 }
 
-/** Which employee roles appear on the attendance register — Super Admin only. */
+/** Which employee roles appear on the attendance register — Owner or assistant owner (people). */
 export function canEditAttendanceRoles(profile) {
-  return isSuperAdmin(profile)
+  return isOwnerLevel(profile, 'people')
 }
 
 /** Dedicated Attendance page: clock (BA/Crew/TL) and/or register/settings (SA/BA/OL). OL has no personal clock. */
@@ -504,12 +494,24 @@ export function canAccessConsole() {
 }
 
 export function canEditBookings(profile) {
-  // Service/price edits: Super Admin only. Customer Rep (sales) is detailing read-only (RBAC matrix).
-  return isSuperAdmin(profile)
+  // Service/price edits: Owner or assistant owner (bookings). Customer Rep (sales) is detailing read-only (RBAC matrix).
+  return isOwnerLevel(profile, 'bookings')
+}
+
+/**
+ * D-060: who may cancel a detailing booking on screen. The Owner level any time before it is done; a Team Lead at their
+ * own branch before payment (a car at payment goes back through POS Return to Queue). The booking-status server
+ * (server/bookingStatusAccess.mjs) applies the same branch scope.
+ */
+export function canCancelDetailingBooking(profile, booking) {
+  if (!booking || booking.status === 'cancelled' || booking.status === 'completed') return false
+  if (isOwnerLevel(profile, 'bookings')) return true
+  if (booking.status === 'for_payment') return false
+  return profile?.role === ROLES.TEAM_LEAD && Boolean(profile.branch_slug) && profile.branch_slug === booking.branch
 }
 
 export function canCreateBookings(profile) {
-  return isSuperAdmin(profile) || profile?.role === ROLES.TEAM_LEAD
+  return isOwnerLevel(profile, 'bookings') || profile?.role === ROLES.TEAM_LEAD
 }
 
 /** Team Lead sets the final date. Branch Admin and Customer Rep are detailing read-only. */
@@ -580,7 +582,7 @@ export function isFormBookingsOnlyRole(profile) {
 export function canCheckInFormBooking(profile) {
   if (!profile) return false
   if (profile.role === ROLES.MARKETING || profile.role === ROLES.SALES) return false
-  if (isSuperAdmin(profile)) return true
+  if (isOwnerLevel(profile, 'bookings')) return true
   return canAdvanceBookingStatus(profile)
 }
 
@@ -641,10 +643,18 @@ export function canSubmitOpsFormKind(profile, kind) {
   return false
 }
 
-/** Own payslips. Day crew are paid on the Daily Sheet and do not get this page. */
+/**
+ * Own pay page. Monthly staff see payslips; day crew (crew, Team Lead, detailer) see their
+ * Daily Sheet pay there, read by the server (they cannot read Daily Sheets themselves).
+ */
 export function canAccessMyPayslips(profile) {
   if (!profile?.role || profile.role === ROLES.INVESTOR) return false
-  return !isDayCrewRole(profile.role)
+  return true
+}
+
+/** Day crew call it "My pay"; monthly staff "Payslips". */
+export function myPayLabel(profile) {
+  return isDayCrewRole(profile?.role) ? 'My pay' : 'Payslips'
 }
 
 /** Own cash-advance submissions list (drawer cash, not P&L); Super Admin also accesses full CA hub. */
@@ -658,9 +668,9 @@ export function canManageOpsFormTemplates(profile) {
   return canEditPlanning(profile)
 }
 
-/** Strictly Owner (`BossMich`) only — edit and delete permanent form results and answers. */
+/** Owner or assistant owner (planning_edit) — edit and delete permanent form results and answers. */
 export function canEditDeleteFormResults(profile) {
-  return isSuperAdmin(profile)
+  return isOwnerLevel(profile, 'planning_edit')
 }
 
 export function canUseOperations(profile) {
@@ -698,9 +708,9 @@ export function isFinishedTicket(status) {
   return ['completed', 'cancelled'].includes(String(status || ''))
 }
 
-/** After a ticket is paid or cancelled, only Super Admin can change it. */
+/** After a ticket is paid or cancelled, only the Owner or an assistant owner (pos) can change it (guard_finished_ticket). */
 export function canChangeTicketAtStatus(profile, status) {
-  return !isFinishedTicket(status) || isSuperAdmin(profile)
+  return !isFinishedTicket(status) || isOwnerLevel(profile, 'pos')
 }
 
 /** Adding a service line to a queue ticket follows the same four roles. */
@@ -718,7 +728,7 @@ export function canViewQueueOperations(profile) {
  * Crew (staff) and all other roles do not get Floor Insight (2 Dec decision).
  */
 export function canAccessFloorBoard(profile) {
-  if (isSuperAdmin(profile)) {
+  if (isOwnerLevel(profile, 'kpi_all')) {
     if (profile?.floor_insight === false || profile?.floor_insight_access === false) return false
     return true
   }
@@ -730,16 +740,31 @@ export function canAccessFloorBoard(profile) {
  * Live wait / service / failed QA stay on Floor Board for everyone else.
  */
 export function canAccessKpi(profile) {
-  if (isSuperAdmin(profile)) return true
+  if (isOwnerLevel(profile, 'kpi_all')) return true
   return isOperationsLead(profile)
 }
 
 const TEAM_LEAD_BOOKING_VIEWS = Object.freeze(['board', 'calendar'])
 
 /** Bookings view tabs a role may switch between. */
+/** Paint-maintenance schedules (customer names + phones). The API and the Maintenance tab both use this. */
+const MAINTENANCE_SCHEDULE_READERS = new Set([
+  ROLES.SUPER_ADMIN,
+  ROLES.ASSISTANT_SUPER_ADMIN,
+  ROLES.ADMIN,
+  ROLES.TEAM_LEAD,
+  ROLES.SALES,
+  ROLES.MARKETING,
+  ROLES.OPERATIONS_LEAD,
+])
+export function canViewMaintenanceSchedules(profile) {
+  return MAINTENANCE_SCHEDULE_READERS.has(profile?.role)
+}
+
 export function allowedBookingViews(profile, views) {
-  if (profile?.role !== ROLES.TEAM_LEAD) return views
-  return views.filter((view) => TEAM_LEAD_BOOKING_VIEWS.includes(view.id))
+  const visible = canViewMaintenanceSchedules(profile) ? views : views.filter((view) => view.id !== 'maintenance')
+  if (profile?.role !== ROLES.TEAM_LEAD) return visible
+  return visible.filter((view) => TEAM_LEAD_BOOKING_VIEWS.includes(view.id))
 }
 
 /** Failed-QA visibility follows the Floor Board observer scope; correction actions remain separately gated. */
@@ -823,7 +848,7 @@ export function canAccessRewardsHub(profile) {
 }
 
 export function canAccessDataCenter(profile) {
-  return isSuperAdmin(profile)
+  return isOwnerLevel(profile, 'rbac_edit')
 }
 
 /** Branch Admin day-of ops — POS + floor watch + queue view only. */
@@ -940,7 +965,7 @@ function buildRewardsNavChildren(profile) {
   if (canManageMerchShop(profile)) {
     kids.push(nav('Points shop', kids.length ? '/operations/rewards?tab=points-shop' : '/operations/rewards'))
   }
-  if (isSuperAdmin(profile) || canManageServices(profile)) {
+  if (isOwnerLevel(profile, 'crm') || canManageServices(profile)) {
     kids.push(nav('Referrals', kids.length ? '/operations/rewards?tab=referrals' : '/operations/rewards'))
   }
   return kids.length > 1 ? kids : undefined
@@ -1183,6 +1208,7 @@ export function getTeamLeadMore(profile) {
   if (canViewAssignedTasks(profile)) more.push({ label: 'My Tasks', to: '/operations/my-tasks', icon: 'ListChecks' })
   if (canViewPlanning(profile)) more.push({ label: 'Planner Board', to: '/operations/planning', icon: 'Columns3' })
   if (canAccessMyAdvances(profile)) more.push({ label: 'My advances', to: '/operations/my-advances', icon: 'Wallet' })
+  if (canAccessMyPayslips(profile)) more.push({ label: myPayLabel(profile), to: '/operations/payslips', icon: 'Banknote' })
   if (canAccessCrm(profile)) more.push({ label: 'Customers', to: '/operations/crm', icon: 'Contact' })
   return more
 }
@@ -1225,6 +1251,7 @@ export function getStaffDock(profile) {
     { label: 'Tasks', to: '/operations/my-tasks', icon: 'ListChecks' },
     { label: 'Forms', to: '/operations/planning?tab=forms', icon: 'Columns3' },
     { label: 'Advances', to: '/operations/my-advances', icon: 'Wallet' },
+    { label: 'My pay', to: '/operations/payslips', icon: 'Banknote' },
   ]
 }
 
@@ -1283,7 +1310,7 @@ export function getDetailerDock(profile) {
 
 export function getDetailerMore(profile) {
   if (profile && profile?.role !== ROLES.DETAILER) return []
-  return canAccessMyPayslips(profile) ? [{ label: 'Payslips', to: '/operations/payslips', icon: 'Banknote' }] : []
+  return canAccessMyPayslips(profile) ? [{ label: myPayLabel(profile), to: '/operations/payslips', icon: 'Banknote' }] : []
 }
 
 export function redirectForRole(role) {
@@ -1305,6 +1332,7 @@ export function redirectForRole(role) {
 /** Branch Admin Command chrome — gate URLs to the same list. */
 export const BRANCH_ADMIN_ROUTE_KEYS = Object.freeze([
   'queue',
+  'queue-ticket',
   'vehicle-transfer',
   'bookings',
   'attendance',
@@ -1325,6 +1353,16 @@ export const BRANCH_ADMIN_ROUTE_KEYS = Object.freeze([
 /** Investor chrome: read-only queue, detailing, POS, rewards/vouchers, finance. No Floor Board. */
 export const INVESTOR_ROUTE_KEYS = Object.freeze(['queue', 'bookings', 'pos', 'vouchers', 'rewards', 'finance', 'reports'])
 
+/** Mirrors SQL daily_sheet_can_review. */
+export function canReviewDailySheet(profile) {
+  if (isSuperAdmin(profile) || profile?.role === 'BossMich' || profile?.role === 'super_admin') return true
+  if (profile?.role === 'assistant_super_admin') {
+    // Role and grant only, never a name (D-056).
+    return Boolean(normalizeAssistantGrants(profile?.permission_grants).finance_view)
+  }
+  return false
+}
+
 /** Route allow helpers for App.jsx */
 export function allowRoute(profile, key) {
   if (isBranchAdmin(profile)) return BRANCH_ADMIN_ROUTE_KEYS.includes(key)
@@ -1343,6 +1381,9 @@ export function allowRoute(profile, key) {
     dashboard: canAccessFloorBoard,
     queue: canViewQueueBoard,
     'queue-new': canEditQueueOperations,
+    // Page-level checks mirrored here so the router and the page agree (no "let in, then Lane closed").
+    // Queue board access AND the ticket page's own rule: Crew (no board) gets no ticket pages.
+    'queue-ticket': (p) => allowRoute(p, 'queue') && canViewQueueOperations(p),
     crew: () => false,
     attendance: canAccessAttendance,
     'my-advances': canAccessMyAdvances,
@@ -1363,6 +1404,8 @@ export function allowRoute(profile, key) {
     vouchers: canViewVouchers,
     rewards: canAccessRewardsHub,
     settings: canAccessSettings,
+    'settings-owner': (p) => isOwnerLevel(p, 'content'),
+    'settings-daily-sheet': canReviewDailySheet,
     content: canManageSiteContent,
     notifications: canAccessNotifications,
     history: canAccessHistory,

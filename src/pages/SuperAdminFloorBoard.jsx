@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   RefreshCw,
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { canSeeAllBranches, isAssistantSuperAdmin, isSuperAdmin, ROLES, usesFloorAppShell } from '@/auth/permissions'
+import { isOwnerLevel, canSeeAllBranches, isAssistantSuperAdmin, isSuperAdmin, ROLES, usesFloorAppShell } from '@/auth/permissions'
 import { getLocalCalendarDate } from '@/lib/localCalendarDate'
 import { canReviewDailySheet } from '@/lib/dailySheet'
 import { formatAttendanceHeadcountStrings, isFloorCrew } from '@/lib/attendanceInsights'
-import FloorMoneyPanel from './FloorMoneyPanel'
+// Loaded on demand: it carries the charts library (~109 KB), which the screens sharing this chunk never show (K08).
+const FloorMoneyPanel = lazy(() => import('./FloorMoneyPanel'))
 import KpiPage from './KpiPage'
 import PosCashAdvancePanel from '@/pages/pos/PosCashAdvancePanel'
 import ReferralRank from '@/components/bookings/ReferralRank'
@@ -103,7 +104,6 @@ function StatTile({ label, value, hint, tone = 'default', onNavigate, breakdown 
         onFocus={placeTip}
         onBlur={hideTip}
         aria-haspopup="dialog"
-        aria-label={`${label}: ${value}. Open breakdown.`}
         className={`sa-tile is-${tone} relative min-h-[7.5rem] rounded-2xl border p-4 text-left shadow-sm transition hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${toneClass}`}
       >
         <p className="text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">{label}</p>
@@ -269,6 +269,8 @@ export default function SuperAdminFloorBoard() {
     }, 500)
     const filter =
       branchFilter && branchFilter !== 'all' ? `branch=eq.${branchFilter}` : undefined
+    // D-111: only published tables (src/lib/realtimeTables.js); one unpublished table refuses the whole channel.
+    // B-005 (28 Dec): sales and expenses are published, so the money tiles move the moment a sale, void or expense lands.
     const channel = supabase
       .channel(`sa-floor-${branchFilter}`)
       .on(
@@ -276,8 +278,8 @@ export default function SuperAdminFloorBoard() {
         { event: '*', schema: 'public', table: 'bookings', ...(filter ? { filter } : {}) },
         scheduleReload,
       )
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, scheduleReload)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses' }, scheduleReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'sales', ...(filter ? { filter } : {}) }, scheduleReload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses', ...(filter ? { filter } : {}) }, scheduleReload)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'staff_attendance' }, scheduleReload)
       .subscribe((status) => setLive(status === 'SUBSCRIBED'))
     return () => {
@@ -648,6 +650,7 @@ export default function SuperAdminFloorBoard() {
 
       {showMoney ? (
         <Section eyebrow="Money" title="Sales and profit">
+          <Suspense fallback={<div className="min-h-[22rem] animate-pulse rounded-2xl bg-muted/40" role="status" aria-label="Loading sales and profit" />}>
           <FloorMoneyPanel
             profile={profile}
             branchFilter={branchFilter}
@@ -659,6 +662,7 @@ export default function SuperAdminFloorBoard() {
             cancelLossMinor={financials.cancel_loss_minor}
             onOpenCancelled={() => openHistory('cancelled')}
           />
+          </Suspense>
         </Section>
       ) : (
         <Section eyebrow="Money" title="Financials">
@@ -851,7 +855,7 @@ export default function SuperAdminFloorBoard() {
         </div>
       </Section>
 
-      {isSuperAdmin(profile) ? (
+      {isOwnerLevel(profile, 'kpi_all') ? (
         <Section id="month" eyebrow="Month" title="Crew and branch">
           <KpiPage embedded />
         </Section>

@@ -376,7 +376,7 @@ export default function TeamLeadQueuePage() {
                       </span>
                     ) : null}
                     <span className="text-muted-foreground">{({ in_progress: 'Washing', final_checking: 'Final check', for_payment: 'To pay', completed: 'Done' })[row.status] || STATUS_LABELS[row.status] || row.status}</span>
-                    <span className="tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <span className="tabular-nums text-emerald-700 dark:text-emerald-400">
                       {formatMoney(row.final_price_minor ?? row.base_price_minor ?? 0)}
                     </span>
                   </button>

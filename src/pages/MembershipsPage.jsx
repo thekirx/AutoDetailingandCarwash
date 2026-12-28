@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { Crown, Gift, Pencil, Plus, Settings2, Sparkles } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { canAccessMemberships, isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel, canAccessMemberships } from '@/auth/permissions'
 import {
   assignCustomerMembership,
   createLoyaltyMilestone,
@@ -100,7 +100,9 @@ function settingsToProgramForm(row) {
 export default function MembershipsPage({ embedded = false } = {}) {
   const { profile } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
-  const superAdmin = isSuperAdmin(profile)
+  // The loyalty program: the Owner or an assistant owner with memberships (the referral card: crm).
+  const superAdmin = isOwnerLevel(profile, 'memberships')
+  const canEditReferrals = isOwnerLevel(profile, 'crm')
   const defaultTab = superAdmin ? 'program' : 'tiers'
   const allowedTabs = superAdmin ? MEMBERSHIP_TAB_IDS : MEMBERSHIP_TAB_IDS.filter((id) => id !== 'program')
   const tab = resolveOpsTab(searchParams.get(embedded ? 'mtab' : 'tab'), allowedTabs, defaultTab)
@@ -267,7 +269,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
   async function onSaveProgram(event) {
     event.preventDefault()
     if (!superAdmin) {
-      toast.error('Only Super Admin can change loyalty program settings.')
+      toast.error('Only the Owner or an assistant owner can change loyalty program settings.')
       return
     }
     setSaving(true)
@@ -293,8 +295,8 @@ export default function MembershipsPage({ embedded = false } = {}) {
   }
 
   async function saveServiceWeight(serviceId) {
-    if (!superAdmin) {
-      toast.error('Only Super Admin can edit service loyalty scores.')
+    if (!superAdmin || !isOwnerLevel(profile, 'services_merch')) {
+      toast.error('Only the Owner or an assistant owner can edit service loyalty scores.')
       return
     }
     try {
@@ -407,7 +409,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
                         value={programForm.stamp_earn_mode}
                         onValueChange={(v) => setProgramForm({ ...programForm, stamp_earn_mode: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Stamp earn mode"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="all_weighted">All services with score &gt; 0</SelectItem>
                           <SelectItem value="pay_categories">Only selected categories (e.g. carwash)</SelectItem>
@@ -474,7 +476,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
                 </form>
               </CardContent>
             </Card>
-            <ReferralSettingsCard canEdit={superAdmin} />
+            <ReferralSettingsCard canEdit={canEditReferrals} />
           </TabsContent>
         ) : null}
 
@@ -615,7 +617,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
               <CardDescription>
                 {superAdmin
                   ? 'Stamp score is the loyalty card. Visit points are the customer balance: carwash 1, express 2, tint and other detailing 3, ceramic 5, PPF 10. Change any row.'
-                  : 'Only Super Admin (BossMich) can edit scores. You can review current weights below.'}
+                  : 'Only the Owner can edit scores. You can review current weights below.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="overflow-x-auto">
@@ -638,6 +640,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
                       <TableCell>{formatSizePriceRange(row, formatMoney)}</TableCell>
                       <TableCell>
                         <Input
+                          aria-label={`Loyalty score for ${row.name}`}
                           type="number"
                           min="0"
                           max="100"
@@ -828,7 +831,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
             <div className="flex flex-col gap-2">
               <Label>Customer ({filteredAssignCustomers.length})</Label>
               <Select value={assignForm.customer_id} onValueChange={(v) => setAssignForm({ ...assignForm, customer_id: v })}>
-                <SelectTrigger className="min-h-11 w-full"><SelectValue placeholder="Select customer" /></SelectTrigger>
+                <SelectTrigger aria-label="Customer" className="min-h-11 w-full"><SelectValue placeholder="Select customer" /></SelectTrigger>
                 <SelectContent>
                   {filteredAssignCustomers.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
@@ -841,7 +844,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
             <div className="flex flex-col gap-2">
               <Label>Tier</Label>
               <Select value={assignForm.tier_id} onValueChange={(v) => setAssignForm({ ...assignForm, tier_id: v })}>
-                <SelectTrigger className="min-h-11 w-full"><SelectValue placeholder="Select tier" /></SelectTrigger>
+                <SelectTrigger aria-label="Tier" className="min-h-11 w-full"><SelectValue placeholder="Select tier" /></SelectTrigger>
                 <SelectContent>
                   {activeTiers.map((t) => (
                     <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
@@ -888,11 +891,11 @@ export default function MembershipsPage({ embedded = false } = {}) {
             <form onSubmit={onSaveTier} className="grid gap-4 sm:grid-cols-2">
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <Label>Tier name</Label>
-                <Input required value={editingTier.name} onChange={(e) => setEditingTier({ ...editingTier, name: e.target.value })} />
+                <Input aria-label="Tier name" required value={editingTier.name} onChange={(e) => setEditingTier({ ...editingTier, name: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Min visits</Label>
-                <Input required type="number" min="0" step="1" value={editingTier.min_visits} onChange={(e) => setEditingTier({ ...editingTier, min_visits: e.target.value })} />
+                <Input aria-label="Min visits" required type="number" min="0" step="1" value={editingTier.min_visits} onChange={(e) => setEditingTier({ ...editingTier, min_visits: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Max visits (blank for unlimited)</Label>
@@ -900,23 +903,23 @@ export default function MembershipsPage({ embedded = false } = {}) {
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Discount %</Label>
-                <Input type="number" min="0" max="100" step="0.1" value={editingTier.discount_percent} onChange={(e) => setEditingTier({ ...editingTier, discount_percent: e.target.value })} />
+                <Input aria-label="Discount %" type="number" min="0" max="100" step="0.1" value={editingTier.discount_percent} onChange={(e) => setEditingTier({ ...editingTier, discount_percent: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Loyalty multiplier</Label>
-                <Input type="number" min="0" max="10" step="0.1" value={editingTier.loyalty_multiplier} onChange={(e) => setEditingTier({ ...editingTier, loyalty_multiplier: e.target.value })} />
+                <Input aria-label="Loyalty multiplier" type="number" min="0" max="10" step="0.1" value={editingTier.loyalty_multiplier} onChange={(e) => setEditingTier({ ...editingTier, loyalty_multiplier: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <Label>Starting price (₱) (optional)</Label>
-                <Input type="number" min="0" step="0.01" value={editingTier.starting_price} onChange={(e) => setEditingTier({ ...editingTier, starting_price: e.target.value })} />
+                <Input aria-label="Starting price (₱) (optional)" type="number" min="0" step="0.01" value={editingTier.starting_price} onChange={(e) => setEditingTier({ ...editingTier, starting_price: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <Label>Benefits (one per line)</Label>
-                <Textarea rows={3} value={editingTier.benefits} onChange={(e) => setEditingTier({ ...editingTier, benefits: e.target.value })} />
+                <Textarea aria-label="Benefits (one per line)" rows={3} value={editingTier.benefits} onChange={(e) => setEditingTier({ ...editingTier, benefits: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2 sm:col-span-2">
                 <Label>Included services (one per line)</Label>
-                <Textarea rows={2} value={editingTier.included_services} onChange={(e) => setEditingTier({ ...editingTier, included_services: e.target.value })} />
+                <Textarea aria-label="Included services (one per line)" rows={2} value={editingTier.included_services} onChange={(e) => setEditingTier({ ...editingTier, included_services: e.target.value })} />
               </div>
               <label className="flex items-center gap-3 text-sm sm:col-span-2">
                 <input
@@ -940,10 +943,10 @@ export default function MembershipsPage({ embedded = false } = {}) {
           <DialogHeader><DialogTitle>Edit milestone</DialogTitle></DialogHeader>
           {editingMilestone && (
             <form onSubmit={onSaveMilestone} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2"><Label>Threshold stamps</Label><Input required type="number" min="1" value={editingMilestone.threshold_points} onChange={(e) => setEditingMilestone({ ...editingMilestone, threshold_points: e.target.value })} /></div>
-              <div className="flex flex-col gap-2"><Label>Reward label</Label><Input required value={editingMilestone.reward_label} onChange={(e) => setEditingMilestone({ ...editingMilestone, reward_label: e.target.value })} /></div>
-              <div className="flex flex-col gap-2"><Label>Description</Label><Input value={editingMilestone.reward_description || ''} onChange={(e) => setEditingMilestone({ ...editingMilestone, reward_description: e.target.value })} /></div>
-              <div className="flex flex-col gap-2"><Label>Sort order</Label><Input type="number" min="0" value={editingMilestone.sort_order} onChange={(e) => setEditingMilestone({ ...editingMilestone, sort_order: e.target.value })} /></div>
+              <div className="flex flex-col gap-2"><Label>Threshold stamps</Label><Input aria-label="Threshold stamps" required type="number" min="1" value={editingMilestone.threshold_points} onChange={(e) => setEditingMilestone({ ...editingMilestone, threshold_points: e.target.value })} /></div>
+              <div className="flex flex-col gap-2"><Label>Reward label</Label><Input aria-label="Reward label" required value={editingMilestone.reward_label} onChange={(e) => setEditingMilestone({ ...editingMilestone, reward_label: e.target.value })} /></div>
+              <div className="flex flex-col gap-2"><Label>Description</Label><Input aria-label="Description" value={editingMilestone.reward_description || ''} onChange={(e) => setEditingMilestone({ ...editingMilestone, reward_description: e.target.value })} /></div>
+              <div className="flex flex-col gap-2"><Label>Sort order</Label><Input aria-label="Sort order" type="number" min="0" value={editingMilestone.sort_order} onChange={(e) => setEditingMilestone({ ...editingMilestone, sort_order: e.target.value })} /></div>
               <label className="flex items-center gap-3 text-sm">
                 <input
                   type="checkbox"

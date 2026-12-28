@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
 import { useAuth } from '@/auth/AuthProvider'
-import { isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel } from '@/auth/permissions'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -24,6 +24,7 @@ import { writeAudit } from '@/lib/audit'
 import { inferPhPricingSize } from '@/lib/phVehicleSizes'
 import { PRICING_SIZES } from '@/lib/servicePricing'
 import { supabase } from '@/lib/supabase'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const emptyForm = { make: '', model: '', size_slug: 'medium' }
 
@@ -73,7 +74,7 @@ export default function CarsCatalogPage({ embedded = false } = {}) {
   }, [])
 
   useEffect(() => {
-    if (isSuperAdmin(profile)) load()
+    if (isOwnerLevel(profile, 'services_merch')) load()
   }, [load, profile])
 
   const filtered = useMemo(() => {
@@ -87,7 +88,7 @@ export default function CarsCatalogPage({ embedded = false } = {}) {
     })
   }, [rows, search, activeFilter, sizeFilter])
 
-  if (!isSuperAdmin(profile)) {
+  if (!isOwnerLevel(profile, 'services_merch')) {
     return embedded ? null : <Navigate to="/operations/access-denied" replace />
   }
 
@@ -194,7 +195,7 @@ export default function CarsCatalogPage({ embedded = false } = {}) {
   async function performRemoveRow(row) {
     if (!row) return
     setSaving(true)
-    const { error } = await supabase.from('vehicle_catalog').delete().eq('id', row.id)
+    const { error } = await checkedWrite(supabase.from('vehicle_catalog').delete().eq('id', row.id))
     setSaving(false)
     setDeleteTarget(null)
     if (error) toast.error(error.message)

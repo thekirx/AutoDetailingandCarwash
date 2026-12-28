@@ -1,5 +1,5 @@
 import PointsShopPickup from '@/components/merch/PickupHandover'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
 import { Cake, CarFront, ClipboardList, Gift, History, Link2, Lock, MapPin, Minus, Pencil, Plus, Search, Settings2, ShoppingBag, ShoppingCart, Trash2, Undo2, Volume2, VolumeX, Wallet, X } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
@@ -94,7 +94,8 @@ import DailySheetPanel from '@/pages/pos/DailySheetPanel'
 import PosCashAdvancePanel from '@/pages/pos/PosCashAdvancePanel'
 import PosReadOnlyView from '@/pages/pos/PosReadOnlyView'
 import PosSheetHistory from '@/pages/pos/PosSheetHistory'
-import PosTodayPanel from '@/pages/pos/PosTodayPanel'
+// Loaded on demand: it carries the charts library (~109 KB), which the screens sharing this chunk never show (K08).
+const PosTodayPanel = lazy(() => import('@/pages/pos/PosTodayPanel'))
 import { PosGuideCard, PosOpenTickets, PosStatsBoard } from '@/pages/pos/PosPanels'
 import PosTicketCustomer from '@/pages/pos/PosTicketCustomer'
 import { useIdentityMatch } from '@/pages/pos/useIdentityMatch'
@@ -510,27 +511,34 @@ function PosCounterPage() {
   const scheduleReload = useMemo(() => createCoalescedReload(() => loadRef.current(), 400), [])
 
   useEffect(() => {
+    if (branch) load()
+  }, [load, branch])
+
+  // D-112: the channel lives as long as the branch does. It used to be rebuilt every time load changed (branch list
+  // arriving, a car picked), which re-joined Realtime and loaded twice; the live updates call the latest load.
+  useEffect(() => {
     if (!branch) return
-    load()
+    // D-111: only published tables (src/lib/realtimeTables.js); one unpublished table refuses the whole channel.
+    // B-005 (28 Dec): sales is published, so today's sales list also hears a sale or a void live.
     const channel =
       branch === 'all'
         ? supabase
             .channel(`pos-${branch}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, scheduleReload)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'pos_handoffs' }, scheduleReload)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, scheduleReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'sales' }, scheduleReload)
             .subscribe()
         : supabase
             .channel(`pos-${branch}`)
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'sales', filter: `branch=eq.${branch}` }, scheduleReload)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'pos_handoffs', filter: `branch=eq.${branch}` }, scheduleReload)
             .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings', filter: `branch=eq.${branch}` }, scheduleReload)
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'sales', filter: `branch=eq.${branch}` }, scheduleReload)
             .subscribe()
     return () => {
       scheduleReload.cancel()
       supabase.removeChannel(channel)
     }
-  }, [load, branch, scheduleReload])
+  }, [branch, scheduleReload])
 
   const bayItems = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -1930,7 +1938,7 @@ function PosCounterPage() {
         <div className="flex items-baseline justify-between gap-3">
           <p className="min-w-0 flex-1 text-sm leading-snug font-medium">{line.name}</p>
           <p className="shrink-0 text-sm font-semibold tabular-nums">
-            {free ? <span className="text-emerald-700 dark:text-emerald-400">FREE</span> : formatMoney(line.quantity * line.unit_price_minor)}
+            {free ? <span className="text-emerald-800 dark:text-emerald-400">FREE</span> : formatMoney(line.quantity * line.unit_price_minor)}
           </p>
         </div>
         <div className="mt-1 flex items-center justify-between gap-3">
@@ -2518,19 +2526,19 @@ function PosCounterPage() {
                 </div>
               ) : null}
               {cartSummary.discountMinor > 0 ? (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-700 dark:text-emerald-400">
+                <div className="flex items-baseline justify-between gap-3 text-emerald-800 dark:text-emerald-400">
                   <dt>Discount{discountReason ? ` (${discountReason})` : ''}</dt>
                   <dd className="font-medium tabular-nums">−{formatMoney(cartSummary.discountMinor)}</dd>
                 </div>
               ) : null}
               {cartSummary.memberMinor > 0 ? (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-700 dark:text-emerald-400">
+                <div className="flex items-baseline justify-between gap-3 text-emerald-800 dark:text-emerald-400">
                   <dt>Membership discount</dt>
                   <dd className="font-medium tabular-nums">−{formatMoney(cartSummary.memberMinor)}</dd>
                 </div>
               ) : null}
               {cartBreakdown.promoMinor > 0 ? (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-700 dark:text-emerald-400">
+                <div className="flex items-baseline justify-between gap-3 text-emerald-800 dark:text-emerald-400">
                   <dt>Promo voucher savings</dt>
                   <dd className="font-medium tabular-nums">−{formatMoney(cartBreakdown.promoMinor)}</dd>
                 </div>
@@ -2798,7 +2806,7 @@ function PosCounterPage() {
               </div>
             ) : (
               <Select value={branch} onValueChange={setBranch} disabled={!branches.length}>
-                <SelectTrigger className="min-h-11 w-full sm:w-48">
+                <SelectTrigger aria-label="Branch" className="min-h-11 w-full sm:w-48">
                   <SelectValue placeholder="Branch">{branchLabel}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -2950,6 +2958,7 @@ function PosCounterPage() {
         ) : null}
         <TabsContent value="dashboard" className="mt-0 outline-none">
           {shellTab === 'dashboard' && concreteBranch ? (
+            <Suspense fallback={<div className="min-h-[22rem] animate-pulse rounded-2xl bg-muted/40" role="status" aria-label="Loading today's sales" />}>
             <PosTodayPanel
               branch={concreteBranch}
               branchLabel={concreteBranchLabel}
@@ -2958,6 +2967,7 @@ function PosCounterPage() {
               refreshKey={todayStats?.paid_count}
               onOpenSheet={canSheet ? () => setShellTab('sheet') : undefined}
             />
+            </Suspense>
           ) : null}
         </TabsContent>
         <TabsContent value="advances" className="mt-0 outline-none">
@@ -3121,9 +3131,8 @@ function PosTileGrid({ items, onAdd, empty, birthdayPerk, loyaltyReady, sizeByKe
               type="button"
               onClick={() => onAdd(pricedItem(item))}
               className="flex flex-1 flex-col gap-1 p-3 text-left"
-              aria-label={`Add ${item.name}`}
             >
-              <span className="pr-6 text-sm leading-tight font-semibold">{item.name}</span>
+              <span className="pr-6 text-sm leading-tight font-semibold"><span className="sr-only">Add </span>{item.name}</span>
               {slug ? (
                 <span className="text-[11px] text-muted-foreground">
                   Size {PRICING_SIZES.find((x) => x.slug === slug)?.label || slug}
@@ -3146,7 +3155,7 @@ function PosTileGrid({ items, onAdd, empty, birthdayPerk, loyaltyReady, sizeByKe
                     size="sm"
                     variant={slug === sz.slug ? 'secondary' : 'ghost'}
                     aria-pressed={slug === sz.slug}
-                    aria-label={sz.label}
+                    aria-label={sz.short && sz.short !== sz.label ? `${sz.short} ${sz.label}` : sz.label}
                     className={`min-h-11 min-w-11 px-1.5 text-xs font-bold ${named ? '' : 'flex-1 px-1'}`}
                     onClick={() => onPickSize(item.key, sz.slug)}
                   >

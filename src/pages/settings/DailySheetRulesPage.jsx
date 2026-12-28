@@ -19,7 +19,8 @@ import OpsPageShell from '@/components/ops/OpsPageShell'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Label } from '@/components/ui/label'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const PCT_FIELDS = [
   { key: 'wash_pool_pct', label: 'Wash pool %', hint: 'Share of paid services and packages split across bay crew. Detailing and merch stay out.' },
@@ -130,7 +131,7 @@ export default function DailySheetRulesPage() {
     if (minor == null || !Number.isFinite(minor) || minor < 0) return toast.error(`Enter a peso amount for ${lead.full_name}, like 650.`)
     setSavingLeadId(lead.id)
     try {
-      const { error } = await supabase.from('staff_profiles').update({ daily_rate_minor: minor }).eq('id', lead.id)
+      const { error } = await checkedWrite(supabase.from('staff_profiles').update({ daily_rate_minor: minor }).eq('id', lead.id))
       if (error) return toast.error(error.message)
       await writeAudit({
         action: 'update',

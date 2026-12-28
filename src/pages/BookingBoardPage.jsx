@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Calendar as BigCalendar, dateFnsLocalizer, Views } from 'react-big-calendar'
 import { format, getDay, parse, startOfWeek } from 'date-fns'
+import { formatIsoDateRange } from '@/lib/dateRangeLabel'
 import { enUS } from 'date-fns/locale'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import { useAuth } from '@/auth/AuthProvider'
@@ -11,6 +12,7 @@ import {
   canAdvanceBookingStatus,
   canCheckInFormBooking,
   canConfirmBookingSchedule,
+  canCancelDetailingBooking,
   canCreateBookings,
   canChangeTicketAtStatus,
   canEditBookings,
@@ -64,6 +66,7 @@ import {
   STATUS_LABELS,
 } from '@/queue/queueLogic'
 import { assignStaff, fetchPresentAssignableStaff, fetchServices, formatMoney } from '@/queue/queueApi'
+import { bookingServiceOptions } from '@/lib/bookingServiceOptions'
 import { filterFloorDetailingServices, isBookingBoardRow } from '@/lib/serviceKinds'
 import { formatCustomerContactDisplay } from '@/lib/bookingContacts'
 import { bookedDetailingServiceId, packagesForService, splitBookedService } from '@/lib/detailingPackages'
@@ -373,7 +376,6 @@ function BookingStageTicket({
     <button
       type="button"
       className={className}
-      aria-label={`Open booking · ${label}`}
       onClick={() => onOpen(booking)}
     >
       {body}
@@ -413,7 +415,6 @@ export default function BookingBoardPage() {
   const formBookingsOnly = isFormBookingsOnlyRole(profile)
   const canCheckIn = canCheckInFormBooking(profile) && !bookingsReadOnly
   const canAdvanceStatus = canAdvanceBookingStatus(profile) && !bookingsReadOnly
-  const canCancelForm = canEdit && !bookingsReadOnly
   const canSeePayment = false // Bookings board ends at Successful Release — POS is separate
   const isTeamLead = profile?.role === ROLES.TEAM_LEAD
   // Floor roles get the Queue-style board (status cards + car cards + maintenance arrivals).
@@ -654,25 +655,10 @@ export default function BookingBoardPage() {
     () => Object.fromEntries((branches || []).map((b) => [b.slug, b.name || b.slug])),
     [branches],
   )
-  const serviceSelectOptions = useMemo(() => {
-    const seen = new Set()
-    const base = []
-    for (const s of formServices) {
-      const key = String(s.name || s.slug || s.id).trim().toLowerCase()
-      if (!key || seen.has(key)) continue
-      seen.add(key)
-      base.push({ value: s.id, label: s.name })
-    }
-    // Keep the current service visible when editing a non-detailing historical row without duplicating by name.
-    if (form.service_id && !base.some((s) => s.value === form.service_id)) {
-      const orphan = services.find((s) => s.id === form.service_id)
-      const orphanKey = String(orphan?.name || '').trim().toLowerCase()
-      if (orphan && !seen.has(orphanKey)) {
-        base.unshift({ value: orphan.id, label: orphan.name })
-      }
-    }
-    return base
-  }, [formServices, form.service_id, services])
+  const serviceSelectOptions = useMemo(
+    () => bookingServiceOptions({ formServices, services, serviceId: form.service_id, serviceLabel: editing?.services?.name }),
+    [formServices, form.service_id, services, editing],
+  )
   const branchSelectOptions = useMemo(
     () => formBranchOptions.map((b) => ({ value: b.slug, label: b.name || b.slug })),
     [formBranchOptions],
@@ -1297,9 +1283,7 @@ export default function BookingBoardPage() {
         ? 'Upcoming'
         : !range.start || !range.end
           ? 'All dates'
-          : range.start === range.end
-            ? range.start
-            : `${range.start} → ${range.end}`
+          : formatIsoDateRange(range.start, range.end)
 
   const bookingGuide = (
     <OpsGuideCard
@@ -1503,7 +1487,6 @@ export default function BookingBoardPage() {
                       type="button"
                       className={cn('bk-status-chip', active && 'bk-status-chip-active')}
                       aria-pressed={active}
-                      aria-controls={bookingLaneDomId(col.id)}
                       onClick={() => {
                         const next = active ? 'all' : col.id
                         setBoardFilter(next)
@@ -1551,7 +1534,7 @@ export default function BookingBoardPage() {
                             </h2>
                             <Badge variant="secondary" className="shrink-0 tabular-nums text-[10px]">{grouped[col.id].length}</Badge>
                           </div>
-                          <div className="floor-lane-body">
+                          <div className="floor-lane-body" tabIndex={0}>
                             {grouped[col.id].map((booking) => (
                               <BookingStageTicket
                                 key={booking.id}
@@ -1663,7 +1646,7 @@ export default function BookingBoardPage() {
                             <span className="line-clamp-1 break-words">{b.notes}</span>
                           </div>
                         ) : (
-                          <div className="text-[11px] font-normal text-muted-foreground/60">No notes</div>
+                          <div className="text-[11px] font-normal text-muted-foreground">No notes</div>
                         )}
                       </TableCell>
                       <TableCell className="capitalize text-foreground">{branchNameBySlug[b.branch] || b.branch}</TableCell>
@@ -1693,7 +1676,7 @@ export default function BookingBoardPage() {
                               Archive
                             </Button>
                           ) : null}
-                          {canCancelForm && b.status !== 'cancelled' && b.status !== 'completed' ? (
+                          {!bookingsReadOnly && canCancelDetailingBooking(profile, b) ? (
                             <Button type="button" variant="ghost" className="min-h-11 cursor-pointer text-destructive" onClick={() => setCancelTarget(b)}>
                               Cancel
                             </Button>
@@ -1828,7 +1811,7 @@ export default function BookingBoardPage() {
                       onValueChange={(branch) => setForm({ ...form, branch })}
                       items={formBranchItems}
                     >
-                      <SelectTrigger className="cursor-pointer"><SelectValue placeholder="Pick a branch" /></SelectTrigger>
+                      <SelectTrigger aria-label="Branch" className="cursor-pointer"><SelectValue placeholder="Pick a branch" /></SelectTrigger>
                       <SelectContent>
                         {branchSelectOptions.map((b) => (
                           <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>
@@ -2015,7 +1998,7 @@ export default function BookingBoardPage() {
                       </p>
                     ) : (
                       <Select disabled={!canSaveForm} value={form.status} onValueChange={(status) => setForm({ ...form, status })} items={formStatusItems}>
-                        <SelectTrigger className="cursor-pointer"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label="Booking status" className="cursor-pointer"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {visibleColumns.map((c) => <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>)}
                         </SelectContent>
@@ -2085,7 +2068,7 @@ export default function BookingBoardPage() {
                         {BOOKING_PRIMARY_ACTION_LABELS[editingNext] || 'Advance'}
                       </Button>
                     ) : null}
-                    {canCancelForm && editing.status !== 'cancelled' && editing.status !== 'completed' ? (
+                    {!bookingsReadOnly && canCancelDetailingBooking(profile, editing) ? (
                       <Button
                         type="button"
                         variant="ghost"

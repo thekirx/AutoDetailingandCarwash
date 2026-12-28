@@ -64,7 +64,7 @@ function BookingCarCard({ booking, tone, branchName, expanded, onToggle, next, a
               <span className="line-clamp-2 break-words leading-tight">{booking.notes.trim()}</span>
             </div>
           ) : (
-            <p className="mt-1 text-xs text-muted-foreground/60">No notes</p>
+            <p className="mt-1 text-xs text-muted-foreground">No notes</p>
           )}
         </div>
         <span className="qmgr-chevron" aria-hidden>
@@ -324,7 +324,6 @@ export default function BookingFloorBoard({
               className={cn('qmgr-status-card bk-floor-status-card', active && 'qmgr-status-card-active')}
               data-urgent={card.urgent ? 'true' : undefined}
               aria-pressed={active}
-              aria-label={`${card.label}: ${card.count ?? 'loading'}`}
               onClick={() => {
                 setExpandedId(null)
                 onStageChange(card.id)

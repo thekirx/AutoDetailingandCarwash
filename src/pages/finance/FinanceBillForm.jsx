@@ -12,7 +12,8 @@ import { getLocalCalendarDate } from '@/lib/localCalendarDate'
 import { formatAccounting } from '@/lib/dailySheet'
 import { activeAccounts, billLineMinor, buildBillRows } from '@/lib/financeBooks'
 import FinanceAccountDialog from './FinanceAccountDialog'
-import FinanceVendorDialog from './FinanceVendorDialog'
+import FinanceVendorDialog from './FinanceVendorDialog'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const NEW = '__new__'
 const blankLine = (branch = '', category_id = '') => ({ item: '', description: '', quantity: '1', unit_price: '', category_id, branch })
@@ -66,7 +67,7 @@ export default function FinanceBillForm({ editing = null, categories, vendors, w
     setSaving(true)
     try {
       if (editing) {
-        const { error } = await supabase.from('expenses').update(res.rows[0]).eq('id', editing.id)
+        const { error } = await checkedWrite(supabase.from('expenses').update(res.rows[0]).eq('id', editing.id))
         if (error) throw error
         toast.success('Bill updated')
       } else {

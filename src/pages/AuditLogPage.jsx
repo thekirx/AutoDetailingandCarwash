@@ -4,7 +4,7 @@ import { Download } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { canAccessAudit } from '@/auth/permissions'
 import { listAuditLogs } from '@/lib/audit'
-import { formatAuditDetail } from '@/lib/auditDetail'
+import { auditEntityLabel, formatAuditDetail } from '@/lib/auditDetail'
 import { downloadCsv } from '@/lib/financeData'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import FilterBar from '@/components/ops/FilterBar'
@@ -111,7 +111,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
       accessorKey: 'entity_type',
       cell: (row) => (
         <div>
-          <div>{row.entity_type}</div>
+          <div>{auditEntityLabel(row.entity_type)}</div>
           <div className="text-xs text-muted-foreground">{row.entity_id || '—'}</div>
         </div>
       ),
@@ -176,7 +176,11 @@ export default function AuditLogPage({ embedded = false } = {}) {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-1">
           <Label htmlFor="audit-action" className="text-xs">Action</Label>
-          <Select value={actionFilter} onValueChange={setActionFilter}>
+          <Select
+            value={actionFilter}
+            onValueChange={setActionFilter}
+            items={[{ value: 'all', label: 'All actions' }, ...actionOptions.map((x) => ({ value: x, label: x }))]}
+          >
             <SelectTrigger id="audit-action" className="min-h-10">
               <SelectValue placeholder="All actions" />
             </SelectTrigger>
@@ -190,14 +194,18 @@ export default function AuditLogPage({ embedded = false } = {}) {
         </div>
         <div className="flex flex-col gap-1">
           <Label htmlFor="audit-entity" className="text-xs">Entity</Label>
-          <Select value={entityFilter} onValueChange={setEntityFilter}>
+          <Select
+            value={entityFilter}
+            onValueChange={setEntityFilter}
+            items={[{ value: 'all', label: 'All entities' }, ...entityOptions.map((x) => ({ value: x, label: auditEntityLabel(x) }))]}
+          >
             <SelectTrigger id="audit-entity" className="min-h-10">
               <SelectValue placeholder="All entities" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All entities</SelectItem>
               {entityOptions.map((ent) => (
-                <SelectItem key={ent} value={ent}>{ent}</SelectItem>
+                <SelectItem key={ent} value={ent}>{auditEntityLabel(ent)}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -261,7 +269,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
           </DialogHeader>
           {detailRow ? (
             <div className="space-y-3 text-sm">
-              <p><strong>Entity:</strong> {detailRow.entity_type} {detailRow.entity_id ? `(${detailRow.entity_id})` : ''}</p>
+              <p><strong>Entity:</strong> {auditEntityLabel(detailRow.entity_type)} {detailRow.entity_id ? `(${detailRow.entity_id})` : ''}</p>
               <p><strong>Summary:</strong> {formatAuditDetail(detailRow)}</p>
               {detailRow.actor_id ? <p className="text-xs text-muted-foreground">Actor ID: <code>{detailRow.actor_id}</code></p> : null}
               <div>

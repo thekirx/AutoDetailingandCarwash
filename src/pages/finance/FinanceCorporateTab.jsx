@@ -20,7 +20,6 @@ import {
   canManageFinanceVendors,
   rollupCorporatePeriod,
 } from '@/lib/financeCorporate'
-import { formatMoney } from '@/queue/queueApi'
 import { toast } from 'sonner'
 import {
   FinanceEmpty,
@@ -29,6 +28,7 @@ import {
   FinancePanel,
   FinanceTabSkeleton,
 } from './FinanceChrome'
+import { formatAccounting } from '@/lib/dailySheet'
 
 export default function FinanceCorporateTab({ profile, range }) {
   const canManage = canManageFinanceVendors(profile)
@@ -124,19 +124,19 @@ export default function FinanceCorporateTab({ profile, range }) {
         />
         <FinanceMetricCell
           label="Close sales"
-          value={formatMoney(rollup.closeSalesMinor)}
+          value={formatAccounting(rollup.closeSalesMinor)}
           hint="Accepted / locked"
           tone="up"
         />
         <FinanceMetricCell
           label="HQ expenses"
-          value={formatMoney(rollup.hqExpenseMinor)}
+          value={formatAccounting(rollup.hqExpenseMinor)}
           hint={`Branch ${CORPORATE_BRANCH_SLUG}`}
           tone="muted"
         />
         <FinanceMetricCell
           label="Roll-up net"
-          value={formatMoney(rollup.rollupNetMinor)}
+          value={formatAccounting(rollup.rollupNetMinor)}
           hint="Closes − HQ bills (manual balance separate)"
           tone={rollup.rollupNetMinor >= 0 ? 'up' : 'down'}
         />
@@ -242,7 +242,7 @@ export default function FinanceCorporateTab({ profile, range }) {
                   <TableRow key={row.id}>
                     <TableCell className="font-medium">{row.period}</TableCell>
                     <TableCell className="tabular-nums">{row.period_date || '—'}</TableCell>
-                    <TableCell className="tabular-nums">{formatMoney(row.amount_minor)}</TableCell>
+                    <TableCell className="tabular-nums">{formatAccounting(row.amount_minor)}</TableCell>
                     <TableCell className="max-w-xs truncate">{row.note || '—'}</TableCell>
                   </TableRow>
                 ))}

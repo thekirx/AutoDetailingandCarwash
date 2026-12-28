@@ -20,7 +20,6 @@ import {
   buildFinanceQuotePayload,
   financeQuotePayloadErrors,
 } from '@/lib/financeCorporate'
-import { formatMoney } from '@/queue/queueApi'
 import { toast } from 'sonner'
 import {
   FinanceEmpty,
@@ -29,6 +28,7 @@ import {
   FinancePanel,
   FinanceTabSkeleton,
 } from './FinanceChrome'
+import { formatAccounting } from '@/lib/dailySheet'
 
 export default function FinanceQuotesTab({ canWrite, branches = [] }) {
   const [customers, setCustomers] = useState([])
@@ -295,7 +295,7 @@ export default function FinanceQuotesTab({ canWrite, branches = [] }) {
                     <TableCell className="tabular-nums">{new Date(q.sent_at).toLocaleString()}</TableCell>
                     <TableCell>{q.customers?.full_name || '—'}</TableCell>
                     <TableCell>{q.meta?.to || q.customers?.email || '—'}</TableCell>
-                    <TableCell className="tabular-nums">{formatMoney(q.amount_minor)}</TableCell>
+                    <TableCell className="tabular-nums">{formatAccounting(q.amount_minor)}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

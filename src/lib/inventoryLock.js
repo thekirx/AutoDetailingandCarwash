@@ -1,5 +1,5 @@
 /** Shop-wide inventory catalog + branch-stock CRUD lock (Michi C8). */
-import { isSuperAdmin } from '../auth/permissions.js'
+import { isOwnerLevel } from '../auth/permissions.js'
 
 export const INVENTORY_CRUD_LOCK_KEY = 'inventory_crud_lock'
 
@@ -8,10 +8,10 @@ export function inventoryCrudLockedFromSetting(value) {
   return value.locked === true
 }
 
-/** When locked, only Super Admin may change catalog / restock / recon submit. */
+/** When locked, only the Owner or an assistant owner with services_merch may change catalog / restock / recon submit. */
 export function canMutateInventoryCrud(profile, locked) {
   if (!locked) return true
-  return isSuperAdmin(profile)
+  return isOwnerLevel(profile, 'services_merch')
 }
 
 export function stockRowsByProductId(rows = []) {

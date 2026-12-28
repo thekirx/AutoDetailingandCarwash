@@ -9,6 +9,7 @@ import { supabase } from '@/lib/supabase'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import SaleVoidApprovals from '@/pages/finance/SaleVoidApprovals'
 
 export default function ApprovalsPage({ embedded = false } = {}) {
   const { profile } = useAuth()
@@ -107,6 +108,7 @@ export default function ApprovalsPage({ embedded = false } = {}) {
           ) : null}
         </div>
       </div>
+      <SaleVoidApprovals branchFilter={branchFilter} branchNameBySlug={branchNameBySlug} />
       {visibleRows.length ? (
         <ul className="flex flex-col gap-3" aria-label="Restock waiting">
           {visibleRows.map((row) => (
@@ -132,7 +134,7 @@ export default function ApprovalsPage({ embedded = false } = {}) {
                   </Button>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">Waiting for Super Admin</p>
+                <p className="text-sm text-muted-foreground">Waiting for the Owner or an assistant owner</p>
               )}
             </li>
           ))}
@@ -149,7 +151,7 @@ export default function ApprovalsPage({ embedded = false } = {}) {
     <OpsPageShell
       className="hakum-approvals"
       title="Approvals"
-      description="Restock adds to the count after Super Admin accepts it. It is not a bill. Bills waiting for approval stay in Finance."
+      description="Sale voids and restock wait here for the Owner or an assistant owner. Bills waiting for approval stay in Finance."
       actions={
         <Button type="button" variant="outline" className="min-h-11" asChild>
           <Link to="/operations/finance?tab=purchases">Open bills</Link>

@@ -155,3 +155,17 @@ export const CUSTOMER_DEMO_ACCOUNT = withEnvPassword({
   phone: '09180000001',
   hint: 'Ready password — no invite needed',
 })
+
+/**
+ * QA staff accounts, one per branch-scoped role per branch, for the Playwright live runs
+ * (e2e/lib/qaAccounts.js creates them through the Owner's Create employee account screen).
+ * Only the QA sign-in route reads this list; they never appear as one-click chips.
+ * The list is explicit (branch x role), never a wildcard: add a branch slug here when a branch opens.
+ */
+const QA_BRANCHES = ['bacoor', 'batangas', 'dasmarinas', 'imus']
+const QA_ROLE_IDS = ['admin', 'tl', 'crew', 'crewb', 'detailer', 'investor']
+export const QA_ACCOUNTS = Object.freeze(
+  QA_BRANCHES.flatMap((branch) =>
+    QA_ROLE_IDS.map((rid) => Object.freeze({ id: `qa-${rid}-${branch}`, email: `qa.${rid}.${branch}@hakumautocare.com` })),
+  ),
+)

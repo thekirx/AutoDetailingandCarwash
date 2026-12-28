@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase'
 import { callFinanceOwnerOps } from '@/lib/financeOwnerClient'
 import { catalogWriteError, isSalaryAccount } from '@/lib/financeBooks'
-import { formatMoney } from '@/queue/queueApi'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -14,6 +13,8 @@ import { Label } from '@/components/ui/label'
 import { NamedSelect } from '@/components/ui/named-select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { FinanceAccountDialog } from '@/pages/finance/FinanceAccountDialog'
+import { formatAccounting } from '@/lib/dailySheet'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 const KIND_LABELS = {
   general: 'General',
@@ -112,10 +113,10 @@ export function FinanceCategoriesTab({
           is_archived: nextArchived,
         })
       } catch (apiErr) {
-        const { error } = await supabase
+        const { error } = await checkedWrite(supabase
           .from('expense_categories')
           .update({ is_archived: nextArchived })
-          .eq('id', c.id)
+          .eq('id', c.id))
         if (error) throw new Error(catalogWriteError(error, 'category') || apiErr?.message)
       }
       toast.success(nextArchived ? `${c.name} archived.` : `${c.name} restored.`)
@@ -181,7 +182,7 @@ export function FinanceCategoriesTab({
         </div>
         <div className="rounded-xl border border-slate-200/90 bg-white px-4 py-3">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Posted spend in window</div>
-          <div className="mt-1 font-display text-2xl font-bold tabular-nums text-slate-950">{formatMoney(summary.totalWindowMinor)}</div>
+          <div className="mt-1 font-display text-2xl font-bold tabular-nums text-slate-950">{formatAccounting(summary.totalWindowMinor)}</div>
         </div>
       </div>
 
@@ -218,6 +219,7 @@ export function FinanceCategoriesTab({
               />
             </div>
             <NamedSelect
+              aria-label="Filter by type"
               value={kindFilter}
               onChange={setKindFilter}
               className="w-full sm:w-52"
@@ -227,6 +229,7 @@ export function FinanceCategoriesTab({
               ]}
             />
             <NamedSelect
+              aria-label="Filter by status"
               value={statusFilter}
               onChange={setStatusFilter}
               className="w-full sm:w-40"
@@ -238,7 +241,7 @@ export function FinanceCategoriesTab({
             />
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-slate-100">
+          <div className="overflow-x-auto rounded-lg border border-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
             <Table>
               <TableHeader>
                 <TableRow>
@@ -277,7 +280,7 @@ export function FinanceCategoriesTab({
                         {stat.count}
                       </TableCell>
                       <TableCell className="text-right font-mono text-sm font-medium tabular-nums text-slate-900">
-                        {formatMoney(stat.totalMinor)}
+                        {formatAccounting(stat.totalMinor)}
                       </TableCell>
                       <TableCell>
                         <Badge variant={isArchived ? 'outline' : 'secondary'}>

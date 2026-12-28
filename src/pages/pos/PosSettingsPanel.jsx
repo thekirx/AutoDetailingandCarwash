@@ -313,7 +313,7 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs">Label</Label>
-                    <Input
+                    <Input aria-label="Label"
                       value={row.label || ''}
                       disabled={!canWrite}
                       className="min-h-11"
@@ -326,7 +326,7 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-xs">Sort</Label>
-                    <Input
+                    <Input aria-label="Sort"
                       type="number"
                       value={row.sort_order ?? 0}
                       disabled={!canWrite}

@@ -209,8 +209,11 @@ function CatalogCarsRedirect({ fallback }) {
 
 function RouteFallback() {
   return (
-    <div data-loading="true" className="flex min-h-[40vh] items-center justify-center p-8 text-sm text-muted-foreground">
-      Loading…
+    // A spinner in the page's own text colour, with the word for screen readers: grey "Loading…" text was
+    // unreadable on the navy customer and public pages (axe, 25 Dec).
+    <div data-loading="true" role="status" className="flex min-h-[40vh] items-center justify-center p-8">
+      <span className="size-6 animate-spin rounded-full border-2 border-current border-t-transparent opacity-60" aria-hidden />
+      <span className="sr-only">Loading…</span>
     </div>
   )
 }
@@ -312,7 +315,7 @@ export default function App() {
             <Route path="dashboard" element={gate('dashboard', <OperationsDashboardPage />)} />
             <Route path="queue" element={gate('queue', <OperationsQueuePage />)} />
             <Route path="queue/new" element={gate('queue-new', <NewQueueTicketPage />)} />
-            <Route path="queue/:id" element={gate('queue', <QueueTicketPage />)} />
+            <Route path="queue/:id" element={gate('queue-ticket', <QueueTicketPage />)} />
             <Route path="crew" element={<Navigate to="/operations/attendance" replace />} />
             <Route path="attendance" element={gate('attendance', <EmployeesHubRedirect defaultTab="attendance" preserveTabParam fallback={<AttendancePage />} />)} />
             <Route path="my-advances" element={gate('my-advances', <MyCashAdvancesPage />)} />
@@ -337,10 +340,10 @@ export default function App() {
             <Route path="forms/results/:formSlug" element={gate('planning', <FormResultsBoardPage />)} />
             <Route path="roadmap" element={<Navigate to="/operations" replace />} />
             <Route path="settings" element={gate('settings', <SettingsHubPage />)} />
-            <Route path="settings/tint-finder" element={gate('settings', <TintFinderSettingsPage />)} />
-            <Route path="settings/chatbot" element={gate('settings', <ChatbotSettingsPage />)} />
+            <Route path="settings/tint-finder" element={gate('settings-owner', <TintFinderSettingsPage />)} />
+            <Route path="settings/chatbot" element={gate('settings-owner', <ChatbotSettingsPage />)} />
             <Route path="settings/pos" element={gate('settings', <PosSettingsPage />)} />
-            <Route path="settings/daily-sheet" element={gate('settings', <DailySheetRulesPage />)} />
+            <Route path="settings/daily-sheet" element={gate('settings-daily-sheet', <DailySheetRulesPage />)} />
             <Route path="settings/payroll" element={<Navigate to="/operations/settings/daily-sheet" replace />} />
             <Route path="content" element={gate('content', <ContentAdminPage />)} />
             <Route path="notifications" element={gate('notifications', <NotificationsPage />)} />

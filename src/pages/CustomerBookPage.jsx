@@ -446,6 +446,11 @@ export default function CustomerBookPage() {
               </span>
             </button>
           ))}
+        </div>
+      )}
+      {/* Empty and error notes sit outside the list: a role="list" may only hold list items (axe). */}
+      {loading ? null : (
+        <>
           {!services.length && !error ? <div className="capp-empty">No detailing services are open for booking right now.</div> : null}
           {error && !flowOpen ? (
             <div className="capp-empty" role="alert">
@@ -456,7 +461,7 @@ export default function CustomerBookPage() {
               </button>
             </div>
           ) : null}
-        </div>
+        </>
       )}
 
       <p className="capp-meta capp-walkin-note">Washing or detailing? Walk in, no booking needed.</p>
@@ -868,10 +873,10 @@ export default function CustomerBookPage() {
                   </div>
                   {appliedVoucher ? (
                     <div>
-                      <dt className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                      <dt className="text-emerald-800 dark:text-emerald-400 font-semibold">
                         Voucher ({appliedVoucher.code})
                       </dt>
-                      <dd className="text-emerald-700 dark:text-emerald-400 font-bold">
+                      <dd className="text-emerald-800 dark:text-emerald-400 font-bold">
                         -{formatPeso(voucherDiscountMinor)} ({appliedVoucher.discount_kind === 'free' ? 'Free service' : (appliedVoucher.discount_kind === 'fixed' || appliedVoucher.discount_kind === 'amount') ? `${formatPeso(appliedVoucher.discount_amount_minor || 0)} off` : `${appliedVoucher.discount_percent}% off`})
                       </dd>
                     </div>
@@ -879,7 +884,7 @@ export default function CustomerBookPage() {
                   {appliedVoucher ? (
                     <div>
                       <dt className="font-bold">Total price</dt>
-                      <dd className="capp-sum-price font-extrabold text-emerald-700 dark:text-emerald-400">
+                      <dd className="capp-sum-price font-extrabold text-emerald-800 dark:text-emerald-400">
                         {formatPeso(discountedPriceMinor)}
                       </dd>
                     </div>
@@ -896,7 +901,7 @@ export default function CustomerBookPage() {
                     <div className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
                       <div className="min-w-0 pr-2">
                         <div className="flex items-center gap-1.5">
-                          <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400" />
+                          <CheckCircle2 size={15} className="text-emerald-700 dark:text-emerald-400" />
                           <span className="font-mono font-bold text-sm text-emerald-800 dark:text-emerald-300">
                             {appliedVoucher.code}
                           </span>

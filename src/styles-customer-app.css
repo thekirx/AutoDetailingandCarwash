@@ -74,6 +74,9 @@ html.dark .capp {
 /* ---------- Home header (greeting) ---------- */
 .capp-hero {
   position: relative;
+  /* The Alerts panel opens from the bell in this header. Without its own layer the live-visit card
+     below painted over it and only the first alert could be read on a phone. */
+  z-index: 20;
   padding: max(1rem, env(safe-area-inset-top, 0px)) 1.2rem 0.6rem;
   color: var(--capp-ink);
 }
@@ -961,10 +964,11 @@ html.dark .capp-btn-accent:hover:not(:disabled) {
   transform: scale(0.97);
 }
 
+/* The button colour pair, not the accent: on the dark theme the accent is light blue and white text on it read 2:1. */
 .capp-pill-btn.is-active {
-  background: var(--capp-accent);
-  border-color: var(--capp-accent);
-  color: #fff;
+  background: var(--capp-btn);
+  border-color: var(--capp-btn);
+  color: var(--capp-btn-ink);
 }
 
 /* ---------- Rows ---------- */
@@ -1508,7 +1512,7 @@ html.dark .capp-pin-error {
   height: 1rem;
   padding: 0 0.22rem;
   border-radius: 999px;
-  background: var(--capp-accent, #052699);
+  background: #052699;
   color: #fff;
   font-size: 0.62rem;
   font-weight: 800;
@@ -2185,8 +2189,14 @@ html.dark .capp-pin-error {
     text-shadow: 0 2px 18px rgba(2, 10, 49, 0.9);
   }
 
+  /* Visually hidden, not display:none: the text is the link's only name on phones (axe link-name, WebKit). */
   .hakum-auth--app .hakum-auth-wordmark span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   /* Crop the padded square lockup PNG to its artwork (same as .capp-brand). */
@@ -2325,6 +2335,17 @@ html.dark .capp-pin-error {
 
   .hakum-auth--app .hakum-demo-chip .hakum-demo-email {
     color: #8fb3ff;
+  }
+
+  /* Grey-on-navy text from the light theme read at ~2.3:1 here (axe, iPhone, 24 Dec). */
+  .hakum-auth--app .hakum-demo-label,
+  .hakum-auth--app .hakum-demo-chip small,
+  .hakum-auth--app .hakum-auth-steps li {
+    color: #b4bfe0;
+  }
+
+  .hakum-auth--app .hakum-auth-steps li.is-current {
+    color: #cfe0ff;
   }
 }
 

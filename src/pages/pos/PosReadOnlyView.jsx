@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Eye, History, MapPin } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,8 @@ import { resolvePosShellTab, summarizePendingHandoffs } from '@/lib/posInsights'
 import { filterBranchesForProfile, pickDefaultBranchSlug } from '@/queue/queueLogic'
 import DailySheetPanel from '@/pages/pos/DailySheetPanel'
 import PosSheetHistory from '@/pages/pos/PosSheetHistory'
-import PosTodayPanel from '@/pages/pos/PosTodayPanel'
+// Loaded on demand: it carries the charts library (~109 KB), which the screens sharing this chunk never show (K08).
+const PosTodayPanel = lazy(() => import('@/pages/pos/PosTodayPanel'))
 
 /** Investor POS: today's numbers and Daily Sheet history for assigned branches. Nothing to ring up, edit, or approve. */
 export default function PosReadOnlyView({ profile }) {
@@ -107,12 +108,14 @@ export default function PosReadOnlyView({ profile }) {
           />
           <TabsContent value="dashboard" className="mt-0 outline-none">
             {tab === 'dashboard' ? (
+              <Suspense fallback={<div className="min-h-[22rem] animate-pulse rounded-2xl bg-muted/40" role="status" aria-label="Loading today's sales" />}>
               <PosTodayPanel
                 branch={branch}
                 branchLabel={branchLabel}
                 waitingCount={pending.count}
                 waitingMinor={pending.totalMinor}
               />
+              </Suspense>
             ) : null}
           </TabsContent>
           <TabsContent value="history" className="mt-0 outline-none">

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createCoalescedReload } from './coalesceReload'
-import { PUBLIC_QUEUE_POLL_MS, queueCountsFromRow } from './liveQueuePath'
+import { PUBLIC_QUEUE_POLL_MS, publicQueueErrorText, queueCountsFromRow } from './liveQueuePath'
 import { supabase } from './supabase'
 
 /** Poll count view only. No WAL subscription, no booking rows. */
@@ -13,7 +13,7 @@ export function usePublicQueueCounts() {
   const reload = useCallback(async () => {
     const { data, error: nextError } = await supabase.rpc('get_public_queue_counts', { p_branch: null })
     if (nextError) {
-      setError(nextError.message)
+      setError(publicQueueErrorText(nextError))
       setLoading(false)
       return
     }

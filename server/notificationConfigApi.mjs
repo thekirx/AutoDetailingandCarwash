@@ -4,6 +4,7 @@
  * aggregates Push subscription coverage via `notificationDiagnostics.mjs`, and allows
  * BossMich-only Status SMS health verification probes.
  */
+import { isOwnerLevel } from '../src/auth/permissions.js'
 import { bearer, json, readJsonBody, setCors } from './httpUtil.mjs'
 import { resolveActiveStaff } from './staffAuth.mjs'
 import { adminClient as admin } from './supabaseAdmin.mjs'
@@ -64,12 +65,12 @@ export async function handleNotificationConfigRequest(req, res) {
     const token = bearer(req)
     if (!token) return json(res, 401, { error: 'Unauthorized' }, req)
     const db = admin()
-    const staff = await resolveActiveStaff(db, token, { select: 'id, role, is_active, full_name, phone' })
+    const staff = await resolveActiveStaff(db, token, { select: 'id, role, is_active, full_name, phone, permission_grants' })
     if (!staff || !NOTIFICATION_CONFIG_ROLES.has(staff.role)) {
       return json(res, 403, { error: 'Forbidden' }, req)
     }
 
-    const isSuperAdmin = staff.role === 'BossMich'
+    const isSuperAdmin = isOwnerLevel(staff, 'notifications')
 
     if (req.method === 'GET') {
       const [config, diagnostics] = await Promise.all([

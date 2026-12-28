@@ -247,7 +247,7 @@ export default function FloorMoneyPanel({
       <section className={CARD} aria-label="By branch">
         <h3 className="mb-2 font-semibold">By branch</h3>
         {m.byBranch.length ? (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
             <table className="xero-table min-w-[640px]">
               <thead>
                 <tr>

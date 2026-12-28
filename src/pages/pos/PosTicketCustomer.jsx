@@ -14,7 +14,7 @@ function MatchNote({ match, hasInput }) {
   }
   if (match.status === 'found') {
     return (
-      <p className="flex items-start gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400" role="status">
+      <p className="flex items-start gap-1.5 text-xs font-medium text-emerald-800 dark:text-emerald-400" role="status">
         <CheckCircle2 className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         <span>
           Existing customer: {match.customer.full_name || 'account'}. Details filled in — saving links this ticket to them.

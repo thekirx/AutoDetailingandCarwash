@@ -1,3 +1,5 @@
+import { FINANCE_TABS } from './financeData.js'
+
 /**
  * Canonical Operations Navigation & Destination Registry (pure JS — client + server).
  *
@@ -160,12 +162,24 @@ const FALLBACK_BREADCRUMBS = Object.freeze({
   '/operations/kpi': { label: 'Month KPI' },
 })
 
+/** Tabs a hub opens by `?tab=` with no sidebar link of their own: the top bar names them. */
+const TAB_LABELS_ON_BARE_PARENT = Object.freeze({
+  '/operations/finance': Object.fromEntries(FINANCE_TABS.filter((t) => t.id !== 'overview').map((t) => [t.id, t.label])),
+})
+
+function tabLabelOnBareParent(to, search) {
+  const [path, query] = String(to || '').split('?')
+  if (query) return null
+  const tab = new URLSearchParams(search || '').get('tab')
+  return (tab && TAB_LABELS_ON_BARE_PARENT[path]?.[tab]) || null
+}
+
 /** Resolve topbar breadcrumb (`Parent / Child` or `Page`) from active navigation items. */
 export function resolveOpsBreadcrumb(navigation = [], pathname = '', search = '', fallback = 'Ops') {
   for (const item of navigation) {
     if (Array.isArray(item.children)) {
       const childMatch = item.children.find((child) => opsNavIsActive(pathname, search, child.to))
-      if (childMatch) return `${item.label} / ${childMatch.label}`
+      if (childMatch) return `${item.label} / ${tabLabelOnBareParent(childMatch.to, search) || childMatch.label}`
     }
     if (opsNavIsActive(pathname, search, item.to)) return item.label
   }

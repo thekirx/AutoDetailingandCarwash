@@ -20,7 +20,8 @@ import {
 } from './opsValidation'
 
 import { createTtlCache } from './coalesceReload'
-import { defaultPointsAward } from './loyaltyPoints'
+import { defaultPointsAward } from './loyaltyPoints'
+import { checkedWrite } from './checkedWrite'
 
 const branchesCache = createTtlCache(90_000)
 const servicesCache = createTtlCache(90_000)
@@ -578,7 +579,7 @@ export async function listServiceReferralEligibility() {
 
 export async function setServiceReferralEligible(id, value) {
   if (!id) throw new Error('Service id is required.')
-  const { error } = await supabase.from('services').update({ referral_eligible: Boolean(value) }).eq('id', id)
+  const { error } = await checkedWrite(supabase.from('services').update({ referral_eligible: Boolean(value) }).eq('id', id))
   if (error) throw mapDbError(error)
   await writeAudit({
     action: 'update',

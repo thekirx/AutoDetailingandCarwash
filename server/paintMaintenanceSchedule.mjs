@@ -41,7 +41,8 @@ async function findActiveSchedule(db, plateNormalized) {
 
 async function lookupVehicleId(db, customerId, plate) {
   if (!customerId || !plate) return null
-  const norm = String(plate).toLowerCase().replace(/\s+/g, '')
+  // Same spelling the cars table stores (upper case, no spaces or dashes), or the car is never found.
+  const norm = normalizeMaintPlate(plate)
   const { data } = await db
     .from('vehicles')
     .select('id')

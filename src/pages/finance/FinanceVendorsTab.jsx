@@ -15,7 +15,8 @@ import {
   FinanceMetricStrip,
   FinancePanel,
   FinanceTabSkeleton,
-} from './FinanceChrome'
+} from './FinanceChrome'
+import { checkedWrite } from '@/lib/checkedWrite'
 
 export default function FinanceVendorsTab({ canManage, onVendorsChange }) {
   const [rows, setRows] = useState([])
@@ -55,10 +56,10 @@ export default function FinanceVendorsTab({ canManage, onVendorsChange }) {
   async function toggleActive(row) {
     if (!canManage || loading) return
     setLoading(true)
-    const { error } = await supabase
+    const { error } = await checkedWrite(supabase
       .from('vendors')
       .update({ is_active: !row.is_active, updated_at: new Date().toISOString() })
-      .eq('id', row.id)
+      .eq('id', row.id))
     setLoading(false)
     if (error) toast.error(catalogWriteError(error, 'vendor'))
     else load()
@@ -67,7 +68,7 @@ export default function FinanceVendorsTab({ canManage, onVendorsChange }) {
   async function performRemove(row) {
     if (!canManage || !row || loading) return
     setLoading(true)
-    const { error } = await supabase.from('vendors').delete().eq('id', row.id)
+    const { error } = await checkedWrite(supabase.from('vendors').delete().eq('id', row.id))
     setLoading(false)
     setDeleteTarget(null)
     if (error) toast.error(catalogWriteError(error, 'vendor'))

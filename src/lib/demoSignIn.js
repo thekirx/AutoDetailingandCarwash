@@ -1,4 +1,4 @@
-import { QA_KEY_STORAGE, DEFAULT_QA_KEY, isDemoLoginEnabled, isDemoSite, storedQaKey } from './demoLogin.js'
+import { QA_KEY_STORAGE, isDemoLoginEnabled, isDemoSite, storedQaKey } from './demoLogin.js'
 
 /**
  * One-click demo sign-in, client half. Posts an account id and the stored QA key
@@ -25,16 +25,8 @@ export function isTestOrVercelHost() {
 
 export function isDemoLoginVisible() {
   if (typeof window === 'undefined') return isDemoLoginEnabled()
-  if (isTestOrVercelHost()) {
-    if (!storedQaKey() && DEFAULT_QA_KEY) {
-      try {
-        globalThis.localStorage?.setItem(QA_KEY_STORAGE, DEFAULT_QA_KEY)
-      } catch {
-        /* ignore storage access errors */
-      }
-    }
-    return true
-  }
+  // The cards show on the test link and this computer. The page never supplies a key itself (D-081).
+  if (isTestOrVercelHost()) return true
   // Never expose easy login on the production custom domain (hakumautocare.com / www.hakumautocare.com)
   // even if a stale or forged key sits in localStorage.
   if (storedQaKey()) {
@@ -47,11 +39,26 @@ export function isDemoLoginVisible() {
   return false
 }
 
+// Who each card signs in as. Only a key holder gets it (D-082): the addresses are not in the downloaded code.
+let emailsPromise = null
+export function fetchDemoEmails() {
+  const key = storedQaKey()
+  if (!key) return Promise.resolve({})
+  if (!emailsPromise) {
+    emailsPromise = post({ key, list: true })
+      .then((res) => (res.ok ? res.json() : { accounts: [] }))
+      .then((data) => Object.fromEntries((data.accounts || []).map((a) => [a.id, a.email])))
+      .catch(() => ({}))
+    emailsPromise.then((map) => { if (!Object.keys(map).length) emailsPromise = null })
+  }
+  return emailsPromise
+}
+
 export async function demoSignIn(accountId) {
   const res = await post({ id: accountId, key: storedQaKey() })
   const data = await res.json().catch(() => ({}))
-  if (res.status === 404 && storedQaKey() !== DEFAULT_QA_KEY) globalThis.localStorage?.removeItem(QA_KEY_STORAGE)
-  if (!res.ok) throw new Error(res.status === 404 ? 'Demo sign-in is locked on this device' : data.error || 'Demo sign-in failed')
+  if (res.status === 404 && storedQaKey()) globalThis.localStorage?.removeItem(QA_KEY_STORAGE)
+  if (!res.ok) throw new Error(res.status === 404 ? 'Demo sign-in is locked on this device. Open this page once with ?qa=<key> at the end of the address (ask the owner for the key).' : data.error || 'Demo sign-in failed')
   return data
 }
 

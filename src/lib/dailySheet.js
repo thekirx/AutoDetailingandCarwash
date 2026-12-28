@@ -6,7 +6,7 @@ import { rollupSales, salesCompareWindow, topItems, vsPrior } from './salesSumma
 import { paidSalesToBacoorRows } from './posSellables.js'
 import { buildPayrollPreview } from './payroll.js'
 import { normalizeCompensationSettings } from './compensation.js'
-import { isSuperAdmin, normalizeAssistantGrants } from '../auth/permissions.js'
+import { canReviewDailySheet, isSuperAdmin, normalizeAssistantGrants } from '../auth/permissions.js'
 import { saleTenderPortions } from './paymentMethods.js'
 import { channelPaidFrom, moneyLeft, sumChannel } from './sheetFormulas.js'
 
@@ -43,23 +43,14 @@ export function canEditDailySheet(profile) {
   const role = profile?.role
   if (role === 'BossMich' || role === 'super_admin' || role === 'admin') return true
   if (role === 'assistant_super_admin') {
-    const name = String(profile?.full_name || '').toLowerCase()
-    if (name.includes('lucy') || name.includes('luci') || name.includes('robert')) return true
+    // Role and grant only, never a name (D-056).
     return grantOr(profile, ['pos', 'finance_write'])
   }
   return false
 }
 
-/** Mirrors SQL daily_sheet_can_review. */
-export function canReviewDailySheet(profile) {
-  if (isSuperAdmin(profile) || profile?.role === 'BossMich' || profile?.role === 'super_admin') return true
-  if (profile?.role === 'assistant_super_admin') {
-    const name = String(profile?.full_name || '').toLowerCase()
-    if (name.includes('lucy') || name.includes('luci') || name.includes('robert')) return true
-    return grantOr(profile, ['finance_view'])
-  }
-  return false
-}
+/** Mirrors SQL daily_sheet_can_review. Lives in permissions.js so the router gate can use it. */
+export { canReviewDailySheet }
 
 /**
  * Mirrors the BUG-085 guard in review_daily_sheet: a reviewer may not approve a

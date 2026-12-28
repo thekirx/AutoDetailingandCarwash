@@ -389,7 +389,7 @@ export default function ContentAdminPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
                 <Table>
                   <TableHeader>
                     <TableRow>
@@ -586,7 +586,7 @@ export default function ContentAdminPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
                 <Table>
                   <TableHeader>
                     <TableRow>

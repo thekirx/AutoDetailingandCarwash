@@ -335,15 +335,18 @@ export async function notifyBookingStatus(booking, status = booking?.status) {
     customerPrefs = cust
   }
 
-  if (customerPrefs && !customerNotifyAllowed(customerPrefs, 'sms') && !customerNotifyAllowed(customerPrefs, 'push')) {
-    return { skipped: true, reason: 'customer_disabled_or_muted', sms: null, inbox: null, push: null, ops: null }
-  }
+  // A customer who muted both channels (or whose account is disabled) is simply not contacted below.
+  // Staff must still hear about the ticket, so this does NOT return early (it used to, which also silenced the shop).
 
   const smsOn = Boolean((await isSmsNotificationsEnabled(db)) && config.sms_enabled !== false)
   result.smsEnabled = smsOn
   const statusGate = isStatusSmsAllowedByConfig(config, key, null)
   const smsEligible = isEligibleStatusSmsBooking(hydrated, config)
 
+  // D-113: the text, the customer's app notice and the staff bells do not depend on each other. Sent one after
+  // another, a status tap waited ~10 s (BusyBee alone takes ~5 s); now they go side by side and all finish
+  // before this returns. A failed text never stops the staff bells.
+  const smsTask = (async () => {
   if (payload.phone && smsOn && statusGate.allowed && smsEligible && customerNotifyAllowed(customerPrefs, 'sms')) {
     let userSmsOk = true
     if (payload.userId) {
@@ -381,11 +384,8 @@ export async function notifyBookingStatus(booking, status = booking?.status) {
     }
   } else if (payload.phone && smsOn && !statusGate.allowed) {
     result.sms = { ok: false, status: 'skipped', providerResponse: statusGate.reason }
-  } else if (payload.phone && !smsEligible) {
-    result.sms = { ok: false, status: 'skipped', providerResponse: 'status_sms_services_packages_detailing_only' }
-  } else if (payload.phone && customerPrefs && !customerNotifyAllowed(customerPrefs, 'sms')) {
-    result.sms = { ok: false, status: 'muted', providerResponse: 'customers.notify_sms=false or is_disabled' }
   } else if (payload.phone && !smsOn) {
+    // Checked before eligibility: with the master switch off every booking is "not eligible", which hid the real reason.
     result.sms = { ok: false, status: 'disabled', providerResponse: 'SMS notifications toggled off by admin' }
     await logSmsEvent(db, {
       phone: payload.phone,
@@ -396,8 +396,14 @@ export async function notifyBookingStatus(booking, status = booking?.status) {
       status: 'disabled',
       providerResponse: 'sms_notifications.enabled=false',
     })
+  } else if (payload.phone && !smsEligible) {
+    result.sms = { ok: false, status: 'skipped', providerResponse: 'status_sms_services_packages_detailing_only' }
+  } else if (payload.phone && customerPrefs && !customerNotifyAllowed(customerPrefs, 'sms')) {
+    result.sms = { ok: false, status: 'muted', providerResponse: 'customers.notify_sms=false or is_disabled' }
   }
+  })()
 
+  const appTask = (async () => {
   if (payload.userId && customerNotifyAllowed(customerPrefs, 'push')) {
     result.inbox = await writeInbox(db, [payload.userId], payload)
     if (config.push_notifications_enabled === false) {
@@ -419,7 +425,9 @@ export async function notifyBookingStatus(booking, status = booking?.status) {
   } else if (payload.userId) {
     result.push = { ok: false, status: 'muted', providerResponse: 'customers.notify_push=false or is_disabled' }
   }
+  })()
 
+  const opsTask = (async () => {
   const opsCopy = buildOpsNotifyCopy(hydrated, status, templates)
   if (opsCopy) {
     try {
@@ -429,6 +437,11 @@ export async function notifyBookingStatus(booking, status = booking?.status) {
       result.ops = { error: String(err.message || err) }
     }
   }
+  })()
+
+  const settled = await Promise.allSettled([smsTask, appTask, opsTask])
+  const failed = settled.find((r) => r.status === 'rejected')
+  if (failed) throw failed.reason
 
   // On Successful Release: Ceramic/PPF enroll or Paint Maintenance resets the 6-mo clock (deduped).
   if (status === 'completed') {

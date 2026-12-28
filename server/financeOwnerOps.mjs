@@ -24,14 +24,8 @@ function canCallerWriteFinance(staff) {
   if (!staff?.is_active) return false
   if (staff.role === 'BossMich') return true
   if (staff.role === 'assistant_super_admin') {
-    const grants = staff.permission_grants || {}
-    const name = String(staff.full_name || '').toLowerCase()
-    return Boolean(
-      grants.finance_write ||
-        name.includes('lucy') ||
-        name.includes('luci') ||
-        name.includes('robert'),
-    )
+    // Grant only, never a name (D-056).
+    return Boolean((staff.permission_grants || {}).finance_write)
   }
   return false
 }
@@ -281,7 +275,8 @@ export async function handleFinanceOwnerOpsRequest(req, res) {
       return json(res, 403, { error: 'Forbidden — Owner or Finance Write permission required.' }, req)
     }
 
-    const isOwner = staff.role === 'BossMich'
+    // Owner-level overrides: the Owner, or an assistant owner with finance_write (owner decision 28 Dec 2026).
+    const isOwner = staff.role === 'BossMich' || canCallerWriteFinance(staff)
     const body = req.method === 'GET' ? {} : await readJsonBody(req)
     const action = String(body.action || '').trim()
 
@@ -307,7 +302,7 @@ export async function handleFinanceOwnerOpsRequest(req, res) {
         const { data: found, error: fErr } = await db.from('payslips').select('*').eq('id', slipId).maybeSingle()
         if (fErr || !found) return json(res, 404, { error: 'Payslip not found.' }, req)
         if (!isOwner && found.status !== 'sent') {
-          return json(res, 403, { error: 'Only the Owner (BossMich) can override a received or signed payslip.' }, req)
+          return json(res, 403, { error: 'Only the Owner or an assistant owner with finance write can override a received or signed payslip.' }, req)
         }
         targetSlip = found
       }
@@ -429,7 +424,7 @@ export async function handleFinanceOwnerOpsRequest(req, res) {
     // -------------------------------------------------------------------------
     if (action === 'delete-payslip') {
       if (!isOwner) {
-        return json(res, 403, { error: 'Only the Owner (BossMich) can delete a payslip record.' }, req)
+        return json(res, 403, { error: 'Only the Owner or an assistant owner with finance write can delete a payslip record.' }, req)
       }
       const slipId = String(body.id || '').trim()
       if (!slipId) return json(res, 400, { error: 'Payslip id is required.' }, req)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   COOKIE_CONSENT_OPEN_EVENT,
@@ -25,7 +25,28 @@ export default function CookieConsent() {
     return () => window.removeEventListener(COOKIE_CONSENT_OPEN_EVENT, reopen)
   }, [])
 
-  if (!visible || isShopTvPath(pathname) || shouldSuppressCookieConsent(pathname)) return null
+  const shown = visible && !isShopTvPath(pathname) && !shouldSuppressCookieConsent(pathname)
+  const bannerRef = useRef(null)
+
+  // While the banner shows, the page keeps its height free at the bottom, so the last links and a focused
+  // control can always be scrolled clear of it (WCAG 2.4.11 Focus not obscured; D-013).
+  useEffect(() => {
+    const el = bannerRef.current
+    const root = document.documentElement
+    if (!shown || !el) return undefined
+    const sync = () => root.style.setProperty('--cookie-consent-h', `${Math.ceil(el.getBoundingClientRect().height)}px`)
+    sync()
+    root.classList.add('has-cookie-consent')
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null
+    ro?.observe(el)
+    return () => {
+      ro?.disconnect()
+      root.classList.remove('has-cookie-consent')
+      root.style.removeProperty('--cookie-consent-h')
+    }
+  }, [shown])
+
+  if (!shown) return null
 
   const choose = (choice) => {
     writeCookieConsent(choice)
@@ -33,7 +54,7 @@ export default function CookieConsent() {
   }
 
   return (
-    <div className="cookie-consent" role="dialog" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-copy">
+    <div ref={bannerRef} className="cookie-consent" role="dialog" aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-copy">
       <div className="cookie-consent-inner">
         <div className="cookie-consent-copy">
           <p id="cookie-consent-title" className="cookie-consent-title">We use cookies</p>

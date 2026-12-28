@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { AlertTriangle, MessageSquareWarning, Pencil, Plus, RefreshCw, Settings, Trash2 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { canSendCustomerSms, isAdmin, isSuperAdmin } from '@/auth/permissions'
+import { isOwnerLevel, canSendCustomerSms, isAdmin } from '@/auth/permissions'
 import { getSmsNotificationsEnabled, setSmsNotificationsEnabled } from '@/lib/adminApi'
 import { getAccessTokenFresh } from '@/lib/authToken'
 import { busybeeProviderStatusLabel, formatBusybeeBalance } from '@/lib/busybeeHealth'
@@ -219,11 +219,11 @@ export default function SmsPage({ embedded = false }) {
           </p>
           <p className="text-sm">
             Shop gate:{' '}
-            <strong className={smsEnabled ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-300'}>
+            <strong className={smsEnabled ? 'text-emerald-800 dark:text-emerald-400' : 'text-amber-800 dark:text-amber-300'}>
               {smsEnabled ? 'Enabled' : 'Disabled'}
             </strong>
             {balanceText ? (
-              <span className="ml-3 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+              <span className="ml-3 font-semibold tabular-nums text-emerald-800 dark:text-emerald-400">
                 · BusyBee Balance: {balanceText}
               </span>
             ) : null}
@@ -235,7 +235,7 @@ export default function SmsPage({ embedded = false }) {
             <p
               className={cn(
                 'text-sm leading-relaxed',
-                providerLabel.tone === 'ok' && 'text-emerald-700 dark:text-emerald-400',
+                providerLabel.tone === 'ok' && 'text-emerald-800 dark:text-emerald-400',
                 providerLabel.tone === 'warn' && 'text-amber-800 dark:text-amber-300',
                 providerLabel.tone === 'error' && 'text-destructive',
               )}
@@ -249,7 +249,7 @@ export default function SmsPage({ embedded = false }) {
             <RefreshCw className="mr-1.5 size-4" aria-hidden />
             Refresh
           </Button>
-          {isSuperAdmin(profile) ? (
+          {isOwnerLevel(profile, 'notifications') ? (
             <Button type="button" variant="outline" className="min-h-11" asChild>
               <Link to="/operations/notifications?tab=settings">
                 <Settings className="mr-1.5 size-4" aria-hidden />
@@ -298,7 +298,7 @@ export default function SmsPage({ embedded = false }) {
             <div className="flex flex-col gap-2">
               <Label>Type</Label>
               <Select value={form.template_type} onValueChange={(v) => setForm({ ...form, template_type: v })}>
-                <SelectTrigger className="min-h-11 w-full">
+                <SelectTrigger aria-label="Type" className="min-h-11 w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -343,7 +343,7 @@ export default function SmsPage({ embedded = false }) {
                   {formAnalysis.error}
                 </p>
               ) : formAnalysis.warning ? (
-                <p className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-300">
+                <p className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300">
                   <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
                   {formAnalysis.warning}
                 </p>

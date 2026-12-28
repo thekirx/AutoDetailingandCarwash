@@ -82,7 +82,7 @@ function PublicSiteHeader({ open, setOpen, isSignedIn, isCustomer, className = '
               <button
                 type="button"
                 className="header-auth header-signin"
-                aria-label="Account menu"
+                aria-label={`${displayName}, account menu`}
                 aria-haspopup="dialog"
                 aria-expanded={accountOpen}
                 title={displayName}

@@ -211,7 +211,7 @@
 }
 /* Compact icon-only alert trigger on sub-380px phones so name + actions never clip while keeping label accessible. */
 @media (max-width: 380px) {
-  :is(.floor-topbar, .ops-inset-topbar) .push-chip {
+  .floor-topbar .push-chip {
     width: 44px;
     min-width: 44px;
     min-height: 44px;
@@ -219,7 +219,7 @@
     justify-content: center;
     gap: 0;
   }
-  :is(.floor-topbar, .ops-inset-topbar) .push-chip > span {
+  .floor-topbar .push-chip > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -227,6 +227,28 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+}
+@media (max-width: 560px) {
+  .ops-inset-topbar .push-chip {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+  .ops-inset-topbar .push-chip > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Narrow phones (up to 420px): the header search icon steps aside so the page title keeps a readable width. Search stays one tap away in the menu ("Search all…") and with the keyboard. */
+@media (max-width: 420px) {
+  .command-daylight .ops-inset-topbar button[aria-label="Open command menu"] { display: none; }
 }
 /* Prevent iOS Safari zoom on focus for inputs, selects, and textareas on phones & portrait tablets. */
 @media (max-width: 768px) {
@@ -281,7 +303,8 @@
   .command-daylight .ops-inset-topbar nav[aria-label="Breadcrumb"] > span:not(:last-child),
   .command-daylight .ops-inset-topbar nav[aria-label="Breadcrumb"] > span[aria-hidden],
   .command-daylight .ops-inset-topbar nav[aria-label="Breadcrumb"] + p { display: none; }
-  .command-daylight .ops-inset-topbar nav[aria-label="Breadcrumb"] > span:last-child { font-size: 15px; font-weight: 700; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+  .command-daylight .ops-inset-topbar nav[aria-label="Breadcrumb"] > span:last-child { font-size: 15px; font-weight: 700; white-space: normal; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; min-width: 0; }
+  .command-daylight .ops-inset-topbar nav[aria-label="Breadcrumb"] { min-width: 0; }
 }
 .command-daylight .sa-floor :is(a.text-sm, button.text-sm, .ds-link) { display: inline-flex; align-items: center; min-height: 44px; }
 

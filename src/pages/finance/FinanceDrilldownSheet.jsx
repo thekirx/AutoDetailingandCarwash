@@ -291,7 +291,7 @@ export default function FinanceDrilldownSheet({
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" tabIndex={0}>
               <Table className="text-xs">
                 <TableHeader>
                   <TableRow className="bg-muted/30">

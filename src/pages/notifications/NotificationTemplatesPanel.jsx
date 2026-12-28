@@ -395,7 +395,7 @@ export default function NotificationTemplatesPanel() {
                 </Badge>
               ) : null}
               {totalCustomCount > 0 ? (
-                <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium text-xs">
+                <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 font-medium text-xs">
                   {totalCustomCount} custom
                 </Badge>
               ) : null}
@@ -556,7 +556,7 @@ export default function NotificationTemplatesPanel() {
                               Paused
                             </Badge>
                           ) : (
-                            <span className="flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+                            <span className="flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                               <span className="size-1.5 rounded-full bg-emerald-500" />
                               Active
                             </span>
@@ -798,7 +798,7 @@ export default function NotificationTemplatesPanel() {
                           {draftSmsAnalysis.error}
                         </p>
                       ) : draftSmsAnalysis?.warning ? (
-                        <p className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
+                        <p className="flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-400">
                           <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
                           {draftSmsAnalysis.warning}
                         </p>

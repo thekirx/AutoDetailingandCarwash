@@ -44,9 +44,18 @@ export function setCors(res, methods = 'GET, POST, OPTIONS', req) {
 }
 
 export function readJsonBody(req, { maxBytes = DEFAULT_MAX_BODY_BYTES } = {}) {
+  // A body that is not JSON is the caller's mistake: 400, not 500 (D-006). Every handler answers err.status.
+  const notJson = () => Object.assign(new Error('Request body is not valid JSON.'), { status: 400 })
   return new Promise((resolve, reject) => {
-    if (req.body && typeof req.body === 'object') {
-      resolve(req.body)
+    let preParsed
+    try {
+      preParsed = req.body // on Vercel a getter that parses the body and throws on bad JSON
+    } catch {
+      reject(notJson())
+      return
+    }
+    if (preParsed && typeof preParsed === 'object') {
+      resolve(preParsed)
       return
     }
     const chunks = []
@@ -69,8 +78,8 @@ export function readJsonBody(req, { maxBytes = DEFAULT_MAX_BODY_BYTES } = {}) {
       try {
         const raw = Buffer.concat(chunks).toString('utf8')
         resolve(raw ? JSON.parse(raw) : {})
-      } catch (err) {
-        reject(err)
+      } catch {
+        reject(notJson())
       }
     })
     req.on('error', (err) => {

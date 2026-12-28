@@ -43,7 +43,7 @@ export default function AccessDeniedPage() {
     <section className="grid min-h-svh place-items-center bg-[radial-gradient(ellipse_at_top,_rgba(14,116,144,0.12),_transparent_55%)] px-4">
       <div className="w-full max-w-md rounded-3xl border border-border bg-card/95 p-8 text-center text-card-foreground shadow-sm backdrop-blur">
         <p className="text-[10px] font-bold tracking-[0.22em] text-primary uppercase">Hakum Ops</p>
-        <ShieldAlert className="mx-auto mt-4 text-amber-600 dark:text-amber-200" size={42} aria-hidden />
+        <ShieldAlert className="mx-auto mt-4 text-amber-800 dark:text-amber-200" size={42} aria-hidden />
         <h1 className="mt-5 text-3xl font-semibold tracking-tight text-foreground">Lane closed</h1>
         <p className="mt-3 text-sm text-muted-foreground">
           Your account does not have access to this operations area. Head to your home floor or sign in with a different team account.

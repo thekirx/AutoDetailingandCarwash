@@ -3,8 +3,8 @@ import { useLocation } from 'react-router-dom'
 import { ArrowLeftRight, Check, Search, UserCheck, X } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../lib/supabase'
-import { CUSTOMER_DEMO_ACCOUNT, OPS_DEMO_ACCOUNTS } from '../lib/demoAccounts'
-import { isDemoLoginVisible, switchToDemoAccount } from '../lib/demoSignIn'
+import { CUSTOMER_DEMO_CARD, OPS_DEMO_CARDS } from '../lib/demoAccountCards'
+import { fetchDemoEmails, isDemoLoginVisible, switchToDemoAccount } from '../lib/demoSignIn'
 
 function isTvDisplayPath(pathname) {
   return /\/queue\/[^/]+\/tv\/?$/.test(String(pathname || ''))
@@ -22,6 +22,8 @@ export default function VercelQuickRoleSwitcher() {
   const [query, setQuery] = useState('')
   const [switchingId, setSwitchingId] = useState('')
   const [error, setError] = useState('')
+  // id -> address, from the server and only for a key holder (D-082); {} until then, so no card is marked "current".
+  const [emails, setEmails] = useState({})
 
   useEffect(() => {
     if (!open) return undefined
@@ -34,8 +36,8 @@ export default function VercelQuickRoleSwitcher() {
 
   const allAccounts = useMemo(
     () => [
-      ...OPS_DEMO_ACCOUNTS.map((a) => ({ ...a, group: 'Team' })),
-      { ...CUSTOMER_DEMO_ACCOUNT, group: 'Customer' },
+      ...OPS_DEMO_CARDS.map((a) => ({ ...a, group: 'Team' })),
+      { ...CUSTOMER_DEMO_CARD, group: 'Customer' },
     ],
     [],
   )
@@ -46,19 +48,33 @@ export default function VercelQuickRoleSwitcher() {
     return allAccounts.filter(
       (a) =>
         a.label.toLowerCase().includes(q) ||
-        a.email.toLowerCase().includes(q) ||
         a.id.toLowerCase().includes(q) ||
         String(a.hint || '').toLowerCase().includes(q),
     )
   }, [allAccounts, query])
 
+  const isCustomerAuthPath = pathname === '/signin' || pathname === '/signup'
+  const sitsAtBottom = isDemoLoginVisible() && !isTvDisplayPath(pathname) && !isCustomerAuthPath
+
+  useEffect(() => {
+    if (!sitsAtBottom) return undefined
+    let cancelled = false
+    fetchDemoEmails().then((map) => { if (!cancelled) setEmails(map) })
+    return () => { cancelled = true }
+  }, [sitsAtBottom, user?.id])
+
+  // D-071: on phones the switch sits in its own strip at the bottom (styles.css: html.has-qa-switch), so it never covers the page's last button.
+  useEffect(() => {
+    if (!sitsAtBottom) return undefined
+    const root = document.documentElement
+    root.classList.add('has-qa-switch')
+    return () => root.classList.remove('has-qa-switch')
+  }, [sitsAtBottom])
+
   if (!isDemoLoginVisible()) return null
   if (isTvDisplayPath(pathname)) return null
-
-  const hasMobileDock = pathname.startsWith('/operations') || pathname.startsWith('/account')
-  const isCustomerAuthPath = pathname === '/signin' || pathname === '/signup'
   const activeEmail = String(user?.email || profile?.email || '').toLowerCase()
-  const activeAccount = allAccounts.find((a) => a.email.toLowerCase() === activeEmail)
+  const activeAccount = activeEmail ? allAccounts.find((a) => String(emails[a.id] || '').toLowerCase() === activeEmail) : undefined
   const activeBadge = activeAccount?.label || (profile?.role ? String(profile.role) : 'Guest')
 
   const handleSwitch = async (account) => {
@@ -75,16 +91,13 @@ export default function VercelQuickRoleSwitcher() {
 
   const positionClass = isCustomerAuthPath
     ? 'top-[4.75rem] right-3 flex flex-col items-end'
-    : hasMobileDock
-      ? 'bottom-20 left-2 md:bottom-3 md:left-3'
-      : 'bottom-2.5 left-2 md:bottom-3 md:left-3'
+    : 'bottom-[calc(0.5rem+env(safe-area-inset-bottom))] left-2 md:bottom-3 md:left-auto md:right-3 md:flex md:flex-col md:items-end'
 
   const triggerButton = (
     <button
       type="button"
       onClick={() => setOpen((v) => !v)}
       aria-expanded={open}
-      aria-label="Toggle quick QA role switcher"
       className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-primary px-2.5 text-[11px] font-bold whitespace-nowrap text-primary-foreground shadow-md transition-transform hover:opacity-95 active:scale-[0.98]"
     >
       {activeAccount ? <UserCheck className="size-3.5 shrink-0" aria-hidden /> : <ArrowLeftRight className="size-3.5 shrink-0" aria-hidden />}
@@ -132,7 +145,7 @@ export default function VercelQuickRoleSwitcher() {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter role, branch, or email…"
+                placeholder="Filter role or branch…"
                 className="h-9 w-full rounded-lg border border-border bg-background pr-3 pl-8 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </label>
@@ -145,7 +158,7 @@ export default function VercelQuickRoleSwitcher() {
 
           <div className="flex-1 space-y-1 overflow-y-auto p-2">
             {filtered.map((acct) => {
-              const isCurrent = activeEmail && acct.email.toLowerCase() === activeEmail
+              const isCurrent = activeEmail && String(emails[acct.id] || '').toLowerCase() === activeEmail
               const isBusy = switchingId === acct.id
               return (
                 <button

@@ -319,6 +319,17 @@
   align-items: center;
   gap: 8px 26px;
 }
+/* WCAG 2.5.8: every footer link is at least 24 px tall on a phone (D-012). The dotted rows use their
+   28 px line box (line-height 2); the legal row is a flex row, so it gets a min-height. */
+.sf-quiet a {
+  display: inline-block;
+}
+.sf-legal nav a,
+.sf-legal .cookie-prefs-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .sf-legal a:hover,
 .sf-legal .cookie-prefs-btn:hover {
   color: var(--sf-paper);

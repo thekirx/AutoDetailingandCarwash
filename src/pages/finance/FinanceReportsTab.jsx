@@ -16,8 +16,8 @@ import { supabase } from '@/lib/supabase'
 import { canAccessInquiries } from '@/auth/permissions'
 import { collectInChunks, collectPaged } from '@/lib/crmInsights'
 import { grossByMonth, paymentTypes, rollupSales, topItems, vsPrior } from '@/lib/salesSummary'
+import { summarizeSheetSales, formatAccounting } from '@/lib/dailySheet'
 import { toast } from 'sonner'
-import { formatMoney } from '@/queue/queueApi'
 import {
   downloadCsv,
   formatFinanceWindow,
@@ -225,10 +225,10 @@ export default function FinanceReportsTab({
   const salesColumns = useMemo(
     () => [
       { key: 'sale_date', label: 'Date' },
-      { key: 'total_sales_minor', label: 'Total', value: (r) => formatMoney(r.total_sales_minor) },
-      { key: 'cash_minor', label: 'Cash', value: (r) => formatMoney(r.cash_minor) },
-      { key: 'gcash_minor', label: 'GCash', value: (r) => formatMoney(r.gcash_minor) },
-      { key: 'card_minor', label: 'Card', value: (r) => formatMoney(r.card_minor) },
+      { key: 'total_sales_minor', label: 'Total', value: (r) => formatAccounting(r.total_sales_minor) },
+      { key: 'cash_minor', label: 'Cash', value: (r) => formatAccounting(r.cash_minor) },
+      { key: 'gcash_minor', label: 'GCash', value: (r) => formatAccounting(r.gcash_minor) },
+      { key: 'card_minor', label: 'Card', value: (r) => formatAccounting(r.card_minor) },
       { key: 'paid_count', label: 'Paid tickets' },
       { key: 'transaction_count', label: 'Transactions' },
     ],
@@ -249,9 +249,9 @@ export default function FinanceReportsTab({
       ...(showComplaints ? [{ metric: 'Complaints', value: operations.complaints }] : []),
       { metric: 'Crew in KPI view', value: operations.crew },
       { metric: 'Branches with sales', value: salesByBranchRows.length },
-      { metric: 'Income (P&L)', value: formatMoney(incomeTotal) },
-      { metric: 'Expenses (P&L)', value: formatMoney(expenseTotal) },
-      { metric: 'Net', value: formatMoney(netTotal) },
+      { metric: 'Income (P&L)', value: formatAccounting(incomeTotal) },
+      { metric: 'Expenses (P&L)', value: formatAccounting(expenseTotal) },
+      { metric: 'Net', value: formatAccounting(netTotal) },
     ],
     [operations, salesByBranchRows.length, showComplaints, incomeTotal, expenseTotal, netTotal],
   )
@@ -261,7 +261,7 @@ export default function FinanceReportsTab({
       { key: 'full_name', label: 'Customer' },
       { key: 'phone', label: 'Phone' },
       { key: 'paid_sales', label: 'Paid sales' },
-      { key: 'total_spent_minor', label: 'Total spent', value: (r) => formatMoney(r.total_spent_minor) },
+      { key: 'total_spent_minor', label: 'Total spent', value: (r) => formatAccounting(r.total_spent_minor) },
       { key: 'first_paid_at', label: 'First paid', value: (r) => (r.first_paid_at ? new Date(r.first_paid_at).toLocaleDateString() : '—') },
       { key: 'last_paid_at', label: 'Last paid', value: (r) => (r.last_paid_at ? new Date(r.last_paid_at).toLocaleDateString() : '—') },
     ],
@@ -276,32 +276,32 @@ export default function FinanceReportsTab({
       {
         key: 'square_sales_minor',
         label: 'Total sales (submitted)',
-        value: (r) => formatMoney(r.submitted?.total_sales_minor ?? r.submitted?.square_sales_minor ?? 0),
+        value: (r) => formatAccounting(r.submitted?.total_sales_minor ?? r.submitted?.square_sales_minor ?? 0),
       },
       {
         key: 'total_gcash_minor',
         label: 'GCash (submitted)',
-        value: (r) => formatMoney(r.submitted?.total_gcash_minor ?? 0),
+        value: (r) => formatAccounting(r.submitted?.total_gcash_minor ?? 0),
       },
       {
         key: 'credit_card_minor',
         label: 'Credit card (submitted)',
-        value: (r) => formatMoney(r.submitted?.credit_card_minor ?? 0),
+        value: (r) => formatAccounting(r.submitted?.credit_card_minor ?? 0),
       },
       {
         key: 'total_expenses_minor',
         label: 'Expenses (submitted)',
-        value: (r) => formatMoney(r.submitted?.total_expenses_minor ?? 0),
+        value: (r) => formatAccounting(r.submitted?.total_expenses_minor ?? 0),
       },
       {
         key: 'ca_collected_minor',
         label: 'CA collected (submitted)',
-        value: (r) => formatMoney(r.submitted?.ca_collected_minor ?? 0),
+        value: (r) => formatAccounting(r.submitted?.ca_collected_minor ?? 0),
       },
       {
         key: 'total_cash_left_minor',
         label: 'Cash left (submitted)',
-        value: (r) => formatMoney(r.submitted?.total_cash_left_minor ?? 0),
+        value: (r) => formatAccounting(r.submitted?.total_cash_left_minor ?? 0),
       },
     ],
     [],
@@ -311,13 +311,15 @@ export default function FinanceReportsTab({
     () => [
       { key: 'name', label: 'Item' },
       { key: 'count', label: 'Count' },
-      { key: 'grossMinor', label: 'Gross', value: (r) => formatMoney(r.grossMinor) },
+      { key: 'grossMinor', label: 'Gross', value: (r) => formatAccounting(r.grossMinor) },
     ],
     [],
   )
 
-  const sales = useMemo(() => rollupSales(saleRows), [saleRows])
-  const priorSales = useMemo(() => rollupSales(priorSaleRows), [priorSaleRows])
+  // Count and average use the same definition as Sales, the Daily Sheet and POS Today:
+  // paid sales only, average = net ÷ paid sales. (rollupSales alone counts refunded tickets and averages gross.)
+  const sales = useMemo(() => ({ ...rollupSales(saleRows), ...pickCountAvg(summarizeSheetSales(saleRows)) }), [saleRows])
+  const priorSales = useMemo(() => ({ ...rollupSales(priorSaleRows), ...pickCountAvg(summarizeSheetSales(priorSaleRows)) }), [priorSaleRows])
   const payTypes = useMemo(() => paymentTypes(sales), [sales])
   const showYearChart = salesWindow?.preset === 'year'
   const monthSeries = useMemo(
@@ -337,11 +339,11 @@ export default function FinanceReportsTab({
         salesWindow={salesWindow}
         branchName={branchName}
       />
-      <FinancePanel title="Sales summary" description="Paid and refunded POS tickets. Gross includes discounts given.">
+      <FinancePanel title="Sales summary" description="Paid POS sales. Refunds and discounts are shown separately; gross includes discounts given.">
         <FinanceMetricStrip label="Sales summary">
           <FinanceMetricCell
             label="Gross sales"
-            value={formatMoney(sales.grossMinor)}
+            value={formatAccounting(sales.grossMinor)}
             hint={<DeltaChip pct={vsPrior(sales.grossMinor, priorSales.grossMinor)} />}
           />
           <FinanceMetricCell
@@ -351,23 +353,23 @@ export default function FinanceReportsTab({
           />
           <FinanceMetricCell
             label="Average sale"
-            value={formatMoney(sales.avgMinor)}
+            value={formatAccounting(sales.avgMinor)}
             hint={<DeltaChip pct={vsPrior(sales.avgMinor, priorSales.avgMinor)} />}
           />
           <FinanceMetricCell
             label="Net sales"
-            value={formatMoney(sales.netMinor)}
+            value={formatAccounting(sales.netMinor)}
             hint={<DeltaChip pct={vsPrior(sales.netMinor, priorSales.netMinor)} />}
           />
           <FinanceMetricCell
             label="Returns & refunds"
-            value={formatMoney(sales.refundsMinor)}
+            value={formatAccounting(sales.refundsMinor)}
             hint={sales.refundsMinor ? <DeltaChip pct={vsPrior(sales.refundsMinor, priorSales.refundsMinor)} /> : 'No refund flow in POS yet'}
             tone="muted"
           />
           <FinanceMetricCell
             label="Discounts & comps"
-            value={formatMoney(sales.discountsMinor)}
+            value={formatAccounting(sales.discountsMinor)}
             hint={<DeltaChip pct={vsPrior(sales.discountsMinor, priorSales.discountsMinor)} />}
             tone="muted"
           />
@@ -387,7 +389,7 @@ export default function FinanceReportsTab({
                     <ChartTooltipContent
                       formatter={(value, name) => (
                         <span className="tabular-nums font-medium">
-                          {formatMoney(Math.round(Number(value) * 100))}
+                          {formatAccounting(Math.round(Number(value) * 100))}
                           <span className="text-muted-foreground font-normal"> {monthConfig[name]?.label || name}</span>
                         </span>
                       )}
@@ -429,11 +431,11 @@ export default function FinanceReportsTab({
         attestation only (not crew pay). Window {formatFinanceWindow(range?.start, range?.end)}.
       </p>
       <FinanceMetricStrip label="Report snapshot">
-        <FinanceMetricCell label="Income" value={formatMoney(incomeTotal)} hint={subtitle} tone="ink" />
-        <FinanceMetricCell label="Expenses" value={formatMoney(expenseTotal)} hint="P&L / paid bills" tone="muted" />
+        <FinanceMetricCell label="Income" value={formatAccounting(incomeTotal)} hint={subtitle} tone="ink" />
+        <FinanceMetricCell label="Expenses" value={formatAccounting(expenseTotal)} hint="P&L / paid bills" tone="muted" />
         <FinanceMetricCell
           label={netTotal >= 0 ? 'Net profit' : 'Net loss'}
-          value={formatMoney(netTotal)}
+          value={formatAccounting(netTotal)}
           tone={netTotal >= 0 ? 'up' : 'down'}
         />
         <FinanceMetricCell label="Bookings done" value={String(operations.bookings)} tone="ink" />
@@ -469,13 +471,13 @@ export default function FinanceReportsTab({
                   <TableCell>{r.branch}</TableCell>
                   <TableCell><Badge variant="secondary">{r.status}</Badge></TableCell>
                   <TableCell className="text-right tabular-nums">
-                    {formatMoney(r.submitted?.total_sales_minor ?? r.submitted?.square_sales_minor ?? 0)}
+                    {formatAccounting(r.submitted?.total_sales_minor ?? r.submitted?.square_sales_minor ?? 0)}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.submitted?.total_gcash_minor ?? 0)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.submitted?.credit_card_minor ?? 0)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.submitted?.total_expenses_minor ?? 0)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.submitted?.ca_collected_minor ?? 0)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.submitted?.total_cash_left_minor ?? 0)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.submitted?.total_gcash_minor ?? 0)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.submitted?.credit_card_minor ?? 0)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.submitted?.total_expenses_minor ?? 0)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.submitted?.ca_collected_minor ?? 0)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.submitted?.total_cash_left_minor ?? 0)}</TableCell>
                 </TableRow>
               ))}
               {!shiftCloses.length && (
@@ -493,7 +495,7 @@ export default function FinanceReportsTab({
       <ReportSection
         icon={<ShoppingCart aria-hidden />}
         title="Sales report"
-        description={`${salesByDayRows.length} days · ${formatMoney(salesTotal)} in paid sales`}
+        description={`${salesByDayRows.length} days · ${formatAccounting(salesTotal)} in paid sales`}
         onCsv={() => downloadCsv(salesByDayRows, salesColumns, `hakum-sales-report-${range.start}-to-${range.end}.csv`)}
       >
         <div className="finance-table-wrap">
@@ -512,10 +514,10 @@ export default function FinanceReportsTab({
               {salesByDayRows.slice(0, 14).map((r) => (
                 <TableRow key={r.sale_date}>
                   <TableCell className="font-medium">{r.sale_date}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.total_sales_minor)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.cash_minor)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.gcash_minor)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.card_minor)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.total_sales_minor)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.cash_minor)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.gcash_minor)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.card_minor)}</TableCell>
                   <TableCell className="text-right tabular-nums">{r.paid_count}</TableCell>
                 </TableRow>
               ))}
@@ -572,7 +574,7 @@ export default function FinanceReportsTab({
                 <TableRow key={r.customer_id}>
                   <TableCell className="font-medium">{r.full_name || '—'}</TableCell>
                   <TableCell>{r.paid_sales}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(r.total_spent_minor)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatAccounting(r.total_spent_minor)}</TableCell>
                   <TableCell>{r.last_paid_at ? new Date(r.last_paid_at).toLocaleDateString() : '—'}</TableCell>
                 </TableRow>
               ))}
@@ -586,6 +588,8 @@ export default function FinanceReportsTab({
     </div>
   )
 }
+
+const pickCountAvg = ({ count, avgMinor }) => ({ count, avgMinor })
 
 function ReportSection({ icon, title, description, onCsv, children }) {
   return (

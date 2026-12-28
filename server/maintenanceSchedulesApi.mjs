@@ -12,26 +12,19 @@ import {
 import { sendPaintMaintenanceReminder } from './paintMaintenanceNotify.mjs'
 import { notifyBookingStatus } from './notifyBooking.mjs'
 import { adminClient as admin } from './supabaseAdmin.mjs'
+import { canViewMaintenanceSchedules } from '../src/auth/permissions.js'
 import {
   DETAILING_SCHEDULE_TYPES,
   PAINT_MAINTENANCE_PROGRAM,
-  PAINT_MAINTENANCE_SLUG,
+  MAINTENANCE_VISIT_SLUGS,
   addMonthsDateOnly,
   buildMaintenanceArrivalBooking,
   coatedAtDateOnly,
   normalizeMaintPlate,
+  pickMaintenanceVisitService,
   sortMaintenanceSchedules,
 } from '../src/lib/paintMaintenance.js'
 
-const READ_ROLES = new Set([
-  'BossMich',
-  'assistant_super_admin',
-  'admin',
-  'team_lead',
-  'sales',
-  'marketing',
-  'operations_lead',
-])
 const WRITE_ROLES = new Set(['BossMich', 'assistant_super_admin', 'sales', 'operations_lead', 'team_lead', 'admin'])
 const TYPE_ROLES = new Set(['BossMich', 'assistant_super_admin'])
 /** Floor roles that check a due car in at the shop (Sales books remotely via New booking). */
@@ -74,22 +67,25 @@ export function canProcessMaintenanceArrival(staff, branch) {
   return (staff.branch_slugs || []).includes(branch)
 }
 
-async function processArrival(db, staff, row, body) {
+/** Exported for tests; `notify` defaults to the real customer message. */
+export async function processArrival(db, staff, row, body, notifyCustomer = notifyBookingStatus) {
   const branch = row.branch_slug || String(body.branch || '').trim() || (staff.branch_slugs?.length === 1 ? staff.branch_slugs[0] : '')
   if (!canProcessMaintenanceArrival(staff, branch)) {
     return { status: 403, body: { error: branch ? 'Outside your branch scope' : 'Pick a branch for this arrival.' } }
   }
 
   const plates = [...new Set([String(row.plate_number || '').trim().toUpperCase(), row.plate_normalized].filter(Boolean))]
-  const { data: service } = await db
+  // Every maintenance-visit service, retired ones included: an open visit on any of them blocks a second.
+  const { data: visitServices } = await db
     .from('services')
-    .select('id, slug, price_minor, service_size_prices(size_slug, price_minor)')
-    .eq('slug', PAINT_MAINTENANCE_SLUG)
-    .maybeSingle()
+    .select('id, slug, price_minor, is_active, is_archived, service_size_prices(size_slug, price_minor)')
+    .in('slug', MAINTENANCE_VISIT_SLUGS)
+  const service = pickMaintenanceVisitService(visitServices)
+  const visitServiceIds = (visitServices || []).map((x) => x.id)
 
   // ponytail: plate match is exact on stored vs normalized spelling; a third spelling ("NKA 9234") slips through.
-  if (service?.id && plates.length) {
-    const { data: open } = await findOpenBookingByPlates(db, { serviceId: service.id, plates })
+  if (visitServiceIds.length && plates.length) {
+    const { data: open } = await findOpenBookingByPlates(db, { serviceIds: visitServiceIds, plates })
     if (open?.[0]) return { status: 409, body: { error: 'This car is already on the Bookings board.', booking: open[0] } }
   }
 
@@ -123,7 +119,7 @@ async function processArrival(db, staff, row, body) {
 
   let notify = null
   try {
-    notify = await notifyBookingStatus(booking, 'waiting')
+    notify = await notifyCustomer(booking, 'waiting')
   } catch (err) {
     notify = { error: String(err?.message || err) }
   }
@@ -150,7 +146,7 @@ export async function handleMaintenanceSchedulesRequest(req, res) {
     if (!token) return json(res, 401, { error: 'Unauthorized' })
     const db = admin()
     const staff = await loadStaff(db, token)
-    if (!staff || !READ_ROLES.has(staff.role)) return json(res, 403, { error: 'Forbidden' })
+    if (!staff || !canViewMaintenanceSchedules(staff)) return json(res, 403, { error: 'Forbidden' })
 
     if (req.method === 'GET') {
       const url = new URL(req.url, 'http://localhost')
@@ -346,6 +342,19 @@ export async function handleMaintenanceSchedulesRequest(req, res) {
         markNotified: true,
       })
       if (!result.ok) return json(res, 400, { error: result.error || 'Send failed', detail: result })
+      if (!result.delivered) {
+        const smsWhy = result.sms?.providerResponse
+        const why = result.reason === 'sms_failed'
+          ? `The text could not be sent (${smsWhy || 'SMS provider error'}). Check the phone number, or call the customer.`
+          : smsWhy === 'sms_off'
+            ? 'The app did not reach the customer, and shop SMS is turned off in Notifications settings.'
+            : smsWhy === 'no_phone'
+              ? 'The app did not reach the customer, and this car has no phone number. Add the number to send a text.'
+              : result.reason === 'muted'
+                ? 'The customer turned off app notices and texts. Call them instead.'
+                : 'The reminder could not be delivered.'
+        return json(res, 409, { error: `Not sent. ${why}`, notify: result })
+      }
       return json(res, 200, { ok: true, notify: result })
     }
 

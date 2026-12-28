@@ -1,8 +1,9 @@
 /**
- * Demo account chips render on a device holding a QA key the server accepted
- * (opened once via `/operations/login?qa=<key>`), or always under `npm run dev`.
- * The key is the gate, checked server-side by /api/demo-login; this only decides
- * whether to show buttons. `import.meta.env.DEV` is a build-time constant, false in
+ * Demo account cards show on the Vercel test link and this computer. Clicking one works only on a
+ * device holding a QA key the server accepted (open the page once with `?qa=<key>`), or under
+ * `npm run dev`. The key is the gate, checked server-side by /api/demo-login; this file only decides
+ * whether to show buttons. The key is NEVER written in the code (D-081: it was, for six weeks, and
+ * anyone could read it in the public JavaScript). `import.meta.env.DEV` is a build-time constant, false in
  * every production bundle.
  *
  * The site address can only turn demo login OFF, never on: it is allowed on the
@@ -11,7 +12,6 @@
  * opposite rule, an address that switched one-click Super Admin ON by itself.
  */
 export const QA_KEY_STORAGE = 'hakum.demoQaKey'
-export const DEFAULT_QA_KEY = 'DM0Z_paAUzJ6lcrCZiePE8egqXt_d6ihmGV7XYuWgfU'
 
 export function storedQaKey() {
   try {

@@ -3938,6 +3938,13 @@
 .bredesign .booking-form a {
   color: var(--bd-accent);
 }
+/* Terms / Privacy links take the sentence colour, underlined (the accent read 1.5:1 on Complaints; axe 24 Dec). */
+/* Outranks ".bredesign .booking-page a:not(...)x3", which painted the links brand navy on the navy card. */
+.bredesign .booking-page .booking-form .form-legal-notice a:not(.hakum-block-cta):not(.bd-btn):not(.bd-cms-btn),
+.bredesign .booking-form .form-legal-notice a {
+  color: inherit;
+  text-decoration: underline;
+}
 .bredesign .booking-form button[type='submit'] {
   background: var(--bd-blue);
   color: #fff;

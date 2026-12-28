@@ -59,8 +59,9 @@ export function resolveScopedTargetBranch(caller, requestedBranch) {
 }
 
 /** Roles a caller may assign. */
-export function creatableRolesFor(callerRole) {
-  if (callerRole === SUPER) {
+export function creatableRolesFor(callerRole, grants = {}) {
+  // An assistant owner with rbac_edit creates the same roles as the Owner (owner decision 28 Dec 2026).
+  if (callerRole === SUPER || (callerRole === ASSISTANT && grants?.rbac_edit === true)) {
     return [
       'admin',
       'assistant_super_admin',
@@ -139,7 +140,7 @@ export async function provisionStaffAccount({ accessToken, body, siteOrigin }) {
     : branchSlug
       ? [branchSlug]
       : []
-  const allowed = creatableRolesFor(caller.role)
+  const allowed = creatableRolesFor(caller.role, caller.permission_grants || {})
 
   if (!email || !email.includes('@')) throw Object.assign(new Error('Valid email is required.'), { status: 400 })
   if (!fullName) throw Object.assign(new Error('Full name is required.'), { status: 400 })
@@ -224,7 +225,8 @@ export async function provisionStaffAccount({ accessToken, body, siteOrigin }) {
       employment_type: body.employment_type === 'on_call' ? 'on_call' : 'permanent',
       is_active: true,
       is_archived: false,
-      ...(caller.role === SUPER
+      // Supervisor and reports-to: the Owner, or an assistant owner with rbac_edit (D-104).
+      ...(caller.role === SUPER || (caller.role === ASSISTANT && caller.permission_grants?.rbac_edit === true)
         ? {
           is_supervisor: Boolean(body.is_supervisor),
           reports_to: body.reports_to && body.reports_to !== authUser.id ? String(body.reports_to) : null,
@@ -474,21 +476,10 @@ async function assertContentManagerCaller(admin, accessToken, { forEvents = fals
 
   const role = staff.role
   const grants = staff.permission_grants || {}
-  const name = String(staff.full_name || '').toLowerCase()
-  const email = String(staff.login_email || userData.user.email || '').toLowerCase()
-  const isNamedAsa =
-    role === ASSISTANT &&
-    (name.includes('lucy') ||
-      name.includes('luci') ||
-      name.includes('robert') ||
-      email.includes('lucy') ||
-      email.includes('assistant') ||
-      email.includes('robert'))
-
+  // Role and grant only, never a name or email (D-056).
   const canContent =
     role === SUPER ||
     role === 'marketing' ||
-    isNamedAsa ||
     (role === ASSISTANT && grants.content !== false)
 
   const canEvents =
@@ -499,7 +490,7 @@ async function assertContentManagerCaller(admin, accessToken, { forEvents = fals
 
   if (forEvents ? !canEvents : !canContent) {
     throw Object.assign(
-      new Error('Only Super Admin, Lucy, Robert, or Marketing may manage site content.'),
+      new Error('Only the Owner, an assistant owner, or Marketing may manage site content.'),
       { status: 403 },
     )
   }

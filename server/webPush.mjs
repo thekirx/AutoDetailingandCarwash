@@ -12,6 +12,9 @@ import { diagnoseVapidConfig } from './vapidConfig.mjs'
 
 export { diagnoseVapidConfig }
 
+// web-push applies this as a socket idle limit, so an unresponsive service is dropped after about twice this.
+const PUSH_TIMEOUT_MS = 4000
+
 function ensureVapid() {
   const publicKey = process.env.VAPID_PUBLIC_KEY || process.env.VITE_VAPID_PUBLIC_KEY
   const privateKey = process.env.VAPID_PRIVATE_KEY
@@ -82,6 +85,8 @@ export async function sendWebPushToUsers({
             keys: { p256dh: sub.p256dh, auth: sub.auth },
           },
           payload,
+          // A push service that never answers must not hold the caller (a Team Lead's screen) open. D-042.
+          { timeout: PUSH_TIMEOUT_MS, TTL: 24 * 60 * 60 },
         )
         sent += 1
         byPlatform[subPlatform].sent += 1

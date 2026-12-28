@@ -25,7 +25,7 @@ export async function handleMaintenanceRemindersRequest(req, res) {
       jobKey: 'maintenance_reminders',
       trigger,
       status: out.skipped ? 'skipped' : 'ok',
-      summary: out.skipped ? out.reason : `${out.sent || 0} sent · ${out.due || 0} due`,
+      summary: out.skipped ? out.reason : `${out.reached || 0} of ${out.due || 0} due reached (${out.bySms || 0} by SMS) · ${out.unreached || 0} not reachable (no phone, SMS off, or opted out)`,
     }])
     return json(res, 200, out, req)
   } catch (err) {
