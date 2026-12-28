@@ -1,8 +1,0 @@
-{
- "role": "RootWebArea",
- "backendNodeId": 411,
- "loaderId": "0D8F582541B39CC35CAB3DAF858CEA1B",
- "name": "Hakum Auto Care",
- "url": "http://localhost:5173/operations/bookings",
- "busy": true
-}

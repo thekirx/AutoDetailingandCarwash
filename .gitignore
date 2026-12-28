@@ -75,3 +75,9 @@ Brand Assets/**/*.pdf
 /system-playwright/report/
 
 graphify-out/.graph.tmp.json
+
+# Test evidence lives outside git (screenshots can show customer phone numbers). Archive: ~/hakum-evidence-archive
+e2e-evidence/
+# Playwright sessions and run output
+.auth/
+e2e/.output/

@@ -1,7 +1,105 @@
 {
-  "ok": true,
+  "ok": false,
   "url": "https://lybxhpzzqqyqswvuwpxv.supabase.co",
-  "at": "2026-12-13T05:28:36.012Z",
-  "bySeverity": {},
-  "findings": []
+  "at": "2026-12-28T14:26:50.932Z",
+  "bySeverity": {
+    "Info": 2,
+    "High": 1
+  },
+  "findings": [
+    {
+      "severity": "Info",
+      "section": "dailysheet",
+      "message": "sheet status distribution",
+      "approved": 665,
+      "draft": 3,
+      "returned": 2,
+      "submitted": 2
+    },
+    {
+      "severity": "Info",
+      "section": "dailysheet",
+      "message": "sheets saved before the 21 Oct collection rules are left as they were approved",
+      "sheets": 61
+    },
+    {
+      "severity": "High",
+      "section": "dailysheet",
+      "message": "a stored sheet does not match what the app computes from its own sales and lines",
+      "count": 14,
+      "sheets": 611,
+      "detail": [
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "grossMinor",
+          "deltaPHP": 4500
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "netMinor",
+          "deltaPHP": 4500
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "cashMinor",
+          "deltaPHP": 4500
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "count",
+          "deltaPHP": 0.01
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "netProfitMinor",
+          "deltaPHP": 4500
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "expectedCashMinor",
+          "deltaPHP": 4500
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-10-11",
+          "status": "approved",
+          "field": "overShortMinor",
+          "deltaPHP": -4500
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-08-08",
+          "status": "approved",
+          "field": "grossMinor",
+          "deltaPHP": 2850
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-08-08",
+          "status": "approved",
+          "field": "netMinor",
+          "deltaPHP": 2850
+        },
+        {
+          "branch": "bacoor",
+          "date": "2026-08-08",
+          "status": "approved",
+          "field": "cashMinor",
+          "deltaPHP": 2850
+        }
+      ]
+    }
+  ]
 }
