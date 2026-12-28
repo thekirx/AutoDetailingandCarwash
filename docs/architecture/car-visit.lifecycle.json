@@ -1,0 +1,228 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Hakum car visit (ticket) lifecycle",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/architecture/car-visit.lifecycle.html"
+  },
+  "mainPath": [
+    "waiting",
+    "in_progress",
+    "final_checking",
+    "for_payment",
+    "completed"
+  ],
+  "states": [
+    {
+      "id": "booked",
+      "type": "external",
+      "label": "Booked online",
+      "sublabel": "pending or confirmed",
+      "tag": "start",
+      "detail": "pending and confirmed rows (src/lib/detailingBoardStatuses.js BOOKING_STATUS_TRANSITIONS). A walk-in skips this and starts at Waiting."
+    },
+    {
+      "id": "waiting",
+      "type": "start",
+      "label": "Waiting",
+      "sublabel": "on the floor",
+      "tag": "floor",
+      "step": "01",
+      "detail": "TL intake or Arrive. notifyBookingStatus texts the customer and rings floor staff for the branch."
+    },
+    {
+      "id": "in_progress",
+      "type": "active",
+      "label": "In progress",
+      "sublabel": "crew on the car",
+      "tag": "floor",
+      "step": "02",
+      "detail": "Crew get 'New car assigned' (/operations/my-tasks)."
+    },
+    {
+      "id": "final_checking",
+      "type": "decision",
+      "label": "Final checking",
+      "sublabel": "quality check",
+      "tag": "gate",
+      "step": "03",
+      "detail": "The only stage that may hand the car to POS (server/bookingStatusTransitions.mjs PAYMENT_HANDOFF_FROM)."
+    },
+    {
+      "id": "for_payment",
+      "type": "waiting",
+      "label": "For payment",
+      "sublabel": "counter speaks",
+      "tag": "money",
+      "step": "04",
+      "detail": "pos_handoffs row; the POS live channel hears it and says 'Plate …, is ready for payment.' (D-111, D-112)."
+    },
+    {
+      "id": "completed",
+      "type": "success",
+      "label": "Completed",
+      "sublabel": "paid, stamp given",
+      "tag": "done",
+      "step": "05",
+      "detail": "Set only by a paid POS sale; POS then calls /api/notify-booking with status completed (src/pages/PosPage.jsx)."
+    },
+    {
+      "id": "redo",
+      "type": "active",
+      "label": "Redo",
+      "sublabel": "rework",
+      "tag": "rework"
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Cancelled",
+      "sublabel": "wash silent, detailing texts",
+      "tag": "terminal",
+      "detail": "A TL cancelling a queued car wash sends nothing by decision D-037; a detailing cancel texts the customer."
+    },
+    {
+      "id": "no_show",
+      "type": "neutral",
+      "label": "No show",
+      "sublabel": "never came",
+      "tag": "terminal"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "booked-waiting",
+      "from": "booked",
+      "to": "waiting",
+      "label": "arrives"
+    },
+    {
+      "id": "waiting-progress",
+      "from": "waiting",
+      "to": "in_progress",
+      "label": "start"
+    },
+    {
+      "id": "progress-check",
+      "from": "in_progress",
+      "to": "final_checking",
+      "label": "done"
+    },
+    {
+      "id": "check-pay",
+      "from": "final_checking",
+      "to": "for_payment",
+      "label": "QC passed",
+      "variant": "emphasis",
+      "detail": "A bare status write to For payment is refused; only the POS hand-off after Final checking reaches it (server/bookingStatusTransitions.mjs)."
+    },
+    {
+      "id": "pay-done",
+      "from": "for_payment",
+      "to": "completed",
+      "label": "paid",
+      "variant": "emphasis"
+    },
+    {
+      "id": "done-pay",
+      "from": "completed",
+      "to": "for_payment",
+      "label": "void approved (Owner/ASA)",
+      "variant": "security",
+      "detail": "decide_sale_void → apply_sale_void: sale voided, stamp taken back, hand-off reopened (D-036)."
+    },
+    {
+      "id": "pay-check",
+      "from": "for_payment",
+      "to": "final_checking",
+      "label": "POS Return to Queue",
+      "variant": "dashed"
+    },
+    {
+      "id": "progress-redo",
+      "from": "in_progress",
+      "to": "redo",
+      "label": "redo"
+    },
+    {
+      "id": "redo-progress",
+      "from": "redo",
+      "to": "in_progress",
+      "label": "back to work"
+    },
+    {
+      "id": "redo-check",
+      "from": "redo",
+      "to": "final_checking",
+      "label": "recheck"
+    },
+    {
+      "id": "waiting-noshow",
+      "from": "waiting",
+      "to": "no_show",
+      "label": "never showed"
+    },
+    {
+      "id": "booked-cancel",
+      "from": "booked",
+      "to": "cancelled",
+      "label": "cancel"
+    },
+    {
+      "id": "waiting-cancel",
+      "from": "waiting",
+      "to": "cancelled",
+      "label": "cancel"
+    },
+    {
+      "id": "progress-cancel",
+      "from": "in_progress",
+      "to": "cancelled",
+      "label": "cancel"
+    },
+    {
+      "id": "check-cancel",
+      "from": "final_checking",
+      "to": "cancelled",
+      "label": "cancel"
+    },
+    {
+      "id": "pay-cancel",
+      "from": "for_payment",
+      "to": "cancelled",
+      "label": "cancel: Owner or ASA only",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Who is told",
+      "items": [
+        "Each move texts the customer (BusyBee) and rings staff by role and branch",
+        "Text, app notice and bells go out side by side (D-113)",
+        "For payment makes the counter speak the plate"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Money guards",
+      "items": [
+        "For payment only after Final checking",
+        "Completed only from a paid POS sale",
+        "A void needs the Owner or an assistant owner"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Live proof 28 Dec",
+      "items": [
+        "Paid visit on the owner's car: 5 status texts sent, AI voice played",
+        "Owner approved the void: sale voided, stamp taken back",
+        "Clean-up: ticket cancelled, crew absent, nothing paid left"
+      ]
+    }
+  ]
+}

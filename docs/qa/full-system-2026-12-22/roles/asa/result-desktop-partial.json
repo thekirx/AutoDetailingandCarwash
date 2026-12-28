@@ -1,0 +1,23 @@
+{
+ "id": "asa",
+ "role": "assistant_super_admin",
+ "proj": "desktop",
+ "rows": [
+  {
+   "path": "/operations/finance",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 10,
+   "shot": "operations-finance-desktop.jpg"
+  },
+  {
+   "path": "/operations/reviews",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 10,
+   "shot": "operations-reviews-desktop.jpg"
+  }
+ ]
+}

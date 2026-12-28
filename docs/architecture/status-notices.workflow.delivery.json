@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d97cebe5-cf46-4c2e-8118-48aec7501a22",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\status-notices.workflow.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\status-notices.workflow.html",
+  "specification": {
+    "sha256": "ae407fa9358f1ceed8d211fa1d43c3340fac6c9430645d20efb9542749f554f2",
+    "bytes": 5045
+  },
+  "artifact": {
+    "sha256": "c9ec16f3fb11032014a8bdea928509e5178c6b4e1eb5899002e6a060d9c76386",
+    "bytes": 883993
+  }
+}

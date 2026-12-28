@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Hakum status notices and counter voice",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/architecture/status-notices.workflow.html"
+  },
+  "lanes": [
+    { "id": "floor", "label": "Floor and counter" },
+    { "id": "server", "label": "Server" },
+    { "id": "told", "label": "Who is told" },
+    { "id": "EX", "label": "Exceptions", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "tap", "label": "Tap", "fromCol": 0, "toCol": 1 },
+    { "id": "send", "label": "Send side by side", "fromCol": 2, "toCol": 4, "variant": "emphasis" },
+    { "id": "pay", "label": "Counter", "fromCol": 5, "toCol": 5 }
+  ],
+  "mainPath": ["tap", "api", "notify", "pick", "bells"],
+  "nodes": [
+    { "id": "tap", "lane": "floor", "col": 0, "type": "frontend", "icon": "person", "label": "Status tap", "sublabel": "TL queue or detailing board", "detail": "waiting, in progress, final checking, for payment, cancelled" },
+    { "id": "api", "lane": "server", "col": 1, "type": "backend", "icon": "lock", "label": "booking-status API", "sublabel": "role and branch check", "detail": "server/bookingStatus.mjs saves the status, then calls notifyBookingStatus" },
+    { "id": "notify", "lane": "server", "col": 2, "type": "backend", "icon": "sync", "label": "notifyBookingStatus", "sublabel": "3 sends at once (D-113)", "detail": "text, app notice and staff bells run side by side and all finish before the reply" },
+    { "id": "pick", "lane": "server", "col": 3, "type": "backend", "icon": "filter", "label": "Pick staff", "sublabel": "by role and branch", "detail": "resolveStaffRecipients with buildOpsNotifyRule; the customer is excluded" },
+    { "id": "sms", "lane": "told", "col": 2, "type": "messagebus", "icon": "mail", "label": "Customer text", "sublabel": "BusyBee, logged in sms_events", "detail": "per-status switch and per-kind scope from Owner, Notifications; redo is silent" },
+    { "id": "app", "lane": "told", "col": 3, "type": "frontend", "icon": "mobile", "label": "App notice and push", "sublabel": "only customers with a login", "detail": "most counter customers have no login (D-045), so texts only" },
+    { "id": "bells", "lane": "told", "col": 4, "type": "database", "icon": "bell", "label": "Staff bells and push", "sublabel": "link passes allowRoute", "detail": "user_notifications rows; push only to phones with alerts on" },
+    { "id": "channel", "lane": "floor", "col": 4, "type": "messagebus", "icon": "webhook", "label": "POS live channel", "sublabel": "pos_handoffs and bookings", "detail": "only published tables (D-111); one channel per branch (D-112); fresh topic when re-added (D-110)" },
+    { "id": "voice", "lane": "floor", "col": 5, "type": "frontend", "icon": "bell", "label": "Counter voice", "sublabel": "make, model, spelled plate", "detail": "chime, then the AI clip or the browser voice: 'Toyota Vios, plate N C A, 2 9 4 3, is ready for payment.'" },
+    { "id": "denied", "lane": "EX", "col": 1, "type": "security", "icon": "lock", "label": "Refused", "sublabel": "other branch or role, 403" },
+    { "id": "smsfail", "lane": "EX", "col": 2, "type": "security", "icon": "failure", "label": "Text failed", "sublabel": "logged; bells still ring" }
+  ],
+  "edges": [
+    { "id": "post", "from": "tap", "to": "api", "label": "POST status", "variant": "emphasis" },
+    { "id": "saved", "from": "api", "to": "notify", "label": "status saved", "variant": "emphasis" },
+    { "id": "staff", "from": "notify", "to": "pick", "label": "staff rule", "variant": "emphasis" },
+    { "id": "ring", "from": "pick", "to": "bells", "label": "ring each person", "variant": "emphasis" },
+    { "id": "text", "from": "notify", "to": "sms", "label": "status text", "role": "branch" },
+    { "id": "inbox", "from": "notify", "to": "app", "label": "has a login", "role": "branch" },
+    { "id": "handoff", "from": "api", "to": "channel", "label": "for payment: handoff row", "role": "async" },
+    { "id": "speak", "from": "channel", "to": "voice", "label": "new car, announcer on", "role": "async" },
+    { "id": "deny", "from": "api", "to": "denied", "label": "not allowed", "role": "error", "variant": "security" },
+    { "id": "busybee", "from": "sms", "to": "smsfail", "label": "BusyBee error", "role": "error", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Who hears a car", "items": ["Owner and assistant owners: money and exceptions only (new, cancelled, for payment, sheets, void asks)", "Ops Lead: every branch. Branch Admin, Team Lead, detailer: own branch, every floor step", "Crew: only their own car; marketing, sales, video, investor: none"] },
+    { "dot": "emerald", "title": "Live proof, 28 Dec", "items": ["status-notices journey 5/5 on the owner's car", "bells matched the plan for every role", "counter said the car out loud"] },
+    { "dot": "rose", "title": "Not proven", "items": ["Handset receipt of texts (D-070)", "Car wash cancel is silent by decision (D-037)"] }
+  ]
+}

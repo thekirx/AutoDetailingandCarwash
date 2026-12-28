@@ -1,5 +1,42 @@
 # BrandTxt (BusyBee) — whitelist follow-up (copy/paste email)
 
+## 24 Dec 2026: texts accepted, charged and reported DELIVRD, but not received (send this first)
+
+**Status:** open, owner to send. Defect D-070. Check any time with `node --env-file=.env scripts/sms-delivery-audit.mjs 2026-11-01` (read-only).
+
+**Evidence (from BrandTxt's own MessageStatus):**
+- Up to 3 Dec 2026: 5 of 5 texts confirmed by the network (DoneDate later than SubmitDate, rounded to the minute). The owner received them.
+- From 18 Dec 2026: 0 of 28 confirmed. 1 FAILED; 27 DELIVRD with DoneDate equal to SubmitDate to the second. The owner received none, including a plain handset check on 24 Dec 21:10 (credits went 715.80 → 715.35, so it was charged).
+- Sender ID HAKUM: active, approved (Dec 20, 2024), per `GET /api/v2/SenderId`. IP whitelist no longer applies (Balance and SendSMS succeed).
+- `/api/v3/SendSMS` accepts but MessageStatus answers ErrorCode 37 "Report Not Found".
+
+**To:** BrandTxt Support (same thread as before) · **Subject:** HAKUM: messages marked DELIVRD but not received since 18 Dec
+
+```
+Hi BrandTxt team,
+
+Since about 18 December, SMS from our HAKUM sender are accepted (ErrorCode 0), charged, and
+MessageStatus reports DELIVRD, but the handset never receives them. Before 3 December the same
+number received our messages normally.
+
+The December reports show DoneDate exactly equal to SubmitDate, while our November reports show
+a later network time. Could you check where these messages stop (gateway or telco), and whether the
+HAKUM sender ID is still registered with all Philippine networks?
+
+Example MessageIds (all to our test handset, all "DELIVRD", none received):
+  a95d02d1-f61d-4227-a366-e8cb1c1eb3a0   (24 Dec 17:57)
+  5b2956b8-8c58-41f1-8d21-6cefe439a96f   (24 Dec 17:57)
+  16a8e60c-9994-4d87-8ddc-43ab31905ef1   (24 Dec 17:56)
+  2695acac-9563-4be2-8de9-7e4e0cd52c39   (24 Dec 21:10, handset check)
+Failed on 18 Dec: see our account log for 18 Dec 17:52.
+v3 send with no report: 72a5fa7a-4017-4d04-a550-d6668d3fe108
+
+Thank you,
+Hakum Auto Care
+```
+
+---
+
 **Permanent rule:** BrandTxt rejects API calls unless the **HTTP caller egress IP** is on their whitelist (ErrorCode **11**). There is **no** app-side bypass. Dexter confirmed **180.190.249.189** was whitelisted 2026-08-31; office egress has since drifted — fresh probe 2026-09-24: **180.191.244.237** → ErrorCode 11.
 
 **Thread history (keep in same Gmail reply chain to Dexter):**

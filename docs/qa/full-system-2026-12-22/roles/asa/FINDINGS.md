@@ -1,0 +1,2 @@
+# Assistant Super Admin — judged from screenshots (phone 390, desktop 1280; responsive 320 → 1536)
+**Verdict: PASS, phone and desktop.** Final walk: 45 pages — 40 open, 5 owner-only pages closed; phone 0 FAIL / 0 WARN (352 buttons), desktop 0 FAIL / 1 WARN (364 buttons). Responsive contract green at all 8 widths. Same shell as the Owner. The `finance_write` grant (edit vs view-only finance) is a live-data check: BLOCKED.

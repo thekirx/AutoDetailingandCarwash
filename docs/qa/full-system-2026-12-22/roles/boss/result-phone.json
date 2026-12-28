@@ -1,0 +1,458 @@
+{
+ "id": "boss",
+ "role": "BossMich",
+ "proj": "phone",
+ "rows": [
+  {
+   "path": "/operations/dashboard",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-dashboard-phone.jpg"
+  },
+  {
+   "path": "/operations/queue",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "6 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-queue-phone.jpg"
+  },
+  {
+   "path": "/operations/queue/new",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 8,
+   "shot": "operations-queue-new-phone.jpg"
+  },
+  {
+   "path": "/operations/crew",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-crew-phone.jpg"
+  },
+  {
+   "path": "/operations/employees",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-employees-phone.jpg"
+  },
+  {
+   "path": "/operations/people",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-people-phone.jpg"
+  },
+  {
+   "path": "/operations/branches",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 9,
+   "shot": "operations-branches-phone.jpg"
+  },
+  {
+   "path": "/operations/cars",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-cars-phone.jpg"
+  },
+  {
+   "path": "/operations/vehicle-transfer",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-vehicle-transfer-phone.jpg"
+  },
+  {
+   "path": "/operations/system",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-system-phone.jpg"
+  },
+  {
+   "path": "/operations/audit",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-audit-phone.jpg"
+  },
+  {
+   "path": "/operations/data-center",
+   "allowed": true,
+   "result": "WARN",
+   "notes": [
+    "1 controls without a name",
+    "5 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-data-center-phone.jpg"
+  },
+  {
+   "path": "/operations/inquiries",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "6 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-inquiries-phone.jpg"
+  },
+  {
+   "path": "/operations/attendance",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-attendance-phone.jpg"
+  },
+  {
+   "path": "/operations/my-advances",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 5,
+   "shot": "operations-my-advances-phone.jpg"
+  },
+  {
+   "path": "/operations/kpi",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-kpi-phone.jpg"
+  },
+  {
+   "path": "/operations/my-tasks",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 6,
+   "shot": "operations-my-tasks-phone.jpg"
+  },
+  {
+   "path": "/operations/pos",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-pos-phone.jpg"
+  },
+  {
+   "path": "/operations/merch-shop",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-merch-shop-phone.jpg"
+  },
+  {
+   "path": "/operations/inventory",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-inventory-phone.jpg"
+  },
+  {
+   "path": "/operations/approvals",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-approvals-phone.jpg"
+  },
+  {
+   "path": "/operations/finance",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-finance-phone.jpg"
+  },
+  {
+   "path": "/operations/monthly-payroll",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "5 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-monthly-payroll-phone.jpg"
+  },
+  {
+   "path": "/operations/payslips",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 5,
+   "shot": "operations-payslips-phone.jpg"
+  },
+  {
+   "path": "/operations/crm",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-crm-phone.jpg"
+  },
+  {
+   "path": "/operations/bookings",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-bookings-phone.jpg"
+  },
+  {
+   "path": "/operations/planning",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-planning-phone.jpg"
+  },
+  {
+   "path": "/operations/services",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-services-phone.jpg"
+  },
+  {
+   "path": "/operations/products",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-products-phone.jpg"
+  },
+  {
+   "path": "/operations/sms",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-sms-phone.jpg"
+  },
+  {
+   "path": "/operations/settings",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 4,
+   "shot": "operations-settings-phone.jpg"
+  },
+  {
+   "path": "/operations/settings/pos",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 6,
+   "shot": "operations-settings-pos-phone.jpg"
+  },
+  {
+   "path": "/operations/settings/daily-sheet",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 7,
+   "shot": "operations-settings-daily-sheet-phone.jpg"
+  },
+  {
+   "path": "/operations/settings/payroll",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 7,
+   "shot": "operations-settings-payroll-phone.jpg"
+  },
+  {
+   "path": "/operations/content",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-content-phone.jpg"
+  },
+  {
+   "path": "/operations/notifications",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "36 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-notifications-phone.jpg"
+  },
+  {
+   "path": "/operations/history",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 5,
+   "shot": "operations-history-phone.jpg"
+  },
+  {
+   "path": "/operations/broadcast",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-broadcast-phone.jpg"
+  },
+  {
+   "path": "/operations/reports",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-reports-phone.jpg"
+  },
+  {
+   "path": "/operations/rewards",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-rewards-phone.jpg"
+  },
+  {
+   "path": "/operations/memberships",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-memberships-phone.jpg"
+  },
+  {
+   "path": "/operations/vouchers",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "2 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-vouchers-phone.jpg"
+  },
+  {
+   "path": "/operations/reviews",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-reviews-phone.jpg"
+  },
+  {
+   "path": "/operations",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-phone.jpg"
+  },
+  {
+   "path": "/operations/my-pay",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "1 tap targets under 36px"
+   ],
+   "clicked": 10,
+   "shot": "operations-my-pay-phone.jpg"
+  }
+ ]
+}

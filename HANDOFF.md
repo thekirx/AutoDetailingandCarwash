@@ -1,5 +1,17 @@
 # Hakum Auto Care — Complete Engineering, Operations & Client Handoff
 
+> **28 Dec, late (decisions applied):** B-003 (Owner and assistant owners hear money and exceptions only), B-004 (booking reminders fall back to one text when the app reaches no one), B-002 (team login message), B-001 dropped, D-045 and D-051 decided (see BACKLOG and DEFECTS). Live after the next deploy; nothing was texted, nothing in the database changed. Backlog 5 of 5 done; open items are all yours (keys, dashboards, phones, the two landing-page findings). Gate results: docs/system/TESTING.md, last section.
+
+> **28 Dec night (standing yes for backend changes):** B-005 applied (six tables published for live updates; listeners back on POS, Owner floor board, forms board, My tasks, planner; live channel probe OK). D-089: the 12 migrations since 18 Dec recorded in the database history (`scripts/qa/record-migration-history.mjs`). D-046/D-052 closed (only NIK3577 left, by rule). Advisor ERROR on `booking_contacts` reviewed, kept (D-117).
+
+> **28 Dec evening:** live paid visit + void on the owner's car passed (sale voided, stamp back, nothing left on the books; the "done" text and the AI counter voice proven). Fixed and live on hakumauto-d46x7jw52: D-114 (a late load replaced the chosen period on the Attendance register and Daily Sheet history) and D-115 (two quick queue taps texted out of order). New diagram: docs/architecture/car-visit.lifecycle.html. See docs/system/NOTIFICATIONS.md run 6.
+
+> **Day-to-day work starts in [`docs/system/WORKFLOW.md`](docs/system/WORKFLOW.md)** (inbox → defects / backlog → test-first fix → gates → docs → `npm run next`). This handoff is background; where they differ, `docs/system/` is current.
+
+**Notifications and counter voice — 28 December 2026:** every status checked live on the owner's car (texts, staff bells per role, RBAC, the POS voice), with D-109 to D-113 fixed: [docs/system/NOTIFICATIONS.md](docs/system/NOTIFICATIONS.md).
+
+**Whole-system review — 28 December 2026:** every page, role, link and flow cross-checked against the router, the permission rules and the live walks, with what is fixed, proven and still open: [docs/system/SYSTEM-REVIEW-2026-12-28.md](docs/system/SYSTEM-REVIEW-2026-12-28.md). Three database changes wait for the owner (sale void, assistant owner parity, change audit), then a deploy.
+
 **Current UAT checkpoint — 19 December 2026:** Source review started at `main` / `b5d260e1` and includes the local floor/POS fixes documented in the [production floor checklist](docs/qa/PRODUCTION-FLOOR-POS-FIX-CHECKLIST.md), the [Team Lead queue checklist](docs/qa/TL-QUEUE-UAT-CHECKLIST-2026-12-18.md), and the [14 December UAT recheck](docs/qa/UAT-RECHECK-2026-12-14.md). The December 8 verification/deployment metadata below is historical. The database already includes security migration `20261213034925`, operational fixture-cleanup entry `20261213035404`, and the POS add-on migration; the 19 December pre-push check applied no database changes.
 
 **Principal audit — 22 December 2026:** Read-only review of `main` / `77407b55` (graphify graph built at that commit) plus read-only SQL against live Supabase. Findings are in [§8A](#8a-22-december-2026-audit-findings-open-risks). Two items need action before further production schema work: **(1)** the migration ledger is out of sync between the repo and the live database (do not run `supabase db push`), and **(2)** demo login fails open and real data is already live. Everything below that says "verified 2026-12-08" is historical.
@@ -25,6 +37,7 @@ This document is the single authoritative handoff guide for engineers, operation
 4. [`docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md`](docs/FULL_E2E_AUDIT_CHECKLIST_2026-12-08.md), [`docs/REVISION_QA_CHECKLIST.md`](docs/REVISION_QA_CHECKLIST.md), [`docs/QA_MINIMAL_PLAN_CHECKLIST.md`](docs/QA_MINIMAL_PLAN_CHECKLIST.md), & [`docs/QA_AUDIT_REASSESSMENT.md`](docs/QA_AUDIT_REASSESSMENT.md) — Current client & developer QA checklists (`2026-12-08` full dual-domain E2E, `/break-ui`, `/design-taste-frontend`, DB & architecture audit + `33/33` revision items + F1–F7 verified live).
 5. [`docs/GRAPHIFY.md`](docs/GRAPHIFY.md) & deep architecture sheets — [`GRAPHIFY_MEMORY.md`](docs/GRAPHIFY_MEMORY.md), [`GRAPHIFY_WORKFLOWS.md`](docs/GRAPHIFY_WORKFLOWS.md), [`GRAPHIFY_DB_DETAIL.md`](docs/GRAPHIFY_DB_DETAIL.md), [`GRAPHIFY_DB_FULL.md`](docs/GRAPHIFY_DB_FULL.md), [`GRAPHIFY_RLS.md`](docs/GRAPHIFY_RLS.md), [`GRAPHIFY_MONEY_PAYLOADS.md`](docs/GRAPHIFY_MONEY_PAYLOADS.md), [`GRAPHIFY_FRONTEND.md`](docs/GRAPHIFY_FRONTEND.md), [`GRAPHIFY_SEAMS.md`](docs/GRAPHIFY_SEAMS.md), [`GRAPHIFY_GAPS.md`](docs/GRAPHIFY_GAPS.md).
 6. [`PROJECT_STATUS.md`](PROJECT_STATUS.md), [`CHANGELOG.md`](CHANGELOG.md), & [`docs/architecture-review.md`](docs/architecture-review.md) — Chronological engineering log and architecture overview.
+7. **Testing the whole system:** [`docs/plans/2026-12-22-full-system-test-plan/RUN-ALL-TESTS.md`](docs/plans/2026-12-22-full-system-test-plan/RUN-ALL-TESTS.md) (master runbook) and §8B below. Read §8B before running any test that writes data or sends a message.
 
 ---
 
@@ -131,7 +144,7 @@ Hardened in [`20261129213500_qa_audit_hardening.sql`](supabase/migrations/202611
 - **Crawl Separation:** `X-Robots-Tag: noindex, nofollow` applied to `/(api|operations|app|account)/(.*)` and top-level `/operations`, `/app`, `/account`.
 - **Scheduled Crons (`4`):**
   - `30 0 * * *` → `/api/notifications?operation=points-shop-expiry`
-  - `5 16 * * *` → `/api/notifications?operation=birthday-greetings`
+  - `5 1 * * *` (09:05 Manila, after quiet hours; D-098) → `/api/notifications?operation=birthday-greetings`
   - `0 0 * * *` → `/api/notifications?operation=booking-reminders`
   - `15 0 * * *` → `/api/notifications?operation=maintenance-reminders`
 
@@ -196,6 +209,7 @@ Currently only the `7` zero-key providers are enabled (`aihorde`, `aisense`, `ha
 | Item | Owner | Current Status & Action Required |
 | --- | --- | --- |
 | **Isolated Supabase Staging Branch / Project** | Owner / DevOps | Production Supabase (`lybxhpzzqqyqswvuwpxv`) currently has no staging branch. Provision a dedicated staging project/branch before running future destructive schema or mutation QA. |
+| ~~New private QA key (D-081, 25 Dec)~~ **Done 25 Dec** | — | New key made on this computer (home folder `.hakum-qa`, never printed), hash set on Vercel (Production + Preview), deployed. `npm run probe:envs`: both addresses PASS and the retired key is refused. To use easy login by hand, read the key from that file and open the Vercel link once with `?qa=<key>`. Details: `docs/system/ENVIRONMENTS.md`. |
 | **Turn off demo login (overdue)** | Owner | Production already holds real data (see §8A). Set `DEMO_LOGIN_ENABLED=false` on Vercel, set a private `DEMO_LOGIN_KEY_SHA256`, and disable or archive the demo/QA accounts. Code currently fails open (§8A, item 2). |
 | **External SEO & Business Profile Links** | Owner / Marketing | Verify Google Search Console & Bing Webmaster Tools point to `https://www.hakumautocare.com/sitemap.xml` and Google Business Profiles link to `/branches/batangas` and `/branches/bacoor`. |
 | **Staff Device Web Push Enrollment (`BUG-062`)** | Branch Admins / TLs / ASA | `public/push-sw.js` and `/operations/notifications` are live; floor devices still need per-device **"Enable alerts"** opt-in. |
@@ -216,18 +230,20 @@ Method: graphify graph at `77407b55` (12,132 nodes / 36,393 edges / 677 communit
 2. **Demo login fails open (high).** `server/demoLoginApi.mjs` enables the route unless `DEMO_LOGIN_ENABLED === 'false'` and falls back to a hard-coded `QA_KEY_SHA256` when `DEMO_LOGIN_KEY_SHA256` is unset. **Action:** require `DEMO_LOGIN_ENABLED === 'true'`, remove the fallback key, set the flag to `false` on production, and disable the demo/QA accounts.
 3. **`anon`-executable `SECURITY DEFINER` functions (medium).** `12` functions: `get_public_chatbot_settings`, `get_public_home_stats`, `get_public_ops_form`, `get_public_queue_counts`, `get_public_queue_floor`, `get_public_queue_numbers`, `get_public_service_starting_prices`, `get_public_shop_catalog`, `referral_program_settings`, `submit_public_ops_form` (all intentional public surface), plus `is_operational_staff` (returns boolean) and `sync_pos_handoff_from_booking` (returns trigger, so not callable over PostgREST). **Action:** revoke `anon` EXECUTE on the last two unless something needs them.
 4. **No isolated staging database (medium).** Rolled-back live SQL checks run against production, which now holds real history. Provision a Supabase branch/staging project before more destructive QA.
-5. **Uncommitted local work at audit time.** `src/App.jsx` wraps `settings/pos` and `settings/daily-sheet` in `gate('settings', …)` (closes an ungated-route gap); `src/pages/PosPage.jsx` de-duplicates pending handoffs client-side (`uniquePendingHandoffs`) — confirm the DB unique pending-handoff guard actually holds rather than relying on the filter; `package.json` adds `test:system` and `@playwright/test`. Add a test asserting every `/operations/settings/*` route is gated.
+5. **Uncommitted local work at audit time (now committed in `177bbfd2` / `7c1795bc`, 22 Dec).** `src/App.jsx` wraps `settings/pos` and `settings/daily-sheet` in `gate('settings', …)` (closes an ungated-route gap); `src/pages/PosPage.jsx` de-duplicates pending handoffs client-side (`uniquePendingHandoffs`) — confirm the DB unique pending-handoff guard actually holds rather than relying on the filter; `package.json` adds `test:system` and `@playwright/test`. Add a test asserting every `/operations/settings/*` route is gated.
 6. **Documentation hygiene.** The markdown index is ~1,536 files, about two-thirds generated (`graphify-out/wiki`, `e2e-evidence`); `670` documentation nodes are isolated in the graph; the `ref_node_assert` community (QA scripts) has cohesion `0.009`. Keep authored docs separate from generated output and link orphan docs to the code they describe.
 7. **Credential hygiene.** A Supabase access token was pasted into a chat session during this audit; rotate it. Never store tokens in this repo or in notes.
 
-### 22 Dec 2026 UAT fixes (Team Lead queue) — local, uncommitted
+### 22 Dec 2026 UAT fixes (Team Lead queue) — committed and pushed to `main` (deploy not yet confirmed)
+
+> Commits pushed 22 Dec: `177bbfd2` (queue, POS de-dupe and settings gating, both migrations' files), `7c1795bc` (Playwright system tests), `fec95edf` (graph refresh). Whether Vercel is serving them is **unconfirmed** (see [§8B](#8b-full-system-test-program-planned-22-dec-2026), gate G0).
 - **Year hidden for Team Leads** everywhere on `QueueTicketEditor` (`formatQueueVehicleLabel` in `src/queue/queueLogic.js`). Other roles still see it.
 - **One open ticket per car per branch.** `createQueueTicket` now refuses a plate that already has an open ticket (waiting / in progress / final check / for payment / redo) and tells the Team Lead to use *Add service*. Same-visit extra services and detailing/PPF are not blocked.
 - **Plain-language queue cards** (`describeTicketTime`, `visibleQueueSummary` in `src/queue/daylightPresentation.js`; card + CSS in `src/components/ops/DaylightQueueCard.jsx`, `src/styles/ops-daylight.css`): plate and queue number first, then a labelled time ("Waiting 12 min", "Washing 1h 5m", "Checking 4 min"), then car and customer, services, crew, and one big action. Summary tiles a role cannot count (e.g. "To pay" for Team Lead) and empty "Average/Longest wait" are hidden instead of showing a dash. "Repeat customer" stays as a small tag.
 - **Cross-branch "duplicate" in POS (NIK3577) is seeded demo data**, one for_payment row per branch with matching ids; POS already shows a branch badge. No code change.
 - **No stuck tickets today.** Re-read on 22 Dec: no wash/package ticket is `in_progress` without crew; the only no-crew rows are 3 seeded `redo` fixtures (`ZZB0280`, `ZZB0330`, `ZZT0321`). Nothing was cancelled or deleted. No open duplicate plates exist.
 - **Screenshots:** `docs/qa/tl-queue-2026-12-22/` (before and after at 390 px, plus 1280 px, New car at 375 px, and the open-ticket sheet at 375 px).
-- **Tests:** `tests/queueVehicleLabel.test.js`, `tests/queueDuplicatePlate.test.js`, `tests/tlQueuePlainLanguage.test.js`. Full suite 3032/3032, lint clean, `npm run build` and `npm run check` exit 0, browser suite 41/41.
+- **Tests:** `tests/queueVehicleLabel.test.js`, `tests/queueDuplicatePlate.test.js`, `tests/tlQueuePlainLanguage.test.js`. Full suite 3042/3042 (re-run before the push), lint clean, `npm run build` and `npm run check` exit 0, browser suite 41/41. `tests/rlsHelperSubselects.test.js` was added with the RLS migration.
 - **Applied to production on 22 Dec 2026** via the Supabase Management API (HTTP 201, no error): `supabase/migrations/20261222120000_guard_duplicate_open_queue_plate.sql`, a database backstop trigger for the duplicate-plate rule (insert-only, existing rows untouched). It was **not** stamped in `supabase_migrations.schema_migrations`,. Verified after apply: trigger present, `SECURITY DEFINER`, no `anon`/`authenticated` execute, and a rolled-back duplicate insert for an open ticket was refused with the app message. Do not use `supabase db push` while the ledger is out of sync (finding 1).
 
 ### Live database health review (22 Dec 2026, read-only)
@@ -251,6 +267,73 @@ Postgres 17.6, 70 MB, connected as `postgres` through the Management API. Every 
 
 ---
 
+## 8B. Full-system test program (planned 22 Dec 2026)
+
+**Status:** planned only. No phase has been run. No fix was made as part of planning. The plan folder is **uncommitted** (`docs/plans/2026-12-22-full-system-test-plan/`, 73 files) and contains the owner's own phone number as test data, so review it before committing or sharing.
+
+### Where everything is
+| What | Path |
+|---|---|
+| Master runbook to call (phases, gates, commands, recording rules) | `docs/plans/2026-12-22-full-system-test-plan/RUN-ALL-TESTS.md` |
+| Goal, scope, phases P0–P7, user types | `…/README.md` |
+| Safety, gates D1–D5, tagging, cleanup | `…/00-ENVIRONMENT-AND-SAFETY.md` |
+| Test customer, plates, staff accounts | `…/01-TEST-DATA.md` |
+| Role navigation and permission tests | `…/02-ROLE-ACCESS-MATRIX.md` |
+| Account creation (5 paths), every ticket status, notifications, daily-ops script, payroll, maintenance, devices, simplification | `…/03` to `…/10` |
+| **Input/error validation matrix** (every field's valid and invalid input, exact messages, API and DB refusal probes) | `…/14-INPUT-AND-ERROR-VALIDATION-MATRIX.md` |
+| **Playwright plan** (T1 mocked UI, T2 live backend, T3 real devices; global guards) | `…/15-PLAYWRIGHT-SUITE-PLAN.md` |
+| **Backend + frontend error sweep** (baseline S-0, S-1, S-2; DB invariant SQL INV-01…10) | `…/16-BACKEND-FRONTEND-ERROR-SWEEP.md` |
+| **Master checklist** (one tick-list for the whole program) | `…/17-MASTER-CHECKLIST.md` |
+| **Test strategy and best practices** (34 test kinds for this stack, tool and status for each, tooling gaps, rules) | `…/18-TEST-STRATEGY-AND-BEST-PRACTICES.md` |
+| Run tracker and defect format | `…/11-EXECUTION-TRACKER.md` |
+| Known baseline problems (do not re-report) | `…/12-KNOWN-BASELINE-ISSUES.md` |
+| Brief-to-plan coverage, route coverage, 15 open questions | `…/13-COVERAGE-AND-OPEN-QUESTIONS.md` |
+| One folder per user type (`README`, `USER-FLOW`, `DATA-FLOW`, `TEST-PLAN`) | `…/roles/00-guest-public` … `…/roles/12-investor` |
+
+Run it by asking Claude Code: `Run @docs/plans/2026-12-22-full-system-test-plan/RUN-ALL-TESTS.md` (or `phase P1`, `role team-lead`, `case LC-09`, `day`, `resume`, `report`). Evidence goes to `docs/qa/full-system-2026-12-22/` (`STATE.md` is the resume point).
+
+### Scope the owner set
+Make the **system** (not the landing page) functional with no front-end or back-end bugs and easy for many non-technical users: every page, route and button for every role, responsive on phones, push and in-app notifications on all devices; account creation by Team Lead walk-in then customer claim, by customer self sign-up, by guest booking, and by the owner for staff; every ticket status; maintenance and loyalty; attendance for crew and Team Leads; payroll and the Daily Sheet; end-of-day POS. Test customer: **Joax Cuady**, Toyota Veloz plate **DB4135** (phone in `01-TEST-DATA.md`). Any step that texts or pushes to that number needs an explicit yes first.
+
+### CI (added 22 Dec 2026, local and uncommitted)
+`.github/workflows/ci.yml` runs on pull requests and pushes to `main`: lint, `npm test`, `npm run check`, `audit:api-auth`, build, a bundle scan for `sbp_` tokens / service-role keys / JWTs (all **blocking**), plus the Playwright system suite and the Puppeteer browser suite (**advisory** until each is green on a real GitHub runner), and `npm audit` (**advisory**: `papaparse` < 5.7.1 has an open high-severity CSV-parsing DoS, GHSA-2m3w-6mh6-8j3w; a compatible fix exists via `npm audit fix`). It uses placeholder Supabase values (`https://ci-placeholder.supabase.co`), reads **no** repository secret, and cannot reach production. Pinned by `tests/ciWorkflowContract.test.js` (11 tests, revert-proved). **Not yet run on GitHub**: Node 24 on Linux is untested. Each step was run locally with the same placeholder env: lint, 3,053 unit tests, `check`, `audit:api-auth`, build and the bundle scan all pass; the Playwright system suite passes **68/68 in 17.4 min** (2 workers, so its job limit is 40 min); the Puppeteer browser suite passes 37/41, the 4 failures being tests that assert "no console errors" and cannot get a response from the placeholder Supabase host (job stays advisory until those tests route Supabase to fixtures). To make the system suite work with any Supabase URL, `system-playwright/fixtures/app.js` now derives the session storage key from `VITE_SUPABASE_URL` (it used to hard-code the production project ref, so every signed-in test failed under a placeholder URL). Not covered yet: gitleaks, WebKit/Firefox, axe, bundle budget, nightly staging runs.
+
+### Playwright reality check (read before trusting a green run)
+`npm run test:system` **intercepts every `*.supabase.co` request** (`system-playwright/fixtures/app.js`). It proves the front end against scripted data, not the real database, RLS, triggers, RPCs, `/api/*`, push or SMS. The plan therefore adds a live-backend tier (T2, staging or tagged production) and real-device checks (T3). Do not report "tested" on T1 alone.
+
+### Decisions still open (block P3–P5)
+- **D1** run on a staging database or on production with tagged rows? Recommended: staging. There is **one** Supabase project; `https://hakumauto.vercel.app` is a Vercel preview that uses the **same** database, so it is not a sandbox.
+- **D2** production tagging/cleanup acceptance. **D3** which numbers may receive test SMS, and whether the shop-wide SMS kill-switch (`app_settings.sms_notifications`) may be touched. **D4** real iPhone/Android/desktop devices. **D5** run window.
+- **G0** confirm the 22 Dec commits (`177bbfd2`, `7c1795bc`, `fec95edf`) are actually live. A check of the live bundle for the new Team Lead subtitle was inconclusive on 22 Dec.
+
+### Existing automation and what it touches (verify the header before first use)
+| Command | Purpose | Writes? |
+|---|---|---|
+| `npm test`, `npm run lint`, `npm run build`, `npm run check`, `npm run audit:api-auth` | unit, lint, build, contract checks | no |
+| `npm run test:browser` (needs `vite preview` on 4173) | 41 browser tests | no |
+| `npm run test:system` | Playwright, 17 personas, desktop + iPhone 13 | writes are intercepted |
+| `npm run e2e:nav-walk`, `e2e:role-qa`, `e2e:money-path`, `e2e:responsive` | navigation, role allow/deny, money tabs, viewports | read-only per header |
+| `scripts/e2e-attendance.mjs` | attendance schema + geofence helpers | header mentions a "CRUD override"; read the script before running |
+| `scripts/_tl-responsive-validation.mjs` | Team Lead overflow/touch targets | rewrites tracked `e2e-evidence/responsive-validation/results.json`; restore with `git checkout` |
+| `npm run e2e:daily-sheet-money` | Daily Sheet money path on sandbox day 2000-01-03 | writes (sandbox day) |
+| `npm run e2e:lifecycle-flops`, `scripts/e2e-lifecycle-day.mjs`, `scripts/e2e-maintenance-arrive.mjs`, `scripts/e2e-customer-notify-crm.mjs`, `scripts/e2e-live-mutations.mjs` (needs `ALLOW_LIVE_WRITES=yes`) | shop-day, maintenance, notify | **write to production**; some attempt SMS/push |
+| `npm run e2e:push-real` | real Web Push in installed browsers | **sends real push** |
+| `npm run e2e:db-refusals` | RBAC refusal probes | has write-like calls; check first |
+
+### Findings made while planning (open, not fixed)
+- Menu gaps: crew, Team Lead and detailer have **no Payslips entry**, so where they see their pay is unclear (`src/auth/permissions.js`).
+- `docs/PAYROLL/*` and `docs/POS/04-END-OF-SHIFT.md` describe the **pre-Daily-Sheet** model; the Daily Sheet replaced End of shift, Payroll and My pay on 1 Oct 2026. Read `docs/daily-sheet/README.md` first.
+- Unclear which grant lets a General Admin approve a Daily Sheet (`finance_view` vs `finance_write`).
+- Owner menu has about 38 entries; see `10-SIMPLIFICATION-CANDIDATES.md` (hypotheses only until real-user testing).
+
+### Working notes for the next session
+- Passwords for demo accounts are **not** in the repo or env here; the dev "QA Switch" signs in as demo personas against **real** production auth. The earlier Supabase management token was pasted into chat: **rotate it**; never store it.
+- Windows: Node ES imports of absolute paths need `file:///C:/...` URLs; the `gh` on this machine is an unrelated npm package, so use `git` and the GitHub web UI.
+- Cancelled/archived, never deleted. Never `supabase db push`.
+- Baseline data (stale seeded tickets, `ZZQ1003`, rows missing `completed_at`, slow team-lead/investor reads) is listed in `12-KNOWN-BASELINE-ISSUES.md`.
+
+---
+
 ### Troubleshooting Quick Triage
 - **Windows Shell Rule:** Always run commands in PowerShell using `; if ($LASTEXITCODE -eq 0) { ... }` instead of `&&` (Windows PowerShell 5.1 stops on `&&`).
 - **Design Token CI Failure (`tests/designTokenConsistency.test.js`):** Do not introduce raw hex literals into JSX components — reuse existing design tokens / CSS classes.
@@ -269,3 +352,26 @@ Postgres 17.6, 70 MB, connected as `postgres` through the Management API. Every 
 - [x] Production (`https://www.hakumautocare.com`), Vercel preview (`https://hakumauto.vercel.app`), and live Supabase (`lybxhpzzqqyqswvuwpxv`) verified post-deploy with zero runtime errors.
 - [x] Local workstation quota fallback (`FreeLLMAPI v0.16.55`, `freellmapi-start`, `claude-free`, `gemini-free`) installed, key-configured, and verified live without disturbing paid configs or Antigravity settings.
 - [x] No secret values included in this handoff.
+
+### 8B addendum — test run of 22 Dec 2026 (evening)
+Evidence: `docs/qa/full-system-2026-12-22/` (`CHECKLIST.md` ticked only with evidence, `defects.md` D-001…D-015, `STATE.md`, `RERUN.md` = how to run it again and how to tell when a run is stuck). Done read-only on the main domain: 119 API/header/RLS probes (113 pass; D-005/006/007/008), 19 persona runs (slow-4G Android, iPhone, desktop, 1080p TV, 320 px, tablet; humanised typing, non-GET blocked) and a human-eye screenshot pass. System Playwright: 68/68 on 2 workers, 67/68 on 8 (cold dev-server flake, D-015). Still blocked until the owner answers D1–D5: every logged-in role, journey, POS, payroll, attendance and notification test. New findings to decide: D-014 (public TV board shows plates despite the "no plates" copy), D-007 (open Auth sign-up), D-005 (public staff list).
+
+### 8B addendum 2 — per-role walk (23 Dec 2026)
+All 12 roles (Owner, ASA, Branch Admin, Ops Lead, TL, Sales, Crew, Detailer, Marketing, Video, Investor, Customer) were walked one at a time on phone and desktop in the local harness: every page opened, every visible button clicked, screenshots saved and judged. Results: `docs/qa/full-system-2026-12-22/roles/SUMMARY.md` and `roles/<id>/FINDINGS.md`. Re-run: `RERUN.md` (per-role commands, stuck protocol; `npm run dev` on 4174 first; never run other heavy work against it).
+**Fixed in the working tree, not committed, not deployed:** (1) the header **Account menu** (Settings / Sign out) crashed on open for Owner, Admin and Ops Lead because its label sat outside a menu group — `src/layouts/OperationsLayout.jsx`, regression `system-playwright/specs/account-menu.spec.js` (D-021, S2); (2) the **shop TV board is TV-only** (owner decision): non-landscape or narrower than 900 px goes to the customer queue — `src/lib/liveQueuePath.js`, `src/pages/PublicQueueTvPage.jsx`, `tests/shopTvScreenGate.test.js` (D-014).
+New tooling: `system-playwright/specs/role-walk.spec.js`, `playwright.rolewalk.config.js`, `tests/validationMatrix.test.js`, `tests/statusTransitionModel.test.js`, CI workflow, bundle secret scan. Still blocked until D1–D5: live data per role, real clock-in, POS sale, Daily Sheet, payroll, notification delivery, account-creation paths, Joax Cuady / DB4135, real devices.
+
+### 8B addendum 3 — admin consoles responsive (23 Dec 2026, local, not committed)
+Owner, Assistant Super Admin and Branch Admin must work on phone and desktop. New contract test `system-playwright/specs/admin-responsive.spec.js` (3 roles × widths 320/360/390/430/768/1024/1280/1536 × 8 pages): was red 22 of 24, now green 24 of 24. Fixes: `src/styles/ops-daylight.css` (icon-only alerts chip to 560 px, header search icon steps aside to 420 px, title clamp), `src/layouts/OperationsLayout.jsx` (breadcrumb segments, named rail buttons), `src/lib/dateRangeLabel.js` + `BookingBoardPage.jsx` (friendly dates), `AuditLogPage.jsx` (labelled filters), `DataCenterPage.jsx` (named file input). Final full walks: Owner/ASA/Admin 45 of 45 pages, 0 FAIL on phone and desktop. **D-025 corrected:** the "Page crashed" rows were my own 420 s script limit, not the app. Judge screenshots: `docs/qa/full-system-2026-12-22/responsive/`.
+
+### 8B addendum 4 — one full branch day, end to end in code (23 Dec 2026, local, not committed)
+New `tests/fullDaySimulation.test.js` (25 checks) chains the real library seams for one Bacoor day: crew clock-in (present/late/absent/not clocked in) → Team Lead tickets → customer stepper, public queue, shop TV, SMS → ticket to POS → paid sales (cash, GCash, split, discount, refund, ceramic) → end-of-day sheet (expenses, salaries, cash advances, counted cash) → three roll-ups that must agree. All 25 pass. It does **not** touch the database, so it proves the rules, not the live wiring; the live journey (Joax Cuady / DB4135, real clock-in, Finance reading the same day) still needs staging (D1). New findings: D-028 (crew pool ignores ticket discount — owner decision), D-029 (dead legacy report mishandles split tender — delete), D-030 (verified-in-SQL notes).
+
+### 8B addendum 5 — test runner and architecture review (23 Dec 2026, local, not committed)
+`npm run verify` (scripts/verify.mjs; tiers fast / unit / ui / all; skips unchanged work; hard time limits) and `docs/qa/TEST-STRATEGY.md`. `npm run verify -- all` green: unit suite pass, responsive + account-menu 54 pass (7.4 min). Architecture review 2 appended to `docs/architecture-review.md` (R2-01…R2-12). Top finding: the 112 KB gzip charts chunk is preloaded on every page including the landing (R2-01, one-file fix in vite.config.js, not applied). Nothing in src/api/supabase was changed by the review.
+
+### 8B addendum 6 — shop-day screens (23 Dec 2026, local, not committed)
+Plain-language one-page flow: `docs/qa/full-system-2026-12-22/DAY-FLOW.md`. New scripted screens in `system-playwright/specs/whole-system.spec.js` (+ scenarios in `fixtures/app.js`): crew clock-in (3), customer tracker (3), Daily Sheet totals (1), approval hand-off (3), TV phone redirect (1; stale TV test fixed). `npm run verify -- flow` runs them. Owner decision D-031 (only the TL can send to payment; no fallback).
+
+### 8C addendum 7 — customer notifications, edge money, finance on screen (23 Dec 2026, local, not committed)
+Fixed locally: D-035 (muted customer silenced staff), D-036, D-037 (non-ASCII SMS), D-038 (Reports vs Sales average and count), D-039 (phone Alerts hidden under the visit card). Open: D-040 (owner decision), D-041 to D-047. New docs: `docs/qa/CUSTOMER-NOTIFICATIONS.md`, strategy section "Writing a new scenario". New tests: `customerNotificationsFlow`, `customerSmsContent`, `dayEdgeScenarios`, and the finance and customer-alert screens in `whole-system.spec.js`.

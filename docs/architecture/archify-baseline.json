@@ -11,7 +11,7 @@
       "id": "COMP-00c231d41d03",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "8c393e10f9c1ebb2030bc0aaf39b362531dd9a5b221a636859cfd915e5e599b8"
+      "sha256": "27aaf3801fdcf0249ac1bfdd2495937be8001abf47fb303bdaa10637bf25992e"
     },
     {
       "id": "COMP-010943fdda88",
@@ -41,7 +41,7 @@
       "id": "COMP-03b7a3577d83",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2161bb251e89dbbb5adca3f4ed660cfa46aaab01e1ebd86396379eac1c495932"
+      "sha256": "111b1c31f4372ad2e7c30c3e46dd44e7e641fd32bf5d5f1e1340ed9d2b0e609e"
     },
     {
       "id": "COMP-0431006ee801",
@@ -59,7 +59,7 @@
       "id": "COMP-0570c3810af2",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b77abaa2de483b44a4ac0cef91d4840ff8f00e8ca2ac3e9460500b9f16f5be8e"
+      "sha256": "628dd5c9906fa478af5d9b98107c0aebd79a54cc666530c7d0bb19ec451e3d43"
     },
     {
       "id": "COMP-073fde1b9125",
@@ -77,7 +77,7 @@
       "id": "COMP-08947934459a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "26a4a28721fa575adbf1cceb22a05b838c6ee983f01d321e367a45282573fb5c"
+      "sha256": "31dcec6a1c6f3cd1afb76484f181de14812b9fe20b0b799dc2d75be292977a77"
     },
     {
       "id": "COMP-08bd57040261",
@@ -89,13 +89,7 @@
       "id": "COMP-09c7b805bfae",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ab5ff19bdd9e112b788b805c117dc98476e519db3980ab4b9dab9dbd04c12e0a"
-    },
-    {
-      "id": "COMP-0a106923b968",
-      "code": "complexity/function",
-      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "819794c32f85060603bffe3fc4bac985a21fec0dd73cdeeb382e00eace630eb9"
+      "sha256": "44719022f2befe703abe657e68591b8ead962fcff0d93c1e465ddb40635250a5"
     },
     {
       "id": "COMP-0a5c5b88db15",
@@ -113,13 +107,13 @@
       "id": "COMP-0bcb19316450",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a9530909a4a5bbc7bbebd1fd35b4f639191f0ab604000a397b834f8688af2736"
+      "sha256": "7d37e4a2cd2f0e34d7f5d2fc032c7ec3886d951e8dff0f712bf5b4a2b2c9c44c"
     },
     {
       "id": "COMP-0e1b2c804197",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "793a646c2bbecb9cc43c3efeae3c2b52e07f2ee2705b00610685617b2bf08aca"
+      "sha256": "ec6ba6cd49807adb1a441266fbfb06b257cac1e97102e86e561606adc7ebff63"
     },
     {
       "id": "COMP-0e298cc84747",
@@ -131,7 +125,7 @@
       "id": "COMP-0e3b2ccc4b8a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "da829a24bca374668ef864b3a638da1d30dd4f56a3bc4985f5aef850f03d5da7"
+      "sha256": "94580789ed2f206030f60825882f525d619da091652173a23f48ecff177b20f6"
     },
     {
       "id": "COMP-0ed7aea57231",
@@ -149,7 +143,7 @@
       "id": "COMP-0f6c0a23386a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5e2207927113b5c464ba824f16abcd946a85630c9ed81f1265b30ea45d3520b0"
+      "sha256": "a00b723903d8262485484fb0b552304eec24c34a605b9a1309ec22d5167d09e0"
     },
     {
       "id": "COMP-1003addceb24",
@@ -185,31 +179,31 @@
       "id": "COMP-1127527932f9",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7a12ca8a0051971d83fbee52572dd6a7f18e0a8a5acc2a8b6c862d80d495da8b"
+      "sha256": "00703540421ac9d1959e24eb112143ed6a590b4d89dfec097b0c5fd5f67529cf"
     },
     {
       "id": "COMP-11db6e312dcd",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0023e83fd9945cfc3825308cffe98cecdce57ba8bd532dfb761eaa1cfcb2b2d8"
+      "sha256": "03446a8beb902573423128e9c30f080cb5c5794153081b2e27c705b2012cc1e4"
     },
     {
       "id": "COMP-11ed8ffcee5c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "cff95a6eacf3c6dc9a1cd67a97b65b9e0eb44f65e3981cccc966fb7d4bb1ff92"
+      "sha256": "ac7df2d483a40497e1a0da6f2232b4926cfade9549f8ef0db728544ae99d588d"
     },
     {
       "id": "COMP-120e9431287c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "331ab684d76187508a23d28a2f1a51c46cfa336ad3efd1cebed0a791678a35c4"
+      "sha256": "b8cda9cbf12e9d7b851fd102961b41cefc53d22334a93a43f24aa123fb9ec3bb"
     },
     {
       "id": "COMP-12ab2348510c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "873be1c3a3d5d66291bc83594ccf7b618827cd0daa656f34799c16e5d1d183bb"
+      "sha256": "36c901c6d714c25fecd59702eda05f0440bf4943840295e373f15c5298be2e2d"
     },
     {
       "id": "COMP-134791c64c9e",
@@ -245,7 +239,13 @@
       "id": "COMP-18bbdd884368",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "573a2790d45155a232764fc0462e6ee9b6580176d06a15baed5727fdffeb4369"
+      "sha256": "7894752e25079aef6f2d564ab34e49aa69f09e3dcada2d09438cc94511f896ed"
+    },
+    {
+      "id": "COMP-19a447180074",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "83e1ff75eb8dac4e206c6e64edd0973394c17df313f00915269272a7b306ec1b"
     },
     {
       "id": "COMP-19cb4f330860",
@@ -269,7 +269,7 @@
       "id": "COMP-1b26d8e0e7eb",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "793f21e9e9132bfd45f441ceb6e5b1342c7104d05b7fd094ee6bac159fde8157"
+      "sha256": "26187ee38f985e693580f8127ba300db05738fc0c26aee914df958252c32e386"
     },
     {
       "id": "COMP-1b2bd0e678fe",
@@ -299,7 +299,7 @@
       "id": "COMP-1cea93d112b0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "425c54a03e70e69b4872658514cb706341486db462c197c10c7c697847c2e4b1"
+      "sha256": "cdf64b26f152f739cd827a21c739e3694067650326e2f553c4b41ef080a5db77"
     },
     {
       "id": "COMP-1d396ab65123",
@@ -317,7 +317,7 @@
       "id": "COMP-1ef149e46d13",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "14f1a1aa23a0218ff276cf8dc89044a58ce90deb7202aed0ac6bb8643ddd7490"
+      "sha256": "4530751a2291dc1718198e20115eae695c5294f753d93e1fb65ff0864f549102"
     },
     {
       "id": "COMP-1f0f12badbbb",
@@ -353,7 +353,7 @@
       "id": "COMP-22d98e6cd94e",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7b2f656b8376d71cf992ccb594cf3fbaefb975760e10947a953d799b8bed4f4b"
+      "sha256": "2b930de4cb9f5a84c33a73acc4c99dd9bc8ef99e27f7acba385a8e3231924b99"
     },
     {
       "id": "COMP-23906f5b0847",
@@ -365,13 +365,13 @@
       "id": "COMP-23d097d699d8",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "8a1b096a14947cd439677289be1b76fc76af86e6c5f77816eba7818df53ed70d"
+      "sha256": "e6c969720aa46f67b7f0c71eebf1d6740343a3c23faadd0d9662a4821341c2dc"
     },
     {
       "id": "COMP-23eac17b5359",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "d5fa395fd0d4ba7e70433c30a891ac6dd8b41139b998435f9c58301cfd320aec"
+      "sha256": "5628f7014a40584626a986012091e58e3923eaa53c5cc5f72762bfb798f3cb2f"
     },
     {
       "id": "COMP-246bffba82b0",
@@ -413,7 +413,7 @@
       "id": "COMP-27831af5975c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "3bfa95055db65f31be9b6b2949bdefa3d73d74c9f86205f23ff9e9c2e592c452"
+      "sha256": "85e8f23b28b93a7bba58c3348dea72095fcce8ad8d2c1088331f895925115073"
     },
     {
       "id": "COMP-285a1989c56b",
@@ -437,7 +437,7 @@
       "id": "COMP-2934ece5c94a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "bd4fae60e49499d2424bb46a7c9c11a54c1c06fb241fec3765a03ff6a91bb9cd"
+      "sha256": "71d07b6c5e1e4f21f83a467bea670cd2fcc327e26f40dcc8a3803e8e64a5f8b9"
     },
     {
       "id": "COMP-295cde839044",
@@ -455,25 +455,19 @@
       "id": "COMP-2ae707278a51",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a62bf02fe7c18440941240821fa377459bdd84b15570e02d36138af8b4edf61c"
+      "sha256": "8d17219b9aee55bcc0f03f75f128bd7c8846bf772b2f554bbdec2f71a3c18fa0"
     },
     {
       "id": "COMP-2b64a8ab2015",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b60478b27feb406255c563fa75a9a90da64f4feb2f19036dc134084520ebacfb"
-    },
-    {
-      "id": "COMP-2c0d902af64f",
-      "code": "complexity/function",
-      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "4eb05a60cb45d0523e9b24219dcb66c5c4a753c8e607ddd22caa48dc4a1751d8"
+      "sha256": "c4b96799543694e0bcdf1f5ccd3b7dd3c198e9d76c6218e8158cf9e84495280c"
     },
     {
       "id": "COMP-2c82cb654527",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "85a1946b00e298a8dbccbf6112768d8f823a39721d84197943d903314c6711b8"
+      "sha256": "2482fdac1f44dbef78ffa857bb3ba0af9d7571e78b2b79c440923160b1e6dc4f"
     },
     {
       "id": "COMP-2dadbdb61778",
@@ -485,13 +479,13 @@
       "id": "COMP-2f3d5f13d275",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "fae0fee9fb43deffd6eaa5b21271b1236fcea52c9ed37a3af9647f0ee2af4e62"
+      "sha256": "c280ac66bfb8696751842e4d5a421edf1fa9abf201081bc376721185b171899c"
     },
     {
       "id": "COMP-2f579a26dede",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "6408d61243974e9ac9e0014bd59baa1e6e1df21ac11a4d696cd09d6b6a9d6f37"
+      "sha256": "4ca1d1f4cb9bd1fdaa7656791a6e443812252e36b25a9021cb10f0674bd2294f"
     },
     {
       "id": "COMP-2f81345ad12a",
@@ -503,7 +497,7 @@
       "id": "COMP-2f90f79490fb",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "bac6639047f5942ac79c326175e23886a09d64e572ca15ae83a7f54b54fda6ed"
+      "sha256": "a5b32928dbeb6bbad1e6d0b60be2ee1c22362493fa609cad3335abe25fa181bc"
     },
     {
       "id": "COMP-30139b4e48e2",
@@ -521,7 +515,7 @@
       "id": "COMP-317c0b8670af",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "74a0443421371250166bcf11870134a545cfeda6f8f6797ff450889ec8023b2b"
+      "sha256": "51642f8cdd6b83e7e728bca96bff39d2d6ac2c55cf022c9098d7eba1292b324f"
     },
     {
       "id": "COMP-323df1c528ab",
@@ -545,25 +539,25 @@
       "id": "COMP-35a2b2e3f200",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ff9c68959d971fcf2287e6532deb81af5ae6909920fadda1a18b48379de8582a"
+      "sha256": "64a159ec1377249867284ee5d20132c1a13a2d8bff00fe74844f061f254b8357"
     },
     {
       "id": "COMP-3691b1dd78d8",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "9dd3af56c14799139f5b36c0e424b3a8f93e55699eed8f930ce76179e6898e57"
+      "sha256": "bb699cec0ade1682b9d680d4d4d4dbd16e042c58e491c5096a47247cb482b509"
     },
     {
       "id": "COMP-375e4ae51fec",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "e94f79e853717e84c66e45108534499598fe130df1b2c410f0b9c85721c2cff2"
+      "sha256": "cc9c47118bc3445fe950ee9d3c3ac1e9ab708e6125988e9e23d77e22948c8f7f"
     },
     {
       "id": "COMP-3786938d0b03",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "3d78b1048e2c4e549c11cf65d71ad735ea937cd71ee4ad7c22f933696c2bf841"
+      "sha256": "51eee746cb80c8d2e06807b62948cef934b12fd41512ea97b1fbd98a724d4bc4"
     },
     {
       "id": "COMP-3877eb1592b5",
@@ -581,7 +575,7 @@
       "id": "COMP-39eccd3e0df4",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1ece01595eb639bb790e6fb91ddd88d4cfe1be5054fdb1b5dd19b110b80c4270"
+      "sha256": "a345c7264c0553083bd1e6b9ed13c352bc1d19d24249fef5a67a5ae1386c8be5"
     },
     {
       "id": "COMP-3a9671bb135a",
@@ -605,7 +599,7 @@
       "id": "COMP-3ac058020c32",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "906dd6ef59d997acb92b88b8775623e362b938f658e8a79b7024ef4f66d88ba3"
+      "sha256": "4801fd239ba71a01c5cee07eda2d4138a8cb8e5122bbf0f1df43ff49d0d9ed37"
     },
     {
       "id": "COMP-3b1e483907ab",
@@ -635,7 +629,7 @@
       "id": "COMP-3d1c7f42f733",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7954a4efa815894ff33c39823d0955ebb926622abaefd34b9815bbd7511e1faa"
+      "sha256": "e8688c19b739ea1df226c8680b2bbf758906a79e4797c429b0a95976f6461f1f"
     },
     {
       "id": "COMP-3ddb7935704b",
@@ -647,25 +641,19 @@
       "id": "COMP-3e02cec3f6c0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "724af932ac5542d50fcd14d98eb73c9a3610e28a82c26ccb667f781e0e2551f0"
+      "sha256": "ea28cd67eb69de6d9d0cf24356a81207c1d5c200ac49f312c47f2634bc8a6e30"
     },
     {
       "id": "COMP-3e281d35c96d",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "42357f94f4474323e724ce70bd360e614d11ac93e7369ecb322a293b2b3295ed"
+      "sha256": "4d5863afc0a8b7a7810700a237877db1106abe6c030999386ae7a858cb5b2753"
     },
     {
       "id": "COMP-3eb198d6b241",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
       "sha256": "e6728f14bf78a80ab55e954c4e1db65d375533f3a1a58d11c1393ddda5be644e"
-    },
-    {
-      "id": "COMP-3f5a016a5eb1",
-      "code": "complexity/function",
-      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0d0435ba317f454a20c56820f1590ff172787a151dc4bfeec1e1032af614953b"
     },
     {
       "id": "COMP-3f8905803871",
@@ -677,19 +665,19 @@
       "id": "COMP-3f91f0facff8",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "fabdcef8080505dea323ef7cd1fc2dbb8359847ddd6ac8f52c6e26ff9c017aad"
+      "sha256": "4d9dcabb2caf50021b9f46657a01a3f7220ed5340585a9880a7bc2681a69f489"
     },
     {
       "id": "COMP-3fe7ab535a47",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "9f6bda461a13dfe21437b16da633375498cd24e258f63a1798d5af640daab74d"
+      "sha256": "30896fc7895d737dde63e7665b3e2e51e57e69fec2598eb4e14734609a3e5126"
     },
     {
       "id": "COMP-4055e582b52f",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "423bdd869cbfc96b0506442917ed6d0a7a37a152b20214726362d77a7be01564"
+      "sha256": "74dce71dc721b3ba2e1ca60190d2a6d95842de895b26b06d2a25c111ed34b7ba"
     },
     {
       "id": "COMP-416cff1c0dfe",
@@ -707,7 +695,7 @@
       "id": "COMP-42b2f1dcf542",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "6186b5c3c8d21968eac8be8c55dd99b76f41074206eecbeb9eb5524191320a5c"
+      "sha256": "711909144764526d65332fa54db3999193e1d8b7387c6a402f4b26ac6771a608"
     },
     {
       "id": "COMP-42eebca4aacc",
@@ -761,7 +749,7 @@
       "id": "COMP-46e8831de9a3",
       "code": "complexity/function",
       "reason": "2026-12-08 E2E audit fixes line-number refresh (zero new cycles/boundaries)",
-      "sha256": "76a0814ee6a45ad966dc06f25b0a4992aaa0a40065e81b3da94681410d495698"
+      "sha256": "76a90e9522ed7027c37b13ce9f3a807f56193a680a0b516db63f396f06361c41"
     },
     {
       "id": "COMP-470b61b787f5",
@@ -779,7 +767,7 @@
       "id": "COMP-4787360df146",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "92e8921915a2ecc6264234b66b40572e005a4c873df54976ace892338c3cad64"
+      "sha256": "adbc32e9b0eacf095f2ce0830c1c8651902e99e3adcb7a898585feba83e701fd"
     },
     {
       "id": "COMP-488f6cdc2a5d",
@@ -803,13 +791,13 @@
       "id": "COMP-4b22130ee5a2",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a0a299f4f1ac5a3b82a4ca2b08635463cc0218db97a90221de11056dac49f243"
+      "sha256": "031efe14225f1403cd98968ef765af9581a90034e3a3e7fe4b10606a8e2bb93d"
     },
     {
       "id": "COMP-4c2cd96dea0c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a4a1d8936b0abaefad75a008635d491c27e824871012a40734d301b9be41f587"
+      "sha256": "b7b4d6e5f8b57bba1d1b315eb336c4287bc895b7b8bc6c276ed08fe386438773"
     },
     {
       "id": "COMP-4e6328843c85",
@@ -827,7 +815,7 @@
       "id": "COMP-4f4440d62158",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1999cdbb7372e2ca0a1480a1a177cf6ea0095e6d762f323b0264aa914cf077d6"
+      "sha256": "5bc13aa69bc0a6a7487ec39fa5118e844f224504b269aaf1bf68daf9149fad44"
     },
     {
       "id": "COMP-4f90afa2c726",
@@ -845,7 +833,7 @@
       "id": "COMP-50bf61a28d9d",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "9469c93d4d5821e69047f02d15fba9cf08a6213991571f310adb865613b65adb"
+      "sha256": "72d3a3b855b1424b4427f9c8526a9b4ac23095e9d0980389c37bdf7521775813"
     },
     {
       "id": "COMP-50c4b2917598",
@@ -858,6 +846,12 @@
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
       "sha256": "d8f57a74b7ace9881c6b72bc11d152405402234afa376562b10e77976dcf3815"
+    },
+    {
+      "id": "COMP-5119e5995c1c",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "ad12d7f6f609dea50d3ae8e99746b9c2e08b1ae438d81617aa88b8aa980c9f33"
     },
     {
       "id": "COMP-51a1cdfdb152",
@@ -881,7 +875,7 @@
       "id": "COMP-549ab6d13a4a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "410e7a092497a4f4d8c1aa96161d152232d9a448697df0efa06460c3791d841d"
+      "sha256": "dc0b63ba9a1704079d28ffee636434f51e0b3e7dcabc558eaa564049fab1d8bb"
     },
     {
       "id": "COMP-549bfeaa38bf",
@@ -893,7 +887,7 @@
       "id": "COMP-54ee9096de81",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "978b7805f39a405b2eb3c10a7eb9039674f7bb6fd228bc2eb05ca7191d1f8b56"
+      "sha256": "58c2cc62bb4ea55e996327bcfede6a2904df0e0be1c6c8a9e86a8bb2c49b7859"
     },
     {
       "id": "COMP-55b48de83c70",
@@ -905,7 +899,7 @@
       "id": "COMP-5708dc7d1c79",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b0fdceff3a782d1709f3bf8325ec30c4a8cb7e3a662bb082970dcba9804f9e5a"
+      "sha256": "987c6db5b1f9405145c95ef85712e1ce53a33b5604c1fec758f1ca91f11ff131"
     },
     {
       "id": "COMP-5713197b4927",
@@ -935,19 +929,19 @@
       "id": "COMP-59c426ae57f6",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7c75f98f5c9721959115abebf083dab9e706414f7eee945ae4fd6eff2675ba75"
+      "sha256": "72f3fa3e74cf1dc6823581d12c86a3e1798fe2ad863d92548c3bd358aea7b1ed"
     },
     {
       "id": "COMP-5a862b720588",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "f016d4e732f2d333836c1961ecc93a188ca89baf812a000cb5aa48b191999ef7"
+      "sha256": "0e78e68e235562f8a4619497da416eb607f3abda3621c54180c2979083d37a56"
     },
     {
       "id": "COMP-5af017b833c2",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "f6da5d9eefb765160581b9a1ecb56858e14aa5f73a7e7b3b80ccff4eddb085d6"
+      "sha256": "4389c27ed442037414bd609f8667d6dcdf7e34d7262695c37a79189738ccf1ba"
     },
     {
       "id": "COMP-5b77490f02c3",
@@ -959,13 +953,13 @@
       "id": "COMP-5b9bf6b898b3",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "85e103a3ee32a4bb69202541c06ada981f5abba25d5c24842b36e2adc408958c"
+      "sha256": "4ff85807715ad5c8e3448a9ef0daab5cfd0244b22c26be9a9145eb7211a99867"
     },
     {
       "id": "COMP-5bab8d8d6109",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ceee9640571faac31288f18a31411679a94780e58535af468de679963996ad89"
+      "sha256": "c44d328566c9d64cb78de1c51bb5b813fd68025789cca140da96c309b36f284d"
     },
     {
       "id": "COMP-5badc617c088",
@@ -983,7 +977,7 @@
       "id": "COMP-5e9db076bd1f",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a9736b485f651e946e8369a1f2c30cb459c2e4236c5ea743c974eb72deb52be3"
+      "sha256": "ab226ef154e82eb10b7c59951ca0e21f229313e861d52374a47e2c05b23015ad"
     },
     {
       "id": "COMP-5f27b56fd7b6",
@@ -1013,13 +1007,13 @@
       "id": "COMP-61a6945af616",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "20e68ff0fcdc4fce17ff8775aafb2ec633229ccfbecfbc111f2bced9a8830f58"
+      "sha256": "c0f20c29a64d9ec56e5cedea1143becce6c58087afc43f70d546d33f96bc0ef5"
     },
     {
       "id": "COMP-61accb7a68fa",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "de3fdc2415c18d94b0f3faffb98ec3e040aa04b9d123864d26e051ec8e96f109"
+      "sha256": "4e2574fcbe7ff54d7719360b8aaaecf2117f4a9fcc4f13cf62b2e3776f23c781"
     },
     {
       "id": "COMP-61cbd5e33190",
@@ -1037,7 +1031,7 @@
       "id": "COMP-63967b40b828",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2e99935a279aa6dea902466c1e9c006bf4623087b2f9949fbe9377d1859c603e"
+      "sha256": "8ad38ce94e4aaba830946ab1074f8be47ac1a0820e217c8d4695159e95fb01fd"
     },
     {
       "id": "COMP-640d6ea82b23",
@@ -1049,13 +1043,19 @@
       "id": "COMP-6440548fc691",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "50f997a1671f3b1e75eb1ddf64df2e70533db70f4c76ad561118f24fc5a8b151"
+      "sha256": "d8c760c6e9e684983c69c39cb9ab27a207169639c71aede173d8305038240b6a"
     },
     {
       "id": "COMP-647c87e67383",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
       "sha256": "ea0e956a3f88b0c89683a24f8dd4e54d66e92704c9e14e9800f12deaaf6f5659"
+    },
+    {
+      "id": "COMP-64ea6fdb99fb",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "d47545bbb303f56c22280cdcee7539df6446fd58ba9b8dbb6811b2b27463de0e"
     },
     {
       "id": "COMP-64fe968bd350",
@@ -1067,7 +1067,7 @@
       "id": "COMP-65f03254d014",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0d7b4470027e3638ecc6739be63466e074eff3512e29f39d1d392396bba480b9"
+      "sha256": "c1a0333d51a658ddfe74f3400009e03e6cabc4012fcfdc1d8dc696ca9cb42715"
     },
     {
       "id": "COMP-6724ac43ce8a",
@@ -1085,7 +1085,7 @@
       "id": "COMP-682ddaae8f2b",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "8946ffabe82c652c8ad3880ed00aafa075f5f9a25ca938ca05dd9d373a9fc630"
+      "sha256": "c4b791bc1252834a2df8bfebdc8da2bc33b79effae2011db484a5959c9b92d67"
     },
     {
       "id": "COMP-68733caf5982",
@@ -1103,7 +1103,7 @@
       "id": "COMP-69e50375eea0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "4fad8b41f24ca3a32f1b784b0913d6b776ddecb9db39e816e5594c361b1eb469"
+      "sha256": "fa64c0c7ba5b45eedcba32eb92e6cda8d72e7000ecd7bedc7bc6bf5a6535d9bf"
     },
     {
       "id": "COMP-6a618784f0a4",
@@ -1127,19 +1127,19 @@
       "id": "COMP-6b26bb4ce331",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "6013cd0bc559bc9810be77a18193d46b7672f56728fdb6fa109c6ab0e4c0ba7e"
+      "sha256": "048e2bb3ba46a6773ea430e958c65d6d333cafa1b2651cf0bc9b9e1520fcf74b"
     },
     {
       "id": "COMP-6b307ebe8045",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "12e0d8e7ecce486991d869a8fc38b0d7c5e1104dc4a7b8584f83ac8a57471fbb"
+      "sha256": "09aa25e00c04ae024788ef4e5a89d8f69567fffcb12872fc9eb62225a32c6efd"
     },
     {
       "id": "COMP-6be28631edfa",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b96dc6ace9ef5b8f5de442861312af57ea95df8e69a0a5b3f420bfd12e8a747b"
+      "sha256": "7f374b381466e14e399aac2434e4f14f0940f3aa97bbb0c539e397ebfccaf0f4"
     },
     {
       "id": "COMP-6c6eb47d2938",
@@ -1175,7 +1175,7 @@
       "id": "COMP-6f68d3d6a56f",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ff4c7db4e1223334e9a1c78d592ed908bc0133985fe09ace0d9e42dd20ba5f57"
+      "sha256": "b53bf1f75fe3db5254687495d86373289266a27d9adef64b96aafb1721ef1a94"
     },
     {
       "id": "COMP-70e5c967c624",
@@ -1217,7 +1217,7 @@
       "id": "COMP-75c1bddabdca",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "688a627e0e4ceb5135348f8acca57b219aac886c8769f8f7bbbfb98b994d67f8"
+      "sha256": "5b37b516c4937f973e89599fd1cc8099edf6ddfe653fff87b7f8a04c29c3b2b0"
     },
     {
       "id": "COMP-76567aecba6a",
@@ -1244,6 +1244,12 @@
       "sha256": "12e35276dbb61d27a2abe206232b4a1fd516e954b72cc7304d773165e2b56586"
     },
     {
+      "id": "COMP-791865d8b2be",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "fbfc8cb0c1a33883c71699eb3ce159095c1880c203fb92784509969a0056834c"
+    },
+    {
       "id": "COMP-794560c3c2d5",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
@@ -1253,7 +1259,7 @@
       "id": "COMP-7c32ca3305e9",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a2073d8a7719806237c96283b2fc60c98eca6f002af914de334e66012c142fad"
+      "sha256": "c4cfa5ca979da5f28bf229305316ded220d0f4cb47912a787bd990bcc7302e05"
     },
     {
       "id": "COMP-7e1665549d92",
@@ -1283,19 +1289,19 @@
       "id": "COMP-81cc1b17b214",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "95f1d0cb5b7bcb89864ccdf68e017e2e917d92b20ee5da9fbc28f7d4ff670065"
+      "sha256": "58a1540d09cf3a21377a23e5070f7dff0522f8fac4cce2622bf364ba5b1b8b5c"
     },
     {
       "id": "COMP-834db32413d0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "8bb6df28c65cd163f6fe78db219e7c40d8ce8cbeb2f9f04026b6d400ac810ea8"
+      "sha256": "e97ee3a192ff827590d6ee1ddd75c0f8a9e5ef6101522d33dfcc734e6e19d961"
     },
     {
       "id": "COMP-83a0a764d4c5",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1eda09fdbd203b2b59bbce1513672110357bf062b678ae04c7b231e744d1fe61"
+      "sha256": "f6e37662ecbcbf76a244a90a0e83305f6cb90b20521d4bed7622c7813c7f1e7d"
     },
     {
       "id": "COMP-83fcd6aeb4d6",
@@ -1319,13 +1325,7 @@
       "id": "COMP-84d0c025e7c6",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5ff274f039dfbe593a50662e482c54e553d20dc0660dd3660b0f6c7cf7aa600c"
-    },
-    {
-      "id": "COMP-84fa768fdbe9",
-      "code": "complexity/function",
-      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "d3d300e33b970c8147f222ab3ed863edf8f95ba294d4f1f5dec0afd763e0f817"
+      "sha256": "3d7411c8ebbcdfb6370eed3d74a662493d542c47a24dce6984ba8c8856d62824"
     },
     {
       "id": "COMP-8567f41dcfad",
@@ -1349,13 +1349,13 @@
       "id": "COMP-86b2a9010e95",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "18ac26816dc3c694d564bd24b2bb530c639058e7ccb154102c6d99e0d5779af6"
+      "sha256": "8b4cf3490bbaa0f0e3d02aaa4466bf6723c3336cf7554b31aabebd0ad9f6a636"
     },
     {
       "id": "COMP-873e46331bf2",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b56854c8c00fb252784b24d2a3e99dda52e137112411fc06c42104d20654d044"
+      "sha256": "5a283fd8966b66e480becf304fc0e33e9a9e88bff26219de1af4b31aebeaa815"
     },
     {
       "id": "COMP-87559adce71a",
@@ -1373,19 +1373,13 @@
       "id": "COMP-893533e9ea85",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "8def03e8e50aa7d4232b1da554cefa7206949107a241274837e4f63a5aefa356"
+      "sha256": "075aefdc27200da7be7488976d3b2f90d74f55d4159169d0b6afb94bd5762a12"
     },
     {
       "id": "COMP-89bac5fcb787",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
       "sha256": "64b466bc892d651e8020a1e6d64afb5c8959e5421d299cec72c7f6a64992bbf5"
-    },
-    {
-      "id": "COMP-89de9ae6d9fb",
-      "code": "complexity/function",
-      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b1d53efc92c1dfa272183c03a4019bca51fb4ec101abb824f13e7d661ba84d3d"
     },
     {
       "id": "COMP-8a1c2a49795b",
@@ -1409,7 +1403,7 @@
       "id": "COMP-8ccb6abcaaa4",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "4bb510d416c631361815260c8591bedb31dedf7922524f84bad80e1777afb0fa"
+      "sha256": "214b6514f312b7e909966979a26a70cb3f20efc08507095995c0dcea1736cfc1"
     },
     {
       "id": "COMP-8d98c8d22620",
@@ -1433,7 +1427,7 @@
       "id": "COMP-8eb685626d9b",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5b4f714fdf32d4d27fb512ef9b6e353d72d0717dee500af92db00fe6223932d2"
+      "sha256": "2db6facf8591bc7572d4808f516b4e3347fe90f7caca6c51cb738fb6777e8806"
     },
     {
       "id": "COMP-8eeeef9c29e2",
@@ -1463,7 +1457,7 @@
       "id": "COMP-92273bcecbce",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "784d0894325cad7063fe599de2773fbc0d8c9fcdd0b582ff2dcf97184dc3a9dc"
+      "sha256": "575979a23b08682da7aeb966998656c66fb774574849025be879eb8fcee224a2"
     },
     {
       "id": "COMP-92ad1578499c",
@@ -1475,7 +1469,7 @@
       "id": "COMP-92b43cc1d616",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a920c3c144d32923e182999d07e07ac49b962930a3a1dd77e766651f6befaa83"
+      "sha256": "8e53670c45f946906e0bddb0e0ef1527d526e9fe056ca25259b8277058cc872d"
     },
     {
       "id": "COMP-92bf08e45149",
@@ -1487,19 +1481,19 @@
       "id": "COMP-92c928d86ddc",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "eb7459d2f00b6474a848fad4b61967a8bf265fb8b57c74501238a14c882cdab2"
+      "sha256": "b5bf3da5788c366072957d76a7c5d3e3db0a3bca0989aefb8a2fa0b56882fd58"
     },
     {
       "id": "COMP-92f090cb0b8b",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "4a326e607ab7d320d2f3962c9b38531192c45c9bdfbcffb458046d72be8c3c41"
+      "sha256": "da1c533880ea97ec309d58f63ad7dfb4a014a00c982fabbb3489c07707fa63ac"
     },
     {
       "id": "COMP-937c228bc245",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "3e6a25e86a43fe5b2046cdcbd2f3430d6bcb4abcb69ddbd15960e845ab1d5fdc"
+      "sha256": "1e6d24caf325f858ed5152741891f3ca79a53f01c74c4a779b4045cfde589052"
     },
     {
       "id": "COMP-937f749a098c",
@@ -1523,19 +1517,19 @@
       "id": "COMP-94eaa2d76a29",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7bff218f38c6c73b78aec33dfc18a7b8369f50b3cbc5f961d36d01acc7d755e9"
+      "sha256": "1cb847aa90b28b883ffc6b463160367cbca210d83bac54b2d6e4259e158e8524"
     },
     {
       "id": "COMP-95a1a52b135e",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a3c8ce409a17c70f296c77f035eb78bfbd929cc887f2953ffd4a95f401ec2b43"
+      "sha256": "8f45cbdf4a66392176d98fdf004541cdbf1d4c2880a67e7bee55f5355b4a5fa4"
     },
     {
       "id": "COMP-95fe2a3f68e4",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "976f2b81bbf1ccc247304bda2f9ec80dbe72a5bfc27613d3d3cda521de4558ec"
+      "sha256": "ef2d5523278d27172f0bef794aa9b8eabae7dbbbf3ba805ae4e2e8e8e55f6fab"
     },
     {
       "id": "COMP-96351dd27da9",
@@ -1547,19 +1541,19 @@
       "id": "COMP-98214ed20830",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "da5eee0a9d2cbf1e562a43db60041ea1f993fcac2bd88e7d466fa31e49d1c487"
+      "sha256": "2d9eab343c74ddb4fae16a27a323895009155797fc430f61c6df9a87995c61b7"
     },
     {
       "id": "COMP-98327fddd7aa",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "de8d5badbdf67d1c44dbc0db66122d1c9612e559135a1503bce09ba0c8cf4f4e"
+      "sha256": "06b0f1063fc6c10328ddca56043b0b902abd17544279b675751f42a5f28a60a3"
     },
     {
       "id": "COMP-988c193b439d",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0b4e28fa55163ce62f4ce3d7c292a532188b52cee4af647c0796e5a6f599e5d8"
+      "sha256": "38a294362e21db1a049fda3d8212bb35cd5110967b1c95c9679898eb5f20e496"
     },
     {
       "id": "COMP-9971948c0c67",
@@ -1583,7 +1577,7 @@
       "id": "COMP-9a38b46c2787",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "22bb4364ab098b715fdf3ecf8ae343b5050a648b16d5f33ad03e4283a1a8e030"
+      "sha256": "a43a0ca7e5066b0e542950c3f801c54c63663cbe49e99527d4daf8aa1d2400ae"
     },
     {
       "id": "COMP-9b0857655664",
@@ -1631,7 +1625,7 @@
       "id": "COMP-a175c93bcec5",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5200eeff53b4570e147b4169210f0aa04188d7a21cde8e178a21450ce0b644e1"
+      "sha256": "9b29d912e1743258152253640a4652b5a52acc42f419dab2f277ef5ab178e895"
     },
     {
       "id": "COMP-a1a6171631e9",
@@ -1649,13 +1643,13 @@
       "id": "COMP-a5375d09e0aa",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7898a62c1389efc9bbff6e7a854f88c4ade95143ac6f57f971cd30fd14b17ab9"
+      "sha256": "1ac98b773091304c4c1a2368538787ad556793e9dde6f995a296607efcf76958"
     },
     {
       "id": "COMP-a5a8b8a3b108",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "6eee193b326162e2150d194265a2dbf98920a5b1b7e07aa7aa339dda6a179d88"
+      "sha256": "5ba7f00a96aa5ce13e516adcb2fad8c65abb0d1367d756ceaa27363f8b899a2c"
     },
     {
       "id": "COMP-a67fa123615d",
@@ -1679,7 +1673,7 @@
       "id": "COMP-a7406b20af45",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5fc41e0d079b1ea13feb385c50dd39b0cf4525296f4dd5e86f022049deacce2f"
+      "sha256": "1c0574322064651217afab1f12ac12e7c069eaca9cc4fa9dba3e759588c31036"
     },
     {
       "id": "COMP-a7575897e41c",
@@ -1688,16 +1682,10 @@
       "sha256": "8302c204c08de00a6fb95a994e771ed88b6192cad385191148f8c76cd0c8a09d"
     },
     {
-      "id": "COMP-a8497d1f07e8",
-      "code": "complexity/function",
-      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "e896a9e1557510d3d358d5dce6fa42d71e9df22646ca45a9c529a17805bc7304"
-    },
-    {
       "id": "COMP-a91326c815b3",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "d09a869cdaa989dd6b84ae702be499dcad220bbf607697a3d1e851ee4501bf98"
+      "sha256": "3e943e38f21c3ff11e1e2a206319b8172cd3be6f897dadb8b465246b1d84a3e1"
     },
     {
       "id": "COMP-a91d0462bc38",
@@ -1709,19 +1697,19 @@
       "id": "COMP-a9405fcc3e64",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "96e427a8e991f82b5e1b171be9c0cacf8af5caaed59f6e408ec7391925abb12d"
+      "sha256": "1f759a850c4739e768321b94ea9f4a84dd5599fcfb786b7fd2bad1c5fcba0693"
     },
     {
       "id": "COMP-aa2cbac6c29c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2b83031eec409a13957c20218fda9ae8c61a5e9c493fb67a92c296e7b3cfc471"
+      "sha256": "a4221f89db3d7336e3484b1a5c812e1a520c7707af4335f1faf9f09036e045ba"
     },
     {
       "id": "COMP-aafa44fba6d0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "60cc988a6f2a4e89eff0e1dc28959ed322962c90b6378edbdbca6f4c14fd5337"
+      "sha256": "705f86bc323bbe9da041d63b948652ccdff588684dd1c416b25981732a89231a"
     },
     {
       "id": "COMP-ac112a384f90",
@@ -1733,7 +1721,7 @@
       "id": "COMP-ac3d1c6178cb",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1fda48b98d5bc75525caaadd2bab99e1a938087cdbf741bf337441423ac88a6a"
+      "sha256": "1e88230453a1ae7c23512c7e67f34fd721e57367331dc9ef3a97725f78306834"
     },
     {
       "id": "COMP-ac3e78b97ca5",
@@ -1769,13 +1757,13 @@
       "id": "COMP-af49195cb1df",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "8bbffb119e1d1a1bb8db55b2a994a27d42c481c44a269f679f1f6ebd5f578a6c"
+      "sha256": "9167ea03927c59b260262de55a3ce1a56f600e130d4a325f097c746f851c7455"
     },
     {
       "id": "COMP-b0170091abb7",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "6b65fd3b71714a284bcae2102df0491ef2962da49d68a1138b12500b9b24df24"
+      "sha256": "3e03402827d5fce6a195376b66fe94a51c1151e470421af91df15a5dc57d7242"
     },
     {
       "id": "COMP-b1477fcbdac0",
@@ -1787,13 +1775,13 @@
       "id": "COMP-b14b3df9011f",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "99ecd4129101945b5a59649920a390c027b73bcca12d61f725e31dca09d7d9ba"
+      "sha256": "7c30e5d3f381ffc7fb30f665d374b335875d53cdc843500aba695820ae65d8dc"
     },
     {
       "id": "COMP-b15a39a054f5",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "809fb62727ee465e878dd8686b7c2fbd34399c770da0e2b4faf9f609a6fc90cc"
+      "sha256": "57bbd65e044d5054b7170c5f2d0d5cef0ee3f67a716f92ace2dbc1739ff95fa1"
     },
     {
       "id": "COMP-b17a9f009745",
@@ -1811,7 +1799,7 @@
       "id": "COMP-b3ce38b0dce2",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "230804206b5c04022309852f22903321a497c446bfd7b3cab982abeb1b6e03f5"
+      "sha256": "e71c9bef7fd9919518093f18d72434dc960081ac290c733759362477ebe91607"
     },
     {
       "id": "COMP-b576651e3360",
@@ -1829,7 +1817,7 @@
       "id": "COMP-b5e7460a4c4c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0f21aff401b19ac79cd434cfd89354e1cbbe8cdad5a132fe7b2c7bcc2fd8e11b"
+      "sha256": "9c0bdbf4a9dca3caece9bfcd7b7aaa15624a8a5aa8e7c50dd3fb96ea9339a5b6"
     },
     {
       "id": "COMP-b602f333c918",
@@ -1859,7 +1847,7 @@
       "id": "COMP-ba4872760fbb",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5cd3416a6303c01edf3d539df2360a8469453b6a6b433d07b80d605dfa3136a6"
+      "sha256": "82e8e0e0eb49035c553792a5242b4636992b1e917ba7619ff3aca6197a32adde"
     },
     {
       "id": "COMP-baa6b05161a1",
@@ -1871,7 +1859,7 @@
       "id": "COMP-bad858d82d7e",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "f573b3957b6df6aa53a251a28f5ea59dc4f41c4b99280ac82dcdf2e222172c98"
+      "sha256": "4aff0f8854e225b6091d2b7d573defc83e0864ead32e3bac695e18b64ed79272"
     },
     {
       "id": "COMP-bb3f25275cd0",
@@ -1889,19 +1877,19 @@
       "id": "COMP-bb7875414e8a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "db450d73dc90dd9f029f90763b178de8374ce3247e362159d0e5ea3e5963d115"
+      "sha256": "03699d0a7c46faea810e0bbdb49598fa6b63fa193dfd6b80fb5b4ace974f9a31"
     },
     {
-      "id": "COMP-bd5ab1e45aae",
+      "id": "COMP-bb9bec975a89",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ae194f4043edbcc1eb5463087ed02d352e9e79a2902045bbfb322fc32f4ea247"
+      "sha256": "b093da410c41e6e1cb1787e7bbc053740c7887d64ece6dd29706ba78c10868a8"
     },
     {
       "id": "COMP-bd9d034f9a9a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0fe36528cbd673984fcf5ccb3ed3bfaf77792106aedf41f8d63e4e17a097230d"
+      "sha256": "f58de0613a324b09ae1f1a80fbee10bb7c8c33c4e3de22ad1d4a18acbac286bb"
     },
     {
       "id": "COMP-bdc9d4074228",
@@ -1925,7 +1913,7 @@
       "id": "COMP-bfe7492122a8",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "f6fc5c44f3d36eaa087dc017bbbd8f1bd18bc8e67aadeef6bca9040486924e9a"
+      "sha256": "c35ce68a7cd5a4b7047d891834fe1b8e2ce31afa91385675468b5c7f7cad9e44"
     },
     {
       "id": "COMP-c29f2148aca5",
@@ -1937,7 +1925,7 @@
       "id": "COMP-c384252d2e88",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "c890b876322aae80272a8e5d038ce42f02519d989fd8147f49f6a8642fed0062"
+      "sha256": "146ff0d0dd4186a12507408446ba9b785956b8ad8ebe440559dba88a66b35a8a"
     },
     {
       "id": "COMP-c3edd6601a34",
@@ -1979,7 +1967,7 @@
       "id": "COMP-c9e92f5b15ab",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "056dd0148168c0a1626a7aff1121e05f0dc309197e82b42215ccfa431f2dd21b"
+      "sha256": "cbb81c2af33c6e01708f12b621c97408d4c313e28d3cd722fb18532b5166a275"
     },
     {
       "id": "COMP-ca28644270af",
@@ -1997,13 +1985,13 @@
       "id": "COMP-cc237f6c5d27",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "3bd5f6149bf3a30affe6b9dbe64dcd69c2951a9773111f448b291552731218b1"
+      "sha256": "744f8fb2e80ee16e9629deae277b54af820bebf097561c29c7ffb99e26a1f162"
     },
     {
       "id": "COMP-cc5e9b2ee199",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "25c26bbd87bea6cf800bb498f306a0f3a749ea4cb3dbfde4b48410685ff32514"
+      "sha256": "40c8c07a1f14a0dc89b84518f1d2ea5240532a56bf88e075fc97dbd00fd7d6ec"
     },
     {
       "id": "COMP-cc839932ee54",
@@ -2030,6 +2018,12 @@
       "sha256": "c6c582e36a39a8fddaf60dacdd55c45a66220d0d57d679f1b35cca632045ce84"
     },
     {
+      "id": "COMP-cde5f3de6046",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "0b33b53b87b8fb9246c3e5feb0d88e41285f7252e869001299648d0ea0c00dc1"
+    },
+    {
       "id": "COMP-cde79717ff7d",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
@@ -2039,7 +2033,7 @@
       "id": "COMP-ced92f0dceab",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ded8ba885778d151b7c99e0828f18b29092b3c03a966a283ccae382a7bb5c88b"
+      "sha256": "f85435a974c3584d87b582ceadbd3a02e15d4ef06e810e931e6bfa7a7dadc607"
     },
     {
       "id": "COMP-d0c4c541211f",
@@ -2057,13 +2051,13 @@
       "id": "COMP-d149e60d921b",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "25c6fc122424f79babec4ad030bfb5a11a74f73e220c24f0ac244232e7f218bb"
+      "sha256": "574a62d2f796bc17f8268dac47f9b3a639028d196b2de0347e3594fa7b491379"
     },
     {
       "id": "COMP-d1a22865ea5a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1468be25db6d8e00fbdd70440c86bc9d424e3ad96012f2fe7b5dff3422dbd7cb"
+      "sha256": "1f005efbfca28d5aa37929c295b6ae2604ec5bb7ec3111c5a1270aa04cdefb34"
     },
     {
       "id": "COMP-d204e494cce7",
@@ -2075,13 +2069,13 @@
       "id": "COMP-d285be55b643",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "eeb86b8c1ce97da61f9cb3f02e6369bece7e0e5214c6c46408028325321d9345"
+      "sha256": "3cae19bc4045821b59f797c99b7afe9106d21676e3f23ca819af8ea0a6c11183"
     },
     {
       "id": "COMP-d3f98a2fa9de",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "cf24ba0032f4ae63a7869c20aa48d88b152b2b540f1b53288bab39b588753d74"
+      "sha256": "536837c012538e8033244eb08b34c439b565704c3de064d997c67d53b3f45cc8"
     },
     {
       "id": "COMP-d42fa4e4d7dc",
@@ -2093,7 +2087,7 @@
       "id": "COMP-d476d32fb685",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "32ab162e6edb005ad6fe26fb6e4ed7dfdece08eebe253f5ed576cadb2445c4b1"
+      "sha256": "eb665ed12300b62f7459f7092cfcfea74771e18e90f5ed27a968948ad08fa4ac"
     },
     {
       "id": "COMP-d4ff87ecbbdb",
@@ -2105,7 +2099,7 @@
       "id": "COMP-d5635e7721b9",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a75b6c7abb2e338de113e33a770dfd8279a1d592b4b44673d51f2220087ca745"
+      "sha256": "57b673885cf757f913d4a879b4bc52da06c42b0a59a54976044988a22f033b5c"
     },
     {
       "id": "COMP-d587c1faf000",
@@ -2123,7 +2117,7 @@
       "id": "COMP-d64b54f229dd",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "9de44fd8f7b2095b81451bcb9e77c247ad88693d6824733017522f7498a1e170"
+      "sha256": "b2b0da10dd1c39653a3b91870a8a956dfd4c1daab270d7b7bd6af917403542b4"
     },
     {
       "id": "COMP-d661cf80c3b7",
@@ -2135,7 +2129,7 @@
       "id": "COMP-d79d50c13bec",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "7e3ccb38b8d143a5f2b5d24444c87bf18e702f7687059ca21d02fc95abe34254"
+      "sha256": "e911951566eb51827fbdd4c60a8539f7110c58bf6dabb28592226c42519cd6d3"
     },
     {
       "id": "COMP-d8e4db5b9722",
@@ -2153,7 +2147,7 @@
       "id": "COMP-da5859adb050",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "40a9f02c2bff08627141738653f687db22241c2596a9ed655fc8bd0c7491bfeb"
+      "sha256": "706bbf8f3c89642b6597e30c3adef7281d4c97f12d4f795cdb6cd58aa954c2ec"
     },
     {
       "id": "COMP-db663e29655c",
@@ -2183,7 +2177,7 @@
       "id": "COMP-dc93bfbec38b",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "6aaccdf1611e239233fcf83bd3bfd6fdff68ba9119bfea70d0becedb1a622372"
+      "sha256": "7e5a2dbdb8054c8d97595675a34d3e64fa2f97e0ac9151404989fade9d102206"
     },
     {
       "id": "COMP-dce175877654",
@@ -2207,13 +2201,19 @@
       "id": "COMP-dde867361c5a",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "90e4e5891f6ca0b55511cf9823fe815862c0142502663be33d8d981db2226cdd"
+      "sha256": "15fac556a6f711088722ad54995cce1b4539993a8e1597929c4e4789930ae6a5"
     },
     {
       "id": "COMP-de2a4d9e0105",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
       "sha256": "5df4e8a495571d8ca98292dfbd96ffa07b3bf46c6b447079e87828cc8829cbd1"
+    },
+    {
+      "id": "COMP-df841a268dba",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "0418b121317194491fdeccfe26121f9c37379109ba2c077b6896261a959fec55"
     },
     {
       "id": "COMP-e0228a96b5df",
@@ -2237,7 +2237,7 @@
       "id": "COMP-e1f43ea3a24e",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "c2be173e2811ba78bda1f78ed548b075e197307a6afe94363169b3a09c755f58"
+      "sha256": "c31fe31c6949277cfedb62b87ebbd05b4914b223dfb1cb059a837afdc510134b"
     },
     {
       "id": "COMP-e210e043a2af",
@@ -2255,7 +2255,7 @@
       "id": "COMP-e359b9e75de5",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "995f6add6671059fad8cab0526aaa7013981a480807ca9607b33f860feeba3c0"
+      "sha256": "f6cdbad825d1baeb3b74ee00cfdde23825a33b166e7a693d8f92cbe381ce6ba0"
     },
     {
       "id": "COMP-e3bb514c7515",
@@ -2274,6 +2274,12 @@
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
       "sha256": "90c4e2b39f4ff482df1eaa265f06243354af221629cfdbcedbc63330a9ac1990"
+    },
+    {
+      "id": "COMP-e5695c1c8b56",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "43b87cb8c92bbdf07557f55a2024dc38e166f6cf63237cd95fd162a66d2418d2"
     },
     {
       "id": "COMP-e5e398a519c1",
@@ -2303,7 +2309,7 @@
       "id": "COMP-e8d8533b6231",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1532732a6800e00023a2ee9b31ecee1820d1f3cf5bf0472c4015b8dc8fb26213"
+      "sha256": "e09ef06e5e4640645483cc4520844a95a2a4698daca5897b3e5a1cd8aca06a0e"
     },
     {
       "id": "COMP-e921a77fac08",
@@ -2315,7 +2321,7 @@
       "id": "COMP-e958a22c0860",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "45b3f777ec74eb22d713381ebad137ce68ce3b5d41499ea473682ebeac92e5b7"
+      "sha256": "eabff22988111e9e1edfa21485e8a611425fddac8669a14f603e8f3cf7e67ec7"
     },
     {
       "id": "COMP-e9744911c0fa",
@@ -2333,7 +2339,7 @@
       "id": "COMP-eb330b54a773",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b266f7c5d5de8d28e8827b89ee4ff31615ac32d696150a99d79e083dce098f27"
+      "sha256": "befd9339cd64761c6688f69910a7b933f8bf378f31dc06c8aab000f56cbc7420"
     },
     {
       "id": "COMP-ebdef5b4e459",
@@ -2363,7 +2369,7 @@
       "id": "COMP-ee3c83080e31",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b781cd4e0fe6ab72ce91ab510ace055771285988dc9d0ccf968ac6fb3d8b4c67"
+      "sha256": "13cc3a61de6c0fcda0eeb5d0905b9f83ff3861ccc4ada2426d473501c9ac2cbd"
     },
     {
       "id": "COMP-f0883d9502dc",
@@ -2399,7 +2405,7 @@
       "id": "COMP-f36e5a83525f",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "313f2fcb2ddbda835414f83c594b9454e476671a7d8c7f7bb46d6a70768db180"
+      "sha256": "0a73697e744d7f9b94b4cfaac670f573cf67211bb66f9c6e5c16915870c9c68c"
     },
     {
       "id": "COMP-f3da68fda31a",
@@ -2453,7 +2459,7 @@
       "id": "COMP-f8fd15327491",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "043dbfe0d35d7d27695129fb17d4833fbb8118b872eb0d5a11b596c89fc28d51"
+      "sha256": "f9313adc2a65b855ebfdc8c61f36b17fca96e7429721b8004f1a3f80a67d77bc"
     },
     {
       "id": "COMP-f937e4c81c81",
@@ -2471,7 +2477,7 @@
       "id": "COMP-fa2a3716e34d",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "af6d185a8072b5c928cd3af3322c55c29df382509b28979fb9c2f25a82c50e92"
+      "sha256": "51e99ab2e378e764ef1ac3fcb34ce322e1738f28949b9726b72d6a85838d7112"
     },
     {
       "id": "COMP-fa2e0571ffc5",
@@ -2495,13 +2501,13 @@
       "id": "COMP-faf5575186f5",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "d0fe5bc49ef7ae9928be0a651908f4183cb9d0e5c8406f5ec221cd7fdce6aa8f"
+      "sha256": "8f46c204366e861b9d60ae65f7cb011b7efc91522b2573319039f652f6623395"
     },
     {
       "id": "COMP-fb0908044cd0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "a0f6eb0551501d64d638dcb73cbe70aa1000d03f5f4cdae9ccee605d45a88bc7"
+      "sha256": "a944bd8a07a174b41f9fd2cd073620c397f4c47f6fcc259392e58b89d1493b82"
     },
     {
       "id": "COMP-fb88410b178c",
@@ -2513,7 +2519,19 @@
       "id": "COMP-fb9a61a733c0",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2011b88b2e2978753baaf6fb48e5d7976ceccec8c51e0e335a808cca4a75a815"
+      "sha256": "472f0e810d61a6c0af6938e6a4f4e205564ee47586f2caa94d68db43023a1eac"
+    },
+    {
+      "id": "COMP-fbe173324dc3",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "ab04e8082446f3148eeea7a9bca0c35bf6231b1cd6d20d44fe5db7c33280d9fd"
+    },
+    {
+      "id": "COMP-fc8111ae5969",
+      "code": "complexity/function",
+      "reason": "Accepted as existing when the baseline was written; review before relying on it.",
+      "sha256": "f720de31cc48ff9d2d752b1f7ec33caf3e6def8ba43525b052a2151ac510682c"
     },
     {
       "id": "COMP-fc9670453541",
@@ -2543,13 +2561,13 @@
       "id": "COMP-feb1c43e1044",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "ba92031e5598d970901ecef9eb3d042da91b88fa1393d0bfa97ede5ad4b2e37a"
+      "sha256": "ff079564fa56a413369c166aa21b00b3a662db3966380169a1b700434d7564bc"
     },
     {
       "id": "COMP-feff8878520c",
       "code": "complexity/function",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2c80ba9100bbaa5d2c52089bc74bbba2c56d5d55691b5d367634c7a124495042"
+      "sha256": "461d3e6b29b5c273976b3708582e32a0fe5993fed437c7c1da3bd85a3f62dd05"
     },
     {
       "id": "COMP-ff7319afac77",
@@ -2567,49 +2585,49 @@
       "id": "COUP-01900da988a1",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "26cab372eade2fac3b5d1546c823c22779cbadc3c6b5c0fe909617555e451228"
+      "sha256": "5f1310f6772ae9ad65bbd1e65f950d5a31b02bf122bb94db6a3659d84f7892e6"
     },
     {
       "id": "COUP-178a813c0545",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "75a89cac2c017d788ba2587ad025aa5c901f1ed8d9263027863b17a7301dfc7b"
+      "sha256": "8713076208e2f2ddfa547356e3bd4b0744f72e5a6515bb4d06d0b818cf55c2fd"
     },
     {
       "id": "COUP-2799e66c6eea",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "fc5c6e93d74b00f2a5fe2da05f72582f2b6377b19ce4ecb6beaf5b98d9dba64c"
+      "sha256": "440bb6cb06ea0b62fc91f6c667e83aabc2adb1f0e84e603d9c33ad880896a684"
     },
     {
       "id": "COUP-2cf57d6bb15b",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "fcb24725b5784c7d695d6a17947967179263e8cec00562d461f030b4566db8e3"
+      "sha256": "f156169acc82b0da2a6df9710388dceb4413325ea6d03dca82d9e5ff2278499d"
     },
     {
       "id": "COUP-3bbadffee7c2",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "0439afe2f4c2f63a4238659f0610765794ad816df8d2a7a46bdb253422352a3c"
+      "sha256": "d20c45007f24bee23d620cb37477228e212f082486958d58f322becc0af4baf1"
     },
     {
       "id": "COUP-4d312e40b6cf",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2d1bdcd535be12164a9317b970783b17494a5a11b815f4e18ba83226bf4604d0"
+      "sha256": "29cda796bf75abf2533cc834d75903407fbe1ab0b42ba7e9d7089bcd7a0ad163"
     },
     {
       "id": "COUP-5a7fc89e2226",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "954d09f3a118f34b3069171101c7623d260fed02d5407d1ecff273bf0b8be2c6"
+      "sha256": "ea512ea377d8c7309d813c5d82e92b38f1f10078999522e9da8c9394e6c5a62a"
     },
     {
       "id": "COUP-62983c6263e7",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "3488e1c407187432ce103a15a03cdc6743a60279e0508d468759078b7f3755d2"
+      "sha256": "05f563c77832ff4dd84091cc610deb5c83d6c9ec93108d3bfabb284907be5c10"
     },
     {
       "id": "COUP-758580ed3e6b",
@@ -2621,7 +2639,7 @@
       "id": "COUP-8235900c981d",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b02c26bc13cca7b03c593b191fdaa00ccb70d88dd7e4b22285862a6662d2e8b8"
+      "sha256": "16a30724011d7ffacb0137ac3ae65aa0232910676b9622e46e81f10e5e8d9ba7"
     },
     {
       "id": "COUP-82c107814faf",
@@ -2633,73 +2651,73 @@
       "id": "COUP-9a0b6178746c",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "2a7c0950dcd580f213a52c5a877ad3106d68d87dbb6df19af2b1a4d4b6fa643e"
+      "sha256": "3b5f12f8335d1e520495963d042c81018d587db142546db6e92d47a8f9859409"
     },
     {
       "id": "COUP-9cba5b4e4de2",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "10fc848d7db00f812258f02d72633e8614ba685536094e1131978b4624bad7e8"
+      "sha256": "6eec00d0f752c06dbd26a712dbcaf8be7bdf6421ab8d9a3ad4bc517f0db737be"
     },
     {
       "id": "COUP-9cbcc4498110",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "cef60bd8925435345d2b56572eb7e23a3f9cce963922d4925ad766f612d2c12f"
+      "sha256": "fcae77817c8d08fb3a216a4c24eb24eee00ebef1b75f93cf3652d393d72ab787"
     },
     {
       "id": "COUP-ad87a1ced60f",
       "code": "coupling/cycle",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "5927b6e79ee7bde1dfcbece4bb37473046d6127655565e6d3243dfce0e5f4dd4"
+      "sha256": "cb76bc991db2e1d18c93cbed415e2e4c6cfc3e594b55f7f69f235a9b7cff952e"
     },
     {
       "id": "COUP-ada9c2f448c9",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "72fe44df0aeab9761e642c8a6b229bd1fe5aa837fed0bf85160cb92c71a535fc"
+      "sha256": "ecc138ce78d1fa963d7ae92dcafccaf25d5391aec5a7e403e2260252648d700d"
     },
     {
       "id": "COUP-adc52f8c5e0f",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "1a8cdcf2c56ef5ffe2244a1592bca89302804ac9cb2e026e7e3ad202823da1ee"
+      "sha256": "e9c02fc8805f0e53ac6b2261b818b4034b57f36c5ec64476745c3b596692117c"
     },
     {
       "id": "COUP-be7d0385693f",
       "code": "coupling/concentration",
       "reason": "QA minimal fixes line-number refresh (zero new cycles/boundaries)",
-      "sha256": "8c43b395a484dde6d2a7d9d1789ea86456bcb149fedf7b4534eb890a6d6c67ed"
+      "sha256": "0e786d3fb3657d4224ef02b25677b23e6e244dcb026e208b60ce3b3777d7de4f"
     },
     {
       "id": "COUP-c500961f9a3e",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "cec3651e703443186ecc372c27fd60041f44e40823f92ece55beabce821b3dea"
+      "sha256": "21fc64ff597f9f81414896fcd53765c2db0efd3a3df13745af558846df3d0769"
     },
     {
       "id": "COUP-ce07577b3a75",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "b7bc20fddcafa23546407625701689e9dce9daff3b40106f66a4b1f3092d30f1"
+      "sha256": "30db37cf78777cf96c04820702fd6ebb532b858cefb2f39c059b6f84432d5d95"
     },
     {
       "id": "COUP-e03ad840229a",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "918182497b0ad51c7c3da968305ffe56437278ef336da6e8cc383273ebb5a2d0"
+      "sha256": "e46235ec4c1058b8f9b8bb40f258e1b2b2da3c46f4f3d7886f071cac937a9b4e"
     },
     {
       "id": "COUP-e6de884f9f35",
       "code": "coupling/internal-leak",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "eaa8107ed5dab542932fd16aba2203a43b398dd7626ced4b88679f475971649c"
+      "sha256": "24dc6be5af30d2f46623b5b3f14ebc3adeabbfff25f65a49d2701f60c3ad889b"
     },
     {
       "id": "COUP-ff20c1a77284",
       "code": "coupling/concentration",
       "reason": "Accepted as existing when the baseline was written; review before relying on it.",
-      "sha256": "211911916455f1d281cdbc2002a6f0993e6d9770dafa8ff7f9010b8788d9b6c9"
+      "sha256": "ba2c13673deba972b99abee306744be284b63f462462422427afaf6b44c55746"
     }
   ]
 }

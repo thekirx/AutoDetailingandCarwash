@@ -8,9 +8,20 @@ Rules:
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
 
+## Owner rule: do not touch the landing page
+
+Only the system (staff screens, POS, queue, finance, the signed-in customer app) is changed. Never edit the landing page or the public marketing pages (`src/pages/PublicLandingPage.jsx`, `src/components/public/**`, `src/styles/bredesign.css`, public header/footer, public queue, contact, legal). A finding there goes in DEFECTS.md as parked. Global replaces across `src/` must skip them.
+
+## Working loop (test, fix, build, document, decide)
+
+Every session follows `docs/system/WORKFLOW.md`:
+- Start: sort any new lines in `docs/system/INBOX.md` into `DEFECTS.md` (broken) or `BACKLOG.md` (build / redesign).
+- Work: prove first (a failing test), fix at the shared cause, run the gates in WORKFLOW.md, update the row and docs.
+- End: run `npm run next` and finish the reply with Done · Not done or not proven · Next steps (I can do now / Needs you / Waiting for a deploy) · at most one question.
+
 ## Archify (principal diagrams)
 
-Validated architecture / workflow / sequence / dataflow / lifecycle diagrams use the global **archify** skill (`~/.agents/skills/archify`, also linked under `~/.cursor/skills/archify`).
+Validated architecture / workflow / sequence / dataflow / lifecycle diagrams use the global **archify** skill (`~/.claude/skills/archify` since the skills move; `scripts/archifyBin.mjs` also finds `~/.agents` / `~/.cursor` installs or `ARCHIFY_BIN`).
 
 Rules:
 - Pair with graphify: evidence first, then Archify JSON → `validate` → `deliver` → `visual-check`.

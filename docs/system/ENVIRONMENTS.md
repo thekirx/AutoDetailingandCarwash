@@ -1,0 +1,70 @@
+# Environments: the main domain and the Vercel test link
+
+One page. Both addresses below serve **the same build** and talk to **the same database** (Supabase `lybxhpzzqqyqswvuwpxv`, the only one, with real shop data). What differs is what the app *shows and allows by host name*. Check them any time with `npm run probe:envs` (read-only, never signs anyone in, never prints the key).
+
+| Address | For | Easy login (one-click demo accounts, QA Switch) | Checked by |
+|---|---|---|---|
+| `https://www.hakumautocare.com` (and `hakumautocare.com`, which redirects) | customers and the real team | **Hidden.** No cards, no QA Switch, `/api/demo-login` answers 404 even with a key, a `?qa=` in the address is ignored and an old stored key is deleted | `e2e/mock/environments.spec.js` (main-domain tests) · `tests/demoLoginQaKey.test.js` · `npm run probe:envs` |
+| `https://hakumauto.vercel.app` (any `*.vercel.app`) | testing with real accounts | **Visible** (a click needs the private key). Demo team accounts on `/operations/login`, the demo customer on `/signin`, the QA Switch on every page. Clicking a card asks `/api/demo-login`, which needs the QA key | `e2e/mock/environments.spec.js` (Vercel tests) · `npm run probe:envs` · by hand: the Team Lead card signs in and opens `/operations/queue` (25 Dec) |
+| `http://127.0.0.1:5173` / `:4174` | development and the mocked tests | Visible, no key needed (this computer only) | every mock run |
+
+**Script policy (D-008, 26 Dec).** `vercel.json` sends two Content-Security-Policy blocks: `/operations/*` (the staff system) has `script-src 'self' 'wasm-unsafe-eval'`, so an injected script or inline handler is refused; every other path keeps the policy it had. Both addresses behave the same. Check: `curl -sI <address>/operations/login`, read the `script-src` part.
+
+## How the hide/show rule works (three layers, all must hold)
+
+1. **Browser**: `isDemoSite()` in `src/lib/demoLogin.js` is an allow-list: `localhost` and `*.vercel.app`. Any other host, including a domain added later, is hidden by default. On a hidden host a stored key is deleted and `?qa=` is not read (`src/lib/demoSignIn.js`).
+2. **Server**: `server/demoLoginApi.mjs` answers 404 unless the request host is on that allow-list *and* the key's SHA-256 matches. It never returns a password, only a session.
+3. **No password in the bundle**: `tests/demoSignInNoBundleLeak.test.js`.
+
+## Facts verified on 25 Dec (live, read-only)
+
+- Before the deploy: same build on both addresses (entry file `index-BirL2qx0.js`, ~3 days old). **After the 25 Dec deploy**: both serve entry `index-W6Ta1mF9.js` (still one build for both).
+- Main: `/api/demo-login` is 404 with no key and 404 with the key. Vercel: 404 with no key, **200 (check-only) with the key that was written in the site's public JavaScript.**
+- **D-081 (S1)**: that key was not a secret, so the Vercel link's easy login was open to anyone who read the page source, on the production database. The main domain was never affected.
+  - **Fixed in code and live since the 25 Dec deploy** (probe: main PASS, Vercel PASS, the retired key is refused with 404): the key is out of the code (`tests/demoKeyPrivate.test.js`), the server has no built-in key and is shut without `DEMO_LOGIN_KEY_SHA256`, the cards and QA Switch still show on `*.vercel.app`, and a click without the key says to open the page with `?qa=<key>`.
+  - **Done 25 Dec from this computer**: a new key was made (kept in `~/.hakum-qa/qa-key.txt`, in your home folder, outside the repo and outside OneDrive; it was never printed or committed), `DEMO_LOGIN_KEY_SHA256` was set on Vercel for Production and Preview, and the site was deployed. To use easy login by hand, read the key from that file and open `https://hakumauto.vercel.app/operations/login?qa=<key>` once per device. To rotate it later: `npm run qa:newkey`, set the new hash on Vercel, deploy.
+- **D-082 (S3)**: both addresses publish the 19-20 demo staff email addresses (Super Admin, Assistants, Admins, …) in a public script file, and the main domain downloads it on the sign-in pages though it never draws it. Next, after D-081 is live.
+
+## How each address is tested
+
+| What | Command | Needs |
+|---|---|---|
+| Both addresses, now, read-only | `npm run probe:envs` | nothing. Exit 1 if the main domain answers demo sign-in, or if a key anyone can read opens the Vercel link |
+| The hide/show rule in a real browser, on the real host names | `node e2e/run.mjs mock -- e2e/mock/environments.spec.js --project=desktop-1440` | nothing (Playwright answers for the host names from the local build) |
+| A new private QA key | `npm run qa:newkey` | your terminal; prints the key once, nothing is saved |
+| A signed-in sweep of the Vercel link | `E2E_BASE_URL=https://hakumauto.vercel.app HAKUM_QA_KEY="$(cat ~/.hakum-qa/qa-key.txt)" npm run e2e:vercel -- e2e/live/accounts` | the key file in your home folder (never inside the repo). 25 Dec: 27/27 accounts signed in (K09) |
+| The main domain with real sessions | `npm run e2e:signin` once, then `npm run e2e:prod` | you sign in yourself (K10) |
+| Staff screens as a real person on a phone | [DEVICE-CHECK.md](DEVICE-CHECK.md) | the device |
+
+Real data is used on purpose (see "Testing with real data" in [WORKFLOW.md](WORKFLOW.md)): writes are tagged `[E2E] <run id>` and reversed through the app; no SQL deletes, no migrations, no sale, no real Daily Sheet, no reminder jobs without your yes in chat.
+
+## Access to Vercel itself (D-083, fixed 25 Dec)
+
+The Vercel command line on this computer is signed in (team "Hakum Auto Care's projects", projects `hakumauto`, `hkm-bacoor`, `hkm-batangas`) and the folder is linked to `hakumauto` (`.vercel/project.json`). The Vercel connector in the registry (`mcp.vercel.com`) is read-only (projects, deployments, events); it was offered for connecting but is not needed, because the CLI can also set variables and deploy. If the CLI says "Not authorized" again, the saved login went stale: `vercel logout`, then `vercel login` and approve the code in a browser.
+
+### How a deploy is done (the project is not connected to Git, so a deploy is a command)
+
+```
+npx vercel deploy --prod --yes --archive=tgz
+```
+
+- `--archive=tgz` is required: the free plan allows 5,000 uploaded files a day and the working folder is thousands of files (`api-upload-free`). `.vercelignore` keeps the upload to what the build needs (no `e2e`, `docs`, `tests`, `graphify-out`, screenshots, notes).
+- The same deployment serves `www.hakumautocare.com` and `hakumauto.vercel.app`; check both afterwards with `npm run probe:envs`.
+- Environment variables: `npx vercel env ls` (names only; values are never printed into files or chat).
+- The first deploy attempt of a session often answers `Not authorized`; running the same command again works.
+
+### Deploy log
+
+| Date | Deployment | Entry file | What went live | After-deploy checks |
+|---|---|---|---|---|
+| 26 Dec | `hakumauto-c06jk2ypg` | | D-008 staff script policy | probe PASS |
+| 26 Dec | `hakumauto-o0yvncezv` | | D-090, D-091 | probe PASS |
+| 26 Dec | `hakumauto-2guvho2pl` | `index-CR0Vwk9b.js` | D-092 CRM 50 at a time | probe PASS, live walk 616 passed |
+| 27 Dec | `hakumauto-hyqnj0mhs` | `index-DqAZpoOl.js` | D-096 Inquiries "Nothing was saved"; geofence save message (D-094 still needs the migration) | probe PASS both, same build; who-sees-what `identical: 18 accounts x 5 tables`; live walk of the changed screens, every role: 103 passed, 0 failed |
+| 27 Dec | `hakumauto-1h8qyqhrr` | `index-DSTCkLa5.js` | D-056 screen part (finance, sheet and content rights by role and grant only); D-094 migration applied the same day | probe PASS both, same build; who-sees-what `identical: 18 accounts x 5 tables`; logs scan 2 h clean; live walk of finance, payroll, Daily Sheet, settings, content, attendance and employees, every role: 121 passed, 0 failed |
+| 27 Dec | `hakumauto-ah9lmggcd` | `index-BTqV-_nY.js` | write module (D-097: 64 saves say "Nothing was saved" when row-level security changes nothing), tab-bar edge fade (D-018) | probe PASS both, same build; who-sees-what `identical: 18 accounts x 5 tables`; logs scan clean; full mock suite desktop + iPhone all pass; live walk of the changed screens: see the D-097 row; **28 Dec live read-only walk** (page + tab walk, desktop-1440 + iphone-390, every ops route, no clicks): 564 passed, 0 failed, 84 skipped |
+
+## When you add a domain or a Vercel preview
+
+- A new custom domain needs nothing: it is hidden by default. If you want easy login on it, that is a code change plus a decision, not a setting.
+- Every `*.vercel.app` preview shows easy login (the rule is by name). Every preview needs the private key to sign anyone in; without `DEMO_LOGIN_KEY_SHA256` set, none does.

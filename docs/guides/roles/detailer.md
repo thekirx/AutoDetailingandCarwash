@@ -8,7 +8,7 @@
 
 Detailing Board · Attendance · Tasks · Advances
 
-Paid on the branch Daily Sheet (no semi-monthly office Payslips).
+Paid on the branch Daily Sheet (no semi-monthly office payslip). More → **My pay** shows each day the sheet paid you (waiting / paid).
 
 ## Daily flow
 

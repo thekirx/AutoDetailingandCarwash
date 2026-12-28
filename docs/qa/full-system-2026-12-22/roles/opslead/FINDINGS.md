@@ -1,0 +1,4 @@
+# Operations Lead — judged from screenshots (phone 390, desktop 1280)
+**Verdict: PASS for the UI layer** (clean rerun, nothing else running). 45 pages: 25 allowed, 20 closed, 196 buttons clicked, 0 console errors, 0 overflow, 0 raw text. The only "FAIL" rows are D-024 (typed URLs for Daily Sheet / Payroll settings are refused although the route table allows them; the hub never links to them).
+Sees: queue, crew/time clock, employees, POS, inventory, finance, CRM, bookings, planner, notifications, settings hub (POS settings, System & Data Center), history, reviews. First pass showed an Account-menu crash on every page (D-021, S2, fixed locally; first-pass reports kept as `REPORT-*.first-pass.md`).
+Defects seen here: D-019 (header title collides with search icon), D-018 (clipped tabs), D-017 (ISO dates on Detailing board).

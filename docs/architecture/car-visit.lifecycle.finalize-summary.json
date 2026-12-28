@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.json",
+    "sha256": "dedc012cd1f82b8bb789e771b52449ad68b14213dcbd821f7374bc72203cabcf",
+    "bytes": 5915
+  },
+  "artifact": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.html",
+    "sha256": "03574e9ab1b7ec9caef1c661b51e7bf9babe42f9f427663e5a413d8d857178dc",
+    "bytes": 873035
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.finalize.json",
+    "summaryReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.4.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-28T09:25:51.668Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6284,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 3
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "progress-redo",
+            "from": "in_progress",
+            "to": "redo",
+            "label": "redo",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "right": {
+            "id": "pay-cancel",
+            "from": "for_payment",
+            "to": "cancelled",
+            "label": "cancel: Owner or ASA only",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "point": [
+            713,
+            204.00000000000003
+          ]
+        },
+        {
+          "left": {
+            "id": "redo-progress",
+            "from": "redo",
+            "to": "in_progress",
+            "label": "back to work",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "right": {
+            "id": "pay-cancel",
+            "from": "for_payment",
+            "to": "cancelled",
+            "label": "cancel: Owner or ASA only",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "point": [
+            739,
+            204.00000000000003
+          ]
+        },
+        {
+          "left": {
+            "id": "redo-check",
+            "from": "redo",
+            "to": "final_checking",
+            "label": "recheck",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "right": {
+            "id": "pay-cancel",
+            "from": "for_payment",
+            "to": "cancelled",
+            "label": "cancel: Owner or ASA only",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "point": [
+            761,
+            204.00000000000003
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

@@ -1,0 +1,2 @@
+# Sales — judged from screenshots (phone 390)
+**Verdict: PASS for the UI layer.** Clean rerun: 45 pages, 9 open, 36 closed, 130 buttons, 0 FAIL / 0 WARN on phone and desktop (the first-pass "blank" results were load noise). Phone bottom bar: Detailing board · Carwash board · CRM · Planner · History · More (six tabs, very small labels, S4). "All branches" filter, new customer, payslips, planner, history.

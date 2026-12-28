@@ -1,0 +1,129 @@
+{
+ "id": "customer",
+ "role": "customer",
+ "proj": "phone",
+ "rows": [
+  {
+   "path": "/account",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "h1 count 2",
+    "5 tap targets under 36px"
+   ],
+   "clicked": 2,
+   "shot": "account-phone.jpg"
+  },
+  {
+   "path": "/account/queue",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 1,
+   "shot": "account-queue-phone.jpg"
+  },
+  {
+   "path": "/account/book",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 0,
+   "shot": "account-book-phone.jpg"
+  },
+  {
+   "path": "/account/loyalty",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 0,
+   "shot": "account-loyalty-phone.jpg"
+  },
+  {
+   "path": "/account/referral",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "4 tap targets under 36px"
+   ],
+   "clicked": 2,
+   "shot": "account-referral-phone.jpg"
+  },
+  {
+   "path": "/account/pickup",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "h1 count 2",
+    "6 tap targets under 36px"
+   ],
+   "clicked": 3,
+   "shot": "account-pickup-phone.jpg"
+  },
+  {
+   "path": "/account/vouchers",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "5 tap targets under 36px"
+   ],
+   "clicked": 2,
+   "shot": "account-vouchers-phone.jpg"
+  },
+  {
+   "path": "/account/more",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "7 tap targets under 36px"
+   ],
+   "clicked": 5,
+   "shot": "account-more-phone.jpg"
+  },
+  {
+   "path": "/account/cars",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "3 tap targets under 36px"
+   ],
+   "clicked": 3,
+   "shot": "account-cars-phone.jpg"
+  },
+  {
+   "path": "/account/visit",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "4 tap targets under 36px"
+   ],
+   "clicked": 2,
+   "shot": "account-visit-phone.jpg"
+  },
+  {
+   "path": "/account/blog",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "4 tap targets under 36px"
+   ],
+   "clicked": 2,
+   "shot": "account-blog-phone.jpg"
+  },
+  {
+   "path": "/account/events",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "4 tap targets under 36px"
+   ],
+   "clicked": 2,
+   "shot": "account-events-phone.jpg"
+  }
+ ]
+}

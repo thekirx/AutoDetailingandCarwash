@@ -1,0 +1,3 @@
+# Investor (read-only) — judged from screenshots (phone 390)
+**Verdict: PASS for the UI layer, 2 questions.** 45 pages: 9 allowed, 36 closed, 85 buttons clicked, 0 FAIL/WARN. Sees Carwash board (with Kiosk / Shop TV links), POS (view only), Finance home / Reports (view only, net profit, period and compare), Detailing board, Rewards and Vouchers.
+Questions for the owner: (1) should a read-only investor see Rewards & Vouchers management pages at all (policy, not a bug)? (2) POS shows "No branch assigned to your account" for the harness investor although a Bacoor branch is set (check with real data). Header title is crowded by the search icon (D-019). Money correctness (profit figures vs DB) BLOCKED until staging.

@@ -7,7 +7,7 @@
 ## Dock
 
 Queue · New · Floor (when granted) · Attendance · Bookings (max 5)  
-More: History, My Tasks, Planner, My advances. `/operations/crew` redirects to Attendance; hire is on People (SA/ASA).
+More: History, My Tasks, Planner, My advances, My pay (your daily pay from the Daily Sheet: waiting, then paid). `/operations/crew` redirects to Attendance; hire is on People (SA/ASA).
 
 ## Daily flow
 
@@ -17,6 +17,7 @@ More: History, My Tasks, Planner, My advances. `/operations/crew` redirects to A
 4. Maintenance card — paint-maintenance car arrives → **Car arrived · Start intake** (goes to Vehicle intake)  
 5. Attendance exceptions  
 6. Crew assignments
+7. Cancel when needed (28 Dec): a detailing booking at your branch, before payment, from its window (**Cancel booking**, with a reason, D-060); a queue ticket, including a **redo** ticket when nobody is clocked in (**More actions → Cancel ticket**, D-067). A car already at payment goes back through POS **Return to Queue**.
 
 See [Bookings and Maintenance](../pages/bookings-maintenance.md).
 

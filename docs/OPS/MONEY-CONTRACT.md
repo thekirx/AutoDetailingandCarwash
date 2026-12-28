@@ -133,7 +133,7 @@ credit_debit  = credit_card + debit_card + bank_transfer
 - A salary paid from GCash reduces the GCash transaction, not a second time from GCash left. The same for cash.
 - A cash advance given out is not an expense. It reduces total sales and the channel that paid it.
 - One ticket may be split between cash and GCash (`sales.cash_minor` + `sales.gcash_minor`).
-- Source: `src/lib/sheetFormulas.js` via `computeSheetTotals`. Server twin `daily_sheet_server_totals` is in `20261021120000_sheet_collection_no_float.sql`.
+- Source: `src/lib/sheetFormulas.js` via `computeSheetTotals`. Server twin `daily_sheet_server_totals`: first written in `20261021120000_sheet_collection_no_float.sql`, current definition in `20261227140000_sheet_gross_counts_refunds.sql` (counts refunded tickets in gross and discounts the same as the screen, so gross − discounts − refunds = net; the 26 Nov version `20261126223000_audit_money_referral_fixes.sql` had left them out, D-055 in docs/system/DEFECTS.md). `tests/moneyContractMatchesCode.test.js` runs the block above against the code.
 
 ---
 

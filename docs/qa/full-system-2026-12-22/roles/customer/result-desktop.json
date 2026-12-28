@@ -1,0 +1,107 @@
+{
+ "id": "customer",
+ "role": "customer",
+ "proj": "desktop",
+ "rows": [
+  {
+   "path": "/account",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "h1 count 2"
+   ],
+   "clicked": 2,
+   "shot": "account-desktop.jpg"
+  },
+  {
+   "path": "/account/queue",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 1,
+   "shot": "account-queue-desktop.jpg"
+  },
+  {
+   "path": "/account/book",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": "account-book-desktop.jpg"
+  },
+  {
+   "path": "/account/loyalty",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": "account-loyalty-desktop.jpg"
+  },
+  {
+   "path": "/account/referral",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 2,
+   "shot": "account-referral-desktop.jpg"
+  },
+  {
+   "path": "/account/pickup",
+   "allowed": true,
+   "result": "ok",
+   "notes": [
+    "h1 count 2"
+   ],
+   "clicked": 3,
+   "shot": "account-pickup-desktop.jpg"
+  },
+  {
+   "path": "/account/vouchers",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 2,
+   "shot": "account-vouchers-desktop.jpg"
+  },
+  {
+   "path": "/account/more",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 4,
+   "shot": "account-more-desktop.jpg"
+  },
+  {
+   "path": "/account/cars",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 3,
+   "shot": "account-cars-desktop.jpg"
+  },
+  {
+   "path": "/account/visit",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 1,
+   "shot": "account-visit-desktop.jpg"
+  },
+  {
+   "path": "/account/blog",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 1,
+   "shot": "account-blog-desktop.jpg"
+  },
+  {
+   "path": "/account/events",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 1,
+   "shot": "account-events-desktop.jpg"
+  }
+ ]
+}

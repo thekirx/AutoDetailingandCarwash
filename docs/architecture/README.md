@@ -29,6 +29,8 @@ node $archify visual-check .\docs\architecture\<name>.workflow.html --json
 | **Daily Sheet statuses** | `lifecycle` | [`daily-sheet.lifecycle.html`](./daily-sheet.lifecycle.html) · [spec](./daily-sheet.lifecycle.json) |
 | **Branch inventory** | `dataflow` | [`branch-inventory.dataflow.html`](./branch-inventory.dataflow.html) · [spec](./branch-inventory.dataflow.json) |
 | **Thumbs-down complaint** | `workflow` | [`thumb-down-complaint.workflow.html`](./thumb-down-complaint.workflow.html) · [spec](./thumb-down-complaint.workflow.json) |
+| **Status notices and counter voice** (texts, staff bells by role and branch, POS voice; D-109 to D-113, live 28 Dec) | `workflow` | [`status-notices.workflow.html`](./status-notices.workflow.html) · [spec](./status-notices.workflow.json) |
+| **Car visit (ticket) lifecycle** (every status, who may move it, the money guards, void and Return to Queue; live paid visit 28 Dec) | `lifecycle` | [`car-visit.lifecycle.html`](./car-visit.lifecycle.html) · [spec](./car-visit.lifecycle.json) |
 | **Cash advance code** | `workflow` | [`cash-advance-code.workflow.html`](./cash-advance-code.workflow.html) · [spec](./cash-advance-code.workflow.json) |
 | **Birthday code** | `workflow` | [`birthday-code.workflow.html`](./birthday-code.workflow.html) · [spec](./birthday-code.workflow.json) |
 | **Promo voucher** | `workflow` | [`promo-voucher.workflow.html`](./promo-voucher.workflow.html) · [spec](./promo-voucher.workflow.json) |
@@ -39,3 +41,11 @@ node $archify visual-check .\docs\architecture\<name>.workflow.html --json
 End of shift + Floor payroll were retired on 2026-10-01 (see [`docs/daily-sheet/README.md`](../daily-sheet/README.md)); do not draw them as live paths.
 
 Canonical map: Customer · Sales · Crew · TL · Branch Admin · SA/ASA · Investor from book → bay → POS → Daily Sheet → Finance approve → books/P&L. Showcase validate 9/9 + visual-check required after every re-deliver. Do not edit the HTML by hand.
+
+## Checks (28 Dec 2026)
+
+- `npm run archify:check` and `npm run archify:audit` find the CLI through `scripts/archifyBin.mjs` (`ARCHIFY_BIN`, then
+  `~/.claude/skills/archify`, `~/.agents`, `~/.cursor`). They had stopped finding it after the skills move.
+- Code analysis skips `e2e/.output`, `test-results` and `.auth` (a live run writing there failed the audit).
+- Baseline refreshed 28 Dec: the same findings with moved line numbers (all 118 failing ids were already accepted),
+  10 low-level complexity notes added, 7 gone. Audit: none new. 13 diagrams valid, including `status-notices.workflow`; 14 with `car-visit.lifecycle` (added 28 Dec evening).

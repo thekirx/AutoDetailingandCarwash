@@ -1,0 +1,4 @@
+# Owner / Super Admin — judged from screenshots (phone 390, desktop 1280; responsive 320 → 1536)
+**Verdict: PASS, phone and desktop.** Final walk after the responsive fixes: 45 of 45 pages open on both; phone 0 FAIL / 1 WARN (412 buttons), desktop 0 FAIL / 2 WARN (422 buttons); 0 console errors. Responsive contract (`admin-responsive.spec.js`): green at 320, 360, 390, 430, 768, 1024, 1280 and 1536 px.
+Phone: header = menu · page name · alerts · bell · account; search lives in the menu below 420 px. Desktop: sidebar + breadcrumb + Search ⌘K + alerts + bell + account.
+Fixed locally this round: D-019 header (title no longer under the search icon), D-017 dates, D-020 "all", D-022/D-027 names. Still open: D-026 duplicate menu entries (owner decision), D-018 scroll hint on tab bars, D-023 confirm Account menu on live dashboard. Money correctness stays BLOCKED until staging.

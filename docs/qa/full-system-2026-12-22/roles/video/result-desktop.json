@@ -1,0 +1,367 @@
+{
+ "id": "video",
+ "role": "video_editor",
+ "proj": "desktop",
+ "rows": [
+  {
+   "path": "/operations/dashboard",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": "operations-dashboard-desktop.jpg"
+  },
+  {
+   "path": "/operations/queue",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/queue/new",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/crew",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 1,
+   "shot": "operations-crew-desktop.jpg"
+  },
+  {
+   "path": "/operations/employees",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 2,
+   "shot": "operations-employees-desktop.jpg"
+  },
+  {
+   "path": "/operations/people",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/branches",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/cars",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/vehicle-transfer",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/system",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/audit",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/data-center",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/inquiries",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/attendance",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 1,
+   "shot": "operations-attendance-desktop.jpg"
+  },
+  {
+   "path": "/operations/my-advances",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/kpi",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/my-tasks",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 2,
+   "shot": "operations-my-tasks-desktop.jpg"
+  },
+  {
+   "path": "/operations/pos",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/merch-shop",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/inventory",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/approvals",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/finance",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/monthly-payroll",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/payslips",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": "operations-payslips-desktop.jpg"
+  },
+  {
+   "path": "/operations/crm",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/bookings",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/planning",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 5,
+   "shot": "operations-planning-desktop.jpg"
+  },
+  {
+   "path": "/operations/services",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/products",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/sms",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/settings",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/settings/pos",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/settings/daily-sheet",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/settings/payroll",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/content",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/notifications",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/history",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/broadcast",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/reports",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/rewards",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/memberships",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/vouchers",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations/reviews",
+   "allowed": false,
+   "result": "ok",
+   "notes": [],
+   "clicked": 0,
+   "shot": ""
+  },
+  {
+   "path": "/operations",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 5,
+   "shot": "operations-desktop.jpg"
+  },
+  {
+   "path": "/operations/my-pay",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 5,
+   "shot": "operations-my-pay-desktop.jpg"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "id": "boss",
+ "role": "BossMich",
+ "proj": "desktop",
+ "rows": [
+  {
+   "path": "/operations/reviews",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 10,
+   "shot": "operations-reviews-desktop.jpg"
+  },
+  {
+   "path": "/operations",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 10,
+   "shot": "operations-desktop.jpg"
+  },
+  {
+   "path": "/operations/my-pay",
+   "allowed": true,
+   "result": "ok",
+   "notes": [],
+   "clicked": 10,
+   "shot": "operations-my-pay-desktop.jpg"
+  }
+ ]
+}

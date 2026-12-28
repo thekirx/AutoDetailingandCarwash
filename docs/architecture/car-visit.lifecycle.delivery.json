@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "fe62bc99-ad6f-46bc-9dc9-8a5c837aaa1a",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\car-visit.lifecycle.html",
+  "specification": {
+    "sha256": "dedc012cd1f82b8bb789e771b52449ad68b14213dcbd821f7374bc72203cabcf",
+    "bytes": 5915
+  },
+  "artifact": {
+    "sha256": "03574e9ab1b7ec9caef1c661b51e7bf9babe42f9f427663e5a413d8d857178dc",
+    "bytes": 873035
+  }
+}
