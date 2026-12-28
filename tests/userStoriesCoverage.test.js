@@ -14,8 +14,7 @@ const read = (rel) => readFileSync(join(root, rel), 'utf8')
 describe('US-PAY-03 · Crew estimate banner + settings path', () => {
   it('Crew shows estimate-only copy and never inserts wash-pool expenses', () => {
     const crew = read('src/pages/OperationsPages.jsx')
-    assert.match(crew, /Estimate only — not posted pay/)
-    assert.match(crew, /Crew pay is settled on the Daily Sheet/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
     assert.doesNotMatch(crew, /\.from\('expenses'\)\.insert\(pending\)/)
   })
 

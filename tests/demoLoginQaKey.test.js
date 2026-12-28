@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, it, beforeEach, afterEach } from 'node:test'
 import { createHash } from 'node:crypto'
 import { handleDemoLoginRequest } from '../server/demoLoginApi.mjs'
-import { isDemoLoginEnabled, QA_KEY_STORAGE, DEFAULT_QA_KEY } from '../src/lib/demoLogin.js'
+import { isDemoLoginEnabled, QA_KEY_STORAGE } from '../src/lib/demoLogin.js'
 import { unlockDemoLoginFromUrl, isDemoLoginVisible } from '../src/lib/demoSignIn.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -167,7 +167,7 @@ describe('demo chips render only on a device holding a QA key', () => {
       try {
         assert.equal(isDemoLoginVisible(), true, `${host} must show easy login`)
         await unlockDemoLoginFromUrl()
-        assert.equal(store.get(QA_KEY_STORAGE), DEFAULT_QA_KEY)
+        assert.equal(store.has(QA_KEY_STORAGE), false, 'the page does not supply a key of its own (D-081)')
         assert.equal(isDemoLoginVisible(), true)
       } finally {
         Object.assign(globalThis, globals)
@@ -184,7 +184,7 @@ describe('demo chips render only on a device holding a QA key', () => {
       'example.com',
     ]) {
       const store = new Map()
-      store.set(QA_KEY_STORAGE, DEFAULT_QA_KEY)
+      store.set(QA_KEY_STORAGE, 'a-key-left-from-the-test-link')
       const globals = { window: globalThis.window, localStorage: globalThis.localStorage }
       globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }
       globalThis.window = {
@@ -194,7 +194,7 @@ describe('demo chips render only on a device holding a QA key', () => {
         assert.equal(isDemoLoginVisible(), false, `${host} must hide easy login`)
         assert.equal(store.has(QA_KEY_STORAGE), false, 'stale key removed on non-Vercel domain')
         store.set(QA_KEY_STORAGE, 'arbitrary-manual-key')
-        assert.equal(isDemoLoginVisible(), false, 'non-default manual key must never enable chips on main domain')
+        assert.equal(isDemoLoginVisible(), false, 'a stored key must never enable chips on the main domain')
         assert.equal(store.has(QA_KEY_STORAGE), false)
         const result = await unlockDemoLoginFromUrl()
         assert.equal(result, false)
@@ -203,5 +203,87 @@ describe('demo chips render only on a device holding a QA key', () => {
         Object.assign(globalThis, globals)
       }
     }
+  })
+})
+
+describe('QA sign-in knows the per-branch QA staff accounts (explicit list, no wildcards)', () => {
+  const saved = {}
+  beforeEach(() => {
+    for (const k of ['DEMO_LOGIN_KEY_SHA256', 'DEMO_LOGIN_ENABLED', 'SUPABASE_SERVICE_ROLE_KEY']) saved[k] = process.env[k]
+    process.env.DEMO_LOGIN_KEY_SHA256 = createHash('sha256').update(KEY).digest('hex')
+    delete process.env.DEMO_LOGIN_ENABLED
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY // stop before any real sign-in: 503 means "known account"
+  })
+  afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v
+  })
+
+  it('accepts every branch QA account id', async () => {
+    for (const id of ['qa-tl-imus', 'qa-admin-dasmarinas', 'qa-crew-bacoor', 'qa-crewb-batangas', 'qa-detailer-imus', 'qa-investor-dasmarinas']) {
+      assert.notEqual((await call({ id, key: KEY })).statusCode, 400, `${id} should be a known QA account`)
+    }
+  })
+
+  it('refuses QA-looking ids that are not on the list', async () => {
+    assert.equal((await call({ id: 'qa-tl-mars', key: KEY })).statusCode, 400)
+    assert.equal((await call({ id: 'qa-boss-bacoor', key: KEY })).statusCode, 400)
+  })
+
+  it('keeps QA accounts off the one-click role chips', async () => {
+    const { OPS_DEMO_ACCOUNTS, QA_ACCOUNTS } = await import('../src/lib/demoAccounts.js')
+    assert.ok(QA_ACCOUNTS.length >= 24)
+    assert.ok(!OPS_DEMO_ACCOUNTS.some((a) => a.id.startsWith('qa-')))
+    for (const a of QA_ACCOUNTS) assert.match(a.email, /^qa\.[a-z]+\.[a-z]+@hakumautocare\.com$/)
+  })
+})
+
+describe('QA sign-in never creates an account', () => {
+  const saved = {}
+  beforeEach(() => {
+    for (const k of ['DEMO_LOGIN_KEY_SHA256', 'DEMO_LOGIN_ENABLED', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_URL', 'SUPABASE_ANON_KEY']) saved[k] = process.env[k]
+    process.env.DEMO_LOGIN_KEY_SHA256 = createHash('sha256').update(KEY).digest('hex')
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-test'
+    process.env.SUPABASE_URL = 'https://example.supabase.co'
+    process.env.SUPABASE_ANON_KEY = 'anon-test'
+    delete process.env.DEMO_LOGIN_ENABLED
+  })
+  afterEach(() => {
+    for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v
+  })
+
+  // Supabase's admin generateLink({ type: 'magiclink' }) CREATES the Auth user when the email is unknown;
+  // 'recovery' answers 404 instead (checked against the real project on 23 Dec). The fake behaves the same way.
+  function fakeSupabase({ userExists }) {
+    const calls = { types: [] }
+    const client = {
+      auth: {
+        admin: {
+          generateLink: async ({ type }) => {
+            calls.types.push(type)
+            if (type === 'magiclink' && !userExists) calls.createdUser = true
+            if (!userExists && type === 'recovery') return { data: null, error: { status: 404, message: 'User with this email not found' } }
+            return { data: { properties: { hashed_token: 'h' } }, error: null }
+          },
+        },
+        verifyOtp: async () => ({ data: { session: { access_token: 'a', refresh_token: 'r', expires_at: 1 }, user: { email: 'x' } }, error: null }),
+      },
+    }
+    return { calls, createClient: () => client }
+  }
+
+  it('answers 409 and creates no user when the account does not exist', async () => {
+    const fake = fakeSupabase({ userExists: false })
+    const res = await call({ id: 'qa-tl-imus', key: KEY }, { options: { createClient: fake.createClient } })
+    assert.equal(res.statusCode, 409)
+    assert.match(JSON.parse(res.body).error, /not created yet/i)
+    assert.equal(fake.calls.createdUser, undefined)
+    assert.deepEqual(fake.calls.types, ['recovery'])
+  })
+
+  it('signs in an account that exists', async () => {
+    const fake = fakeSupabase({ userExists: true })
+    const res = await call({ id: 'video', key: KEY }, { options: { createClient: fake.createClient } })
+    assert.equal(res.statusCode, 200)
+    assert.ok(JSON.parse(res.body).access_token)
   })
 })

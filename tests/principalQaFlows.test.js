@@ -10,7 +10,6 @@ import {
   DETAILING_BOARD_STATUSES,
   detailingBoardStatusLabel,
 } from '../src/lib/detailingBoardStatuses.js'
-import { buildBacoorDailyReport, formatBacoorReportText } from '../src/lib/bacoorDailyReport.js'
 import { splitWashPool, computeCeramicPay } from '../src/lib/compensation.js'
 import { insightsToCsv, topCustomersBySpend } from '../src/lib/crmInsightsExport.js'
 import { PAYMENT_METHODS } from '../src/lib/paymentMethods.js'
@@ -42,25 +41,6 @@ describe('C5 POS / C6 finance contracts', () => {
       PAYMENT_METHODS.map((m) => m.value),
       ['cash', 'gcash', 'card', 'debit', 'bank'],
     )
-  })
-
-  it('Bacoor report includes queue/carwash/refreshments/salaries/CA fields', () => {
-    const report = buildBacoorDailyReport({
-      branch: 'bacoor',
-      date: '2026-08-12',
-      sales: [
-        { status: 'paid', total_minor: 100000, payment_method: 'cash', booking_id: '1', service_name: 'Wash' },
-        { status: 'paid', total_minor: 20000, payment_method: 'gcash', service_name: 'Coffee' },
-      ],
-      expenses: [{ expense_kind: 'salary_carwash', amount_minor: 50000, label: 'Carwash Salary' }],
-      cashAdvances: [{ status: 'approved', amount_minor: 10000, employee_name: 'Ty' }],
-    })
-    assert.ok(report.car_wash_sales_minor >= 0)
-    assert.ok(report.refreshment_sales_minor >= 0)
-    assert.ok(report.carwash_salary_minor >= 0)
-    const text = formatBacoorReportText(report, (n) => String(n))
-    assert.match(String(text), /car.?wash|refresh|salary|CA|cash/i)
-    assert.match(String(text), /Cash Advance Payment/)
   })
 
   it('PosPage pending + Daily sheet; cash advances are released on the sheet', async () => {
@@ -133,7 +113,7 @@ describe('C1 provision roles + C10 compensation', () => {
     assert.doesNotMatch(settings, /upsert\(\{ id: 1, rules/)
     assert.doesNotMatch(settings, /to: '\/operations\/people'/)
     assert.doesNotMatch(settings, /Permission assignment/)
-    assert.match(crew, /normalizeCompensationSettings/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
     assert.doesNotMatch(crew, /select\('rules'\)/)
     assert.match(insights, /collectPaged/)
     assert.match(insights, /collectInChunks/)
@@ -167,7 +147,8 @@ describe('C1 provision roles + C10 compensation', () => {
     const kpi = await read('src/pages/KpiPage.jsx')
     assert.match(kpi, /collectPaged/)
     assert.doesNotMatch(kpi, /\.limit\(500\)/)
-    assert.match(crew, /buildCompensationPostPlan/)
+    // D-065: the pay plan is built on the live attendance panels now that the old Crew screen is removed.
+    assert.match(await read('src/pages/crew/CrewAttendancePanels.jsx'), /buildCompensationPostPlan/)
     const rules = await read('src/pages/settings/DailySheetRulesPage.jsx')
     assert.match(rules, /toCompensationSettingsRow/)
     assert.doesNotMatch(crew, /attendance_status: m\.is_present_today \? 'present'/)

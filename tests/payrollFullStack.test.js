@@ -52,7 +52,7 @@ describe('one salary path — the Daily Sheet, not duplicate posters', () => {
     const crew = read('src/pages/OperationsPages.jsx')
     assert.doesNotMatch(crew, /\.from\('expenses'\)\.insert\(pending\)/)
     assert.doesNotMatch(crew, /\/operations\/payroll/)
-    assert.match(crew, /Crew pay is settled on the Daily Sheet/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
     const rules = read('src/pages/settings/DailySheetRulesPage.jsx')
     assert.match(rules, /toCompensationSettingsRow/)
     const settings = read('src/pages/SettingsHubPage.jsx')

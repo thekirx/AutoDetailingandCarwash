@@ -101,7 +101,7 @@ describe('customer app frame', () => {
     const layout = read('src/layouts/PublicLayout.jsx')
     const css = read('src/styles.css')
     const settings = read('src/components/UserSettingsModal.jsx')
-    assert.match(layout, /aria-label="Account menu"/)
+    assert.match(layout, /aria-label=\{`\$\{displayName\}, account menu`\}/) // name starts with the visible text (WCAG 2.5.3)
     assert.match(layout, /UserSettingsModal/)
     assert.match(layout, /aria-haspopup="dialog"/)
     assert.match(layout, /Sign out/)

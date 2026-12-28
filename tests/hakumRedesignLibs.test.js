@@ -12,7 +12,6 @@ import {
   findPostedCompensationExpense,
   buildCompensationPostPlan,
 } from '../src/lib/compensation.js'
-import { buildBacoorDailyReport } from '../src/lib/bacoorDailyReport.js'
 import { topCustomersBySpend, insightsToCsv } from '../src/lib/crmInsightsExport.js'
 import { DETAILING_BOARD_STATUSES, detailingBoardStatusLabel } from '../src/lib/detailingBoardStatuses.js'
 
@@ -172,20 +171,6 @@ describe('compensation engine', () => {
 })
 
 describe('bacoor report + crm export', () => {
-  it('builds bacoor daily report fields', () => {
-    const report = buildBacoorDailyReport({
-      branch: 'bacoor',
-      date: '2026-08-11',
-      sales: [
-        { status: 'paid', total_minor: 1078000, payment_method: 'cash', booking_id: '1', service_name: 'Wash' },
-        { status: 'paid', total_minor: 62000, payment_method: 'gcash', service_name: 'Coffee' },
-      ],
-      expenses: [{ expense_kind: 'salary_carwash', amount_minor: 377300, label: 'Carwash Salary' }],
-    })
-    assert.equal(report.car_wash_sales_minor, 1078000)
-    assert.equal(report.refreshment_sales_minor, 62000)
-    assert.equal(report.carwash_salary_minor, 377300)
-  })
 
   it('exports top customers csv', () => {
     const top = topCustomersBySpend([

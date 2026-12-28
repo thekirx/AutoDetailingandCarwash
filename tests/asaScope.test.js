@@ -55,9 +55,10 @@ describe('ASA fail-closed branch scope', () => {
 })
 
 describe('ASA grant seams', () => {
-  it('Cars always denied; rbac_edit default off', () => {
+  it('Cars follows services_merch (owner decision 28 Dec 2026: assistant owners have the Owner’s access through grants); rbac_edit default off', () => {
     const p = { role: ROLES.ASSISTANT_SUPER_ADMIN, permission_grants: {} }
-    assert.equal(allowRoute(p, 'cars'), false)
+    assert.equal(allowRoute(p, 'cars'), true)
+    assert.equal(allowRoute({ ...p, permission_grants: { services_merch: false } }, 'cars'), false)
     assert.equal(canEditAssistantGrants(p), false)
     assert.equal(canManagePeople(p), true)
     assert.equal(hasGrant(p, 'queue_all'), true)

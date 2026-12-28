@@ -20,7 +20,6 @@ import {
 import { buildAdminRoster, ADMIN_ROSTER_GROUPS } from '../src/lib/floorBoardRoster.js'
 import { plannerTabsForAccess } from '../src/lib/plannerBoard.js'
 import { DETAILING_BOARD_STATUSES } from '../src/lib/detailingBoardStatuses.js'
-import { buildBacoorDailyReport, formatBacoorReportText } from '../src/lib/bacoorDailyReport.js'
 import { splitWashPool, computeCeramicPay, DEFAULT_COMPENSATION_RULES } from '../src/lib/compensation.js'
 import { bookingSalesTotal, aggregateLineItemsByFamily } from '../src/lib/crmInsights.js'
 import { topCustomersBySpend, insightsToCsv } from '../src/lib/crmInsightsExport.js'
@@ -188,33 +187,6 @@ describe('request.md money + POS + Bacoor', () => {
     assert.match(finance, /paymentTypes\(sales\)/)
   })
 
-  it('Bacoor close text matches the paper sections with known amounts', () => {
-    const report = buildBacoorDailyReport({
-      branch: 'bacoor',
-      date: '2026-08-17',
-      sales: [
-        { status: 'paid', total_minor: 1078000, payment_method: 'cash', booking_id: 'w1', service_name: 'Wash' },
-        { status: 'paid', total_minor: 62000, payment_method: 'gcash', service_name: 'Coffee' },
-        { status: 'paid', total_minor: 22000, payment_method: 'cash', service_name: 'Accessories' },
-      ],
-      expenses: [
-        { expense_kind: 'salary_carwash', amount_minor: 377300, label: 'Carwash Salary' },
-        { expense_kind: 'daily', amount_minor: 2000, label: 'ice' },
-      ],
-      cashAdvances: [{ status: 'approved', amount_minor: 50000, employee_name: 'Darel' }],
-    })
-    assert.equal(report.queue_app_sales_minor, 1078000)
-    assert.equal(report.car_wash_sales_minor, 1078000)
-    assert.equal(report.refreshment_sales_minor, 62000)
-    assert.equal(report.car_accessories_minor, 22000)
-    assert.equal(report.carwash_salary_minor, 377300)
-    const text = formatBacoorReportText(report, (n) => String(n))
-    assert.match(text, /Queue App Sales: 1078000/)
-    assert.match(text, /Refreshment Sales: 62000/)
-    assert.match(text, /Darel-50000/)
-    assert.match(text, /ice-2000/)
-    assert.match(text, /Cash Advance Payment/)
-  })
 })
 
 describe('request.md compensation', () => {

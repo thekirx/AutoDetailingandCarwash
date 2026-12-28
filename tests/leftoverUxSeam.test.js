@@ -191,6 +191,7 @@ describe('ASA CRM and content follow grants', () => {
         reviews: false,
         notifications: false,
         queue_all: false,
+        kpi_all: false,
       },
     }
     assert.equal(canAccessConsole(p), false)
@@ -311,9 +312,9 @@ describe('Finance Reports is the books reports surface', () => {
 
   it('Crew pool defers hire to Employees when canManagePeople', () => {
     const page = read('src/pages/OperationsPages.jsx')
-    assert.match(page, /canManageCrew && canManagePeople\(profile\)/)
-    assert.match(page, /canManageCrew && !canManagePeople\(profile\)/)
-    assert.match(page, /\/operations\/employees\?tab=employees/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it. Hiring lives on Employees.
+    assert.doesNotMatch(page, /function CrewPage/)
+    assert.match(read('src/pages/EmployeesHubPage.jsx'), /canManagePeople\(profile\)/)
   })
 
   it('My Tasks empty state links planners to Planner', () => {

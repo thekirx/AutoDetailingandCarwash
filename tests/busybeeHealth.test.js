@@ -40,3 +40,18 @@ describe('busybeeProviderStatusLabel', () => {
     assert.match(label.text, /rate-limited/i)
   })
 })
+
+describe('a reply without a balance is not "unreachable"', () => {
+  // Seen on the Notifications page 25 Dec: "BusyBee unreachable — HTTP 200". A 2xx reply means the server answered.
+  it('says the provider answered without a balance when the reply was 2xx', () => {
+    const label = busybeeProviderStatusLabel({ ok: false, http: 200 })
+    assert.equal(label.tone, 'warn')
+    assert.doesNotMatch(label.text, /unreachable/i)
+    assert.match(label.text, /no balance/i)
+  })
+
+  it('still says unreachable for a 5xx or a network failure', () => {
+    assert.match(busybeeProviderStatusLabel({ ok: false, http: 502 }).text, /unreachable — HTTP 502/)
+    assert.match(busybeeProviderStatusLabel({ ok: false, error: 'Failed to fetch' }).text, /unreachable — Failed to fetch/)
+  })
+})

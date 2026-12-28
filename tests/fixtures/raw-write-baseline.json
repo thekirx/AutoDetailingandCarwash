@@ -1,0 +1,11 @@
+{
+  "src/components/NotificationBell.jsx": 2,
+  "src/lib/adminApi.js": 5,
+  "src/pages/finance/FinanceExpenseReportsTab.jsx": 1,
+  "src/pages/finance/FinanceVendorDialog.jsx": 1,
+  "src/pages/PeopleManagePage.jsx": 1,
+  "src/pages/planning/PlanningConfigurePanel.jsx": 2,
+  "src/pages/planning/PlanningFormsSmartPanel.jsx": 2,
+  "src/pages/pos/PosSettingsPanel.jsx": 1,
+  "src/queue/queueApi.js": 2
+}

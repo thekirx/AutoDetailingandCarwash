@@ -174,7 +174,8 @@ describe('Data Center backup health and batching', () => {
 })
 
 describe('Data Center SA-only route', () => {
-  it('allowRoute data-center is Super Admin only', () => {
+  it('allowRoute data-center is the Owner, or an assistant owner with rbac_edit (owner decision 28 Dec 2026: assistant owners have the Owner’s access through grants)', () => {
+    assert.equal(allowRoute({ role: ROLES.ASSISTANT_SUPER_ADMIN, permission_grants: { rbac_edit: true } }, 'data-center'), true)
     assert.equal(allowRoute({ role: ROLES.SUPER_ADMIN }, 'data-center'), true)
     assert.equal(allowRoute({ role: ROLES.ASSISTANT_SUPER_ADMIN, permission_grants: { branches_all: true } }, 'data-center'), false)
     assert.equal(allowRoute({ role: ROLES.ADMIN, branch_slug: 'bacoor' }, 'data-center'), false)

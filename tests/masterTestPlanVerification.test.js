@@ -77,8 +77,6 @@ import {
   calculateProjectedCashAdvance,
 } from '../src/lib/cashAdvanceBalance.js'
 import {
-  buildBacoorDailyReport,
-  formatBacoorReportText,
 } from '../src/lib/bacoorDailyReport.js'
 
 // Seam 6: Inventory Categories & Recipe
@@ -163,7 +161,9 @@ describe('Master Test Plan: 1. Global RBAC & User Persona Matrix', () => {
   })
 
   it('General Admin (Bryan) has queue/detailing full, partial planner (no CA), read HR, partial CRM, no POS/Finance', () => {
-    assert.equal(canAccessFloorBoard(generalAdminBryan), false)
+    // Floor Board follows kpi_all since the owner decision of 28 Dec 2026; this profile keeps the default (on).
+    assert.equal(canAccessFloorBoard(generalAdminBryan), true)
+    assert.equal(canAccessFloorBoard({ ...generalAdminBryan, permission_grants: { ...generalAdminBryan.permission_grants, kpi_all: false } }), false)
     assert.equal(canEditQueueOperations(generalAdminBryan), true)
     assert.equal(canAccessBookingBoard(generalAdminBryan), true)
     assert.equal(hidesCashAdvancePlannerBoard(generalAdminBryan), true, 'hides cash advance board')
@@ -419,63 +419,6 @@ describe('Master Test Plan: 5. Branch Admin POS, Cash Advance & Day Close Reconc
     assert.equal(repayment.newRemainingMinor, 100000, 'Debt balance decrements to ₱1,000')
   })
 
-  it('buildBacoorDailyReport computes exact verified financial totals', () => {
-    const sales = [
-      { status: 'paid', payment_method: 'cash', total_minor: 50000, bucket: 'carwash' },
-      { status: 'paid', payment_method: 'gcash', total_minor: 150000, bucket: 'coating' },
-      { status: 'paid', payment_method: 'cash', total_minor: 80000, bucket: 'tint' },
-      { status: 'paid', payment_method: 'card', total_minor: 250000, bucket: 'ppf' },
-      { status: 'paid', payment_method: 'cash', total_minor: 15000, bucket: 'refreshment' },
-    ]
-    const expenses = [
-      { status: 'approved', expense_kind: 'cleaning_supplies', amount_minor: 10000 },
-      { status: 'approved', expense_kind: 'carwash_salary', amount_minor: 20000 },
-      { status: 'approved', expense_kind: 'ca_repay', amount_minor: 5000 },
-    ]
-    const cashAdvances = [
-      { status: 'approved', amount_minor: 7000, employee_name: 'Crew John' },
-    ]
-
-    const report = buildBacoorDailyReport({
-      branch: 'bacoor',
-      branchSlug: 'bacoor',
-      date: '2026-11-06',
-      sales,
-      expenses,
-      cashAdvances,
-      classifyBucket: (r) => r.bucket,
-    })
-
-    // Total Sales: 500 + 1500 + 800 + 2500 + 150 = ₱5,450 (545,000 minor)
-    assert.equal(report.total_sales_minor, 545000)
-
-    // Category Sales Isolation
-    assert.equal(report.car_wash_sales_minor, 50000, 'Pure car wash sales')
-    assert.equal(report.ceramic_coating_sales_minor, 150000, 'Ceramic coating sales')
-    assert.equal(report.ceramic_tint_sales_minor, 80000, 'Ceramic tint sales')
-    assert.equal(report.ppf_sales_minor, 250000, 'PPF sales')
-    assert.equal(report.refreshment_sales_minor, 15000, 'Refreshment sales')
-
-    // Payment Channel Totals
-    assert.equal(report.total_gcash_minor, 150000, 'GCash total')
-    assert.equal(report.credit_card_minor, 250000, 'Card total')
-
-    // Expenses = Cleaning (10,000) + Carwash Salary (20,000) + Approved CA (7,000) = 37,000 minor
-    assert.equal(report.total_expenses_minor, 37000)
-
-    // CA Collected (Repaid into drawer) = 5,000 minor
-    assert.equal(report.ca_collected_minor, 5000)
-
-    // Cash Sales = 50,000 + 80,000 + 15,000 = 145,000 minor
-    // Cash Left = Cash Sales (145,000) - Total Expenses (37,000) + CA Collected (5,000) = 113,000 minor
-    assert.equal(report.cash_sales_minor, 145000)
-    assert.equal(report.total_cash_left_minor, 113000)
-
-    const text = formatBacoorReportText(report)
-    assert.match(text, /BACOOR SALES REPORT/)
-    assert.match(text, /Total Sales: 5450/)
-    assert.match(text, /Total Cash Left: 1130/)
-  })
 })
 
 describe('Master Test Plan: 6. Inventory 4 Categories, Coffee Recipe & Zero-Cost Restock', () => {

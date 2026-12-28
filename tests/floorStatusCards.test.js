@@ -82,7 +82,8 @@ describe('Vercel demo login visibility', () => {
   it('demo chip title does not leak password in tooltip', () => {
     const src = readFileSync(join(root, 'src/components/DemoAccountChips.jsx'), 'utf8')
     assert.doesNotMatch(src, /title=\{`\$\{a\.email\}\$\{a\.password/)
-    assert.match(src, /title=\{a\.email \|\| a\.label\}/)
+    assert.match(src, /title=\{a\.label\}/) // no address in the tooltip either (D-082)
+    assert.doesNotMatch(src, /a\.email/)
     assert.match(src, /disabled=\{disabled\}/)
   })
 

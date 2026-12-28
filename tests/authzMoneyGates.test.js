@@ -216,12 +216,13 @@ test('resolveAssistantGrants only answers for an ASA', () => {
 
 // ── Restricted surfaces ──────────────────────────────────────────────────
 
-test('the data centre is Super Admin only', () => {
+test('the data centre is the Owner, or an assistant owner with rbac_edit (owner decision 28 Dec 2026: assistant owners have the Owner’s access through grants)', () => {
   assert.equal(canAccessDataCenter(profile(ROLES.SUPER_ADMIN)), true)
-  for (const role of ALL_ROLES.filter((r) => r !== ROLES.SUPER_ADMIN)) {
+  for (const role of ALL_ROLES.filter((r) => r !== ROLES.SUPER_ADMIN && r !== ROLES.ASSISTANT_SUPER_ADMIN)) {
     assert.equal(canAccessDataCenter(profile(role)), false, `${role} must not open the data centre`)
   }
-  assert.equal(canAccessDataCenter(asa({})), false, 'grants must not open the data centre')
+  assert.equal(canAccessDataCenter(asa({})), false, 'default grants (rbac_edit off) must not open the data centre')
+  assert.equal(canAccessDataCenter(asa({ rbac_edit: true })), true, 'rbac_edit opens it')
 })
 
 test('inquiries and memberships need their own grants', () => {

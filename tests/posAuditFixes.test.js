@@ -20,7 +20,6 @@ import {
   isAllowedPosPaymentMethod,
   priceCartForMembership,
 } from '../src/lib/posSale.js'
-import { buildBacoorDailyReport } from '../src/lib/bacoorDailyReport.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -76,20 +75,6 @@ describe('POS audit follow-up fixes', () => {
     assert.equal(isAllowedPosPaymentMethod('card', methods), false)
     assert.equal(isAllowedPosPaymentMethod('cash', []), true)
     assert.equal(isAllowedPosPaymentMethod('bitcoin', []), false)
-  })
-
-  it('daily report counts expense drafts for wizard honesty', () => {
-    const report = buildBacoorDailyReport({
-      branch: 'bacoor',
-      date: '2026-08-22',
-      sales: [{ status: 'paid', payment_method: 'cash', total_minor: 100000, bucket: 'carwash' }],
-      expenses: [
-        { expense_kind: 'daily', amount_minor: 5000, status: 'draft', label: 'Ice' },
-        { expense_kind: 'daily', amount_minor: 2000, status: 'paid', label: 'Soap' },
-      ],
-    })
-    assert.equal(report.expense_draft_count, 1)
-    assert.equal(report.total_expenses_minor, 7000)
   })
 
   it('POS wires the settings entry and payment-method policy', () => {

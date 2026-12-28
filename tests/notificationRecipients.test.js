@@ -22,9 +22,9 @@ const staff = [
 const ids = (list) => list.map((r) => r.id).sort()
 
 describe('planStaffRecipients', () => {
-  it('booking at Bacoor: branch staff of Bacoor + all global roles; not Batangas TL, not crew', () => {
+  it('floor step at Bacoor: branch staff of Bacoor + Ops Lead; not the owners (B-003), not Batangas TL, not crew', () => {
     const got = planStaffRecipients(staff, { ...NOTIFY_EVENTS[bookingOpsEvent('waiting')], branch: 'bacoor' })
-    assert.deepEqual(ids(got), ['asa-fw', 'asa-ro', 'ba-bacoor', 'det-bacoor', 'ol', 'sa', 'tl-bacoor'])
+    assert.deepEqual(ids(got), ['ba-bacoor', 'det-bacoor', 'ol', 'tl-bacoor'])
   })
 
   it('booking at Batangas: only the Batangas TL among branch roles', () => {

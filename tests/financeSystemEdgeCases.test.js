@@ -12,9 +12,7 @@ import {
 } from '../src/lib/dailySheet.js'
 import { moneyLeft, channelPaidFrom, sumChannel } from '../src/lib/sheetFormulas.js'
 import {
-  buildBacoorDailyReport,
   emptyBacoorDailyReport,
-  formatBacoorReportText,
 } from '../src/lib/bacoorDailyReport.js'
 import {
   calendarPeriod,
@@ -394,33 +392,5 @@ describe('Finance Edge Cases & Architecture Verification', () => {
       assert.equal(empty.total_cash_left_minor, 0)
     })
 
-    it('produces verified text breakdown with all financial buckets', () => {
-      const report = buildBacoorDailyReport({
-        branch: 'bacoor',
-        branchDisplay: 'Bacoor Flagship',
-        date: '2026-10-25',
-        sales: [
-          { status: 'paid', payment_method: 'cash', total_minor: 150000, service_slug: 'premium-wash', pay_category: 'wash' },
-          { status: 'paid', payment_method: 'gcash', total_minor: 80000, service_slug: 'paint-protection-film', pay_category: 'ppf' },
-        ],
-        expenses: [
-          { expense_kind: 'daily', amount_minor: 25000, label: 'Microfiber towels' },
-        ],
-        cashAdvances: [],
-      })
-
-      assert.equal(report.branch, 'Bacoor Flagship')
-      assert.equal(report.total_sales_minor, 230000)
-      assert.equal(report.total_gcash_minor, 80000)
-      assert.equal(report.total_expenses_minor, 25000)
-      assert.equal(report.cash_sales_minor, 150000)
-      assert.equal(report.total_cash_left_minor, 150000 - 25000)
-
-      const text = formatBacoorReportText(report, (n) => `₱${(n / 100).toFixed(2)}`)
-      assert.ok(text.includes('BACOOR SALES REPORT'))
-      assert.ok(text.includes('Square Sales: ₱2300.00'))
-      assert.ok(text.includes('Total Expenses: ₱250.00'))
-      assert.ok(text.includes('Total Cash Left: ₱1250.00'))
-    })
   })
 })

@@ -64,10 +64,20 @@ const GUARDED = [
   '20261203100000_pos_sale_breakdown_sync.sql',
   '20261206100000_qa_minimal_fixes.sql',
   '20261222140000_rls_helper_subselects.sql',
+  '20261226120000_rls_set_based_reads.sql',
+  '20261227120000_branch_attendance_settings_write.sql',
+  '20261227130000_drop_twilio_completion_sms.sql',
+  '20261227140000_sheet_gross_counts_refunds.sql',
+  '20261227150000_access_by_grant_only.sql',
+  '20261228120000_sale_void_requests.sql',
+  '20261228130000_assistant_owner_parity.sql',
 ]
 
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */
 const EXEMPTED = [
+  // B-005: adds tables to the realtime publication; narrows no policy. Its own guards: tests/realtimePublishOpsTables.test.js
+  '20261228150000_realtime_publish_ops_tables.sql',
+  '20261228140000_sensitive_change_audit.sql',
   '20261222120000_guard_duplicate_open_queue_plate.sql',
   '20261218120000_pos_service_addons.sql',
   '20261130094700_fix_guard_booking_price_trigger.sql',

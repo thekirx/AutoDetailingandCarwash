@@ -34,7 +34,7 @@ const domains = [
     customer,
     ['customer-auth-lookup', 'customer-history', 'customer-portal', 'customer-signup', 'ip-location', 'manage-customer', 'provision-customer', 'public-inquiry', 'referral', 'vehicle-transfer'],
   ],
-  ['staff', staffGateway, staff, ['manage-content', 'provision-staff', 'smart-search', 'update-staff']],
+  ['staff', staffGateway, staff, ['manage-content', 'my-day-pay', 'provision-staff', 'smart-search', 'update-staff']],
   ['bookings', bookingsGateway, bookings, ['accessory-points', 'booking-status', 'maintenance-schedules', 'plate-lookup', 'points-shop', 'public-book', 'referral-program', 'referral-staff']],
   [
     'notifications',

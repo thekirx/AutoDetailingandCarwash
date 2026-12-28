@@ -9,7 +9,7 @@ import { ROLES } from '../src/auth/permissions.js'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
-describe('Daily Sheet RBAC — Owner, Lucy, Robert, and Branch Admin', () => {
+describe('Daily Sheet RBAC — Owner, ASA by grant, and Branch Admin', () => {
   it('Owner (BossMich) can edit and review daily sheets', () => {
     const owner = { id: 'owner-1', role: 'BossMich', full_name: 'BossMich' }
     assert.equal(canEditDailySheet(owner), true)
@@ -22,19 +22,20 @@ describe('Daily Sheet RBAC — Owner, Lucy, Robert, and Branch Admin', () => {
     assert.equal(canReviewDailySheet(sa), true)
   })
 
-  it('Lucy (Assistant Super Admin) can edit and review daily sheets', () => {
-    const lucy1 = { id: 'lucy-1', role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Luci', permission_grants: {} }
-    const lucy2 = { id: 'lucy-2', role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Lucy Cuady', permission_grants: {} }
+  it('an ASA with the finance grants can edit and review daily sheets, whatever the name', () => {
+    const grants = { finance_view: true, finance_write: true }
+    const lucy1 = { id: 'lucy-1', role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Luci', permission_grants: grants }
+    const lucy2 = { id: 'lucy-2', role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Someone Else', permission_grants: grants }
     assert.equal(canEditDailySheet(lucy1), true)
     assert.equal(canReviewDailySheet(lucy1), true)
     assert.equal(canEditDailySheet(lucy2), true)
     assert.equal(canReviewDailySheet(lucy2), true)
   })
 
-  it('Robert (Assistant Super Admin) can edit and review daily sheets', () => {
-    const robert = { id: 'robert-1', role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Robert', permission_grants: {} }
-    assert.equal(canEditDailySheet(robert), true)
-    assert.equal(canReviewDailySheet(robert), true)
+  it('an ASA named Robert with no grants cannot edit or review daily sheets (a name never grants rights, D-056)', () => {
+    const robert = { id: 'robert-1', role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Robert', permission_grants: { finance_view: false, finance_write: false, pos: false } }
+    assert.equal(canEditDailySheet(robert), false)
+    assert.equal(canReviewDailySheet(robert), false)
   })
 
   it('Branch Admin can edit daily sheets, but cannot review/approve them', () => {

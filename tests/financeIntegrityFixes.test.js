@@ -137,7 +137,7 @@ describe('finance leftover source scans', () => {
     assert.match(page, /FINANCE_DEFAULT_PERIOD|parseFinanceSearch/)
     assert.match(page, /defaultOpen=\{false\}/)
     assert.match(page, /FINANCE_PRIMARY_TAB_IDS/)
-    assert.match(page, /More finance pages/)
+    assert.match(page, /finance-tabs-more/) // the More menu sits beside the tab list (axe aria-required-children)
     assert.match(page, /buildFinanceSearchParams/)
     assert.match(page, /validateFinanceCustomRange/)
     assert.match(page, /financeStatementCues/)

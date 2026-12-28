@@ -16,6 +16,8 @@ export default [
       'design-mocks/**',
       'tmp-*.mjs',
       'scratch/**',
+      'e2e/.output/**',
+      '.auth/**',
     ],
   },
   {
@@ -87,6 +89,13 @@ export default [
       'scripts/_dead-button-crawl.mjs',
     ],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
+    // Playwright e2e: Node test files whose page.evaluate callbacks run in the browser.
+    files: ['e2e/**/*.{js,mjs}', 'playwright.config.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    // Playwright fixtures call `use(value)`; that is not a React hook.
+    rules: { 'react-hooks/rules-of-hooks': 'off' },
   },
   {
     files: ['**/src/components/ui/**/*.{js,jsx}'],

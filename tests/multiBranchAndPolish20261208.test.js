@@ -151,7 +151,8 @@ describe('2026-12-08 Multi-User, Multi-Branch & Frontend Polish Hardening', () =
     const sheetApi = read('src/lib/dailySheetApi.js')
     assert.match(sheetApi, /function loadSalesBetween[\s\S]{0,420}\.order\('id'/, 'loadSalesBetween must include .order("id") tie-breaker')
     const ops = read('src/pages/OperationsPages.jsx')
-    assert.match(ops, /collectPaged\(async[\s\S]{0,360}\.from\('sales'\)[\s\S]{0,320}\.order\('id'/, 'OperationsPages paged sales query must include .order("id") tie-breaker')
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
+    assert.doesNotMatch(ops, /collectPaged\(async[\s\S]{0,360}\.from\('sales'\)(?![\s\S]{0,320}\.order\('id')/, 'any paged sales query must keep the .order("id") tie-breaker')
   })
 
   it('index.html preloads self-hosted display/body webfonts and .cookie-consent avoids webfont-swap CLS', () => {

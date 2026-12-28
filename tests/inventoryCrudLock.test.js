@@ -18,7 +18,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p) => readFileSync(join(root, p), 'utf8')
 
 describe('inventory CRUD lock helpers', () => {
-  it('defaults unlocked; only Super Admin mutates when locked', () => {
+  it('defaults unlocked; when locked only the Owner or an assistant owner with services_merch mutates (D-104)', () => {
     assert.equal(inventoryCrudLockedFromSetting(null), false)
     assert.equal(inventoryCrudLockedFromSetting({ locked: false }), false)
     assert.equal(inventoryCrudLockedFromSetting({ locked: true }), true)
@@ -27,7 +27,8 @@ describe('inventory CRUD lock helpers', () => {
     const asa = { role: ROLES.ASSISTANT_SUPER_ADMIN, permission_grants: { services_merch: true } }
     const ba = { role: ROLES.ADMIN, branch_slug: 'bacoor' }
     assert.equal(canMutateInventoryCrud(sa, true), true)
-    assert.equal(canMutateInventoryCrud(asa, true), false)
+    assert.equal(canMutateInventoryCrud(asa, true), true)
+    assert.equal(canMutateInventoryCrud({ role: ROLES.ASSISTANT_SUPER_ADMIN, permission_grants: { services_merch: false } }, true), false)
     assert.equal(canMutateInventoryCrud(ba, true), false)
     assert.equal(canMutateInventoryCrud(asa, false), true)
     assert.equal(canMutateInventoryCrud(ba, false), true)

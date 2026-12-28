@@ -37,7 +37,8 @@ test('Routing & Shell Boundaries: /operations/* and /account/* 404s + OpsErrorBo
 test('FloorAppShell More menus expose Payslips and Attendance for eligible roles', () => {
   assert.ok(getSalesMore().some((i) => i.to === '/operations/payslips'))
   assert.ok(getMarketingMore({ role: 'marketing' }).some((i) => i.to === '/operations/payslips'))
-  assert.equal(getDetailerMore({ role: 'detailer' }).some((i) => i.to === '/operations/payslips'), false)
+  // Since 24 Dec 2026 day crew reach their Daily Sheet pay there too, labelled My pay (D-057).
+  assert.equal(getDetailerMore({ role: 'detailer' }).find((i) => i.to === '/operations/payslips')?.label, 'My pay')
   assert.ok(getVideoEditorMore().some((i) => i.to === '/operations/attendance'))
   assert.ok(getVideoEditorMore().some((i) => i.to === '/operations/payslips'))
 })

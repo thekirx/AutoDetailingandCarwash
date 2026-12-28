@@ -16,11 +16,11 @@ const board = read('src/pages/BookingBoardPage.jsx')
 const STATUSES = ['pending', 'confirmed', 'waiting', 'in_progress', 'redo', 'final_checking', 'for_releasing', 'for_payment', 'completed', 'cancelled', 'no_show']
 const FINISHED = ['completed', 'cancelled']
 
-test('only Super Admin can change a paid or cancelled ticket, for every role and status', () => {
+test('only the Owner or an assistant owner (pos) can change a paid or cancelled ticket, for every role and status', () => {
   const allGrants = Object.fromEntries(ASSISTANT_GRANT_KEYS.map((key) => [key, true]))
   for (const role of Object.values(ROLES)) {
     for (const status of STATUSES) {
-      const expected = !FINISHED.includes(status) || role === ROLES.SUPER_ADMIN
+      const expected = !FINISHED.includes(status) || role === ROLES.SUPER_ADMIN || role === ROLES.ASSISTANT_SUPER_ADMIN
       assert.equal(canChangeTicketAtStatus({ role, permission_grants: allGrants }, status), expected, `${role} at ${status}`)
     }
   }
@@ -50,7 +50,7 @@ test('the server keeps its own rules for finished bookings', () => {
   for (const role of Object.values(ROLES)) {
     for (const next of STATUSES) {
       assert.equal(transitionAllowedForRole('completed', next, role), false, `${role}: completed -> ${next}`)
-      if (role !== ROLES.SUPER_ADMIN) {
+      if (role !== ROLES.SUPER_ADMIN && role !== ROLES.ASSISTANT_SUPER_ADMIN) {
         assert.equal(transitionAllowedForRole('cancelled', next, role), false, `${role}: cancelled -> ${next}`)
       }
     }

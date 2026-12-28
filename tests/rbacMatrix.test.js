@@ -38,11 +38,13 @@ describe('19 Oct RBAC matrix', () => {
     assert.match(doc, /Customer Rep/)
   })
 
-  it('Floor Board is Owner/Super Admin only', () => {
+  it('Floor Board is the Owner, or an assistant owner with kpi_all (owner decision 28 Dec 2026)', () => {
     assert.equal(canAccessFloorBoard(sa), true)
     assert.equal(canAccessFloorBoard({ role: ROLES.SUPER_ADMIN, floor_insight: false }), false)
     assert.equal(canAccessFloorBoard({ role: ROLES.STAFF }), false)
-    for (const p of [ga, tl, ba, mk, rep, inv]) assert.equal(canAccessFloorBoard(p), false, p.role)
+    assert.equal(canAccessFloorBoard(ga), true, 'assistant owner, default kpi_all on')
+    assert.equal(canAccessFloorBoard({ ...ga, permission_grants: { kpi_all: false } }), false, 'assistant owner, kpi_all off')
+    for (const p of [tl, ba, mk, rep, inv]) assert.equal(canAccessFloorBoard(p), false, p.role)
   })
 
   it('queue and detailing match the sheet', () => {

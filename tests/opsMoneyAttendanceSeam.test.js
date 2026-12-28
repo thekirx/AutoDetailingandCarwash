@@ -122,7 +122,8 @@ describe('ops money + attendance seam (live role strings)', () => {
     assert.match(geo, /export function shouldEnforceGeofence/)
     assert.match(panel, /geoTimeIn\(\{ profile, coords, branchSlug \}\)/)
     assert.match(reports, /scopeBranch/)
-    assert.match(payUi, /myPayRows|own pay|Your pay/i)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it. Own pay: My pay / Payslips.
+    void payUi
   })
 
   it('POS ceramic toggles post crew/detailer drafts from known 20k coating ticket', () => {

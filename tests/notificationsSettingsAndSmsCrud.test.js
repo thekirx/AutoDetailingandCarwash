@@ -202,7 +202,7 @@ describe('Employee / Customer / Both broadcast dispatch & UI wiring contracts', 
     const busybeeApi = read('server/busybeeApi.mjs')
     assert.match(busybeeApi, /Manual and promo SMS sending is disabled/)
 
-    assert.match(notifPage, /isSuperAdmin\(profile\)/)
+    assert.match(notifPage, /isOwnerLevel\(profile, 'notifications'\)/)
     assert.match(notifPage, /\/api\/busybee/)
     assert.match(notifPage, /BusyBee BrandTxt SMS Balance/)
     assert.equal(templateByKey('birthday.greeting')?.channel, 'push')

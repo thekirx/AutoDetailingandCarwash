@@ -79,7 +79,7 @@ assert.equal(editedWaiting.sms, 'Fixed line ABC1234')
 
 const opsRule = buildOpsNotifyRule(booking, 'waiting')
 assert.equal(opsRule.branch, 'bacoor')
-assert.deepEqual(opsRule.roles, ['admin', 'team_lead', 'operations_lead', 'BossMich', 'assistant_super_admin'])
+assert.deepEqual(opsRule.roles, ['admin', 'team_lead', 'operations_lead']) // B-003: owners hear money and exceptions only
 const detailRule = buildOpsNotifyRule({ ...booking, services: { slug: 'ceramic-coating', pay_category: 'detailing' } }, 'confirmed')
 assert.ok(detailRule.roles.includes('detailer'))
 

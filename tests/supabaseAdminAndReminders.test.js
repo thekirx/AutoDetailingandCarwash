@@ -105,10 +105,14 @@ describe('runDetailingBookingReminders batched prior-send check', () => {
             },
           }
         }
+        if (table === 'customers') {
+          // B-004: the reminder checks the customer's app/text choices.
+          return { select: () => ({ in: async () => ({ data: [], error: null }), eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) }
+        }
         if (table === 'user_notifications') {
           return {
             insert: async (row) => {
-              insertedNotifs.push(row)
+              insertedNotifs.push(...[].concat(row)) // the delivery helper inserts a list
               return { error: null }
             },
           }

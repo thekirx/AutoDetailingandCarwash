@@ -254,7 +254,7 @@ describe('form results RBAC and route wiring', () => {
       assert.ok(serverSrc.includes(action), `missing server action ${action}`)
     }
     assert.match(serverSrc, /status:\s*410/)
-    assert.match(serverSrc, /if \(ownerOnly\) \{[\s\S]*staff\.role !== SUPER/)
+    assert.match(serverSrc, /if \(ownerOnly\) \{[\s\S]*!isOwnerLevel\(staff, 'planning_edit'\)/)
     assert.match(serverSrc, /parseOptionalIsoDate/)
     assert.match(serverSrc, /buildBookingSyncPatch/)
 

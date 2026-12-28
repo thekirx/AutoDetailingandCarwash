@@ -1,11 +1,10 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
-import { homedir } from 'node:os'
 import path from 'node:path'
+import { ARCHIFY_BIN } from './archifyBin.mjs'
 
 const ROOT = process.cwd()
 const ARCH_DIR = path.join(ROOT, 'docs', 'architecture')
-const ARCHIFY_BIN = path.join(homedir(), '.agents', 'skills', 'archify', 'bin', 'archify.mjs')
 const TYPES = new Set([
   'architecture',
   'workflow',

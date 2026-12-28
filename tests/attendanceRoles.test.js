@@ -55,13 +55,15 @@ describe('attendance role config (SA-owned)', () => {
   })
 })
 
-describe('canEditAttendanceRoles — Super Admin only', () => {
+describe('canEditAttendanceRoles — Owner or assistant owner with people (owner decision 28 Dec 2026: assistant owners have the Owner’s access through grants)', () => {
   it('allows BossMich', () => {
     assert.equal(canEditAttendanceRoles({ role: 'BossMich' }), true)
   })
 
-  it('denies ASA, admin, team_lead, staff', () => {
-    for (const role of ['assistant_super_admin', 'admin', 'team_lead', 'staff', 'marketing']) {
+  it('allows an assistant owner with people; denies one without it, admin, team_lead, staff', () => {
+    assert.equal(canEditAttendanceRoles({ role: 'assistant_super_admin', permission_grants: { people: true } }), true)
+    assert.equal(canEditAttendanceRoles({ role: 'assistant_super_admin', permission_grants: { people: false } }), false)
+    for (const role of ['admin', 'team_lead', 'staff', 'marketing']) {
       assert.equal(canEditAttendanceRoles({ role }), false, role)
     }
   })

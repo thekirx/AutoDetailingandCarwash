@@ -1,0 +1,110 @@
+# Continuous integration for Hakum Auto Care.
+#
+# Runs the checks the team already relies on, on every pull request and on pushes to main.
+# It NEVER touches production: the Supabase values below are placeholders, no repository
+# secret is read, and the Playwright system suite answers every Supabase call from fixtures.
+# Contract: tests/ciWorkflowContract.test.js
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Placeholders only. A production build needs *some* values, and the system suite's
+  # network fixture intercepts *.supabase.co, so this host can never reach a real project.
+  VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+  VITE_SUPABASE_ANON_KEY: ci-placeholder-key
+  CI: 'true'
+
+jobs:
+  verify:
+    name: Lint, unit tests, contracts, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests (node:test)
+        run: npm test
+      - name: Repository contract checks
+        run: npm run check
+      - name: API authentication audit
+        run: npm run audit:api-auth
+      - name: Production build
+        run: npm run build
+      - name: Bundle must not contain secrets or server-only keys
+        run: node scripts/check-bundle-secrets.mjs dist
+      - name: Production dependency audit (high and critical only)
+        # Advisory for now: papaparse < 5.7.1 (GHSA-2m3w-6mh6-8j3w, CSV parsing DoS) is open as of
+        # 22 Dec 2026. Fix the dependency, then delete the next line so this step blocks.
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
+
+  playwright-system:
+    name: Playwright e2e (mocked backend, all device projects)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    # Advisory until it has run green on a real runner; then remove this line to make it block.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run system suite
+        run: npm run e2e:mock
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-system-report
+          path: |
+            e2e/.output/
+          retention-days: 7
+
+  browser-suite:
+    name: Puppeteer browser suite (built app on port 4173)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Advisory. Run locally with the placeholder Supabase host: 37 of 41 pass; the other 4 (PWA/SEO shells
+    # and the tint comparison at 3 widths) assert "no console errors" and fail on the unresolvable
+    # placeholder host. Make those tests route Supabase to fixtures, then remove this line.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Serve the built app
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:4173/ > /dev/null && exit 0
+            sleep 1
+          done
+          echo "::error::Preview server did not start"; cat preview.log; exit 1
+      - name: Run browser tests
+        run: npm run test:browser

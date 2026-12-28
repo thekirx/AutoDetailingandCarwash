@@ -26,7 +26,7 @@ describe('Crew Floor branch data access', () => {
   it('does not expose sales cards or compensation to Crew', () => {
     const page = read('src/pages/OperationsPages.jsx')
     assert.match(page, /canViewFloorSales/)
-    assert.match(page, /canViewCompensation/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
     const kpi = read('src/pages/KpiPage.jsx')
     assert.match(kpi, /isCrewKpi/)
     assert.match(kpi, /if \(isCrewKpi\) return/)

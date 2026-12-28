@@ -143,7 +143,9 @@ describe('Bookings floor board wiring', () => {
     assert.match(api, /ARRIVE_ROLES = new Set\(\['BossMich', 'assistant_super_admin', 'operations_lead', 'team_lead', 'admin'\]\)/)
     assert.match(api, /body\.action === 'arrive'/)
     assert.match(api, /already on the Bookings board/)
-    assert.match(api, /notifyBookingStatus\(booking, 'waiting'\)/)
+    // The real sender is the default; tests/maintenanceArrival.test.js checks the customer is told once.
+    assert.match(api, /notifyCustomer = notifyBookingStatus/)
+    assert.match(api, /notifyCustomer\(booking, 'waiting'\)/)
     assert.match(api, /canArrive: ARRIVE_ROLES\.has/)
     // Reminder POST is now branch-scoped too (BA can remind).
     assert.match(api, /if \(arriving\) \{[\s\S]*Outside your branch scope/)

@@ -268,7 +268,7 @@ describe('ops shell adoption — phase 7 admin + secondary + floor', () => {
   it('Dashboard, Crew, New Ticket use OpsPageShell (no PageHeader)', () => {
     const page = read('src/pages/OperationsPages.jsx')
     assert.match(page, /hakum-dashboard/)
-    assert.match(page, /hakum-crew/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
     assert.match(page, /hakum-new-ticket/)
     assert.match(page, /hakum-queue-ticket/)
     assert.doesNotMatch(page, /function PageHeader/)

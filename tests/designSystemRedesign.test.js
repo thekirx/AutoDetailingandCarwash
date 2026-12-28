@@ -11,7 +11,7 @@ test('CommandShell mounts CommandMenu and breadcrumbs', () => {
   const layout = read('src/layouts/OperationsLayout.jsx')
   assert.match(layout, /CommandMenu/)
   assert.match(layout, /aria-label="Breadcrumb"/)
-  assert.match(layout, /⌘K|Open command menu/)
+  assert.match(layout, /⌘K/)
 })
 
 test('CommandShell sidebar uses the approved white (OW) lockup + OW mark on the Daylight navy rail', () => {

@@ -111,11 +111,11 @@ describe('contentBlocks', () => {
 })
 
 describe('site content permissions', () => {
-  it('SA, ASA (including Lucy & Robert), and Marketing can manage content; staff cannot', () => {
+  it('SA, ASA with the content grant, and Marketing can manage content; a name never does (D-056); staff cannot', () => {
     assert.equal(canManageSiteContent({ role: ROLES.SUPER_ADMIN }), true)
     assert.equal(canManageSiteContent({ role: ROLES.ASSISTANT_SUPER_ADMIN }), true)
-    assert.equal(canManageSiteContent({ role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Lucy', permission_grants: { content: false } }), true)
-    assert.equal(canManageSiteContent({ role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Robert', permission_grants: { content: false } }), true)
+    assert.equal(canManageSiteContent({ role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Lucy', permission_grants: { content: false } }), false)
+    assert.equal(canManageSiteContent({ role: ROLES.ASSISTANT_SUPER_ADMIN, full_name: 'Robert', permission_grants: { content: true } }), true)
     assert.equal(canManageSiteContent({ role: ROLES.MARKETING }), true)
     assert.equal(canManageSiteContent({ role: ROLES.STAFF }), false)
     assert.equal(allowRoute({ role: ROLES.SUPER_ADMIN }, 'content'), true)

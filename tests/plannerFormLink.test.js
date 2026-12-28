@@ -10,7 +10,7 @@ describe('POS car size formatting', () => {
     assert.equal(PRICING_SIZES.find((s) => s.slug === 'extra_large').label, 'Extra Large')
     const pos = readFileSync('src/pages/PosPage.jsx', 'utf8')
     assert.match(pos, /sz\.short \|\| sz\.label/)
-    assert.match(pos, /aria-label=\{sz\.label\}/)
+    assert.match(pos, /aria-label=\{sz\.short && sz\.short !== sz\.label \? `\$\{sz\.short\} \$\{sz\.label\}` : sz\.label\}/) // name holds the visible "XL" and the long name (D-084)
   })
 })
 

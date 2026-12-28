@@ -57,18 +57,18 @@ test('Payroll Enhanced - getPeriodsForYearMonth returns 24 semi-monthly periods 
   assert.equal(november[1].end, '2026-11-15')
 })
 
-test('Payroll Enhanced - BossMich, Lucy, and Robert are authorized to process and edit payroll', () => {
+test('Payroll Enhanced - BossMich and ASAs with finance write are authorized to process and edit payroll; a name never is (D-056)', () => {
   // Super Admin / Owner
   const bossMich = { role: 'BossMich', full_name: 'BossMich', login_email: 'bossmich@hakumautocare.com' }
   assert.equal(canEditFinanceBooks(bossMich), true)
 
   // Lucy (Assistant Super Admin)
-  const lucy = { role: 'assistant_super_admin', full_name: 'Luci', login_email: 'assistant@hakumautocare.com' }
+  const lucy = { role: 'assistant_super_admin', full_name: 'Luci', login_email: 'assistant@hakumautocare.com', permission_grants: { finance_write: true } }
   assert.equal(canEditFinanceBooks(lucy), true)
 
   // Robert (Assistant Super Admin)
-  const robert = { role: 'assistant_super_admin', full_name: 'Robert', login_email: 'robert@hakumautocare.com' }
-  assert.equal(canEditFinanceBooks(robert), true)
+  const robert = { role: 'assistant_super_admin', full_name: 'Robert', login_email: 'robert@hakumautocare.com', permission_grants: { finance_write: false } }
+  assert.equal(canEditFinanceBooks(robert), false, 'the name alone no longer grants payroll')
 
   // Other ASA with finance_write grant
   const asaWithGrant = { role: 'assistant_super_admin', full_name: 'Admin User', permission_grants: { finance_write: true } }

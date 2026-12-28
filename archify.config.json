@@ -18,6 +18,9 @@
     "**/docs/**",
     "**/public/**",
     "**/e2e-evidence/**",
+    "**/e2e/.output/**",
+    "**/test-results/**",
+    "**/.auth/**",
     "**/scripts/**",
     "**/*.d.ts"
   ],

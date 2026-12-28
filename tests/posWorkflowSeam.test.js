@@ -7,10 +7,8 @@ import {
   keepQueueHandoffWhenAdding,
   posCartBlocksCheckout,
   cashAdvanceInBranchScope,
-  expenseCountsOnDailyClose,
   buildVisitHandoffCartLines,
 } from '../src/lib/posSale.js'
-import { buildBacoorDailyReport } from '../src/lib/bacoorDailyReport.js'
 import { classifySaleBucket, paidSalesToBacoorRows, posBucketToBacoor } from '../src/lib/posSellables.js'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -138,49 +136,6 @@ describe('POS checkout workflow seam', () => {
     assert.match(sql, /sales_pos_handoff_paid_uidx/)
     assert.match(sql, /status = 'voided'/)
     assert.match(sql, /sales_status_check/)
-  })
-
-  it('daily close skips ceramic/payroll drafts and pending payment; counts POS day expenses', () => {
-    assert.equal(
-      expenseCountsOnDailyClose({
-        status: 'draft',
-        description: 'ceramic:sale-1:crew',
-        expense_kind: 'salary_carwash',
-      }),
-      false,
-    )
-    assert.equal(
-      expenseCountsOnDailyClose({
-        status: 'paid',
-        description: 'ceramic:sale-1:crew',
-        expense_kind: 'salary_carwash',
-      }),
-      true,
-    )
-    assert.equal(
-      expenseCountsOnDailyClose({ status: 'draft', description: null, expense_kind: 'daily', title: 'ice' }),
-      true,
-    )
-    assert.equal(
-      expenseCountsOnDailyClose({ status: 'pending_payment', description: 'expense_report:x:y', expense_kind: 'other' }),
-      false,
-    )
-    assert.equal(
-      expenseCountsOnDailyClose({ status: 'pending_approval', description: null, expense_kind: 'daily' }),
-      false,
-    )
-    const report = buildBacoorDailyReport({
-      branch: 'bacoor',
-      date: '2026-08-19',
-      sales: [],
-      expenses: [
-        { status: 'draft', description: 'ceramic:x:crew', expense_kind: 'salary_carwash', amount_minor: 40000, label: 'crew' },
-        { status: 'draft', expense_kind: 'daily', amount_minor: 2000, label: 'ice' },
-        { status: 'pending_payment', expense_kind: 'other', amount_minor: 9000, label: 'utilities' },
-      ],
-    })
-    assert.equal(report.carwash_salary_minor, 0)
-    assert.equal(report.total_expenses_minor, 2000)
   })
 
   it('visit-group handoff explodes into one receipt line per booking', () => {

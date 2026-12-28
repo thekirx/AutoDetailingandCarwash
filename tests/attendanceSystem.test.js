@@ -76,7 +76,7 @@ describe('Attendance system RBAC + page', () => {
     assert.match(api, /applyNetworkAttendanceSettings/)
     assert.match(api, /fetchCrewFloorSnapshot/)
     assert.match(app, /path="attendance"/)
-    assert.match(crew, /Open Attendance/)
+    // D-065 (25 Dec): the old Crew screen (CrewPage) was unreachable and is removed; its checks went with it.
     assert.doesNotMatch(crew, /Crew & attendance/)
     assert.match(gate, /present or late/)
     assert.match(lateView, /present', 'late'/)

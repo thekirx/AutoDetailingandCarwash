@@ -122,14 +122,17 @@ test('no role can skip payment or reopen a completed booking', () => {
     assert.equal(transitionAllowedForRole('for_payment', 'final_checking', role), false, 'POS Return to Queue owns this')
   }
   assert.equal(transitionAllowedForRole('for_payment', 'cancelled', 'BossMich'), true)
-  assert.equal(transitionAllowedForRole('for_payment', 'cancelled', 'assistant_super_admin'), false)
+  // An assistant owner has the Owner's moves (owner decision 28 Dec 2026: assistant owners have the Owner’s access through grants).
+  assert.equal(transitionAllowedForRole('for_payment', 'cancelled', 'assistant_super_admin'), true)
   assert.equal(transitionAllowedForRole('waiting', 'not_a_status', 'BossMich'), false)
 })
 
-test('Super Admin can correct other stages; no other role bypasses the ladder', () => {
-  assert.equal(transitionAllowedForRole('in_progress', 'waiting', 'BossMich'), true)
-  assert.equal(transitionAllowedForRole('cancelled', 'waiting', 'BossMich'), true)
-  for (const role of ['team_lead', 'sales', 'detailer', 'operations_lead', 'assistant_super_admin']) {
+test('the Owner and assistant owners can correct other stages; no other role bypasses the ladder', () => {
+  for (const owner of ['BossMich', 'assistant_super_admin']) {
+    assert.equal(transitionAllowedForRole('in_progress', 'waiting', owner), true, owner)
+    assert.equal(transitionAllowedForRole('cancelled', 'waiting', owner), true, owner)
+  }
+  for (const role of ['team_lead', 'sales', 'detailer', 'operations_lead']) {
     assert.equal(
       transitionAllowedForRole('in_progress', 'waiting', role),
       false,

@@ -22,7 +22,8 @@ const ROUTE_KEYS = [
   'bookings', 'reviews', 'reports', 'memberships', 'settings', 'content', 'notifications', 'history',
 ]
 // Floor Board and Month KPI stay Owner / Super Admin (or Ops Lead) — not Luci’s all-grants pack.
-const OWNER_ONLY_ROUTES = ['cars', 'data-center', 'dashboard', 'kpi']
+// None since the owner decision 28 Dec 2026: assistant owners have the Owner’s access through grants.
+const OWNER_ONLY_ROUTES = []
 
 describe('ASA grant editor helpers', () => {
   it('groups cover every grant key exactly once', () => {

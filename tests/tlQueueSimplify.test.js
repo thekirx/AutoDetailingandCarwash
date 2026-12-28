@@ -91,7 +91,7 @@ describe('plate autofill without name fields', () => {
 describe('TL add-queue form contract', () => {
   const page = readFileSync(join(root, 'src/pages/OperationsPages.jsx'), 'utf8')
   const start = page.indexOf('export function NewQueueTicketPage')
-  const form = page.slice(start, page.indexOf('export function CrewPage'))
+  const form = page.slice(start, page.indexOf('export function MyTasksPage'))
   const picker = readFileSync(join(root, 'src/components/ServiceKindPicker.jsx'), 'utf8')
 
   it('clears the match when the plate is retyped', () => {
