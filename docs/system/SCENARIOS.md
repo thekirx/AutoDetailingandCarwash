@@ -162,7 +162,7 @@ The wash-bay queue (`src/queue/queueLogic.js`) is stricter than the detailing bo
 | G04 | Customer without a login (counter-created) | customer | SMS only; no bell, no push (D-045) | `e2e/live/daily-operation.spec.js` | covered |
 | G05 | Customer muted SMS or app notices | customer | that channel skipped, said why | `tests/customerNotificationsFlow.test.js` · `tests/smsNotificationsToggle.test.js` | covered |
 | G06 | A dead phone for push | — | gives up in seconds, never blocks (D-042) | `tests/webPushTimeout.test.js` | covered |
-| G07 | Tapping a notice opens the right page, inside the app | customer, staff | right link | `tests/notificationTargetUrl.test.js` · `tests/notificationHrefContainment.test.js` | covered |
+| G07 | Tapping a notice opens the right page, inside the app | customer, staff | right link | `tests/notificationTargetUrl.test.js` · `tests/notificationHrefContainment.test.js` · `tests/pushSwClick.test.js` · `e2e/mock/notification-click-redirects.spec.js` (customer, Team Lead, outside link) | covered |
 | G08 | The bell shows unread messages | customer | count and list | `e2e/mock/whole-system.spec.js` | covered |
 | G09 | No owner daily SMS, no inbound replies (SMS policy) | — | reminders and status only | `tests/busybeeReminderSms.test.js` · `tests/busybeeEgressMode.test.js` | covered |
 | G10 | Push arrives on the iPhone home-screen app, Android, desktop | owner's devices | notice shown | `docs/system/DEVICE-CHECK.md` | manual |

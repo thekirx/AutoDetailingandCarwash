@@ -353,7 +353,7 @@ function FloorAppShell({
               >
                 <Search size={18} aria-hidden />
               </button>
-              <PushToggle audience="ops" compact allowUnsupportedInCompact surface="dark" />
+              <PushToggle audience="ops" compact allowUnsupportedInCompact autoPrompt surface="dark" />
               <NotificationBell variant="floor" homeUrl={homeUrl} homeLabel={homeLabel} />
               <button type="button" className="floor-icon-btn" aria-label="Settings" onClick={() => setSettingsOpen(true)}>
                 <Settings size={18} />
@@ -934,7 +934,7 @@ function CommandShell({ profile, user, signOut, navigation, adminShell }) {
           >
             <Search className="size-4" />
           </Button>
-          <PushToggle audience="ops" compact allowUnsupportedInCompact surface="light" className="inline-flex" />
+          <PushToggle audience="ops" compact allowUnsupportedInCompact autoPrompt surface="light" className="inline-flex" />
           <NotificationBell
             homeUrl={isBranchAdmin(profile) ? '/operations/pos' : resolvePostLoginPath(profile, null)}
             homeLabel={isBranchAdmin(profile) ? 'Open POS' : 'Home'}
