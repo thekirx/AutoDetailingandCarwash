@@ -123,3 +123,6 @@ Owner, the Bacoor Branch Admin and Crew One. RLS still decides who hears each ch
 - **D-115 order live:** proven by unit tests; the next paid visit shows it on the real queue.
 - **pending / confirmed live** need a real booking; covered by unit tests and the 24 Dec booking journey.
 - **Push on a real phone** for staff: no staff phone has alerts on yet.
+
+## Run 7 (29 Dec, after the B-003 deploy)
+Live journey on the deployed Vercel link (build `hakumauto-gjpfjzc4x`), owner's car DB4135 at Bacoor, 5 of 5 checks. Bells now: **waiting** and **in progress**: 6 people (Ops Lead, 2 Branch Admins, 3 Team Leads), **no Owner or assistant owner**; **final checking** the same people; **ready for payment**: 10 people, including the Owner and the 3 assistant owners (money). Detailing: the same plus the detailer. Counter voice: "Plate D B, 4 1 3 5, is ready for payment." (AI clip, 200 audio/mpeg). Cancelling stays silent by decision (D-037). BusyBee accepted every text for the owner's number; **handset arrival is not proven by this** (D-070): the owner confirms on the phone.
