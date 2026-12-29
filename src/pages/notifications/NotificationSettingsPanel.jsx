@@ -23,7 +23,7 @@ import {
 import { toast } from 'sonner'
 import PushToggle from '@/components/PushToggle'
 import { getAccessTokenFresh } from '@/lib/authToken'
-import { formatBusybeeBalance } from '@/lib/busybeeHealth'
+import { formatBusybeeBalance, formatSmsDeliveryHealth } from '@/lib/busybeeHealth'
 import {
   AUTOMATION_MODES,
   BOOKING_REMINDER_DAY_OPTIONS,
@@ -481,6 +481,7 @@ export default function NotificationSettingsPanel({
 
   const effectiveHealth = providerHealth || parentSmsHealth
   const balanceText = formatBusybeeBalance(effectiveHealth)
+  const deliveryNote = canEdit ? formatSmsDeliveryHealth(effectiveHealth?.delivery) : null
   const enabledStatusesCount = BOOKING_STATUS_CONFIG_META.filter(
     (item) => draft.sms_statuses[item.status] !== false,
   ).length
@@ -1030,6 +1031,16 @@ export default function NotificationSettingsPanel({
                   Sender: {draft.sms_sender_id}
                 </Badge>
               </div>
+
+              {deliveryNote ? (
+                <p
+                  data-testid="sms-delivery-note"
+                  role={deliveryNote.tone === 'warn' ? 'status' : undefined}
+                  className={`rounded-md border px-3 py-2 text-xs ${deliveryNote.tone === 'warn' ? 'border-amber-500/40 bg-amber-500/10 text-foreground' : 'border-border/70 text-muted-foreground'}`}
+                >
+                  {deliveryNote.text}
+                </p>
+              ) : null}
 
               {canEdit ? (
                 <form onSubmit={runStatusSmsVerification} className="space-y-2.5">

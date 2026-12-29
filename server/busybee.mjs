@@ -92,6 +92,20 @@ export function smsDeliveryVerdict(report) {
   return status ? 'pending' : 'no_report'
 }
 
+/** BrandTxt's delivery report for one MessageId (GET /api/v2/MessageStatus), or null. Keys never leave this function. */
+export async function busybeeMessageStatus(messageId) {
+  const { apiKey, clientId, baseUrl } = cfg()
+  if (!apiKey || !clientId || !messageId) return null
+  const qs = new URLSearchParams({ ApiKey: apiKey, ClientId: clientId, MessageId: String(messageId) }).toString()
+  const res = await fetch(`${baseUrl}/api/v2/MessageStatus?${qs}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json', 'User-Agent': 'HakumAutoCare/1.0' },
+    signal: AbortSignal.timeout(15000),
+  })
+  const json = await res.json().catch(() => null)
+  return Number(json?.ErrorCode) === 0 && json?.Data && typeof json.Data === 'object' ? json.Data : null
+}
+
 export async function busybeeBalance() {
   const { apiKey, clientId, baseUrl } = cfg()
   if (!apiKey || !clientId) throw new Error('BusyBee credentials missing')

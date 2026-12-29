@@ -66,3 +66,18 @@ export function busybeeProviderStatusLabel(health) {
       : 'BusyBee unreachable — check BUSYBEE_API_BASE_URL and credentials.',
   }
 }
+
+/**
+ * What the phone network confirmed (D-070). "Accepted" only means BrandTxt took and charged the text.
+ * @param {{checked:number,delivered:number,unconfirmed:number,failed:number,level:string}|null} d from smsDeliveryHealth
+ * @returns {{tone:'ok'|'warn', text:string}|null}
+ */
+export function formatSmsDeliveryHealth(d) {
+  if (!d || !d.checked) return null
+  const confirmed = Number(d.delivered) || 0
+  if (d.level === 'ok') return { tone: 'ok', text: `${confirmed} of ${d.checked} recent texts confirmed by the phone network.` }
+  return {
+    tone: 'warn',
+    text: `${confirmed} of ${d.checked} recent texts confirmed by the phone network. BusyBee accepted and charged them, but the network has not confirmed they reached a phone.`,
+  }
+}

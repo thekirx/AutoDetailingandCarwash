@@ -4,6 +4,7 @@
  * live BusyBee credit balance, and masked recent SMS delivery telemetry.
  */
 import { busybeeBalance } from './busybee.mjs'
+import { smsDeliveryHealth } from './smsDeliveryHealth.mjs'
 import { loadAutomationState, sanitizeAutomationState } from './automationState.mjs'
 import { diagnoseVapidConfig } from './vapidConfig.mjs'
 import { emptyPlatformCounts, summarizeSubscriptionsByPlatform } from '../src/lib/pushPlatform.js'
@@ -124,15 +125,16 @@ export async function gatherNotificationDiagnostics(db, { isSuperAdmin, callerId
   if (isSuperAdmin) {
     const caller = staffById.get(callerId)
     callerPhone = caller?.phone || null
-    const [bal, eventsRes] = await Promise.all([
+    const [bal, delivery, eventsRes] = await Promise.all([
       busybeeBalance().catch((err) => ({ ok: false, configured: false, reason: String(err?.message || err) })),
+      smsDeliveryHealth(db).catch(() => null),
       db
         .from('sms_events')
         .select('id, event_type, status, provider, provider_response, phone, created_at, sent_at')
         .order('created_at', { ascending: false })
         .limit(15),
     ])
-    providerHealth = { ...bal, redacted: false }
+    providerHealth = { ...bal, redacted: false, delivery }
     recentSmsEvents = (eventsRes?.data || []).map((ev) => ({
       id: ev.id,
       event_type: ev.event_type,
