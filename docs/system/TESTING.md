@@ -8,8 +8,8 @@ How a found problem moves to fixed and documented, and how each session ends wit
 
 | Layer | Command | What it proves | When |
 |---|---|---|---|
-| Unit (node:test, `tests/`) | `npm test` | money, queue, payroll, roles, notification rules, SMS text, the catalog contract | every change (CI blocks) |
-| E2E mocked (Playwright, `e2e/mock`, `e2e/matrix`) | `npm run e2e:mock` | every role × page × device renders, fits, has named controls, survives every safe button; route access matches `permissions.js`; the shop-day journeys with hand-worked numbers; TV board per branch | every screen change (CI) |
+| Unit (node:test, `tests/`) | `npm test` | money, queue, payroll, roles, notification rules, SMS text, the catalog contract | every change (run locally before a push) |
+| E2E mocked (Playwright, `e2e/mock`, `e2e/matrix`) | `npm run e2e:mock` | every role × page × device renders, fits, has named controls, survives every safe button; route access matches `permissions.js`; the shop-day journeys with hand-worked numbers; TV board per branch | every screen change (run locally) |
 | E2E live (Playwright, `e2e/live`, `e2e/matrix`) | `npm run e2e:local` → `npm run e2e:vercel` → `npm run e2e:prod` | the real backend: sign-in per role and branch, zero RLS/CORS/5xx/console errors, the full daily operation, finance changes to the peso, real SMS to the test customer, maintenance reminders, audit log | before each release |
 | Devices (people) | `docs/system/DEVICE-CHECK.md` | push on the iPhone home-screen app, Android and desktop; TV board; SMS received; screen reader spot check | before each release |
 
@@ -221,3 +221,9 @@ You said to apply the decisions, so Claude's recommended answers were built, eac
 - **Gates:** `npm test` 3,660 of 3,660 · `npx eslint .` 0 problems · `npm run archify:check` exit 0 (status-notices diagram re-delivered, browser check and visual check pass) · mock suite desktop-1440 + iphone-390: 197 passed, 0 failed, 24 skipped on purpose.
 - **Page walk (a page changed):** desktop-1440 220 passed, iPhone-390 on WebKit 220 passed, 0 axe critical or serious. `npm run build` exit 0.
 - **Trap found while doing it:** several tracked files use Windows line endings (CRLF), so a text replace that looks for "\n" silently misses. Normalise, edit, restore (the edit scripts did).
+
+## BusyBee balance, delivery and CI (29 Dec, afternoon)
+- **Balance and API:** `busybeeBalance()` with the production key returns ErrorCode 0 and PHP691.50; `/api/v2/SenderId` shows HAKUM active and approved. The Owner's card shows it (live spec `e2e/live/busybee-balance.spec.js`, 1 of 1 on the deployed build).
+- **Delivery (D-070):** the same 53 texts since 28 Dec were read back from BrandTxt with `scripts/sms-delivery-audit.mjs`: 1 confirmed, 52 stamped DELIVRD the same second (unconfirmed). The owner's handset received none. New: the card says so on screen (`server/smsDeliveryHealth.mjs`; unit `tests/smsDeliveryHealth.test.js`, 8 checks, red before; mock `e2e/mock/busybee-delivery-note.spec.js`, desktop and iPhone, 6 of 6).
+- **Gates before the deploy:** `npm test` 3,657 of 3,657 · `npx eslint .` 0 · `npm run build` exit 0 · bundle secret scan clean.
+- **CI removed at the owner's request:** `.github/workflows/ci.yml` and `tests/ciWorkflowContract.test.js` are gone, so the Unit and E2E rows above no longer say "CI blocks"; the same gates run locally before every push (WORKFLOW.md).
