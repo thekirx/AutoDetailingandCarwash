@@ -606,9 +606,9 @@
     "semantic_hash": "6888c532f61a2f4aa48fbdd9ba6bd09a"
   },
   "server/busybee.mjs": {
-    "mtime": 1798528498.4703722,
-    "seen": 1798528597.1925654,
-    "ast_hash": "3fae5a34c1e8ec97bf911021bcf01b05",
+    "mtime": 1798533344.5842066,
+    "seen": 1798533595.9232697,
+    "ast_hash": "1f2bc9fe482d20afc4dd4948bd2fbf52",
     "semantic_hash": ""
   },
   "server/busybeeApi.mjs": {
@@ -1482,9 +1482,9 @@
     "semantic_hash": "b5a6742be6c068ee1b199ba19efa0e4b"
   },
   "src/lib/busybeeHealth.js": {
-    "mtime": 1798528498.6472576,
-    "seen": 1798528597.1946356,
-    "ast_hash": "11c72acdcb43695522303f65c8ca001e",
+    "mtime": 1798533344.5842066,
+    "seen": 1798533595.923847,
+    "ast_hash": "19b04f20efd6b32a537d58fa4764458c",
     "semantic_hash": ""
   },
   "src/lib/coalesceReload.js": {
@@ -10644,9 +10644,9 @@
     "semantic_hash": "645ef7962d32750cb0efcbda9422495c"
   },
   "HANDOFF.md": {
-    "mtime": 1798528500.4629526,
-    "seen": 1798528597.2053652,
-    "ast_hash": "11906e7786a59acee1240716e2b955e6",
+    "mtime": 1798533224.8618035,
+    "seen": 1798533595.9269085,
+    "ast_hash": "cfb74ead24eb05ec91f4b5a8d50cfa4b",
     "semantic_hash": ""
   },
   "docs/seo-ai-visibility.md": {
@@ -10986,9 +10986,9 @@
     "semantic_hash": ""
   },
   "server/notificationDiagnostics.mjs": {
-    "mtime": 1796529139.0822933,
-    "seen": 1796529569.4405236,
-    "ast_hash": "ea481bb2e56beea72e0d535172e8fc0d",
+    "mtime": 1798533344.591445,
+    "seen": 1798533595.923341,
+    "ast_hash": "51762a744d20fbd93106b9c24332b38f",
     "semantic_hash": ""
   },
   "src/lib/notificationConfig.js": {
@@ -10998,9 +10998,9 @@
     "semantic_hash": "7fc7efad9721f0b930786b910421cf9d"
   },
   "src/pages/notifications/NotificationSettingsPanel.jsx": {
-    "mtime": 1798528498.9961758,
-    "seen": 1798528597.197041,
-    "ast_hash": "40667165eb61b25c1f575f8a00d16551",
+    "mtime": 1798533355.4899158,
+    "seen": 1798533595.924583,
+    "ast_hash": "dcd7177d14326af63d8febd0b04a342f",
     "semantic_hash": ""
   },
   "tests/notificationConfig.test.js": {
@@ -11943,18 +11943,6 @@
     "mtime": 1797924088.224737,
     "seen": 1797928206.6632671,
     "ast_hash": "39d2ae2c246b0eda7f2a5472e6454151",
-    "semantic_hash": ""
-  },
-  ".github/workflows/ci.yml": {
-    "mtime": 1798036454.0455298,
-    "seen": 1798039769.660314,
-    "ast_hash": "eeff02a76f899507274c04c58488eb80",
-    "semantic_hash": ""
-  },
-  "tests/ciWorkflowContract.test.js": {
-    "mtime": 1798036454.0455298,
-    "seen": 1798039769.666683,
-    "ast_hash": "c5822c40627b97770dbe4d2d7a88ca68",
     "semantic_hash": ""
   },
   "docs/plans/2026-12-22-full-system-test-plan/00-ENVIRONMENT-AND-SAFETY.md": {
@@ -14697,6 +14685,30 @@
     "mtime": 1798467409.926649,
     "seen": 1798469601.4549384,
     "ast_hash": "0160e1076f958be2dad1c46c7c877766",
+    "semantic_hash": ""
+  },
+  "e2e/live/busybee-balance.spec.js": {
+    "mtime": 1798533186.7296875,
+    "seen": 1798533595.9225152,
+    "ast_hash": "853bf6a5d5004dbbc607504e50dc4fd6",
+    "semantic_hash": ""
+  },
+  "e2e/mock/busybee-delivery-note.spec.js": {
+    "mtime": 1798533380.418902,
+    "seen": 1798533595.9225516,
+    "ast_hash": "36143b6d79ee3a1a04e3838ff0620bed",
+    "semantic_hash": ""
+  },
+  "server/smsDeliveryHealth.mjs": {
+    "mtime": 1798533344.48558,
+    "seen": 1798533595.9234357,
+    "ast_hash": "d11e1072c0d0af2ee14d7ec4727c355c",
+    "semantic_hash": ""
+  },
+  "tests/smsDeliveryHealth.test.js": {
+    "mtime": 1798533319.7164917,
+    "seen": 1798533595.9267251,
+    "ast_hash": "21b5f54d59f6741248a6cdc4242a0c03",
     "semantic_hash": ""
   },
   "package-lock.json": {

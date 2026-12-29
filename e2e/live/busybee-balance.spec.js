@@ -16,6 +16,9 @@ test.describe('BusyBee balance on screen (live, read-only) @desktop-only', () =>
     const label = page.getByText('Available SMS Balance')
     await expect(label).toBeVisible({ timeout: 30_000 })
     const value = label.locator('xpath=following-sibling::*[1]')
-    await expect(value).toHaveText(/(PHP|₱)\s?[\d,]+(\.\d+)?/, { timeout: 30_000 })
+    await expect(value).toHaveText(/₱\s?[\d,]+\.\d{2}/, { timeout: 30_000 })
+    // D-070: the card also says how many recent texts the phone network confirmed (read from BrandTxt, sends nothing).
+    await expect(page.getByTestId('sms-delivery-note')).toContainText(/\d+ of \d+ recent texts confirmed by the phone network/, { timeout: 60_000 })
+    await page.screenshot({ path: 'e2e/.output/busybee-card.png', fullPage: false })
   })
 })
