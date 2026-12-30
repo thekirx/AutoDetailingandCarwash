@@ -261,3 +261,10 @@ Build `index-DEM8dPoj.js` (deploy `hakumauto-qvo5mgj2p`), both addresses, `npm r
 - **API auth audit:** `node scripts/audit-api-auth.mjs` 45 handlers, 0 unauthenticated, 0 unscoped.
 - **Architecture, efficiency and frontend review:** `docs/architecture-review-2026-12-31.md` (measured; the 22 Nov review is kept).
 - **D-053 corrected:** 1 of 46 active staff has push (the Owner, 3 devices); "3 of 46" counted devices. Message to send: `docs/OPS/staff-turn-on-alerts.md`.
+
+## 31 Dec 2026 (evening): public queue page, readiness run
+- **D-088 fixed and proven live:** aria-only changes on the public queue page (`tests/liveA11yFindings.test.js`); live guest page walk on the Vercel link, desktop and iPhone: 28 of 28. This replaces the old test that kept the page untouched; the owner allowed non-design changes to public pages on 31 Dec. No mocked seam reproduced the finding (it only shows with live queue data), so red was proven live (3 findings on 30 Dec) and green live after the deploy.
+- **F06 covered:** `scripts/probe-qa-footprint.mjs` (12 QA accounts, 0 rows in payroll lines, payslips, sheet pay lines, pay packages, crew KPI).
+- **New: `npm run ready`** (`scripts/ready.mjs`, `scripts/qa/readiness.mjs`, `tests/readinessRun.test.js`): GO / NO-GO from six read-only production probes; `-- --full` adds unit tests, lint, build and the secret scan. First run 31 Dec: GO, 6 of 6.
+- **The next prompt no longer stalls** when only human steps are left (`tests/nextSteps.test.js`).
+- Plan, definition of ready, access wanted and the fixed prompt: `docs/system/PLAN.md`. Human-only steps: `docs/system/OWNER-CHECKLIST.md`.

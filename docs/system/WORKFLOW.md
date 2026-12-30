@@ -11,6 +11,8 @@ How every change to Hakum moves from "someone noticed something" to "it is live 
 | [BACKLOG.md](BACKLOG.md) | Something to **build or redesign**: missing button, missing step, redesign, feature (B-xxx) | Claude, from the inbox, walks or review |
 | [SCENARIOS.md](SCENARIOS.md) | What must be **proven** for the system to be trusted (A01…K19), and what proves it | Claude |
 | [TESTING.md](TESTING.md) | How to run every test and what each run taught | Claude |
+| [PLAN.md](PLAN.md) | The path to "ready for use": the definition of ready, the order of work, access wanted, the fixed prompt | Claude, when the state changes |
+| [OWNER-CHECKLIST.md](OWNER-CHECKLIST.md) | **Only what a person must do** (phones, dashboards, on-site, decisions), with time and what Claude does after | Claude |
 | [NEXT.md](NEXT.md) | **Generated** by `npm run next`: the current next steps, grouped by who must act | never by hand |
 | [COVERAGE.md](COVERAGE.md), [ROUTES.md](ROUTES.md), [pages/](pages/) | **Generated** by `npm run e2e:docs`: every page, who can open it, every control on it, last walk result | never by hand |
 | [ENVIRONMENTS.md](ENVIRONMENTS.md) | The main domain vs the Vercel test link: what each shows, how each is tested, what is open | Claude, after every probe or deploy |
@@ -21,6 +23,7 @@ Screenshots stay out of git, in `C:\Users\jcuad\hakum-test-gallery\<date>-<targe
 
 ## The loop (every item, every time)
 
+0. **Sync and health.** `git fetch origin` (pull if it moved), then `npm run ready`. A NO-GO is the first item of the session.
 1. **Intake.** A line in INBOX.md, a failing test, or a walk warning.
 2. **Sort.** Broken → DEFECTS (next free D-id, severity S1–S4). Not broken but should exist or work better → BACKLOG (next B-id, kind). Must be proven → SCENARIOS row. Move the inbox line to **Sorted** with the id.
 3. **Decide who acts.** If it needs a business choice (money rules, who may do what, texting customers, data clean-up), mark it `owner decision` / `needs decision` and stop there. Everything else Claude does.
@@ -55,6 +58,7 @@ You said: decide without me and keep going. These rules make that safe and stop 
 
 | When | Run | Must be |
 |---|---|---|
+| Start and end of every session | `npm run ready` (read-only probes of production, 1-2 min); `npm run ready -- --full` before a release | **GO** |
 | While working | `npm run verify` (changed files only, cached) | green |
 | Before saying "done" | `npm test` · `npx eslint .` · `npm run build` | 0 fail · 0 problems · exit 0 |
 | Screens changed | `node e2e/run.mjs mock -- e2e/mock --project=desktop-1440 --project=iphone-390` | all pass |

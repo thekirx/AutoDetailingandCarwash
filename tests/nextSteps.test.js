@@ -85,6 +85,12 @@ test('the report ends with a ready-to-paste next prompt, chosen by priority', ()
   const onlyOwner = buildNextSteps({ defects: '| ID | A | S | P | T | Status |\n|---|---|---|---|---|---|\n| D-005 | privacy | S3 | public list | probe | owner decision |', scenarios: '', backlog: '' })
   assert.ok(onlyOwner.prompt.includes('D-005'), 'with nothing left for me it asks for the owner decision by id')
 
+  // Only phone, dashboard or on-site steps left (no decision to give): the session must not stall asking for an answer.
+  const onlyHuman = buildNextSteps({ defects: '| ID | A | S | P | T | Status |\n|---|---|---|---|---|---|\n| D-053 | push | S2 | few staff enrolled | — | manual: each staff member taps once |', scenarios: '', backlog: '' })
+  assert.match(onlyHuman.prompt, /npm run ready/, 'it runs the health check instead of waiting')
+  assert.match(onlyHuman.prompt, /OWNER-CHECKLIST\.md/)
+  assert.doesNotMatch(onlyHuman.prompt, /My answer for/, 'it does not ask for an answer nobody can give')
+
   const none = buildNextSteps({ defects: '', scenarios: '', backlog: '' })
   assert.match(none.prompt, /nothing open|all closed/i)
 })

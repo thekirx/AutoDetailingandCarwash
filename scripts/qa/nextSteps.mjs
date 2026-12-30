@@ -115,6 +115,9 @@ export function nextPrompt({ inboxCount = 0, mine = [], owner = [], deploy = [],
   if (inboxCount > 0) return `I added ${inboxCount} line(s) to docs/system/INBOX.md. Sort each into DEFECTS or BACKLOG, then work them top to bottom. ${LOOP}`
   if (mine.length) return `Continue with ${mine[0].id} (${clip(mine[0].what, 90)}), then the rest of "I can do now" in docs/system/NEXT.md. ${LOOP}`
   if (deploy.length) return `Deploy the current branch to Vercel (I approve), then run npm run probe:envs and the live checks in docs/system/ENVIRONMENTS.md, mark the ${deploy.length} waiting fix(es) as live, and finish with npm run next.`
+  // Only phone, dashboard or on-site steps left: nothing to answer, so run the health session instead of stalling on a question.
+  const decisions = owner.filter((x) => /decision|needs design|idea/i.test(String(x.status)))
+  if (owner.length && !decisions.length) return `Nothing is left that I can build; the ${owner.length} open item(s) are phone, dashboard or on-site steps in docs/system/OWNER-CHECKLIST.md. Fetch origin, run npm run ready (add -- --full before a release), fix anything that turns NO-GO test-first, re-run the live read-only walk on the Vercel link, update the docs, and finish with npm run next. Decide without asking me; my answers to the checklist, if any: <paste here>.`
   if (owner.length) return `My answer for ${owner[0].id} (${clip(owner[0].what, 90)}): <write your decision or paste the key/action here>. Apply it, test it, update the docs, then finish with npm run next.`
   return 'Nothing open: all closed. Run the release gates in docs/system/WORKFLOW.md and the live matrix, and report anything new.'
 }

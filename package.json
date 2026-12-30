@@ -14,6 +14,7 @@
     "test": "node scripts/run-unit-tests.mjs",
     "verify": "node scripts/verify.mjs",
     "next": "node scripts/next-steps.mjs",
+    "ready": "node scripts/ready.mjs",
     "probe:envs": "node scripts/probe-environments.mjs",
     "qa:newkey": "node scripts/new-qa-key.mjs",
     "test:browser": "node --test --test-concurrency=3 tests/*.browser.test.js",
