@@ -11022,9 +11022,9 @@
     "semantic_hash": "5ad5723b7dfbea1a95c257e1e19711cd"
   },
   "docs/architecture-review.md": {
-    "mtime": 1798648133.6003747,
-    "seen": 1798648298.1629179,
-    "ast_hash": "87da1db32031bf976862238140305b1e",
+    "mtime": 1798648313.7963395,
+    "seen": 1798648590.8727818,
+    "ast_hash": "4d806a1e3d58afbfa751e22921cdc28b",
     "semantic_hash": ""
   },
   "src/lib/pushPlatform.js": {
@@ -12612,9 +12612,9 @@
     "semantic_hash": ""
   },
   "docs/system/TESTING.md": {
-    "mtime": 1798648047.6297362,
-    "seen": 1798648298.1637256,
-    "ast_hash": "8d2c4f8f1649d522d79baa4de6fafba3",
+    "mtime": 1798648443.789464,
+    "seen": 1798648590.8735044,
+    "ast_hash": "23726698ac08d89c85467f09d21b2341",
     "semantic_hash": ""
   },
   "docs/system/pages/403.md": {
@@ -13056,9 +13056,9 @@
     "semantic_hash": ""
   },
   "e2e/lib/verify.js": {
-    "mtime": 1798444536.3305058,
-    "seen": 1798446712.6864762,
-    "ast_hash": "cf088eaefaa33e2bdc2abab38dabe9df",
+    "mtime": 1798648429.0728967,
+    "seen": 1798648590.8675895,
+    "ast_hash": "2e6aeec3944261be0445f00c9195ca26",
     "semantic_hash": ""
   },
   "e2e/live/daily-operation.spec.js": {
@@ -13116,9 +13116,9 @@
     "semantic_hash": ""
   },
   "docs/system/SCENARIOS.md": {
-    "mtime": 1798648047.6224558,
-    "seen": 1798648298.1637168,
-    "ast_hash": "603cdedb14673a36ab9c558898e999e4",
+    "mtime": 1798648482.8466675,
+    "seen": 1798648590.8734965,
+    "ast_hash": "af7ea6225c8fbb736ff5bd4b9b9761a5",
     "semantic_hash": ""
   },
   "e2e/matrix/tab-walk.spec.js": {
@@ -13404,9 +13404,9 @@
     "semantic_hash": ""
   },
   "docs/system/NEXT.md": {
-    "mtime": 1798648226.8306072,
-    "seen": 1798648298.163708,
-    "ast_hash": "d11082f682d589dee80ec136211b77ff",
+    "mtime": 1798648484.1302228,
+    "seen": 1798648590.8734882,
+    "ast_hash": "5925a528a9dafa19761be5441b35cd55",
     "semantic_hash": ""
   },
   "docs/system/WORKFLOW.md": {
@@ -14349,6 +14349,12 @@
     "mtime": 1798648150.565105,
     "seen": 1798648298.162826,
     "ast_hash": "9c85c49f599ce8c233cef86150b6347c",
+    "semantic_hash": ""
+  },
+  "docs/architecture-review-2026-12-31.md": {
+    "mtime": 1798648313.8529463,
+    "seen": 1798648590.8727784,
+    "ast_hash": "4ce1f590438d36612e62eaf85a478d52",
     "semantic_hash": ""
   },
   "package-lock.json": {
