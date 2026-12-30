@@ -26,6 +26,7 @@ node $archify visual-check .\docs\architecture\<name>.workflow.html --json
 |---------|------|----------|
 | **Full shop-day lifecycle (all roles)** | `workflow` | [`shop-day-flops.workflow.html`](./shop-day-flops.workflow.html) · [spec](./shop-day-flops.workflow.json) |
 | **Daily Sheet money path** | `workflow` | [`daily-sheet.workflow.html`](./daily-sheet.workflow.html) · [spec](./daily-sheet.workflow.json) |
+| **Phone alerts: turn on once, tap to the right page** | `workflow` | [`alerts-and-tap.workflow.html`](./alerts-and-tap.workflow.html) · [spec](./alerts-and-tap.workflow.json) |
 | **Daily Sheet statuses** | `lifecycle` | [`daily-sheet.lifecycle.html`](./daily-sheet.lifecycle.html) · [spec](./daily-sheet.lifecycle.json) |
 | **Branch inventory** | `dataflow` | [`branch-inventory.dataflow.html`](./branch-inventory.dataflow.html) · [spec](./branch-inventory.dataflow.json) |
 | **Thumbs-down complaint** | `workflow` | [`thumb-down-complaint.workflow.html`](./thumb-down-complaint.workflow.html) · [spec](./thumb-down-complaint.workflow.json) |

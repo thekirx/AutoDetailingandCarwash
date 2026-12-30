@@ -72,3 +72,6 @@ npx vercel deploy --prod --yes --archive=tgz
 
 - A new custom domain needs nothing: it is hidden by default. If you want easy login on it, that is a code change plus a decision, not a setting.
 - Every `*.vercel.app` preview shows easy login (the rule is by name). Every preview needs the private key to sign anyone in; without `DEMO_LOGIN_KEY_SHA256` set, none does.
+
+## Where the code runs (30 Dec)
+The database is Supabase `ap-northeast-2` (Seoul). The API functions run in `icn1` (Seoul), pinned in `vercel.json` (`regions`), so each database call is a few milliseconds instead of two Pacific crossings (D-119). Check any time: `curl -s -D - -o /dev/null -X POST https://www.hakumautocare.com/api/demo-login | grep -i x-vercel-id` must end in `::icn1::`. The edge (`sin1`) only forwards.
