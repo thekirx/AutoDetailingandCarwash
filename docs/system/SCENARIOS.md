@@ -113,7 +113,7 @@ The wash-bay queue (`src/queue/queueLogic.js`) is stricter than the detailing bo
 | D07 | Shift close: counted cash, over/short, advances collected | Branch Admin | right sums, negatives refused | `tests/shiftClose.test.js` | covered |
 | D08 | Export sheets and finance | Owner | file matches the screen | `tests/financeExports.test.js` · `tests/dailySheetExports.test.js` | covered |
 | D09 | A sheet left unsubmitted is flagged | Owner | shown as stranded | `tests/strandedSheetDetection.test.js` | covered |
-| D10 | Live money check: before → sale → after → void → baseline | — | exact change on all tabs | possible now with Void sale (D-036); needs your yes for a live sale | owner |
+| D10 | Live money check: before → sale → after → void → baseline | — | exact change on all tabs | `e2e/live/full-visit.spec.js` (31 Dec, live: ₱250 cash sale on the owner's test car, void asked by the Branch Admin and approved by the Owner, sale `voided`, ticket cancelled, no open ticket left) · `scripts/qa/prove-sale-void.mjs` (rolled-back proof of money, points, stock and audit) | covered |
 | D11 | The written money rules are the rules the code runs | — | the drawer formula in MONEY-CONTRACT.md gives the same totals as the code on 300 generated days | `tests/moneyContractMatchesCode.test.js` | covered |
 | D12 | Each role sees exactly the Finance tabs written in FINANCE.md, and each tab opens with its own title | Owner, ASA, Branch Admin, Ops Lead, Investor | no missing or extra tab; no silent fall-back to Home | `tests/moneyContractMatchesCode.test.js` · `e2e/matrix/tab-walk.spec.js` | covered |
 | D13 | Every Finance amount is shown to the centavo, the same way on every tab | Owner | ₱32,102.50 on Sales and on Daily sheets, losses in brackets | `tests/financeMoneyFormat.test.js` | covered |
@@ -267,7 +267,7 @@ The wash-bay queue (`src/queue/queueLogic.js`) is stricter than the detailing bo
 | K10 | Smoke on hakumautocare.com and the phones | as local | you sign in once (`npm run e2e:signin`) | manual |
 | K11 | `staff_profiles` answered 500 under load (D-048) | no 5xx | 26 Dec after the D-048 fix: `scripts/db-load-burst.mjs`, 90 parallel heavy reads as Team Leads and Investor, 0 errors, slowest 3.4 s (limit 8 s); then the live walk `e2e/matrix/page-walk.spec.js` + `e2e/matrix/tab-walk.spec.js` on the Vercel link, every role and branch: 0 answers of 401/403/5xx and no RLS error on any page or tab (D-090) | covered |
 | K12 | Stored Daily Sheets match their day's sales | every real day agrees | `tests/fullDaySimulation.test.js` (the rules: sheet, sales and finance roll-ups agree) · `scripts/audit-db-deep.mjs` (the live data, read-only; re-run 28 Dec: 611 sheets checked, the only drift is the 2 seed days 8 Aug and 11 Oct, which you chose to keep, D-051; every real day agrees) | covered |
-| K13 | Staff phones get floor alerts | push on for active staff | 3 of 46 enrolled (D-053) | manual |
+| K13 | Staff phones get floor alerts | push on for active staff | 1 of 46 enrolled, the Owner on 3 devices (D-053) | manual |
 | K14 | Every tab inside every page opens cleanly and is photographed, per role, on desktop and phone | not blank, no raw error, no sideways scroll, no crash | `e2e/matrix/tab-walk.spec.js` | covered |
 | K15 | No database table or view name is shown to a user | none on any page or tab | `e2e/matrix/page-walk.spec.js` · `e2e/matrix/tab-walk.spec.js` | covered |
 | K16 | The top bar names the Finance tab that is open | "Financials / Profit and loss", not "Overview & Books" | `tests/financeBreadcrumb.test.js` | covered |

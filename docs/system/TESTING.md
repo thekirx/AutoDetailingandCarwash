@@ -123,7 +123,7 @@ Results on 24 Dec (local, production database): live matrix 3,202 / 3,202 across
 `node scripts/audit-db-deep.mjs` is read-only and writes its report to `e2e-evidence/db-audit/` (outside git). Production holds **sample history tagged `[seed:jun2025-nov2026]`** next to real trading, and old `QA TEST` tickets. Before treating a finding as a real problem, check the tags on the rows behind it:
 - 2 approved sheets "do not match their sales" → both seed days (D-051). Every real day agrees.
 - 6 tickets stuck at payment → 3 seed, 3 QA TEST (D-052). No real unpaid car.
-- 3 of 46 staff have push on (D-053) → a real gap, fixed per phone, not in code.
+- 1 of 46 staff has push on, the Owner on 3 devices (D-053) → a real gap, fixed per phone, not in code.
 - The Supabase advisors need a working personal access token (D-054).
 
 ## Tabs and finance (24 Dec)
@@ -253,3 +253,11 @@ Build `index-DEM8dPoj.js` (deploy `hakumauto-qvo5mgj2p`), both addresses, `npm r
 - ~~Send BrandTxt the delivery email (D-070)~~ **sent by you**. Second email, how we use the API and why: `docs/OPS/brandtxt-api-use-and-purpose.md` (every claim checked against `server/busybee.mjs`, the text code and `sms_events`). Now waiting on BrandTxt; the diagram `docs/architecture/sms-api-use.workflow.html` shows the whole path.
 - ~~Imus pin (D-038)~~ **skipped by your word**; D-038 closed as decided. E06 now means Dasmariñas only.
 - What is left is only what needs a person, a phone, a dashboard or real money: D-053 (staff tap Allow), D-007 (Supabase sign-up switch), A04, G10, G15, K10, K13 (phones), D10, D16, E06, F06, H10, I12, I14 (real sale, clock-in, reminder jobs, invites, each with your yes), and the public-page items D-076, D-088, K08 (owner rule: only on your word).
+
+## 31 Dec 2026: real-data journey, auth switch, review
+- **Owner's go-ahead (31 Dec): "all kinds of testing, even with real data".** Ran `e2e/live/full-visit` on the Vercel link (Bacoor, owner's test car, Crew One): clock-in override, queue, wash, send to payment, **real ₱250 cash sale**, one stamp, Daily Sheet read only, void asked and approved by the Owner, car back to queue, ticket cancelled, Crew One absent again. 10 of 11 steps passed. Read back after: the sale is `voided`, the booking `cancelled`, no open ticket at Bacoor, all 6 texts went to the owner's number (checked from `sms_events`, head and tail digits only).
+- The 11th step failed on a **test bug, not a product bug**: `smsAll()` in `e2e/lib/verify.js` did not select `phone`, so "every text went to the owner's number" compared an empty value. Fixed (the helper now selects `phone`).
+- **D-007 closed:** Supabase open sign-up is off (`node scripts/probe-auth-signup.mjs`: config `disable_signup=true`, one anonymous attempt refused 422).
+- **API auth audit:** `node scripts/audit-api-auth.mjs` 45 handlers, 0 unauthenticated, 0 unscoped.
+- **Architecture, efficiency and frontend review:** `docs/architecture-review-2026-12-31.md` (measured; the 22 Nov review is kept).
+- **D-053 corrected:** 1 of 46 active staff has push (the Owner, 3 devices); "3 of 46" counted devices. Message to send: `docs/OPS/staff-turn-on-alerts.md`.

@@ -96,7 +96,7 @@
       "icon": "database",
       "label": "push_subscriptions",
       "sublabel": "keyed on the signed-in user",
-      "detail": "today: the Owner on 3 devices and 2 customers; 43 of 46 active staff still to turn it on"
+      "detail": "today: the Owner on 3 devices and 2 customers; 45 of 46 active staff still to turn it on"
     },
     {
       "id": "event",
@@ -258,7 +258,7 @@
       "title": "Not proven",
       "items": [
         "Push on real phones (G10): needs each person's own tap",
-        "Staff opt-in is still 3 of 46 (D-053)"
+        "Staff opt-in is still 1 of 46: the Owner (D-053)"
       ]
     }
   ]

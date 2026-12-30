@@ -3,6 +3,8 @@
 **Date:** 2026-11-22 (Asia/Manila)  
 **Scope:** Full-stack SPA/PWA frontend (`src/`), Vercel serverless gateways (`api/*.js`, `server/*.mjs`), Supabase Postgres + RLS (`supabase/migrations/*`), and live production routes (`https://www.hakumautocare.com`, `https://hakumauto.vercel.app`).
 
+> **Update 31 Dec 2026:** a measured follow-up review (API region, text off the request path, module depth, frontend scan) is in [architecture-review-2026-12-31.md](./architecture-review-2026-12-31.md). This 22 Nov review below is unchanged.
+
 ---
 
 ## 1. Current Topology & Critical Data Flows

@@ -119,7 +119,7 @@ export async function compensationSettings() {
 }
 
 export async function smsAll(bookingId) {
-  return rest(`sms_events?select=id,event_type,status,message,provider,created_at&booking_id=eq.${bookingId}&order=created_at.asc`)
+  return rest(`sms_events?select=id,event_type,status,phone,message,provider,created_at&booking_id=eq.${bookingId}&order=created_at.asc`)
 }
 
 export async function handoffsFor(bookingId) {

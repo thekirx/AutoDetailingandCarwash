@@ -6,11 +6,11 @@
   "status": "pass",
   "visualReview": "pending",
   "provenance": "current",
-  "deliveryReceiptId": "d8a34d0a-4848-486c-a31e-e583c7d702ad",
+  "deliveryReceiptId": "23dda7bd-0ed6-49fa-9eee-54966213a107",
   "artifact": {
     "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\alerts-and-tap.workflow.html",
-    "sha256": "a93e52f80cea5c9ae4521bffe65af8e0bb9b772b74f96f2adcfc30844f9498b6",
-    "bytes": 883926
+    "sha256": "73f6fe44636ac0c05d496091b4643bbec90ca0e996d41c742a216702706b3c88",
+    "bytes": 883937
   },
   "state": {
     "detail": "read",
@@ -1849,23 +1849,23 @@
         "file": "alerts-and-tap.workflow.visual-check.html"
       },
       {
-        "sha256": "65d59ab8c5404805749935b3d73473ebe100f4d84c12158211e86b1c854cd838",
-        "bytes": 153026,
+        "sha256": "5d58b827517fe64847e3992c899d19dc09762ca99f68d05db7dca3aaae4bb4d4",
+        "bytes": 153272,
         "file": "alerts-and-tap.workflow.visual-check.1440x900.light.png"
       },
       {
-        "sha256": "f596799ba2c40b63c6c3044759efa99656841a81982d4a3fa890fbc87b229fe3",
-        "bytes": 160157,
+        "sha256": "29e14a2d9f03b871ba1d1d8b8bda490ab12bf5ea9e7e4aa443db05c7166c8622",
+        "bytes": 160412,
         "file": "alerts-and-tap.workflow.visual-check.1440x900.dark.png"
       },
       {
-        "sha256": "c075b7ab1719a87ccb6aceeb7645f56ee8b565b56a4c1e154b9a54c314e8ed27",
-        "bytes": 226423,
+        "sha256": "d010a6545df0efcae46ecec79c67a728a3c6f7e01a039f1d9345097db041731e",
+        "bytes": 226683,
         "file": "alerts-and-tap.workflow.visual-check.2048x1320.light.png"
       },
       {
-        "sha256": "817f55c3a96d52f3c9ec017f510d2aa4eac694263a8b7551134d22dca8e6bf87",
-        "bytes": 235842,
+        "sha256": "973d46e442bf929f8eb494891b02cd01dc3b2629402ad74381798413e35d7d45",
+        "bytes": 236115,
         "file": "alerts-and-tap.workflow.visual-check.2048x1320.dark.png"
       }
     ]

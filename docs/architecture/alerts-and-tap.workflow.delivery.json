@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "d8a34d0a-4848-486c-a31e-e583c7d702ad",
+  "receiptId": "23dda7bd-0ed6-49fa-9eee-54966213a107",
   "status": "current",
   "command": "deliver",
   "type": "workflow",
   "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\alerts-and-tap.workflow.json",
   "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\alerts-and-tap.workflow.html",
   "specification": {
-    "sha256": "36b35ae1c1dfa475487fa7b4714c423ed82acf3a91215646099323cd80af9e14",
-    "bytes": 6183
+    "sha256": "f97b44e367bc7e208ee8aee44d84b5969f8f3415af65920436180fbecd89af8a",
+    "bytes": 6194
   },
   "artifact": {
-    "sha256": "a93e52f80cea5c9ae4521bffe65af8e0bb9b772b74f96f2adcfc30844f9498b6",
-    "bytes": 883926
+    "sha256": "73f6fe44636ac0c05d496091b4643bbec90ca0e996d41c742a216702706b3c88",
+    "bytes": 883937
   }
 }
