@@ -1,5 +1,5 @@
 // Live, read-only (J27): the Owner dashboard (Floor Insight, /operations/dashboard for the Owner and ASA) shows
-// (the ASA is refused) Gross sales, Net sales and Transactions that equal the sales rows they come from. The screen adds the rows up
+// (an assistant owner sees it too since 28 Dec) Gross sales, Net sales and Transactions that equal the sales rows they come from. The screen adds the rows up
 // in the browser (floorMoneyBreakdown); this test sums the same `sales` rows itself, with the same signed-in
 // account (row-level security applies to both), for the same Manila date range, and also checks Net sales
 // against the daily_sales_summary view that the other staff dashboards read. Only the Branch and Timeline
@@ -100,11 +100,14 @@ test.describe('Owner dashboard numbers match their sales (J27) @journey @desktop
 
   test.describe('asa', () => {
     test.use({ profile: asa.profile, persona: asa })
-    test('asa: the Owner dashboard is refused, not half-shown @p:asa', async ({ page, backend }) => {
+    // Owner decision 28 Dec 2026 (tests/rbacMatrix.test.js): an assistant owner sees Floor Insight while the Month KPI grant
+    // (kpi_all) is on, which is the default. The refusal when that grant is off is proven in tests/rbacMatrix.test.js.
+    test('asa: sees Floor Insight with its sales cards while kpi_all is on (28 Dec decision) @p:asa', async ({ page, backend }) => {
       expect(backend.session?.access_token, 'ASA signed in').toBeTruthy()
       await page.goto('/operations/dashboard')
-      await expect(page.getByRole('heading', { name: 'Lane closed', level: 1 })).toBeVisible({ timeout: 60_000 })
-      await expect(page.getByText('Gross sales', { exact: true })).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Floor Insight', level: 1 })).toBeVisible({ timeout: 60_000 })
+      await expect(page.getByText('Gross sales', { exact: true })).toBeVisible({ timeout: 60_000 })
+      await expect(page.getByRole('heading', { name: 'Lane closed' })).toHaveCount(0)
     })
   })
 })

@@ -130,6 +130,8 @@ export const test = base.extend({
       if (session) localStorage.setItem(key, JSON.stringify(session))
       else localStorage.removeItem(key)
       localStorage.setItem('hakum-pwa-install-dismissed-v1', String(Date.now()))
+      // The one-time "Enable alerts" question must not cover the screen under test.
+      localStorage.setItem('hakum-push-prompt-v1', '1')
     }, { key: storageKey(), session })
     await use({ live: true, writeCalls: [], session, profileRow: row })
   },

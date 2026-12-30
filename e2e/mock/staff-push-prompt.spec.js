@@ -28,7 +28,7 @@ async function pushIsPossibleHere(page) {
 
 for (const [label, profile, start] of [['Team Lead (floor shell)', TL, '/operations/attendance'], ['Branch Admin (admin shell)', ADMIN, '/operations/finance']]) {
   test.describe(`Staff alerts question: ${label} @journey`, () => {
-    test.use({ profile, serviceWorkers: 'allow' })
+    test.use({ profile, serviceWorkers: 'allow', pushPrompt: 'fresh' })
 
     test('is asked once, and "Not now" is remembered on this device', async ({ page, backend }) => {
       await pushCapableDevice(page)

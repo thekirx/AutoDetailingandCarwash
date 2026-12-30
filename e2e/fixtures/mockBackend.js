@@ -320,7 +320,10 @@ export const test = base.extend({
   // The persona (e2e/lib/personas.js) the test acts as; the live fixture signs in with it.
   persona: [null, { option: true }],
   scenario: [null, { option: true }],
-  backend: async ({ page, profile, scenario }, use) => {
+  // The one-time "Enable alerts" question (PushToggle autoPrompt) is already answered on a test device, so it never covers the
+  // screen under test. e2e/mock/staff-push-prompt.spec.js sets 'fresh' to see it.
+  pushPrompt: ['seen', { option: true }],
+  backend: async ({ page, profile, scenario, pushPrompt }, use) => {
     const now = Math.floor(Date.now() / 1000)
     const anonymous = profile === 'anonymous'
     const id = profile?.id || 'system-playwright-customer'
@@ -367,13 +370,15 @@ export const test = base.extend({
       ? structuredClone(CUSTOMER_REWARDS_SCENARIO.portal)
       : ['customer-visit', 'customer-inbox'].includes(scenario) ? structuredClone(CUSTOMER_VISIT_SCENARIO.portal) : null
 
-    await page.addInitScript(({ storageKey, session }) => {
+    await page.addInitScript(({ storageKey, session, pushPrompt }) => {
       if (session) localStorage.setItem(storageKey, JSON.stringify(session))
       else localStorage.removeItem(storageKey)
+      if (pushPrompt === 'seen') localStorage.setItem('hakum-push-prompt-v1', '1')
       // Keep delayed install guidance from covering the workflow under test.
       localStorage.setItem('hakum-pwa-install-dismissed-v1', String(Date.now()))
     }, {
       storageKey,
+      pushPrompt,
       session: anonymous ? null : {
         access_token: token,
         refresh_token: 'system-playwright-refresh-token',

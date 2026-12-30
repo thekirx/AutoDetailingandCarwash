@@ -24,7 +24,7 @@ async function serveInbox(page, rows) {
   return read
 }
 
-test.describe('Customer taps a car-status notice @journey', () => {
+test.describe('Customer taps a car-status notice @browsers @journey', () => {
   test.use({
     profile: { id: 'system-customer-visit', email: 'rewards.fixture@example.invalid', role: 'customer' },
     scenario: 'customer-inbox',
@@ -56,7 +56,7 @@ test.describe('Customer taps a car-status notice @journey', () => {
   })
 })
 
-test.describe('Team Lead taps a floor notice @journey', () => {
+test.describe('Team Lead taps a floor notice @browsers @journey', () => {
   test.use({ profile: { id: 'system-tl', email: 'tl@fixture.example.invalid', role: ROLES.TEAM_LEAD, full_name: 'Fixture TL', branch_slug: 'bacoor', permission_grants: {} } })
 
   test('a waiting-car notice opens the queue board', async ({ page, backend }) => {
