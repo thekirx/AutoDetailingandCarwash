@@ -1,5 +1,6 @@
 {
   "framework": "vite",
+  "regions": ["icn1"],
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "cleanUrls": true,
