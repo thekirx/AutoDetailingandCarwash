@@ -232,7 +232,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
           <Link to="/" className="lq-brand" aria-label="Hakum Auto Care home">
             <img src="/branding/hakum-lw-ow.png" alt="" className="lq-brand-mark" width={148} height={84} />
             <span className="lq-brand-copy">
-              <strong>HAKUM</strong>
+              <strong>HAKUM</strong>{' '}
               <small>AUTO CARE</small>
             </span>
           </Link>
@@ -314,6 +314,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
               {!error ? (
                 <div
                   className={`lq-meter lq-meter-${loading ? 'clear' : status.level}`}
+                  role="group"
                   aria-label={loading ? 'Loading queue status' : `The line is ${status.label.toLowerCase()}`}
                 >
                   <div className="lq-meter-track" aria-hidden>
@@ -390,7 +391,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
                   </div>
                   <div className="lq-contact-actions">
                     <Link className="lq-action lq-action-primary" to="/book" aria-label="Book a service">
-                      Book<span className="lq-action-more">a service</span>
+                      Book{' '}<span className="lq-action-more">a service</span>
                     </Link>
                     {directions ? (
                       <a className="lq-action" href={directions.google} target="_blank" rel="noreferrer">
@@ -398,7 +399,7 @@ export default function PublicQueuePage({ mode = 'customer' }) {
                       </a>
                     ) : null}
                     <a className="lq-action" href={phone.href} aria-label={`Call ${phone.display}`}>
-                      Call<span className="lq-action-more">{phone.display}</span>
+                      Call{' '}<span className="lq-action-more">{phone.display}</span>
                     </a>
                   </div>
                   <p className="lq-contact-note">

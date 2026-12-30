@@ -57,7 +57,7 @@ export function QueuePage() {
           </p>
         </div>
 
-        <div className="lq-picker-lanes" aria-label="Branches">
+        <div className="lq-picker-lanes" role="group" aria-label="Branches">
           {error ? <p className="lq-picker-error">{error}</p> : null}
           {loading ? (
             <>

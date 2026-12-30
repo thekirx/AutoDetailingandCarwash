@@ -29,4 +29,4 @@ if (config?.disable_signup === true) {
 }
 const v = signupVerdict(config, attempt)
 console.log(`${v.closed ? 'PASS' : 'FAIL'}  open sign-up is ${v.closed ? 'closed' : 'OPEN'}: ${v.reason}`)
-process.exit(v.closed ? 0 : 1)
+process.exitCode = v.closed ? 0 : 1

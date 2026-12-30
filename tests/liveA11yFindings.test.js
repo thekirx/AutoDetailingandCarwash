@@ -96,10 +96,15 @@ describe('contrast and roles found on live data (D-086)', () => {
 })
 
 describe('last findings of the local walk on real data (25 Dec)', () => {
-  it('the public queue page is left as the owner has it (owner rule: only the system, never the public pages)', () => {
+  // 31 Dec 2026, owner: the public pages may take changes that are not design (accessibility attributes, a space between
+  // words). Nothing visual changes: the brand copy is a grid, the action row is inline-flex, so the spaces are not drawn.
+  it('the public queue page has its aria-only fixes (D-088): meter is a group, visible words are in the accessible names', () => {
     const page = src('src/pages/PublicQueuePage.jsx')
-    assert.doesNotMatch(page, /<strong>HAKUM<\/strong>\{' '\}/)
-    assert.doesNotMatch(page, /role="group"/)
+    assert.match(page, /<strong>HAKUM<\/strong>\{' '\}/, 'brand link: HAKUM and AUTO CARE are separate words')
+    assert.match(page, /lq-meter lq-meter-[^\n]*\n\s*role="group"/, 'the meter has a role so its aria-label is allowed')
+    assert.match(page, /Book\{' '\}<span/, 'Book a service: visible words match the label')
+    assert.match(page, /Call\{' '\}<span/, 'Call: visible words match the label')
+    assert.match(src('src/pages/PublicUtilityPage.jsx'), /className="lq-picker-lanes" role="group" aria-label="Branches"/)
   })
   it('no light-theme orange text on a tinted badge (orange 600 is 3.2:1)', () => {
     for (const f of readdirSync(join(ROOT, 'src/pages'))) if (f.endsWith('.jsx')) assert.doesNotMatch(src(`src/pages/${f}`), /text-orange-600 dark:/, f)
