@@ -27,6 +27,11 @@ describe('notification deep-link probes stay honest', () => {
     }
   })
 
+  it('skips a table that is gone instead of crashing on it (the old `notifications` table was dropped)', () => {
+    // A head request on a missing table can answer with no error and a null count; the probe must treat that as "not there".
+    assert.ok(/res\.error\s*\|\|\s*res\.count\s*==\s*null/.test(links), 'the links probe must skip a table whose count is null')
+  })
+
   it('does not treat /operations as a literal "index" route key', () => {
     // This was a real bug: allowRoute(profile, 'index') is false for every role,
     // so the probe reported 11 blocked pairs that did not exist and would have

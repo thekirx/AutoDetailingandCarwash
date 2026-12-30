@@ -16,6 +16,7 @@ import { NOTIFY_EVENTS, bookingOpsEvent, branchLabel } from '../src/lib/notifyRo
 import { catalogLineKind, isBookingBoardRow } from '../src/lib/serviceKinds.js'
 import { renderDetailingBookingSms } from '../src/lib/detailingBookingSms.js'
 import { adminClient as admin } from './supabaseAdmin.mjs'
+import { runInBackground } from './runInBackground.mjs'
 import { notifyRecipients, resolveStaffRecipients, sendWebPushToUsers } from './webPush.mjs'
 
 const STATUS_COPY = {
@@ -308,7 +309,7 @@ export async function isSmsNotificationsEnabled(db = admin()) {
 /**
  * After booking create/status change: SMS + customer inbox/push + ops inbox/push.
  */
-export async function notifyBookingStatus(booking, status = booking?.status) {
+export async function notifyBookingStatus(booking, status = booking?.status, { deferSms = false, defer = runInBackground } = {}) {
   if (isSilentRedoNotify(booking, status)) return { skipped: true, reason: 'redo_silent' }
   const key = status || booking?.status
   const db = admin()
@@ -439,7 +440,14 @@ export async function notifyBookingStatus(booking, status = booking?.status) {
   }
   })()
 
-  const settled = await Promise.allSettled([smsTask, appTask, opsTask])
+  // D-118: with deferSms the screen is released as soon as the app notice and the staff bells are written; the text
+  // (BusyBee answers in ~5 s) finishes in the background and is logged when it does.
+  if (deferSms) {
+    // Said to the screen only when a text will really be attempted (a walk-in with no phone gets none).
+    result.smsDeferred = Boolean(payload.phone && smsOn && statusGate.allowed && smsEligible && customerNotifyAllowed(customerPrefs, 'sms'))
+    defer(smsTask, 'notify-sms')
+  }
+  const settled = await Promise.allSettled(deferSms ? [appTask, opsTask] : [smsTask, appTask, opsTask])
   const failed = settled.find((r) => r.status === 'rejected')
   if (failed) throw failed.reason
 

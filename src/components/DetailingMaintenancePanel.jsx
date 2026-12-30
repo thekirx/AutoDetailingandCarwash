@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { smsToastSuffix } from '@/lib/notifyToast'
 import { BellRing, CalendarClock, LoaderCircle, Save, Search, Send, Ticket, Wrench } from 'lucide-react'
 import { toast } from 'sonner'
 import { Link } from 'react-router-dom'
@@ -202,7 +203,7 @@ export default function DetailingMaintenancePanel({ branchFilter = 'all', canCre
         toast.error(body.error || 'Unable to send reminder')
         return
       }
-      const sms = body.notify?.sms?.ok ? ' · SMS sent' : ''
+      const sms = smsToastSuffix(body.notify)
       const push = body.notify?.push?.sent ? ' · Push sent' : ''
       toast.success(`Client notified${sms}${push}`)
       load()

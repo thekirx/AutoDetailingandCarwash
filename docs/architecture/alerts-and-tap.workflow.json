@@ -1,0 +1,265 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Hakum phone alerts: turn on once, tap to the right page",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/architecture/alerts-and-tap.workflow.html"
+  },
+  "lanes": [
+    {
+      "id": "person",
+      "label": "Staff or customer"
+    },
+    {
+      "id": "device",
+      "label": "Phone or browser"
+    },
+    {
+      "id": "server",
+      "label": "Server"
+    },
+    {
+      "id": "EX",
+      "label": "Exceptions",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "optin",
+      "label": "Turn on, once per device",
+      "fromCol": 0,
+      "toCol": 2,
+      "variant": "emphasis"
+    },
+    {
+      "id": "send",
+      "label": "An event happens",
+      "fromCol": 3,
+      "toCol": 4
+    },
+    {
+      "id": "tap",
+      "label": "Tap",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "open",
+    "ask",
+    "sub",
+    "save",
+    "event",
+    "push",
+    "tap",
+    "page"
+  ],
+  "nodes": [
+    {
+      "id": "open",
+      "lane": "person",
+      "col": 0,
+      "type": "frontend",
+      "icon": "person",
+      "label": "Opens the app",
+      "sublabel": "any staff or customer screen",
+      "detail": "OperationsLayout (both staff shells) and the customer account mount PushToggle with autoPrompt"
+    },
+    {
+      "id": "ask",
+      "lane": "device",
+      "col": 1,
+      "type": "frontend",
+      "icon": "bell",
+      "label": "Enable alerts?",
+      "sublabel": "asked once per device",
+      "detail": "only when the browser can take push and permission is undecided; Not now is remembered (D-053)"
+    },
+    {
+      "id": "sub",
+      "lane": "device",
+      "col": 2,
+      "type": "frontend",
+      "icon": "lock",
+      "label": "Allow and subscribe",
+      "sublabel": "browser permission",
+      "detail": "enablePush gets the push subscription with the app key"
+    },
+    {
+      "id": "save",
+      "lane": "server",
+      "col": 2,
+      "type": "database",
+      "icon": "database",
+      "label": "push_subscriptions",
+      "sublabel": "keyed on the signed-in user",
+      "detail": "today: the Owner on 3 devices and 2 customers; 43 of 46 active staff still to turn it on"
+    },
+    {
+      "id": "event",
+      "lane": "server",
+      "col": 3,
+      "type": "backend",
+      "icon": "sync",
+      "label": "Event",
+      "sublabel": "car status, sale void, reminder",
+      "detail": "notifyBooking, notifyOpsEvent, reminders pick people by role and branch; the link is the first page that role may open"
+    },
+    {
+      "id": "push",
+      "lane": "server",
+      "col": 4,
+      "type": "messagebus",
+      "icon": "mail",
+      "label": "Bell row and push",
+      "sublabel": "bell row + web push",
+      "detail": "a dead phone gives up in seconds and never blocks the screen (D-042)"
+    },
+    {
+      "id": "tap",
+      "lane": "device",
+      "col": 5,
+      "type": "frontend",
+      "icon": "bell",
+      "label": "Tap the notice",
+      "sublabel": "phone toast or the bell",
+      "detail": "service worker: navigate the open window, else message it, else open a window; the bell uses notificationHref"
+    },
+    {
+      "id": "page",
+      "lane": "person",
+      "col": 5,
+      "type": "frontend",
+      "icon": "person",
+      "label": "Right page, in the app",
+      "sublabel": "queue, finance approvals, my visit",
+      "detail": "an outside or protocol-relative link falls back to the app home; a signed-out tap returns after sign-in"
+    },
+    {
+      "id": "ios",
+      "lane": "EX",
+      "col": 1,
+      "type": "security",
+      "icon": "lock",
+      "label": "iPhone in Safari",
+      "sublabel": "no push: install guidance"
+    },
+    {
+      "id": "deny",
+      "lane": "EX",
+      "col": 2,
+      "type": "security",
+      "icon": "failure",
+      "label": "Blocked",
+      "sublabel": "shows Blocked; bell still works"
+    },
+    {
+      "id": "out",
+      "lane": "EX",
+      "col": 5,
+      "type": "security",
+      "icon": "failure",
+      "label": "Outside link",
+      "sublabel": "never leaves the app"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "open",
+      "to": "ask",
+      "label": "1.6 s later",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "ask",
+      "to": "sub",
+      "label": "Enable alerts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "sub",
+      "to": "save",
+      "label": "endpoint and keys",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "save",
+      "to": "event",
+      "label": "later",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e5",
+      "from": "event",
+      "to": "push",
+      "label": "to each person",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "push",
+      "to": "tap",
+      "label": "arrives",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "tap",
+      "to": "page",
+      "label": "opens",
+      "variant": "emphasis"
+    },
+    {
+      "id": "x1",
+      "from": "open",
+      "to": "ios",
+      "label": "no push here"
+    },
+    {
+      "id": "x2",
+      "from": "sub",
+      "to": "deny",
+      "label": "refused"
+    },
+    {
+      "id": "x3",
+      "from": "tap",
+      "to": "out",
+      "label": "link off site"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "What is proven",
+      "items": [
+        "Staff question asked once, remembered, never for a subscribed device (browser test, both shells)",
+        "Tap opens the right page for a customer, a Team Lead and an Owner; outside links stay inside (browser tests, 3 engines)",
+        "Service worker tap paths (unit tests)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Live data, 29 Dec",
+      "items": [
+        "0 notices sent to someone who cannot open the page",
+        "Every stored link resolves inside the app"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Not proven",
+      "items": [
+        "Push on real phones (G10): needs each person's own tap",
+        "Staff opt-in is still 3 of 46 (D-053)"
+      ]
+    }
+  ]
+}

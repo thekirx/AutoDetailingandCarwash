@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { smsToastSuffix } from '@/lib/notifyToast'
 import { BellRing, ChevronDown, ChevronUp, LoaderCircle, Wrench } from 'lucide-react'
 import { toast } from 'sonner'
 import { maintenanceRequest, processMaintenanceArrival } from '@/lib/maintenanceSchedulesClient'
@@ -283,7 +284,7 @@ export default function BookingFloorBoard({
     setBusyId(row.id)
     try {
       const data = await maintenanceRequest('POST', { body: { id: row.id, force: row.status !== 'scheduled' } })
-      const sms = data.notify?.sms?.ok ? ' · SMS sent' : ''
+      const sms = smsToastSuffix(data.notify)
       const push = data.notify?.push?.sent ? ' · Push sent' : ''
       toast.success(`Client reminded${sms}${push}`)
       loadMaintenance()

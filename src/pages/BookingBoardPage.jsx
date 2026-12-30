@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { smsToastSuffix } from '@/lib/notifyToast'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { Calendar as BigCalendar, dateFnsLocalizer, Views } from 'react-big-calendar'
 import { format, getDay, parse, startOfWeek } from 'date-fns'
@@ -899,7 +900,7 @@ export default function BookingBoardPage() {
     toast.success(
       status === 'cancelled'
         ? 'Booking cancelled'
-        : `Moved to ${label}${body.notify?.sms?.ok ? ' · SMS sent' : ''}`,
+        : `Moved to ${label}${smsToastSuffix(body.notify)}`,
     )
     // ponytail: Experience card create is best-effort — surface failure so ops don't hunt Planning
     if (body.experienceCard?.error) {

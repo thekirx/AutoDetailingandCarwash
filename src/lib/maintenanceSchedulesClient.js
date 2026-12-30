@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+import { smsToastSuffix } from '@/lib/notifyToast'
 import { getAccessTokenFresh } from '@/lib/authToken'
 
 /** /api/maintenance-schedules with the staff bearer token; throws the API error message. */
@@ -23,6 +24,6 @@ export async function maintenanceRequest(method, { query, body } = {}) {
 export async function processMaintenanceArrival(row) {
   const plate = row?.plate_number || 'this car'
   const data = await maintenanceRequest('POST', { body: { id: row.id, action: 'arrive' } })
-  toast.success(`${plate} added to Vehicle intake${data.notify?.sms?.ok ? ' · SMS sent' : ''}`)
+  toast.success(`${plate} added to Vehicle intake${smsToastSuffix(data.notify)}`)
   return data
 }

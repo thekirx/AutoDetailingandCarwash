@@ -1,6 +1,6 @@
 // In-app notifications, web push and the POS voice line, in every browser engine (@browsers runs on Chromium
 // desktop + iPhone, Firefox and WebKit). Mock backend; the database and the push send are tested in
-// tests/*notif*, tests/webPush*, tests/push*, and live by scripts/qa/notification-health.mjs.
+// tests/*notif*, tests/webPush*, tests/push*, and live by scripts/probe-notification-reachability.mjs and scripts/probe-notification-links.mjs (read-only).
 //   1. Bell: unread count in its name; opening an alert marks that one read and goes to its page.
 //   2. Push opt-in: "Enable alerts" asks permission, subscribes with the app key and saves the subscription on the
 //      server (endpoint + keys). A browser without push says why instead of failing silently.
@@ -152,10 +152,11 @@ test.describe('POS voice line @browsers @journey', () => {
     })
 
     await page.goto('/operations/pos', { waitUntil: 'domcontentloaded' })
-    await page.getByRole('button', { name: 'Voice off' }).click()
+    // The page and the ticket list load slowly when many tests run at once (it failed twice that way on 29 Dec), so wait longer than the 6 s default.
+    await page.getByRole('button', { name: 'Voice off' }).click({ timeout: 30_000 })
     await expect.poll(() => page.evaluate(() => window.__spoken.map((s) => s.text)), { timeout: 10_000 }).toEqual(['Payment announcements are on.'])
 
-    await page.getByRole('button', { name: 'Announce NAB1234 again' }).click()
+    await page.getByRole('button', { name: 'Announce NAB1234 again' }).click({ timeout: 30_000 })
     await expect.poll(() => page.evaluate(() => window.__spoken.length), { timeout: 15_000 }).toBe(2)
     const [, line] = await page.evaluate(() => window.__spoken)
     expect(line.text).toBe('Toyota Vios, plate N A B, 1 2 3 4, is ready for payment.')

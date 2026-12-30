@@ -42,7 +42,7 @@ export async function handleNotifyBookingRequest(req, res) {
     const status = String(body.status || booking.status).trim()
     let notify = null
     try {
-      notify = await notifyBookingStatus(booking, status)
+      notify = await notifyBookingStatus(booking, status, { deferSms: true })
     } catch (err) {
       notify = { error: String(err.message || err) }
     }

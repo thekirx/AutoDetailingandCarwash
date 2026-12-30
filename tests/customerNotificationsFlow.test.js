@@ -193,6 +193,49 @@ describe('the shop does not wait on the text (D-113)', () => {
     assert.equal(smsLog()[0].status, 'sent', 'and the text is logged once it answers')
   })
 
+  // D-118: BusyBee's ~5 s is the floor of every status tap, and the text is not what the staff member is waiting for.
+  // With deferSms the call returns once the app notice and the staff bells are written; the text finishes in the
+  // background (on Vercel through waitUntil) and is still sent and logged exactly once.
+  it('deferSms: returns before BusyBee answers, then the text is still sent and logged once', async () => {
+    fake.state.smsDelayMs = 700
+    let background = null
+    const t0 = Date.now()
+    const result = await notifyBookingStatus(booking({ status: 'in_progress' }), 'in_progress', { deferSms: true, defer: (p) => { background = p } })
+    const took = Date.now() - t0
+    assert.ok(took < 450, `the tap is not held by the text (took ${took} ms)`)
+    assert.equal(result.smsDeferred, true)
+    assert.ok(fake.table('user_notifications').some((r) => r.user_id === 'tl-bacoor'), 'staff bells already written')
+    assert.ok(fake.table('user_notifications').some((r) => r.user_id === CUSTOMER_ID), 'customer app notice already written')
+    assert.ok(background, 'the text was handed to the background runner')
+    await background
+    assert.equal(smsLog().length, 1, 'exactly one text logged')
+    assert.equal(smsLog()[0].status, 'sent')
+  })
+
+  it('deferSms: a text that fails in the background never throws and still logs the failure', async () => {
+    fake.state.smsMode = 'http_500'
+    let background = null
+    await notifyBookingStatus(booking({ status: 'waiting' }), 'waiting', { deferSms: true, defer: (p) => { background = p } })
+    await assert.doesNotReject(async () => background)
+    assert.equal(smsLog().length, 1)
+    assert.notEqual(smsLog()[0].status, 'sent')
+  })
+
+  it('deferSms: a booking that will get no text is not reported as "on its way"', async () => {
+    let background = null
+    const result = await notifyBookingStatus(booking({ status: 'waiting', phone: null, customer_phone: null, customer_id: null }), 'waiting', { deferSms: true, defer: (p) => { background = p } })
+    await background
+    assert.notEqual(result.smsDeferred, true)
+    assert.equal(smsLog().length, 0)
+  })
+
+  it('without deferSms nothing changes: the call still waits for the text', async () => {
+    fake.state.smsDelayMs = 300
+    const result = await notifyBookingStatus(booking({ status: 'in_progress' }), 'in_progress')
+    assert.equal(result.sms?.status, 'sent')
+    assert.notEqual(result.smsDeferred, true)
+  })
+
   it('a text that fails does not stop the staff bells', async () => {
     fake.state.smsMode = 'http_500'
     await notifyBookingStatus(booking({ status: 'waiting' }), 'waiting')

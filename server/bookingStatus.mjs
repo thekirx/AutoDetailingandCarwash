@@ -208,7 +208,7 @@ export async function handleBookingStatusRequest(req, res) {
 
       let notify = null
       try {
-        notify = await notifyBookingStatus(booking, 'for_payment')
+        notify = await notifyBookingStatus(booking, 'for_payment', { deferSms: true })
       } catch (err) {
         notify = { error: String(err.message || err) }
       }
@@ -311,7 +311,7 @@ export async function handleBookingStatusRequest(req, res) {
 
     let notify = null
     try {
-      notify = await notifyBookingStatus(booking, status)
+      notify = await notifyBookingStatus(booking, status, { deferSms: true })
     } catch (err) {
       notify = { error: String(err.message || err) }
     }

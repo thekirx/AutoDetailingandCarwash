@@ -41,8 +41,8 @@ console.log('(note: this is the API host, NOT necessarily the web origin — tha
 
 for (const table of ['user_notifications', 'notifications']) {
   const res = await db.from(table).select('*', { count: 'exact', head: true })
-  if (res.error) {
-    console.log(`${table}: not in the schema cache (${res.error.message})`)
+  if (res.error || res.count == null) {
+    console.log(`${table}: not in the schema cache (${res.error?.message || "no such table"})`)
     continue
   }
   console.log(`${table}: ${res.count} rows`)

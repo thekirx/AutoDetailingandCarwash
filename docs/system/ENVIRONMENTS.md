@@ -42,7 +42,9 @@ Real data is used on purpose (see "Testing with real data" in [WORKFLOW.md](WORK
 
 The Vercel command line on this computer is signed in (team "Hakum Auto Care's projects", projects `hakumauto`, `hkm-bacoor`, `hkm-batangas`) and the folder is linked to `hakumauto` (`.vercel/project.json`). The Vercel connector in the registry (`mcp.vercel.com`) is read-only (projects, deployments, events); it was offered for connecting but is not needed, because the CLI can also set variables and deploy. If the CLI says "Not authorized" again, the saved login went stale: `vercel logout`, then `vercel login` and approve the code in a browser.
 
-### How a deploy is done (the project is not connected to Git, so a deploy is a command)
+### How a deploy is done
+
+**Since 29-30 Dec a push to `main` deploys by itself.** After the push of `2ca648e9` a Production and a Preview deployment appeared within a minute (`vercel ls hakumauto`), and GitHub's check list for a push now shows "Vercel – hakumauto: Deployment has completed". The GitHub CI workflow was removed on 29 Dec at the owner's request, so nothing blocks a push: the checks (`npm test`, `npx eslint .`, `npm run build`, the bundle secret scan, the mocked browser suite) run on this PC before pushing, and the deployed result is checked with `npm run probe:envs` and the live specs. A second Vercel project, `auto-detailingand-carwash` (another team), also builds on push; it is not ours and not used. The command below still works for a deploy that is not a push:
 
 ```
 npx vercel deploy --prod --yes --archive=tgz
