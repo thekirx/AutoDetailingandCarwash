@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "3b00a1e7-4dd1-4244-99fb-5eb097dbfb2f",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\sms-api-use.workflow.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\sms-api-use.workflow.html",
+  "specification": {
+    "sha256": "04b0f5fbaaa3f1877287b165a52e7f19e796583fb5e28d3e944f3262893882ac",
+    "bytes": 4233
+  },
+  "artifact": {
+    "sha256": "c68674de03478a18fea2cb041d74017828cafff9057e5635f15b308e4ee6a37b",
+    "bytes": 876546
+  }
+}

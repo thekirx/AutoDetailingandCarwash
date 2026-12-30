@@ -2,7 +2,7 @@
 
 ## 24 Dec 2026: texts accepted, charged and reported DELIVRD, but not received (send this first)
 
-**Status:** open, owner to send. Defect D-070. Check any time with `node --env-file=.env scripts/sms-delivery-audit.mjs 2026-11-01` (read-only).
+**Status:** sent by the owner on 30 Dec 2026, waiting for BrandTxt. Second email (API use and purpose): `brandtxt-api-use-and-purpose.md`. Defect D-070. Check any time with `node --env-file=.env scripts/sms-delivery-audit.mjs 2026-11-01` (read-only).
 
 **Evidence (from BrandTxt's own MessageStatus):**
 - Up to 3 Dec 2026: 5 of 5 texts confirmed by the network (DoneDate later than SubmitDate, rounded to the minute). The owner received them.

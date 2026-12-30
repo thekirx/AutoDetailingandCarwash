@@ -1,0 +1,46 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Hakum customer texts: when one is sent, and how we check it arrived",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "docs/architecture/sms-api-use.workflow.html"
+  },
+  "lanes": [
+    { "id": "shop", "label": "Shop and customer" },
+    { "id": "server", "label": "Our server (Seoul)" },
+    { "id": "provider", "label": "BrandTxt (BusyBee)" },
+    { "id": "EX", "label": "Not sent", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "event", "label": "Something happens to the car", "fromCol": 0, "toCol": 1, "variant": "emphasis" },
+    { "id": "send", "label": "Send", "fromCol": 2, "toCol": 3 },
+    { "id": "check", "label": "Check", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["tap", "gate", "send", "log", "report", "card"],
+  "nodes": [
+    { "id": "tap", "lane": "shop", "col": 0, "type": "frontend", "icon": "person", "label": "Status or booking change", "sublabel": "Team Lead taps, or customer books", "detail": "waiting, in progress, final check, ready for payment, booking received or confirmed" },
+    { "id": "gate", "lane": "server", "col": 1, "type": "backend", "icon": "filter", "label": "Who may be texted", "sublabel": "real customer, opted in", "detail": "needs a phone, SMS switched on, customer not muted, status eligible (notifyBookingStatus)" },
+    { "id": "send", "lane": "provider", "col": 2, "type": "backend", "icon": "mail", "label": "SendSMS", "sublabel": "POST /api/v2, sender HAKUM", "detail": "server to server only; key and client id are secrets; finishes after the staff screen is released (D-118)" },
+    { "id": "log", "lane": "server", "col": 3, "type": "database", "icon": "database", "label": "sms_events", "sublabel": "MessageId and result", "detail": "one row per text; about 310 texts to about 11 customers since July" },
+    { "id": "report", "lane": "provider", "col": 4, "type": "backend", "icon": "sync", "label": "MessageStatus", "sublabel": "GET /api/v2, delivery report", "detail": "server/smsDeliveryHealth.mjs reads the newest texts and counts confirmed by the phone network" },
+    { "id": "card", "lane": "shop", "col": 5, "type": "frontend", "icon": "bell", "label": "Owner sees the truth", "sublabel": "balance and N of M confirmed", "detail": "Notifications screen: balance from GET /api/v2/Balance, amber note when texts are not confirmed (D-070)" },
+    { "id": "skip", "lane": "EX", "col": 1, "type": "security", "icon": "lock", "label": "No text", "sublabel": "no phone, muted, opted out", "detail": "logged as opted_out, muted, disabled or skipped; staff bells and app notice still go out" },
+    { "id": "lost", "lane": "EX", "col": 4, "type": "security", "icon": "failure", "label": "Accepted, never arrived", "sublabel": "DELIVRD, same second", "detail": "D-070: only BrandTxt can say where it stops; email sent 30 Dec" }
+  ],
+  "edges": [
+    { "id": "e1", "from": "tap", "to": "gate", "label": "after the save", "variant": "emphasis" },
+    { "id": "e2", "from": "gate", "to": "send", "label": "allowed", "variant": "emphasis" },
+    { "id": "e3", "from": "send", "to": "log", "label": "MessageId", "variant": "emphasis" },
+    { "id": "e4", "from": "log", "to": "report", "label": "later", "variant": "emphasis" },
+    { "id": "e5", "from": "report", "to": "card", "label": "count", "variant": "emphasis" },
+    { "id": "x1", "from": "gate", "to": "skip", "label": "not allowed" },
+    { "id": "x2", "from": "report", "to": "lost", "label": "unconfirmed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "What is proven", "items": ["Gate, send, log and failure paths against a local BrandTxt fake (customerNotificationsFlow, 37 checks)", "The text no longer holds up the staff screen (live taps 0.6-1.5 s)", "Balance and delivery note on the Owner screen (mock and live specs)"] },
+    { "dot": "emerald", "title": "Live, 30 Dec", "items": ["Balance PHP 691.50, sender HAKUM active and approved", "5 of 5 car-wash texts sent and logged in the live journey"] },
+    { "dot": "rose", "title": "Not proven", "items": ["That a text reaches the handset (D-070, G15): 1 of 53 confirmed since 28 Dec", "Waiting on BrandTxt's answer to the emails"] }
+  ]
+}

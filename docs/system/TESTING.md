@@ -248,3 +248,8 @@ Build `index-DEM8dPoj.js` (deploy `hakumauto-qvo5mgj2p`), both addresses, `npm r
 - **After:** `e2e/live/status-notices` + `maintenance-visit` on the Vercel link: 8 of 8, 1.1 min (was 7 of 8 and 2.1-2.4 min, the failure being the 6 s API timeout in the maintenance step). 5 car-wash texts and the detailing texts `sent` and logged.
 - **Gates:** `npm test` 3,670 · lint 0 · build · secret scan · `npm run archify:check` (new diagram `alerts-and-tap.workflow`) · full mocked suite desktop + iPhone 213 passed, 0 failed · Firefox and WebKit 6 of 6 each (Firefox installed with your yes).
 - **Full live read-only walk on the Seoul build (30 Dec, Vercel link, every role and branch, `MAX_CLICKS=0`):** 653 passed, 1 failed, 149 skipped, 36 min. The one failure is the parked public queue page `/queue/:branch` for a signed-out guest (D-088, landing-page rule). Nothing else failed.
+
+## Owner steps crossed off or reduced, 30 Dec
+- ~~Send BrandTxt the delivery email (D-070)~~ **sent by you**. Second email, how we use the API and why: `docs/OPS/brandtxt-api-use-and-purpose.md` (every claim checked against `server/busybee.mjs`, the text code and `sms_events`). Now waiting on BrandTxt; the diagram `docs/architecture/sms-api-use.workflow.html` shows the whole path.
+- ~~Imus pin (D-038)~~ **skipped by your word**; D-038 closed as decided. E06 now means Dasmariñas only.
+- What is left is only what needs a person, a phone, a dashboard or real money: D-053 (staff tap Allow), D-007 (Supabase sign-up switch), A04, G10, G15, K10, K13 (phones), D10, D16, E06, F06, H10, I12, I14 (real sale, clock-in, reminder jobs, invites, each with your yes), and the public-page items D-076, D-088, K08 (owner rule: only on your word).
