@@ -99,7 +99,7 @@
       <li>Delete removes your copy only. "Clear read" asks first and never touches unread. "See all history" opens a dialog with day groups, an Unread filter and Load older.</li>
       <li>Broadcasts already exist: Notifications, Broadcast tab (customers, employees or both; promos, announcements, team notices; by branch, role or customer type). Senders keep their own history, so a recipient deleting loses nothing.</li>
     </ul>
-    <p class="note">Tested by 21 unit tests and 3 mocked browser tests (desktop and iPhone). The database permission to delete is written and proven in a rolled-back transaction, but <strong>not yet applied to production</strong>.</p></div>
+    <p class="note">Tested by 21 unit tests and 3 mocked browser tests (desktop and iPhone). The database permission to delete is written and proven in a rolled-back transaction, and <strong>applied to production</strong> with your yes; a real delete from the screen worked.</p></div>
   <div class="card"><h3>Data Center wording (D-127)</h3>
     <p>Found by the Vercel page walk (393 passed, 1 failed): the Owner Data Center printed raw table names. Now plain labels. Fixed test-first; not yet deployed.</p></div>
   <div class="card"><h3>Both domains, read-only runs</h3>
