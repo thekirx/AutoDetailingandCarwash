@@ -55,6 +55,7 @@ How a found problem moves to fixed and documented, and how each session ends wit
 - Do not edit `src/**` while a browser run is going (hot reload restarts pages).
 - One heavy run at a time against the one dev server. Stop only processes you started.
 - **The full mocked suite runs alone** (31 Dec). Run with the unit suite and a production build beside it, `npm run e2e:docs` slowed until the 45-minute limit stopped it at 1,827 of 2,264, and the long route-access tests failed waiting for "Lane closed" on a different screen for each role (load, not a bug). Docs are written only when a run ends, but records merge across the same day's runs, so after a stopped run, rerun just the missing or failed tests with `--docs` instead of the whole suite.
+- **A run never reuses a server it did not start** (1 Jan, D-132). Playwright reuses whatever already listens on the port and then skips the build, so a server left by a stopped run made later runs test the night before's code. `e2e/run.mjs` now refuses to start when the port is busy (exit 2, says which port) and stops the whole process tree at the time limit. `E2E_REUSE=1` reuses on purpose. Prove a new browser test can fail: break the code it guards once, see it go red, restore.
 - Filter instead of re-running everything: `npm run e2e:mock -- --project=desktop-1440 --grep "@p:tl\b"`.
 
 ## Live runs: safety rules

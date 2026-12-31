@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { posCounterSource } from './helpers/posSource.js'
 import {
   ASSISTANT_GRANT_KEYS,
   canChargePosSale,
@@ -134,7 +135,7 @@ test('2.6 / 4.1: POS Modify choices follow the chosen service', () => {
   for (const svc of services) assert.ok(ids({ service_id: svc.id }).includes(svc.id), `${svc.id} stays selectable`)
   assert.deepEqual(modifyServiceOptions(), [])
 
-  const pos = read('src/pages/PosPage.jsx')
+  const pos = posCounterSource()
   assert.match(pos, /lineBookingId: lineId,/)
   assert.match(pos, /line: visitServices\.find\(\(row\) => row\.id === modifyLineId\) \|\| ticketBooking/)
 })
@@ -143,5 +144,5 @@ test('1.4: staff see plain words, not stored values or internal IDs', () => {
   const pages = read('src/pages/OperationsPages.jsx')
   assert.match(pages, /STATUS_LABELS\[booking\.status\] \|\| booking\.status/)
   assert.doesNotMatch(read('src/pages/BookingBoardPage.jsx'), /customerLookup\.match\.id\}/)
-  assert.equal(read('src/pages/PosPage.jsx').split('Visit level: ').length - 1, 2)
+  assert.equal(posCounterSource().split('Visit level: ').length - 1, 2)
 })

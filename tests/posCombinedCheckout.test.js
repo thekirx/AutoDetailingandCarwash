@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { posCounterSource } from './helpers/posSource.js'
 import { ROLES, canDiscountPosSale } from '../src/auth/permissions.js'
 import {
   activeBookingPromoDiscountMinor,
@@ -194,7 +195,7 @@ describe('POS combined checkout — roles and shell', () => {
     assert.equal(bd.totalMinor, 120000)
     assert.equal(bd.subtotalMinor - bd.discountMinor - bd.memberMinor - bd.promoMinor, bd.totalMinor)
 
-    const posSource = readFileSync(join(root, 'src/pages/PosPage.jsx'), 'utf8')
+    const posSource = posCounterSource(root)
     assert.match(posSource, /cartBreakdown\.prePromoTicketMinor/)
     assert.match(posSource, /cartBreakdown\.preDiscountAddOnMinor/)
     assert.match(posSource, /cartBreakdown\.promoMinor/)

@@ -99,6 +99,7 @@ The wash-bay queue (`src/queue/queueLogic.js`) is stricter than the detailing bo
 | C12 | The POS menu: wash services and packages on the bay, detailing apart, flat or by-size prices | Branch Admin | right tab per item; a flat price needs no size table | `tests/posCatalogTabs.test.js` · `tests/visitPricingAndScope.test.js` | covered |
 | C13 | POS Today: cars waiting to pay, how long, today's takings; Settings tab only for allowed roles | Branch Admin, Owner | totals and waiting times right; no Settings tab for others | `tests/posInsights.test.js` | covered |
 | C14 | Points-shop pickup handed over at the counter | Branch Admin | the pickup code is accepted with or without `HK-`, spaces or a dash; wrong claim, branch, status or an expired hold refused | `tests/pointsShop.test.js` · `tests/pointsShopServer.test.js` | covered |
+| C15 | Change a ticket's service or price at the POS (Modify) | Owner, assistant owner with the grant | the form opens on the assigned service and its price; Cancel saves nothing; Save writes the new price to that booking line | `e2e/mock/whole-system.spec.js` (Owner POS ticket Modify, desktop and phone; broken on purpose once, 1 Jan) · `tests/visibleFixes.test.js` · `tests/posModifySync.test.js` | covered |
 
 ## D. End of day and finance
 

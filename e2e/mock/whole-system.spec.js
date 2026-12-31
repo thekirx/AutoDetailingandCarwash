@@ -826,6 +826,51 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // B-008: the Modify form was split out of PosPage.jsx; this proves it still reads and writes the page's state.
+  test.describe('Owner POS ticket Modify', () => {
+    test.use({
+      profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-pos-modify'),
+      scenario: 'pos-checkout',
+    })
+
+    test('Modify shows the assigned service and price, Cancel saves nothing, Save sends the new price', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/operations/pos', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      const ticket = page.getByRole('button').filter({ hasText: 'QA 1001' })
+      await expect(ticket).toHaveCount(1)
+      await ticket.click()
+      await expect(page.getByText('Ticket Q-1001')).toBeVisible()
+      const mobileCart = page.getByRole('button', { name: /^Cart ·/ })
+      if (await mobileCart.isVisible().catch(() => false)) await mobileCart.click()
+
+      const modify = page.locator('button:visible').filter({ hasText: /^Modify$/ })
+      await modify.click()
+      const service = page.locator('select[aria-label="Modify ticket service"]:visible')
+      const price = page.locator('input[aria-label="Modify ticket price"]:visible')
+      await expect(service).toHaveValue('service-ticket-wash')
+      await expect(price).toHaveValue('250.00')
+
+      await page.locator('button:visible').filter({ hasText: /^Cancel$/ }).click()
+      await expect(price).toHaveCount(0)
+      expect(backend.writeCalls).toEqual([])
+
+      await modify.click()
+      await price.fill('200')
+      await page.locator('button:visible').filter({ hasText: /^Save changes$/ }).click()
+      await expect.poll(() => backend.writeCalls.filter((c) => c.path.endsWith('/rest/v1/bookings')).length).toBeGreaterThan(0)
+      const write = backend.writeCalls.find((c) => c.path.endsWith('/rest/v1/bookings'))
+      expect(write.query).toContain('booking-pos-fixture')
+      expect(write.body).toContain('20000')
+      expect(errors).toEqual([])
+    })
+  })
+
   test.describe('Crew denied route guard', () => {
     test.use({ profile: staffProfile(ROLES.STAFF, 'guard-crew') })
 

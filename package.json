@@ -14,6 +14,7 @@
     "test": "node scripts/run-unit-tests.mjs",
     "verify": "node scripts/verify.mjs",
     "next": "node scripts/next-steps.mjs",
+    "docs:scripts": "node scripts/scripts-index.mjs",
     "ready": "node scripts/ready.mjs",
     "probe:envs": "node scripts/probe-environments.mjs",
     "after-push": "node scripts/after-push.mjs",

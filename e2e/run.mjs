@@ -7,6 +7,7 @@
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import process from 'node:process'
+import { portListening, reuseRefusal, stopTreeCommand } from './lib/runnerSafety.js'
 
 const [target = 'mock', ...rest] = process.argv.slice(2)
 if (!['mock', 'local', 'vercel', 'prod'].includes(target)) {
@@ -33,11 +34,20 @@ if (target === 'local' && env.E2E_SERVER !== 'dev' && !env.HAKUM_QA_KEY) {
   env.DEMO_LOGIN_KEY_SHA256 = createHash('sha256').update(key).digest('hex')
 }
 
+// A server already on the port makes Playwright skip the build and test an old one (31 Dec): refuse instead.
+const port = Number(env.E2E_PORT || (target === 'mock' ? 4174 : 4175))
+const refusal = reuseRefusal({ target, port, listening: await portListening(port), reuse: env.E2E_REUSE === '1', server: env.E2E_SERVER === 'dev' ? 'dev' : 'build' })
+if (refusal) { console.error(refusal); process.exit(2) }
+
 const limitMs = Number(env.E2E_LIMIT_MIN || 45) * 60_000
 // Run Playwright's CLI with this Node directly: no shell, so filters like --grep "@p:(tl|boss)" reach it intact.
-const child = spawn(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', ...passthrough], { env, stdio: 'inherit' })
+// Its own process group off Windows, so the time limit can stop the preview server Playwright starts as well.
+const child = spawn(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', ...passthrough], { env, stdio: 'inherit', detached: process.platform !== 'win32' })
 const timer = setTimeout(() => {
   console.error(`\n[e2e] TIMEOUT after ${limitMs / 60_000} min — stopping the run (raise E2E_LIMIT_MIN if the run is genuinely longer).`)
-  child.kill('SIGTERM')
+  // Stop the whole tree: killing only Playwright left its preview server running, and later runs reused its old build.
+  const tree = stopTreeCommand(process.platform, child.pid)
+  if (tree) spawn(tree[0], tree[1], { stdio: 'ignore' })
+  else { try { process.kill(-child.pid, 'SIGTERM') } catch { child.kill('SIGTERM') } }
 }, limitMs)
 child.on('exit', (code) => { clearTimeout(timer); process.exit(code ?? 1) })

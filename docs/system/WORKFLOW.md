@@ -17,6 +17,7 @@ This loop is also packaged as a portable skill, `reliable-system-workflow` (mast
 | [OWNER-CHECKLIST.md](OWNER-CHECKLIST.md) | **Only what a person must do** (phones, dashboards, on-site, decisions), with time and what Claude does after | Claude |
 | [NEXT.md](NEXT.md) | **Generated** by `npm run next`: the current next steps, grouped by who must act | never by hand |
 | [COVERAGE.md](COVERAGE.md), [ROUTES.md](ROUTES.md), [pages/](pages/) | **Generated** by `npm run e2e:docs`: every page, who can open it, every control on it, last walk result | never by hand |
+| [SCRIPTS.md](SCRIPTS.md) | **Generated** by `npm run docs:scripts`: every script, routine / helper / one-off, and what it does (B-010) | Claude, after adding or removing a script |
 | [ENVIRONMENTS.md](ENVIRONMENTS.md) | The main domain vs the Vercel test link: what each shows, how each is tested, what is open | Claude, after every probe or deploy |
 | [DATABASE.md](DATABASE.md) | Database health: advisors, duplicates, indexes, policy speed, how to re-check | Claude, after a database check or migration |
 | [FLOWS.md](FLOWS.md), [FINANCE.md](FINANCE.md), [DEVICE-CHECK.md](DEVICE-CHECK.md) | How the shop day, the money and real-device checks work | Claude, when the behaviour changes |

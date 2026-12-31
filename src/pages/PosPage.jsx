@@ -1,7 +1,7 @@
 import PointsShopPickup from '@/components/merch/PickupHandover'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router-dom'
-import { Cake, CarFront, ClipboardList, Gift, History, Link2, Lock, MapPin, Minus, Pencil, Plus, Search, Settings2, ShoppingBag, ShoppingCart, Trash2, Undo2, Volume2, VolumeX, Wallet, X } from 'lucide-react'
+import { Cake, ClipboardList, Gift, History, Link2, Lock, MapPin, Pencil, Search, Settings2, ShoppingBag, ShoppingCart, Undo2, Volume2, VolumeX, Wallet, X } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { canAccessPos, canChargePosSale, canDiscountPosSale, canModifyBookingServicePrice, canOverrideQueueStatus, canSeeAllBranches, canWriteFinance, canWritePosSettings, getBranchScopeList, isAdmin, isBranchAdmin, isInvestor } from '@/auth/permissions'
 import { listBranches, getLoyaltyProgramSettings } from '@/lib/adminApi'
@@ -16,18 +16,15 @@ import {
   assertBranchAdminCart,
   buildPosSalePayload,
   buildVisitHandoffCartLines,
-  canChangePosCartLineQuantity,
   canRedeemLoyaltyAward,
   canRemovePosCartLine,
   cashTenderCoversTotal,
   clearPosDraft,
   clearPosPromoVoucherFromCart,
   detachHandoffFromCart,
-  displayPosLineListMinor,
   isAllowedPosPaymentMethod,
   isValidPaymentRef,
   keepQueueHandoffWhenAdding,
-  modifyServiceOptions,
   normalizePosLineItemType,
   openHandoffInCart,
   posCartBlocksCheckout,
@@ -36,15 +33,12 @@ import {
   readPosDraft,
   referralRewardLineError,
   sanitizeBranchAdminCart,
-  setPosCartLineQuantity,
   splitCashGcash,
-  stepPosCartLineQuantity,
   summarizePosBreakdown,
   summarizePosCart,
   validatePosSaleCart,
   validateVisitHandoffIntegrity,
   writePosDraft,
-  POS_MAX_LINE_QUANTITY,
   REFERRAL_DISCOUNT_REASON,
 } from '@/lib/posSale'
 import { PRICING_SIZES, resolveServicePriceMinor, formatSizePriceRange, availablePricingSizes, serviceHasSizePricing } from '@/lib/servicePricing'
@@ -70,7 +64,7 @@ import { productShowsOnPos } from '@/lib/inventoryCatalog'
 import { latestEarnedVisitReward, memberTier, nextVisitReward } from '@/lib/rewardsCatalog'
 import { getAccessTokenFresh } from '@/lib/authToken'
 import { announcePayment, announceTest, readAnnouncerOn, unlockAudio, useAnnouncerDevice, writeAnnouncerOn } from '@/lib/posAnnouncer'
-import { BIRTHDAY_CODE_MISMATCH, BIRTHDAY_GIFT_LABEL, birthdayCodeShapeError, formatPerkDate, normalizeBirthdayCode } from '@/lib/birthdayPerk'
+import { BIRTHDAY_CODE_MISMATCH, birthdayCodeShapeError, normalizeBirthdayCode } from '@/lib/birthdayPerk'
 import { parsePesosToMinor } from '@/lib/shiftClose'
 import { normalizeReferralSettings } from '@/lib/referral'
 import {
@@ -99,6 +93,11 @@ import PosSheetHistory from '@/pages/pos/PosSheetHistory'
 const PosTodayPanel = lazy(() => import('@/pages/pos/PosTodayPanel'))
 import { PosGuideCard, PosOpenTickets, PosStatsBoard } from '@/pages/pos/PosPanels'
 import PosTicketCustomer from '@/pages/pos/PosTicketCustomer'
+import PosOrderLine from '@/pages/pos/PosOrderLine'
+import PosCustomerPerks from '@/pages/pos/PosCustomerPerks'
+import PosOrderBreakdown from '@/pages/pos/PosOrderBreakdown'
+import PosTicketHeader from '@/pages/pos/PosTicketHeader'
+import PosTicketModifyForm from '@/pages/pos/PosTicketModifyForm'
 import { useIdentityMatch } from '@/pages/pos/useIdentityMatch'
 import { withBookingContacts } from '@/lib/bookingContacts'
 import { customerFormError, customerFormValues, hasCustomerInput, ticketFormValues, ticketNeedsCustomer } from '@/lib/posTicketCustomer'
@@ -1922,83 +1921,6 @@ function PosCounterPage() {
    * The order panel — lines, totals, tender and Charge. Rendered twice: pinned
    * beside the catalogue on large screens, and inside the sheet on phones.
    */
-  /** One receipt row: ticket lines are locked; add-ons get a stepper. */
-  function renderOrderLine(line) {
-    const free = line.is_loyalty_award || line.is_membership_included
-    const canStep = canChangePosCartLineQuantity(line)
-    const tags = [
-      line.from_handoff ? null : line.catalog_kind || line.item_type,
-      line.is_loyalty_award && !line.is_birthday_award ? 'loyalty' : null,
-      line.is_birthday_award ? 'birthday' : null,
-      line.is_membership_included ? 'member include' : null,
-      line.membership_discount_applied ? 'member discount' : null,
-      line.adhoc_discount_applied ? 'discount' : null,
-    ].filter(Boolean)
-    return (
-      <li key={line.key} className="py-2.5">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="min-w-0 flex-1 text-sm leading-snug font-medium">{line.name}</p>
-          <p className="shrink-0 text-sm font-semibold tabular-nums">
-            {free ? <span className="text-emerald-800 dark:text-emerald-400">FREE</span> : formatMoney(line.quantity * line.unit_price_minor)}
-          </p>
-        </div>
-        <div className="mt-1 flex items-center justify-between gap-3">
-        <p className="min-w-0 text-xs text-muted-foreground">
-          {free ? 'Included' : `${formatMoney(line.unit_price_minor)} ea`}
-          {tags.length ? ` · ${tags.join(' · ')}` : ''}
-        </p>
-        {canStep ? (
-          <div className="flex shrink-0 items-center rounded-full border border-border">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-10 rounded-full"
-              onClick={() => setCart((c) => stepPosCartLineQuantity(c, line.key, -1))}
-              aria-label={line.quantity > 1 ? `One fewer ${line.name}` : `Remove ${line.name}`}
-            >
-              {line.quantity > 1 ? <Minus /> : <Trash2 />}
-            </Button>
-            <span className="min-w-5 text-center text-sm font-semibold tabular-nums" aria-live="polite">
-              {line.quantity}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-10 rounded-full"
-              disabled={line.quantity >= POS_MAX_LINE_QUANTITY}
-              onClick={() => setCart((c) => stepPosCartLineQuantity(c, line.key, 1))}
-              aria-label={`One more ${line.name}`}
-            >
-              <Plus />
-            </Button>
-          </div>
-        ) : canRemovePosCartLine(line) ? (
-          <div className="flex shrink-0 items-center gap-1.5">
-            <span className="text-xs font-medium text-muted-foreground tabular-nums">1×</span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-9 rounded-full"
-              onClick={() => setCart((c) => setPosCartLineQuantity(c, line.key, 0))}
-              aria-label={`Remove ${line.name}`}
-            >
-              <Trash2 className="size-4" />
-            </Button>
-          </div>
-        ) : (
-          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground tabular-nums">
-            <Lock className="size-3.5" aria-hidden />
-            {line.quantity}×<span className="sr-only"> locked</span>
-          </span>
-        )}
-        </div>
-      </li>
-    )
-  }
-
   const ticketLines = cart.filter((line) => line.from_handoff)
   const addOnLines = cart.filter((line) => !line.from_handoff)
   const referralOn = Boolean(!branchAdmin && referralSettings?.enabled && referralRewards.length)
@@ -2010,60 +1932,22 @@ function PosCounterPage() {
     ? cart.map((line) => referralRewardLineError(line, referralEligibleIds)).find((why) => why && !/not merch/.test(why)) ||
       'Add a detailing service or higher (not carwash) to use it.'
     : ''
-  const referralPerk = referralOn ? (
-    <div className="mt-1 text-xs">
-      <p className="font-medium text-primary">
-        <Gift className="mr-1 inline size-3.5" aria-hidden />
-        Refer-a-friend reward: {referralSettings.reward_label} · use by {formatPerkDate(referralRewards[0].expires_at)}
-      </p>
-      {referralApplied ? (
-        <p className="mt-1 text-muted-foreground">
-          Applied to {referralApplied.name}.{' '}
-          <button type="button" className="font-medium text-primary underline" onClick={removeReferralReward}>
-            Remove
-          </button>
-        </p>
-      ) : referralTargets.length ? (
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {referralTargets.map((line) => (
-            <Button key={line.key} type="button" size="sm" variant="outline" className="min-h-9" onClick={() => applyReferralReward(line.key)}>
-              Use on {line.name}
-            </Button>
-          ))}
-        </div>
-      ) : (
-        <p className="mt-1 text-muted-foreground">{referralBlocked}</p>
-      )}
-    </div>
-  ) : null
   const customerPerks =
     birthdayPerk || activeMembership || referralOn ? (
-      <>
-        {birthdayPerk ? (
-          <label className="mt-1 block text-xs font-medium text-primary">
-            Birthday {BIRTHDAY_GIFT_LABEL} available
-            <Input
-              value={birthdayCode}
-              onChange={(e) => setBirthdayCode(e.target.value.toUpperCase())}
-              placeholder="Birthday code"
-              autoComplete="off"
-              maxLength={8}
-              className="mt-1 h-9 uppercase"
-              aria-label="Birthday code"
-            />
-          </label>
-        ) : null}
-        {referralPerk}
-        {activeMembership ? (
-          <p className="mt-1 text-xs font-medium text-primary">
-            {activeMembership.name}
-            {activeMembership.discount_percent > 0 ? ` · ${activeMembership.discount_percent}% off services` : ''}
-            {(activeMembership.included_services || []).length
-              ? ` · ${(activeMembership.included_services || []).length} included`
-              : ''}
-          </p>
-        ) : null}
-      </>
+      <PosCustomerPerks
+        birthdayPerk={birthdayPerk}
+        birthdayCode={birthdayCode}
+        setBirthdayCode={setBirthdayCode}
+        activeMembership={activeMembership}
+        referralOn={referralOn}
+        referralSettings={referralSettings}
+        referralRewards={referralRewards}
+        referralApplied={referralApplied}
+        referralTargets={referralTargets}
+        referralBlocked={referralBlocked}
+        onRemoveReferral={removeReferralReward}
+        onApplyReferral={applyReferralReward}
+      />
     ) : null
 
   const orderPanelBody = (
@@ -2071,49 +1955,17 @@ function PosCounterPage() {
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4">
           {activeHandoff ? (
             <section aria-label="Queue ticket" className="shrink-0 overflow-hidden rounded-xl border border-border bg-card">
-              <div className="flex items-start gap-3 border-b border-border bg-muted/40 px-3 py-2.5">
-                <CarFront className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
-                    <span className="font-mono tabular-nums">{formatQueueTicket(ticketBooking)}</span>
-                    <span className="font-mono tracking-wide uppercase">{ticketBooking?.vehicle_plate || 'No plate'}</span>
-                  </p>
-                  {ticketNeedsContact ? (
-                    <p className="text-xs text-muted-foreground">
-                      {[ticketBooking?.customer_phone, ticketBooking?.customer_email].filter(Boolean).join(' · ') ||
-                        'Customer not added yet'}
-                    </p>
-                  ) : (
-                    <>
-                      <p className="truncate text-sm font-medium">{ticketBooking?.customer_name || 'Customer'}</p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        {[ticketBooking?.customer_phone, ticketBooking?.customer_email].filter(Boolean).join(' · ') ||
-                          'Payment links to this booking'}
-                      </p>
-                    </>
-                  )}
-                  {customerLockedToTicket ? customerPerks : null}
-                  {customerId ? (
-                    <p className="text-xs font-medium tabular-nums text-foreground">
-                      {loyaltyPoints} points
-                      {visitCount > 0 ? ` · Visit level: ${memberTier(visitCount).name.replace(/^Hakum /, '').replace(/ Member$/, '')}` : ''}
-                      {latestEarnedVisitReward(visitCount) ? ` · reached: ${latestEarnedVisitReward(visitCount).label}` : ''}
-                      {nextVisitReward(visitCount) ? ` · next: ${nextVisitReward(visitCount).label}` : ''}
-                    </p>
-                  ) : null}
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="min-h-9 shrink-0 px-2 text-xs"
-                  onClick={detachHandoff}
-                  aria-label={`Set aside ${formatQueueTicket(ticketBooking)} — it stays waiting to pay`}
-                >
-                  Set aside
-                </Button>
-              </div>
-              <ul className="divide-y divide-border px-3">{ticketLines.map(renderOrderLine)}</ul>
+              <PosTicketHeader
+                ticketBooking={ticketBooking}
+                ticketNeedsContact={ticketNeedsContact}
+                customerLockedToTicket={customerLockedToTicket}
+                customerPerks={customerPerks}
+                customerId={customerId}
+                loyaltyPoints={loyaltyPoints}
+                visitCount={visitCount}
+                onSetAside={detachHandoff}
+              />
+              <ul className="divide-y divide-border px-3">{ticketLines.map((line) => <PosOrderLine key={line.key} line={line} setCart={setCart} />)}</ul>
               {handoffIntegrityError ? (
                 <div role="alert" className="mx-3 my-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive">
                   {handoffIntegrityError}
@@ -2153,83 +2005,21 @@ function PosCounterPage() {
                 </div>
               </div>
               {canModifyTicket && modifyHandoffOpen ? (
-                <div className="space-y-2.5 border-t border-border bg-muted/30 p-3">
-                  {visitServices.length > 1 ? (
-                    <label className="block text-xs font-semibold text-foreground">
-                      Service to change
-                      <select
-                        aria-label="Service to change"
-                        value={modifyLineId}
-                        onChange={(e) => {
-                          const line = visitServices.find((row) => row.id === e.target.value)
-                          if (!line) return
-                          setModifyLineId(line.id)
-                          setModifyServiceId(line.service_id || '')
-                          setModifyPriceText(((line.final_price_minor ?? line.price_minor ?? 0) / 100).toFixed(2))
-                        }}
-                        className="mt-1 min-h-11 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground"
-                      >
-                        {visitServices.map((line, index) => (
-                          <option key={line.id} value={line.id}>
-                            {`${index + 1}. ${line.services?.name || 'Service'} · ${formatMoney(line.final_price_minor ?? line.price_minor ?? 0)}`}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : null}
-                  <label className="block text-xs font-semibold text-foreground">
-                    {visitServices.length > 1 ? 'Change it to' : 'Assigned service'}
-                    <select
-                      aria-label="Modify ticket service"
-                      value={modifyServiceId}
-                      onChange={(e) => {
-                        const nextId = e.target.value
-                        setModifyServiceId(nextId)
-                        const svc = services.find((s) => s.id === nextId)
-                        if (svc) {
-                          const sized = resolveServicePriceMinor(svc, ticketBooking?.vehicle_type || handoffVehicleSize || 'medium')
-                          setModifyPriceText(((sized || svc.price_minor || 0) / 100).toFixed(2))
-                        }
-                      }}
-                      className="mt-1 min-h-10 w-full rounded-lg border border-border bg-background px-2.5 text-sm text-foreground"
-                    >
-                      <option value="">Select service…</option>
-                      {modifyServiceOptions({
-                        services,
-                        line: visitServices.find((row) => row.id === modifyLineId) || ticketBooking,
-                      }).map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="block text-xs font-semibold text-foreground">
-                    Price (₱)
-                    <Input
-                      aria-label="Modify ticket price"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={modifyPriceText}
-                      onChange={(e) => setModifyPriceText(e.target.value)}
-                      className="mt-1 min-h-10"
-                    />
-                  </label>
-                  <div className="flex justify-end gap-2">
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setModifyHandoffOpen(false)}>
-                      Cancel
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      disabled={modifyingTicket || !modifyServiceId}
-                      onClick={handleModifyHandoffService}
-                    >
-                      {modifyingTicket ? 'Saving…' : 'Save changes'}
-                    </Button>
-                  </div>
-                </div>
+                <PosTicketModifyForm
+                  visitServices={visitServices}
+                  services={services}
+                  ticketBooking={ticketBooking}
+                  handoffVehicleSize={handoffVehicleSize}
+                  modifyLineId={modifyLineId}
+                  setModifyLineId={setModifyLineId}
+                  modifyServiceId={modifyServiceId}
+                  setModifyServiceId={setModifyServiceId}
+                  modifyPriceText={modifyPriceText}
+                  setModifyPriceText={setModifyPriceText}
+                  modifyingTicket={modifyingTicket}
+                  onCancel={() => setModifyHandoffOpen(false)}
+                  onSave={handleModifyHandoffService}
+                />
               ) : null}
             </section>
           ) : null}
@@ -2263,7 +2053,7 @@ function PosCounterPage() {
               {activeHandoff ? 'Add-ons on this ticket' : 'Items'}
             </p>
             {addOnLines.length ? (
-              <ul className="divide-y divide-border">{addOnLines.map(renderOrderLine)}</ul>
+              <ul className="divide-y divide-border">{addOnLines.map((line) => <PosOrderLine key={line.key} line={line} setCart={setCart} />)}</ul>
             ) : (
               <div className="mt-2 flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground">
                 <p className="max-w-[28ch]">
@@ -2478,77 +2268,14 @@ function PosCounterPage() {
                 </div>
               )
             ) : null}
-            <dl aria-label="Itemized breakdown" className="space-y-1.5 rounded-xl bg-muted/40 px-4 py-3 text-sm">
-              <div className="pb-1 text-[10px] font-bold tracking-[0.16em] text-muted-foreground uppercase">
-                Itemized Breakdown
-              </div>
-              {cart.map((line) => {
-                const qty = Math.max(1, Number(line.quantity) || 1)
-                const listMinor = displayPosLineListMinor(line)
-                const free = line.is_loyalty_award || line.is_birthday_award || line.is_membership_included
-                const lineSubtotal = free ? 0 : listMinor * qty
-                const kindTag = line.from_handoff
-                  ? 'Queue Service'
-                  : normalizePosLineItemType(line.item_type) === 'product'
-                    ? 'Product'
-                    : 'Service'
-                return (
-                  <div key={`breakdown-${line.key}`} className="flex items-baseline justify-between gap-3 text-xs">
-                    <dt className="min-w-0 flex-1 text-foreground">
-                      <span className="font-medium">{line.name}</span>
-                      <span className="ml-1.5 text-muted-foreground">
-                        ({kindTag} · {qty} × {formatMoney(listMinor)})
-                      </span>
-                    </dt>
-                    <dd className="shrink-0 font-medium tabular-nums">
-                      {free ? 'FREE' : formatMoney(lineSubtotal)}
-                    </dd>
-                  </div>
-                )
-              })}
-              <div className="mt-1 flex items-baseline justify-between gap-3 border-t border-border/60 pt-1.5">
-                <dt className="text-muted-foreground">Subtotal</dt>
-                <dd className="font-medium tabular-nums">
-                  {formatMoney(cartBreakdown.subtotalMinor)}
-                </dd>
-              </div>
-              {cartSummary.ticketCount ? (
-                <div className="flex items-baseline justify-between gap-3 text-xs">
-                  <dt className="text-muted-foreground">Queue ticket ({cartSummary.ticketCount})</dt>
-                  <dd className="tabular-nums">{formatMoney(cartBreakdown.prePromoTicketMinor)}</dd>
-                </div>
-              ) : null}
-              {cartSummary.addOnCount ? (
-                <div className="flex items-baseline justify-between gap-3 text-xs">
-                  <dt className="text-muted-foreground">
-                    {activeHandoff ? 'Add-ons' : 'Items'} ({cartSummary.addOnCount})
-                  </dt>
-                  <dd className="tabular-nums">{formatMoney(cartBreakdown.preDiscountAddOnMinor)}</dd>
-                </div>
-              ) : null}
-              {cartSummary.discountMinor > 0 ? (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-800 dark:text-emerald-400">
-                  <dt>Discount{discountReason ? ` (${discountReason})` : ''}</dt>
-                  <dd className="font-medium tabular-nums">−{formatMoney(cartSummary.discountMinor)}</dd>
-                </div>
-              ) : null}
-              {cartSummary.memberMinor > 0 ? (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-800 dark:text-emerald-400">
-                  <dt>Membership discount</dt>
-                  <dd className="font-medium tabular-nums">−{formatMoney(cartSummary.memberMinor)}</dd>
-                </div>
-              ) : null}
-              {cartBreakdown.promoMinor > 0 ? (
-                <div className="flex items-baseline justify-between gap-3 text-emerald-800 dark:text-emerald-400">
-                  <dt>Promo voucher savings</dt>
-                  <dd className="font-medium tabular-nums">−{formatMoney(cartBreakdown.promoMinor)}</dd>
-                </div>
-              ) : null}
-              <div className="flex items-baseline justify-between gap-3 border-t border-border pt-1.5 font-semibold">
-                <dt>Total Due</dt>
-                <dd className="tabular-nums">{formatMoney(cartTotal)}</dd>
-              </div>
-            </dl>
+            <PosOrderBreakdown
+              cart={cart}
+              cartBreakdown={cartBreakdown}
+              cartSummary={cartSummary}
+              cartTotal={cartTotal}
+              activeHandoff={activeHandoff}
+              discountReason={discountReason}
+            />
             </>
           ) : null}
 
