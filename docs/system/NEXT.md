@@ -8,20 +8,22 @@ Branch `qa/playwright-system` · 22 changed files not committed.
 Empty.
 
 
-Progress: scenarios proven 204 of 212 (96%) · defects fixed 106 of 110 (96%) · backlog done 5 of 5 (100%)
+Progress: scenarios proven 206 of 215 (96%) · defects fixed 110 of 115 (96%) · backlog done 5 of 7 (71%)
 
-Open: **0** I can do now · **10** need you · **0** wait for a deploy · 317 closed.
+Open: **1** I can do now · **13** need you · **0** wait for a deploy · 323 closed.
 
 ## 1. I can do now
 Worst first: defects by severity, then ready backlog, then scenarios still to prove.
 
-- none
+- **B-006** (backlog) feature · tests: mocked backend · Teach the mocked backend the 11 database calls it cannot answer (branch create, edit, archive, review link; restock… — _ready_
 
 ## 2. Needs you
 A decision, a key, a sign-in, a phone, or an action in a dashboard.
 
 - **D-070** (defect) The owner received no texts after 23 Nov although every one is "sent" and BrandTxt reports each "DELIVRD". In November the delivery time came from th… — _owner · waiting on BrandTxt. 30 Dec: you sent the delivery email to B…_
 - **D-053** (defect) Only 1 of 46 active staff has push turned on (the Owner, on 3 devices; the earlier "3 of 46" counted devices, corrected 31 Dec), so floor alerts reac… — _manual: each staff member taps "Turn on notifications" once per phone…_
+- **D-125** (defect) A Team Lead, Branch Admin or Marketing account at one branch reads every customer's phone, all branches (1,961 customers and 7,414 booking contacts, … — _owner decision: keep the shared list, or limit phones to the branches…_
+- **B-007** (backlog) simplify · database, My tasks · Remove dead code the scan found: 11 database functions nothing calls (`get_my_queue_work`, `get_branch_throughput`, `… — _idea_
 - **A04** (scenario) Customer signs in by phone code — _manual (needs the owner's phone to receive the code)_
 - **D16** (scenario) Finance totals show the shop's real trading, not sample history — _owner_
 - **G10** (scenario) Push arrives on the iPhone home-screen app, Android, desktop — _manual_
@@ -30,6 +32,7 @@ A decision, a key, a sign-in, a phone, or an action in a dashboard.
 - **K08** (scenario) Speed budgets (LCP ≤ 2.5 s, CLS ≤ 0.1) — _owner (parked with D-076: only the landing page is left) · decided 31…_
 - **K10** (scenario) Smoke on hakumautocare.com and the phones — _manual_
 - **K13** (scenario) Staff phones get floor alerts — _manual_
+- **K25** (scenario) Customer phone numbers: who can read them — _owner_
 
 ## 3. Waiting for a deploy
 Fixed and tested in code; live once this branch is merged and deployed.
@@ -40,5 +43,5 @@ Fixed and tested in code; live once this branch is merged and deployed.
 Chosen for you: new inbox lines first, then what I can do now, then a deploy, then your decisions.
 
 ```text
-Nothing is left that I can build; the 10 open item(s) are phone, dashboard or on-site steps in docs/system/OWNER-CHECKLIST.md. Fetch origin, run npm run ready (add -- --full before a release), fix anything that turns NO-GO test-first, re-run the live read-only walk on the Vercel link, update the docs, and finish with npm run next. Decide without asking me; my answers to the checklist, if any: <paste here>.
+Continue with B-006 (feature · tests: mocked backend · Teach the mocked backend the 11 database calls it canno…), then the rest of "I can do now" in docs/system/NEXT.md. Follow docs/system/WORKFLOW.md: prove it with a failing test first, fix it at the shared cause, run the gates, update the docs, then finish with npm run next. Decide without asking me; only stop for something that needs my key, my dashboard or my money.
 ```

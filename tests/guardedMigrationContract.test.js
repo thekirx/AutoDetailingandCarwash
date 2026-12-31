@@ -76,6 +76,8 @@ const GUARDED = [
 /** Post-2026-10-10 migrations that do not narrow live RLS (schema/RPC/feature work). */
 const EXEMPTED = [
   // B-005: adds tables to the realtime publication; narrows no policy. Its own guards: tests/realtimePublishOpsTables.test.js
+  '20261231130000_referral_claim_pos_only.sql',
+  '20261231120000_rpc_role_guards.sql',
   '20261228150000_realtime_publish_ops_tables.sql',
   '20261228140000_sensitive_change_audit.sql',
   '20261222120000_guard_duplicate_open_queue_plate.sql',

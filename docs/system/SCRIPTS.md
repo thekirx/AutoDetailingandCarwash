@@ -40,6 +40,8 @@ The 46 `scripts/e2e-*.mjs` files were written one request at a time (Puppeteer p
 | `scripts/prove-clock-in.mjs` | the clock-in rules at Dasmariñas, as the QA crew account, inside one transaction that always rolls back | nothing |
 | `scripts/prove-concurrency.mjs` | 20 queue numbers at once on a made-up branch in 2099; 8 simultaneous clock-ins of the QA crew (then deleted); a read burst | nothing (it deletes its own rows and says so) |
 | `scripts/db-load-burst.mjs` | parallel heavy reads as QA staff (read-only); stops if a sign-in is refused | nothing |
+| `scripts/prove-rpc-guards.mjs` | every full-rights database function called as a customer, and the data-changing ones as the wrong role, in one rolled-back transaction (D-122, D-123, D-124) | nothing |
+| `scripts/prove-flow-contracts.mjs` | the 11 screen saves no browser test reaches, each as the right person, in one rolled-back transaction (K26, D-126) | nothing |
 | `scripts/clean-test-day.mjs` | after a test day: removes the QA crew's pay line on the returned `[E2E]` sheet (then the empty sheet) and their released assignments on cancelled tickets, so `npm run ready` stays GO | nothing |
 | `e2e/live/full-day.spec.js` | a whole shop day at Batangas through the screens, then reversed through the app | voided sales, a returned sheet tagged `[E2E]`, absent rows |
 

@@ -277,3 +277,10 @@ Build `index-DEM8dPoj.js` (deploy `hakumauto-qvo5mgj2p`), both addresses, `npm r
 - **Concurrency:** `node scripts/prove-concurrency.mjs`: 20 queue numbers at once = 1 to 20 (a made-up branch and the year 2099, so no real counter moves); 8 simultaneous clock-ins = 1 row (removed after); read burst 90 requests slowest 1.8 s. Bigger bursts: 360 reads slowest 5.3 s (once 14 s, D-120), 630 reads slowest 6.3 s, 0 errors; logs show no timeout and no permission error.
 - **Harness fix:** `scripts/db-load-burst.mjs` now stops when a sign-in is refused; before, a sign-in rate limit looked like 320 "permission denied" database errors.
 - **Found by `npm run ready`:** after the whole-day runs the QA crew had a pay line on the returned sheet and KPI rows, so F06 went red (the guard works). `scripts/clean-test-day.mjs` (guarded SQL, `tests/cleanTestDay.test.js`) removes exactly those rows; F06 is green again. Run it after every `full-day` run.
+
+## 31 Dec 2026 (afternoon): a full gap scan, and three server holes closed
+- **What was compared:** 112 routes (all walked per role by `e2e/matrix/page-walk.spec.js`), 13 personas (every role in `src/auth/permissions.js`, per branch on live runs), 126 database functions, 101 tables, 14 views, 6 storage buckets, 88 server modules and 204 `src/lib` modules, against every unit, mocked and live test.
+- **Every database function called as the wrong person:** `node scripts/prove-rpc-guards.mjs` (one transaction, always rolled back) found D-122 (a Branch Admin could archive another branch and switch a coming-soon branch on), D-123 (a customer could write audit rows) and D-124 (a stock function anyone could run). Fixed by `20261231120000_rpc_role_guards.sql`, applied to production, then 27 of 27 and nothing saved.
+- **Who reads customer phones:** measured per role (D-125, your decision).
+- **The screen saves nothing else reached:** `node scripts/prove-flow-contracts.mjs` ran 11 functions no unit, mocked or live test touched, as the right person: 16 of 16 after fixing D-126 (crew could use up a customer's referral reward).
+- **Gaps still open after the scan:** `docs/system/COVERAGE-GAPS.md`.
