@@ -100,3 +100,17 @@ Guards:
 Two bugs only a real run could show were fixed and proven live: D-063 (an old ticket kept the crew busy) and D-064 (the device clock blocked Send to payment).
 
 What stays in the books: the ₱250 sale on Bacoor's 24 Dec (no void, D-036) and your +1 stamp. Crew One's day is marked absent, so no pay is due.
+
+## A whole day, customer to Finance (31 Dec 2026, owner's go-ahead)
+
+`e2e/live/full-day.spec.js` runs one shop day on the real system at **Batangas** (open, but never a real sale or a real Daily Sheet). Dasmariñas was tried first: the database refuses a sale at a branch that is not active ("Invalid branch"), so it cannot sell until the Owner turns it on (D-121 makes the screen say so in plain words).
+
+1. **Crew** taps Clock in on the phone path (`geo_clock_in`): a fix 89 m away is refused by the 20 m or 30 m geofence; one 7 m away is accepted as source `geo`; tapping twice keeps one row.
+2. **Team Lead** queues the owner's car, assigns the clocked-in crew, washes, sends it to payment.
+3. **Branch Admin** takes exact cash at POS: one paid sale, one stamp, five texts to the owner's number.
+4. **Branch Admin** fills the Daily Sheet (cash counted = cash left) and submits it; the crew pay line is on it.
+5. **Owner** approves it in Finance: the crew pay posts to the books.
+6. **Everything reflects:** the sales summary and profit and loss in the database equal the sale and the posted pay to the peso; the five Finance tabs open and show the sale; the crew's My pay shows the exact amount as paid; the Investor sees it read-only; ten admin pages (dashboard, bookings, customers, attendance, employees, KPI, reports, notifications, audit, POS today) open with no error; the audit trail has the day's events.
+7. **Clean-up through the app:** the Owner reopens the sheet (posted lines voided, the sheet returns to *returned*), the Branch Admin asks and the Owner approves the sale void (stamp back), the car is returned and cancelled, the crew is marked absent. Nothing is deleted. A returned sheet marked `[E2E]` stays as the audit trail and the next run accepts it.
+
+`E2E_RACE=1` makes step 3 four simultaneous Charge taps on one ticket: one sale, three refused. Each run texts the owner five times and makes one ₱250 sale that is voided, so run it when it is needed, not on a loop.

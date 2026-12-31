@@ -134,7 +134,7 @@ The wash-bay queue (`src/queue/queueLogic.js`) is stricter than the detailing bo
 | E03 | Faked location | Crew | plain blocked message | `e2e/mock/whole-system.spec.js` · `tests/attendanceGeo.test.js` | covered |
 | E04 | Who may clock and who may override | Branch Admin, Team Lead | BA overrides; TL clocks, no override | `tests/attendanceSystem.test.js` | covered |
 | E05 | Switch Employees → Attendance → Register | Branch Admin | no crash (D-049) | `e2e/matrix/page-walk.spec.js` · `tests/opsConcurrency.test.js` | covered |
-| E06 | Clock in at Dasmariñas (Imus skipped by the owner on 30 Dec) | staff there | needs the branch map location (Dasmariñas pin set 29 Dec; Imus has none and is out of scope for now). A real clock-in feeds payroll, so it is only done on site | — (D-038) | owner |
+| E06 | Clock in at Dasmariñas (Imus skipped by the owner on 30 Dec) | staff there | the branch's map pin is set (Dasmariñas 29 Dec; Imus has none and is out of scope). A refused fix 89 m away, another branch, typed or pasted coordinates and an automated browser are blocked and the Owner is told; a fix 7 m from the pin is accepted as source geo, and tapping twice keeps one row | `scripts/prove-clock-in.mjs` (live at Dasmariñas, always rolled back, 31 Dec: 12 of 12) · `tests/clockInProof.test.js` · committed and cleaned in `e2e/live/full-day.spec.js` (Batangas). Whether a real phone's GPS lands inside 20 m stays on the device check (G10) | covered |
 | E07 | Branch Admin clocks a crew member in and out (Register → Override) | Branch Admin | saved as source `admin` with who marked it; marked absent clears the times | `e2e/live/full-visit.spec.js` | covered |
 | E08 | Employees hub: Attendance, Register, Employee list, RBAC & roles, Settings in one place; head count on site | Owner, Branch Admin | the old Attendance and People links lead here; floor crew and office staff counted apart | `tests/employeesHub.test.js` · `tests/attendanceInsights.test.js` | covered |
 | E09 | Owner sets one geofence radius and shift hours for every branch (Attendance settings) | Owner, ASA with the branches grant | the save changes every branch; 0 branches changed says "Nothing was saved" | `e2e/mock/network-attendance-settings.spec.js` · `scripts/qa/prove-branch-settings-write.mjs` (live, reversed) · `tests/branchAttendanceSettingsWrite.test.js` · `tests/attendanceSystem.test.js` | covered |
@@ -282,8 +282,22 @@ The wash-bay queue (`src/queue/queueLogic.js`) is stricter than the detailing bo
 |---|---|---|---|---|
 | L01 | Live writes are tagged (`[E2E]`, run id, DB4135) and reversed through the app | nothing left open | `e2e/live/daily-operation.spec.js` | covered |
 | L02 | Real SMS only to the owner's own number | no other real number texted | `e2e/live/daily-operation.spec.js` (uses only `E2E_CUSTOMER_PHONE`) | covered |
-| L03 | Live tests never sell, clock in crew, submit today's sheet or run reminder jobs | refused by design | `docs/system/FLOWS.md` §7 · `e2e/live/daily-operation.spec.js` | covered |
+| L03 | Live tests do not sell, clock in crew, submit a sheet or run reminder jobs, except the owner's go-ahead journeys on a branch with no real trading, reversed through the app | refused by design | `docs/system/FLOWS.md` §7 · `e2e/live/daily-operation.spec.js` · `e2e/live/full-visit.spec.js` · `e2e/live/full-day.spec.js` | covered |
 | L04 | Two test runs at once never share output folders or builds | separate folders (D-039, D-047) | `e2e/run.mjs` · `tests/e2eEvidenceFreshness.test.js` | covered |
+
+## M. A whole day, and many people at once
+
+Run on the live system on 31 Dec 2026 with the owner's go-ahead, on a branch with no real trading (Batangas), and reversed through the app.
+
+| ID | Scenario | Expected | Proven by | State |
+|---|---|---|---|---|
+| M01 | A whole shop day: crew clocks in, Team Lead queues and washes, Branch Admin takes cash, submits the Daily Sheet, the Owner approves | one paid sale, five texts to the owner, a stamp, the crew pay line posted to the books | `e2e/live/full-day.spec.js` (14 of 14, 31 Dec) | covered |
+| M02 | The day reflects everywhere | sales summary, profit and loss, the five Finance tabs, My pay (the exact amount, paid), the Investor view and ten admin pages agree with the sale to the peso, with no raw error | `e2e/live/full-day.spec.js` | covered |
+| M03 | The day is reversed through the app | Owner reopens the sheet (posted lines voided), the void is asked and approved, the stamp comes back, the ticket is cancelled, the crew is absent; nothing paid is left | `e2e/live/full-day.spec.js` | covered |
+| M04 | Many people ask for a queue number at once | 20 callers get 1 to 20, no repeat, no gap, the counter ends at 20 | `tests/concurrencyProof.test.js` · `scripts/prove-concurrency.mjs` (live, 31 Dec) | covered |
+| M05 | The same person taps Clock in 8 times at once | one attendance row for the day | `tests/concurrencyProof.test.js` · `scripts/prove-concurrency.mjs` (live, 31 Dec) | covered |
+| M06 | Many staff read at once | no error; 90 reads slowest 1.8 s, 630 reads slowest 6.3 s (an earlier 360-read run was slow once: 14 s, D-120) | `tests/concurrencyProof.test.js` · `scripts/db-load-burst.mjs` · `scripts/prove-concurrency.mjs` | covered |
+| M07 | Two or more people pay the same ticket at the same moment | one sale only; the others are refused ("This queue handoff is no longer pending") | `tests/concurrencyGuards.test.js` (the lock and the unique index) · raced live in `e2e/live/full-day.spec.js` with `E2E_RACE=1`: 4 taps at once, 1 sale, 3 refused (31 Dec), voided afterwards | covered |
 
 ## N. How the screens hand work to each other
 

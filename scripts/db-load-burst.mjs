@@ -4,7 +4,11 @@ const url = process.env.VITE_SUPABASE_URL, anon = process.env.VITE_SUPABASE_ANON
 const opts = { auth: { persistSession: false, autoRefreshToken: false } }
 async function as(email) {
   const { data: link } = await createClient(url, service, opts).auth.admin.generateLink({ type: 'recovery', email })
-  const c = createClient(url, anon, opts); await c.auth.verifyOtp({ type: 'recovery', token_hash: link.properties.hashed_token }); return c
+  const c = createClient(url, anon, opts)
+  const { data: session, error } = await c.auth.verifyOtp({ type: 'recovery', token_hash: link?.properties?.hashed_token })
+  // A refused sign-in (for example a rate limit after many runs) would make every read run as nobody and look like a database error.
+  if (error || !session?.session) throw new Error(`sign-in as ${email} failed: ${error?.message || 'no session'}; wait a few minutes and run again`)
+  return c
 }
 const reads = [
   (c) => c.from('staff_profiles').select('*').limit(60),

@@ -31,6 +31,7 @@ import {
   normalizePosLineItemType,
   openHandoffInCart,
   posCartBlocksCheckout,
+  posChargeErrorMessage,
   priceCartForMembership,
   readPosDraft,
   referralRewardLineError,
@@ -1758,7 +1759,7 @@ function PosCounterPage() {
     if (error) {
       checkoutBusyRef.current = false
       setSaving(false)
-      toast.error(error.message)
+      toast.error(posChargeErrorMessage(error))
       return
     }
     if (effectiveHandoff?.booking_id) {

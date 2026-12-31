@@ -1046,3 +1046,10 @@ export function validateVisitHandoffIntegrity({
   }
   return { ok: true }
 }
+
+/** What the Branch Admin reads when complete_pos_sale refuses a charge. The database's own words stay when they are already plain. */
+export function posChargeErrorMessage(error) {
+  const raw = String(error?.message || '').trim()
+  if (/^Invalid branch$/i.test(raw)) return 'This branch is not open for sales yet. The Owner turns it on in Branches.'
+  return raw || 'The sale was not saved. Try again.'
+}

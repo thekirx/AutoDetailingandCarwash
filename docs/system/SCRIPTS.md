@@ -34,4 +34,12 @@ The 46 `scripts/e2e-*.mjs` files were written one request at a time (Puppeteer p
 | e2e-live-mutations / e2e-main-domain-and-system-verify / e2e-readiness / e2e-request-brief / e2e-ops-cutover | yes | `e2e/live` smoke on vercel/prod | retire after first green live run |
 | e2e-part4-crew-tasks / e2e-part5-finance / e2e-part7-crm-bookings / e2e-part8 / e2e-queue-part3 | yes | schema smoke folded into unit contracts + live journeys | retire after first green live run |
 
+## Proofs that act on production, and clean up after themselves (31 Dec 2026)
+| Script | What it does | What it leaves |
+|---|---|---|
+| `scripts/prove-clock-in.mjs` | the clock-in rules at Dasmariñas, as the QA crew account, inside one transaction that always rolls back | nothing |
+| `scripts/prove-concurrency.mjs` | 20 queue numbers at once on a made-up branch in 2099; 8 simultaneous clock-ins of the QA crew (then deleted); a read burst | nothing (it deletes its own rows and says so) |
+| `scripts/db-load-burst.mjs` | parallel heavy reads as QA staff (read-only); stops if a sign-in is refused | nothing |
+| `e2e/live/full-day.spec.js` | a whole shop day at Batangas through the screens, then reversed through the app | voided sales, a returned sheet tagged `[E2E]`, absent rows |
+
 Rule: do not run any "reaches production" script by hand any more. The live Playwright runs tag, reverse and check every write. The old scripts do not.

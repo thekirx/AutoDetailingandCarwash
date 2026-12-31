@@ -5,12 +5,12 @@ Written 31 Dec 2026. One page to answer "what is left, in what order, who does i
 ## 1. Where we are (measured 31 Dec)
 | | |
 |---|---|
-| Unit tests | 3,694, all pass · lint 0 · build ok · no secret in the bundle |
+| Unit tests | 3,710, all pass · lint 0 · build ok · no secret in the bundle |
 | Mocked browser suite | 213 passed, 0 failed (desktop + iPhone) · WebKit 6 of 6 · Firefox 6 of 6 |
 | Live, Vercel link, every role and branch, read-only | 653 passed; the one failure (public queue page) is fixed and proven (guest walk 28 of 28) |
 | Live journeys | status taps 0.6–1.5 s (was 4–10 s, D-119) · 8 of 8 · a real paid visit sale → void → books back (D10) |
 | Both addresses | same build; functions run in Seoul next to the database; open sign-up off; 0 unauthenticated API handlers |
-| Trackers | 307 closed, 11 need a person, 0 for me |
+| Trackers | 317 closed, 10 need a person, 0 for me |
 
 **Honest limits:** a text reaching a real handset is unproven (D-070, BrandTxt); staff push is 1 of 46 people enrolled (D-053); the main domain has not been walked signed-in (K10); nothing has run on a second database, so destructive paths (reminder jobs, migrations) are only ever tested read-only or rolled back.
 

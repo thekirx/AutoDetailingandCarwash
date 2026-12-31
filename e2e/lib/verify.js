@@ -160,3 +160,35 @@ export async function activeStaff() {
 export async function voidRequestsFor(saleId) {
   return rest(`sale_void_requests?select=*&sale_id=eq.${saleId}&order=requested_at.asc`)
 }
+
+/** A Daily Sheet with its lines (read-only). */
+export async function sheetWithLines(branch, date) {
+  const [s] = await rest(`daily_sheets?select=*&branch=eq.${branch}&business_date=eq.${date}`)
+  if (!s) return undefined
+  return { ...s, lines: await rest(`daily_sheet_lines?select=*&sheet_id=eq.${s.id}&order=sort.asc`) }
+}
+
+/** Expenses a sheet's lines posted to the books when it was approved; `void` ones are the reopened ones. */
+export async function postedExpenses(lineIds) {
+  if (!lineIds.length) return []
+  return rest(`expenses?select=id,title,total_minor,status,branch,daily_sheet_line_id,created_at&daily_sheet_line_id=in.(${lineIds.join(',')})`)
+}
+
+/** The Finance roll-ups for one branch and day: sales summary and profit-and-loss rows. */
+export async function financeDay(branch, date) {
+  const [sales] = await rest(`daily_sales_summary?select=*&branch=eq.${branch}&sale_date=eq.${date}`)
+  const pl = await rest(`finance_daily_pl?select=*&branch=eq.${branch}&period_date=eq.${date}`)
+  return { sales, pl }
+}
+
+/** The map pin of a branch (the geofence centre) and its radius in metres. */
+export async function branchPin(slug) {
+  const [b] = await rest(`branches?select=latitude,longitude,geofence_radius_m,is_active&slug=eq.${slug}`)
+  return b
+}
+
+/** The open POS hand-off of a booking (its id is what complete_pos_sale locks). */
+export async function openHandoffId(bookingId) {
+  const [h] = await rest(`pos_handoffs?select=id,status,amount_minor&booking_id=eq.${bookingId}&status=neq.cancelled&order=created_at.desc&limit=1`)
+  return h
+}
