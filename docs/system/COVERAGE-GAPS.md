@@ -34,13 +34,14 @@ Each was proven on production in a rolled-back transaction, fixed test-first by 
 
 - **Advisors re-read:** of the 12 functions signed-out visitors may call, 10 are public reads or the public form; `is_operational_staff` answers no to a visitor and `sync_pos_handoff_from_booking` is a trigger function Postgres refuses to run directly. Nothing new.
 
+- **B-007** applied 31 Dec with the owner's yes: 8 unused functions and the empty `event_registrations` table dropped (guarded migration, undo script kept).
+
 ## Still open
 
 | Gap | Why it matters | Next step | Who |
 |---|---|---|---|
 | 5 server modules have no unit test: `notificationConfigStore`, `notificationDiagnostics`, `notificationTemplatesDb`, `notifyOpsFormApi`, `vapidConfig` (notification plumbing) | reached through the notification tests by handler, not imported directly | add focused tests when each is next changed | Claude |
 | 25 `src/lib` modules have no unit test, mostly thin browser clients (`saleVoidApi`, `posTicketCustomerApi`, `customerPortalClient`, `authToken`) | a wrong field name would only show in a browser | sale void and the POS ticket customer are pressed in the mocked browser (B-006); the rest when next changed | Claude |
-| 8 database functions nothing uses and an empty table (`event_registrations`) | dead code is surface; each is role-checked today | guarded drop written and rehearsed (B-007), waits for your yes | owner (a yes) |
 | Crew "Mark in progress" never shows: the Team Lead's assignment starts jobs `active`, and the button is for `pending` jobs | not broken; kept so a job created pending still works | none (kept on purpose, B-007) | Claude |
 | The POS hides the refer-a-friend reward from Branch Admins (PosPage: `!branchAdmin`), while the database lets a Branch Admin claim one at their own branch (D-126) | not a leak (the database is the stricter check that matters); only a question of who should ring it up | decide whether Branch Admins should see it at POS | owner |
 | Customer online booking from the customer app, live | your test customer has no login, so the live runs use the staff path | create a customer test login | owner (a yes) |
