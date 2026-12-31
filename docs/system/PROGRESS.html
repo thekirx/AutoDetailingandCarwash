@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hakum Auto Care: progress, what is left, and what we have not seen</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --ink: #14202b; --muted: #5b6b7a; --line: #dfe4ea;
+    --ok: #0f7a4a; --ok-bg: #e3f4ea; --warn: #9a5b00; --warn-bg: #fff1d6; --bad: #b3261e; --bad-bg: #fde7e5;
+    --info: #14587a; --info-bg: #e2f0f7; --accent: #0b6e8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f151b; --card: #17202a; --ink: #e8eef4; --muted: #9db0c1; --line: #2a3744;
+      --ok: #5dd39e; --ok-bg: #12301f; --warn: #f3b85b; --warn-bg: #3a2a0d; --bad: #ff8a80; --bad-bg: #3d1816;
+      --info: #7cc4e4; --info-bg: #102c3b; --accent: #5cc0de;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 { font-size: 19px; margin: 36px 0 12px; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .sub { color: var(--muted); margin-bottom: 18px; }
+  .headline { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--ok); border-radius: 10px; padding: 16px 18px; }
+  .headline strong { font-size: 17px; }
+  .grid { display: grid; gap: 12px; }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 16px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .tile .n { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .tile .l { color: var(--muted); font-size: 13px; }
+  .bar { height: 9px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--ok); }
+  .cols { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: color-mix(in srgb, var(--line) 45%, var(--card)); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .t-ok { background: var(--ok-bg); color: var(--ok); }
+  .t-warn { background: var(--warn-bg); color: var(--warn); }
+  .t-bad { background: var(--bad-bg); color: var(--bad); }
+  .t-info { background: var(--info-bg); color: var(--info); }
+  code { background: color-mix(in srgb, var(--line) 55%, transparent); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  ul { margin: 6px 0 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .note { color: var(--muted); font-size: 13px; }
+  a { color: var(--accent); }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Hakum Auto Care: where we are</h1>
+<p class="sub">Snapshot at the end of <strong>31 Dec 2026</strong> · branch <code>qa/playwright-system</code>, same as <code>main</code> · numbers come from <code>docs/system/NEXT.md</code> and the test runs, not from memory.</p>
+
+<div class="headline">
+  <strong>Nothing is left that I can build or fix on my own.</strong>
+  <p style="margin:6px 0 0">What remains is a phone, a dashboard or a decision from you (10 items), plus a few things no test of mine can see. The system itself is deployed and ready: <code>npm run ready</code> says GO, 6 of 6.</p>
+</div>
+
+<div class="grid tiles">
+  <div class="tile"><div class="n">208 / 216</div><div class="l">scenarios proven (96%)</div><div class="bar"><i style="width:96%"></i></div></div>
+  <div class="tile"><div class="n">113 / 117</div><div class="l">defects fixed (97%)</div><div class="bar"><i style="width:97%"></i></div></div>
+  <div class="tile"><div class="n">7 / 7</div><div class="l">backlog items done (100%)</div><div class="bar"><i style="width:100%"></i></div></div>
+  <div class="tile"><div class="n">3,771</div><div class="l">unit tests, 0 failing</div></div>
+  <div class="tile"><div class="n">2,055</div><div class="l">mocked browser tests passed, 0 failed (182 skipped by design)</div></div>
+  <div class="tile"><div class="n">0 / 10 / 0</div><div class="l">I can do now / need you / wait for a deploy</div></div>
+</div>
+
+<h2>What got done on 31 Dec</h2>
+<div class="grid cols">
+  <div class="card"><h3>Security holes found and closed</h3>
+    <ul>
+      <li><strong>D-122</strong> a Branch Admin could archive other branches</li>
+      <li><strong>D-123</strong> a customer could write audit-log rows</li>
+      <li><strong>D-124</strong> a stock function anyone signed in could run</li>
+      <li><strong>D-126</strong> crew could use up a customer's referral reward</li>
+    </ul>
+    <p class="note">Each was proven on production in a rolled-back transaction, fixed test-first, applied with an undo script, and proven again.</p></div>
+  <div class="card"><h3>Your decision: customers are shared</h3>
+    <p>Customers visit any branch, so they stay one shared list (D-125). <code>scripts/prove-customer-reads.mjs</code> now checks every role against that: 22 of 22 pass on production, nothing saved.</p></div>
+  <div class="card"><h3>Dead code removed (B-007)</h3>
+    <p>8 unused database functions and an empty table dropped, with your yes. Rehearsed first; the undo script restores identical copies. Guard proof and readiness still pass afterwards.</p></div>
+  <div class="card"><h3>Every save button pressed (B-006)</h3>
+    <p>The 11 screen saves are pressed in a mocked browser and the exact call is checked (9 tests). Swapping one argument turns the test red, so it can catch a real mistake.</p></div>
+  <div class="card"><h3>28 new unit tests</h3>
+    <p>Opening hours, the clock card, public plate lookup (car only, never the owner), the referral staff list (no contact details), referral program access, booking prices.</p></div>
+  <div class="card"><h3>Notifications redesigned (D-128)</h3>
+    <ul>
+      <li>The bell showed the Owner other people's alerts and a badge that could never clear. It now lists and counts only your own.</li>
+      <li>Read and unread are clear (dot, bold title, and a word for screen readers). Mark one read or unread, or all read.</li>
+      <li>Delete removes your copy only. "Clear read" asks first and never touches unread. "See all history" opens a dialog with day groups, an Unread filter and Load older.</li>
+      <li>Broadcasts already exist: Notifications, Broadcast tab (customers, employees or both; promos, announcements, team notices; by branch, role or customer type). Senders keep their own history, so a recipient deleting loses nothing.</li>
+    </ul>
+    <p class="note">Tested by 21 unit tests and 3 mocked browser tests (desktop and iPhone). The database permission to delete is written and proven in a rolled-back transaction, but <strong>not yet applied to production</strong>.</p></div>
+  <div class="card"><h3>Data Center wording (D-127)</h3>
+    <p>Found by the Vercel page walk (393 passed, 1 failed): the Owner Data Center printed raw table names. Now plain labels. Fixed test-first; not yet deployed.</p></div>
+  <div class="card"><h3>Both domains, read-only runs</h3>
+    <p>Main domain signed out: 114 passed. Vercel accounts: 27 passed. Vercel page walk: 393 passed, 1 failed (D-127, now fixed). Real push: you confirmed Windows notifications work by hand; my automatic real-push test is written but <strong>unproven</strong>.</p></div>
+  <div class="card"><h3>Diagrams and code graph</h3>
+    <p>21 diagrams pass the checks. New: how the 18 core tables link. Code graph refreshed: 13,902 nodes, 40,056 links. See <code>docs/architecture/README.md</code>.</p></div>
+</div>
+
+<h2>What is proven, and how</h2>
+<div class="tablewrap"><table>
+  <tr><th>Layer</th><th>How it is checked</th><th>Result</th></tr>
+  <tr><td>Logic, rules, server handlers</td><td><code>npm test</code> (unit tests against an in-memory fake database)</td><td><span class="tag t-ok">3,771 pass</span></td></tr>
+  <tr><td>Every screen, every role</td><td>Mocked browser walk, all 112 routes per role, desktop, laptop, tablet, iPhone, Android, TV; Firefox and Safari engine on a subset</td><td><span class="tag t-ok">2,055 pass · 0 fail</span></td></tr>
+  <tr><td>Database functions called as the wrong person</td><td><code>prove-rpc-guards</code> on production, rolled back</td><td><span class="tag t-ok">all refusals hold · 82 swept</span></td></tr>
+  <tr><td>The 11 screen saves, as the right person</td><td><code>prove-flow-contracts</code> on production, rolled back</td><td><span class="tag t-ok">16 of 16</span></td></tr>
+  <tr><td>Who reads customer phones</td><td><code>prove-customer-reads</code> on production, rolled back</td><td><span class="tag t-ok">22 of 22</span></td></tr>
+  <tr><td>A whole day: customer to staff to admins to finance</td><td>11 live specs on the real site, tagged <code>[E2E]</code> and reversed through the app</td><td><span class="tag t-ok">proven live 31 Dec</span></td></tr>
+  <tr><td>Release readiness</td><td><code>npm run ready</code></td><td><span class="tag t-ok">GO 6 of 6</span></td></tr>
+</table></div>
+
+<h2>What is left: needs you</h2>
+<div class="tablewrap"><table>
+  <tr><th>Item</th><th>What it is</th><th>What you do</th></tr>
+  <tr><td><strong>D-070</strong> <span class="tag t-bad">S1</span></td><td>You received no texts after 23 Nov, though every one shows sent and delivered.</td><td>Send BrandTxt the second email (<code>docs/OPS/brandtxt-api-use-and-purpose.md</code>) and paste their reply to me.</td></tr>
+  <tr><td><strong>D-053</strong> <span class="tag t-warn">S2</span></td><td>Only 1 of 46 active staff has push turned on, so floor alerts reach almost no one.</td><td>Send the "turn on alerts" message (<code>docs/OPS/staff-turn-on-alerts.md</code>) to the staff group.</td></tr>
+  <tr><td>A04, G10, G15, K13</td><td>Phone sign-in code, push on iPhone and Android, texts reaching a handset, floor alerts on staff phones.</td><td>Phone checks with <code>docs/system/DEVICE-CHECK.md</code> open (steps 1 to 5 of the owner checklist total about an hour).</td></tr>
+  <tr><td>K10</td><td>Smoke test signed in on the main domain.</td><td>Run <code>npm run e2e:signin</code> once and sign in as Owner (3 min).</td></tr>
+  <tr><td>H10</td><td>Run the reminder jobs by hand on production.</td><td>Needs a staging copy first, because it texts every due customer.</td></tr>
+  <tr><td>D16</td><td>Finance totals include sample rows, so Bacoor shows a false loss.</td><td>Decide: hide the sample rows from totals (my recommendation), keep, or archive.</td></tr>
+  <tr><td>K08</td><td>Speed budgets on the public landing page.</td><td>Parked: landing page is off limits by your rule.</td></tr>
+  <tr><td>Refer-a-friend at POS</td><td>The POS hides the reward from Branch Admins, but the database lets them claim one at their branch.</td><td>Decide whether they should see it.</td></tr>
+  <tr><td>Hygiene</td><td>Leaked-password protection is off (Supabase Auth setting). A second Vercel project also builds every push.</td><td>Switch the setting on; disconnect the second project.</td></tr>
+</table></div>
+
+<h2>What we have not seen or tested</h2>
+<p class="note">Said plainly, so nothing looks more finished than it is.</p>
+<div class="tablewrap"><table>
+  <tr><th>Not covered</th><th>Why</th><th>Closest thing we have</th></tr>
+  <tr><td>A real customer logging in and booking from the customer app, live</td><td>The test customer has no login, so live runs use the staff path.</td><td>The booking flow is tested mocked; the live run uses the Team Lead path.</td></tr>
+  <tr><td>Real phones: GPS, push, text arriving on a handset</td><td>No tool stands in for a phone.</td><td>Providers say "delivered"; D-070 shows that is not proof.</td></tr>
+  <tr><td>Real traffic at peak with many people at once</td><td>Only concurrency unit tests and a load-burst script; not a measured peak on the live site.</td><td><code>tests/opsConcurrency.test.js</code>, <code>scripts/db-load-burst.mjs</code></td></tr>
+  <tr><td>Automated accessibility scanner (axe) in the test suite</td><td>I found no axe check in the <code>e2e/</code> source; accessibility fixes (D-103, D-106) came from manual scans.</td><td>Mocked walk checks that screens render and refuse correctly.</td></tr>
+  <tr><td>Firefox and Safari on every screen; real iPhones and Androids</td><td>Firefox and the Safari engine run only on a tagged subset; phones are emulated, not real.</td><td>Chrome-based desktop, iPhone-size and Android-size profiles run everything.</td></tr>
+  <tr><td>The public marketing pages</td><td>Owner rule: never touched or deeply tested.</td><td>Smoke only; findings go to DEFECTS as parked.</td></tr>
+  <tr><td>5 notification helper files and 25 thin browser clients</td><td>No direct unit test; they are reached through other tests.</td><td>Listed in <code>COVERAGE-GAPS.md</code>.</td></tr>
+  <tr><td>66 unused database indexes, 3 tables with overlapping policies</td><td>Speed, not safety; needs real traffic numbers.</td><td>Supabase advisor, re-read 31 Dec.</td></tr>
+  <tr><td>One console error on the live home page ("unknown error fetching the script")</td><td>Seen in my test browser today. No service worker registered there, so it may be the test pane, not the site. Not verified in a real Chrome.</td><td>Open the home page in your own Chrome and check DevTools, or tell me to.</td></tr>
+</table></div>
+
+<h2>Can I see and test the website myself?</h2>
+<p><strong>Yes, and I tested it today.</strong> Here is what I tried, not what I assume.</p>
+<div class="tablewrap"><table>
+  <tr><th>Way to test</th><th>Status here</th><th>What it gives me</th></tr>
+  <tr><td><strong>Built-in browser (Claude desktop app)</strong></td><td><span class="tag t-ok">Works now</span></td><td>Opened <code>http://localhost:5173</code> (the app from this repo, console clean) and the live <code>hakumautocare.com</code>. Screenshots, console messages, network requests (the 60 I read on the live home page were all 200 or 206), page text, clicks, typing, phone-size and dark-mode emulation.</td></tr>
+  <tr><td><strong>Playwright</strong> (already in this repo)</td><td><span class="tag t-ok">Works now</span></td><td>2,237 mocked tests plus 11 live specs, 6 device sizes plus the Firefox and Safari engines, traces and a screenshot gallery. This is the repeatable test; the built-in browser is the one for looking around.</td></tr>
+  <tr><td><strong>Claude in Chrome</strong> extension</td><td><span class="tag t-warn">Not connected</span></td><td>My check found no connected Chrome. It would let me use your real signed-in Chrome (your logins, extensions). Connect it only if you want that.</td></tr>
+  <tr><td><strong>Chrome DevTools MCP</strong> (official Chrome team server)</td><td><span class="tag t-info">Not installed</span></td><td>Deeper console, network, performance and Lighthouse data than the built-in browser. Per its README the install is one command: <code>claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest</code>. I have not run it, because it changes your Claude settings.</td></tr>
+  <tr><td><strong>Playwright MCP</strong></td><td><span class="tag t-info">Not needed</span></td><td>Same driving ability as the Playwright we already run; only worth adding for ad-hoc cross-browser clicking from chat.</td></tr>
+</table></div>
+<div class="card" style="margin-top:12px">
+  <h3>My recommendation</h3>
+  <p>Keep using Playwright for the repeatable proof and the built-in browser for looking at pages. Add <strong>Chrome DevTools MCP</strong> only if you want performance traces and Lighthouse numbers from me (it would help with the speed items K08 and the leaked service-worker question). Connect <strong>Claude in Chrome</strong> only when you want me inside your own signed-in browser. Neither is needed to finish what is left, since what remains is phones and decisions.</p>
+  <p class="note">The comparison articles are blog posts, not official specs, and disagree on tool counts and token use; treat their numbers as rough. Sources:
+    <a href="https://stevekinney.com/writing/driving-vs-debugging-the-browser">Playwright vs. Chrome DevTools MCP: driving vs. debugging</a> ·
+    <a href="https://www.testmuai.com/blog/chrome-devtools-mcp-vs-playwright-mcp/">Chrome DevTools MCP vs Playwright MCP</a> ·
+    <a href="https://www.trackingplan.com/blog/chrome-devtools-mcp-vs-playwright-mcp-digital-analysts">Trackingplan comparison</a> ·
+    <a href="https://zenn.dev/tmasuyama1114/articles/web_mcp_recommended?locale=en">Zenn guide</a>.</p>
+</div>
+
+<h2>Commands worth knowing</h2>
+<div class="tablewrap"><table>
+  <tr><th>When</th><th>Command</th></tr>
+  <tr><td>Is it safe to release?</td><td><code>npm run ready</code> (add <code>-- --full</code> before a release)</td></tr>
+  <tr><td>What is left, in order</td><td><code>npm run next</code> → <code>docs/system/NEXT.md</code></td></tr>
+  <tr><td>All unit tests</td><td><code>npm test</code></td></tr>
+  <tr><td>Every screen in a mocked browser (about 40 min)</td><td><code>E2E_LIMIT_MIN=75 npm run e2e:docs</code></td></tr>
+  <tr><td>Who may read customers / call functions / press saves</td><td><code>node scripts/prove-customer-reads.mjs</code> · <code>prove-rpc-guards.mjs</code> · <code>prove-flow-contracts.mjs</code></td></tr>
+  <tr><td>Diagrams</td><td><code>npm run archify:check</code></td></tr>
+</table></div>
+
+<footer>Source of truth: <code>docs/system/</code> (DEFECTS, SCENARIOS, BACKLOG, COVERAGE-GAPS, OWNER-CHECKLIST, NEXT). This page is a hand-written snapshot; regenerate its numbers from <code>NEXT.md</code> when they change.</footer>
+</div>
+</body>
+</html>

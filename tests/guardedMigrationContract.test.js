@@ -77,6 +77,8 @@ const GUARDED = [
 const EXEMPTED = [
   // B-005: adds tables to the realtime publication; narrows no policy. Its own guards: tests/realtimePublishOpsTables.test.js
   '20261231130000_referral_claim_pos_only.sql',
+  // D-128 follow-up: adds a delete policy for a person's own notifications; narrows nothing. Guard: tests/notificationDeleteMigration.test.js
+  '20261231150000_notification_delete_own.sql',
   '20261231140000_drop_unused_db_objects.sql',
   '20261231120000_rpc_role_guards.sql',
   '20261228150000_realtime_publish_ops_tables.sql',

@@ -9,6 +9,7 @@ import {
   DATA_CENTER_CATALOG_TABLES,
   DATA_CENTER_CRM_TABLES,
   DATA_CENTER_OPS_TABLES,
+  dataCenterTableLabel,
   daysSince,
 } from '@/lib/dataCenterLogic'
 import { usePageMeta } from '@/lib/pageMeta'
@@ -51,7 +52,7 @@ function CountList({ tables, counts }) {
     <ul className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
       {tables.map((k) => (
         <li key={k}>
-          {k}: <span className="font-semibold text-foreground">{counts?.[k] ?? '—'}</span>
+          <span title={k}>{dataCenterTableLabel(k)}</span>: <span className="font-semibold text-foreground">{counts?.[k] ?? '—'}</span>
         </li>
       ))}
     </ul>
@@ -369,13 +370,13 @@ export default function DataCenterPage({ embedded = false } = {}) {
                 <ul className="mt-2 space-y-1 text-muted-foreground">
                   {Object.entries(dryRun.results || {}).map(([table, row]) => (
                     <li key={table}>
-                      {table}: {row.skipped ? 'empty' : `${row.upserted} row(s)`}
+                      {dataCenterTableLabel(table)}: {row.skipped ? 'empty' : `${row.upserted} row(s)`}
                     </li>
                   ))}
                 </ul>
                 {dryRun.skipped?.length ? (
                   <p className="mt-2 text-muted-foreground">
-                    Skipped export-only: {dryRun.skipped.map((s) => `${s.table} (${s.count})`).join(', ')}
+                    Skipped export-only: {dryRun.skipped.map((s) => `${dataCenterTableLabel(s.table)} (${s.count})`).join(', ')}
                   </p>
                 ) : null}
               </div>

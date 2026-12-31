@@ -22,7 +22,11 @@ assert.match(sw, /postMessage/)
 
 const bell = readFileSync('src/components/NotificationBell.jsx', 'utf8')
 assert.match(bell, /notificationHref\(row\.url, homeUrl, row\.kind\)/)
-assert.match(bell, /select\('id, title, body, url, kind, read_at, created_at'\)/)
+// The query moved into the shared inbox module (D-128: it now filters by the signed-in user).
+const inbox = readFileSync('src/lib/notificationInbox.js', 'utf8')
+assert.match(inbox, /select\(COLUMNS\)/)
+assert.match(inbox, /const COLUMNS = 'id, title, body, url, kind, read_at, created_at'/)
+assert.match(bell, /fetchInbox\(supabase, id/)
 
 const more = readFileSync('src/pages/CustomerMorePage.jsx', 'utf8')
 assert.match(more, /tab=alerts/)

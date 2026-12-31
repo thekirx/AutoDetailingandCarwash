@@ -52,6 +52,49 @@ export const DATA_CENTER_OPS_TABLES = [
 export const DATA_CENTER_IMPORT_TABLES = [...DATA_CENTER_CATALOG_TABLES, ...DATA_CENTER_CRM_TABLES]
 export const DATA_CENTER_EXPORT_TABLES = [...DATA_CENTER_IMPORT_TABLES, ...DATA_CENTER_OPS_TABLES]
 
+/** Plain words for the Owner's screen. The table name itself stays in the file that is exported. */
+const TABLE_LABELS = {
+  branches: 'Branches',
+  vehicle_sizes: 'Vehicle sizes',
+  services: 'Services',
+  service_size_prices: 'Service prices by size',
+  products: 'Products',
+  vehicle_catalog: 'Vehicle makes and models',
+  membership_tiers: 'Membership tiers',
+  loyalty_milestones: 'Loyalty milestones',
+  loyalty_program_settings: 'Loyalty program settings',
+  expense_categories: 'Expense categories',
+  sms_templates: 'Text message templates',
+  customers: 'Customers',
+  vehicles: 'Vehicles',
+  customer_memberships: 'Customer memberships',
+  customer_birthday_perks: 'Birthday perks',
+  bookings: 'Bookings',
+  sales: 'Sales',
+  sale_line_items: 'Sale line items',
+  expenses: 'Expenses',
+  staff_profiles: 'Staff accounts',
+  staff_branch_assignments: 'Staff branch assignments',
+  staff_attendance: 'Staff attendance',
+  loyalty_ledger: 'Loyalty points history',
+  pos_handoffs: 'POS handoffs',
+  queue_events: 'Queue events',
+  audit_logs: 'Audit log',
+  sms_events: 'Text message log',
+  transactions: 'Payments',
+  service_reviews: 'Service reviews',
+  complaints: 'Complaints',
+  user_notifications: 'App notifications',
+  vehicle_maintenance_schedules: 'Maintenance schedules',
+}
+
+/** A readable name for a table; a table added later still reads as words, never as a database name. */
+export function dataCenterTableLabel(table) {
+  if (TABLE_LABELS[table]) return TABLE_LABELS[table]
+  const words = String(table).replace(/_/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 /** PostgREST page order — composite PK tables have no `id`. */
 export function exportOrderColumns(table) {
   if (table === 'staff_branch_assignments') return ['staff_id', 'branch_slug']
