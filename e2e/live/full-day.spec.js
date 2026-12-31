@@ -11,6 +11,7 @@
 //   6. Everything reflects: the database roll-ups (sales summary, profit and loss) and the Finance, Owner and crew screens.
 //   7. Clean-up through the app: Owner reopens the sheet (posted lines voided), the sale is voided, the car is cancelled,
 //      the crew is marked absent. Nothing is deleted; every step leaves its own audit trail.
+// After it: `node scripts/clean-test-day.mjs` removes the QA crew's pay line and ranking rows (the F06 check fails until then).
 // Guards: refuses to run if the test branch has any real activity (a sale, a sheet, or anyone but the QA crew clocked in).
 import fs from 'node:fs'
 import path from 'node:path'
