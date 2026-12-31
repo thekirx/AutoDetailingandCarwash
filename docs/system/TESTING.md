@@ -284,3 +284,5 @@ Build `index-DEM8dPoj.js` (deploy `hakumauto-qvo5mgj2p`), both addresses, `npm r
 - **Who reads customer phones:** measured per role (D-125, your decision).
 - **The screen saves nothing else reached:** `node scripts/prove-flow-contracts.mjs` ran 11 functions no unit, mocked or live test touched, as the right person: 16 of 16 after fixing D-126 (crew could use up a customer's referral reward).
 - **Gaps still open after the scan:** `docs/system/COVERAGE-GAPS.md`.
+- **The same saves pressed in the browser (B-006, evening):** `e2e/mock/screen-saves.spec.js`, 9 mocked tests covering all 11 calls. Each test serves its own rows, catches its own call, and fails on any other write. Swapping one argument in the stock transfer made it go red, so the checks bite. Run one with `node e2e/run.mjs mock -- --project=desktop-1440 e2e/mock/screen-saves.spec.js`.
+- **Whole-system diagrams:** `docs/architecture/README.md`, section Whole system (every page by role, a customer's visit, how data moves, who may press which save button).
