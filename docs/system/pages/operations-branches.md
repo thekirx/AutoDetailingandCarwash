@@ -6,15 +6,15 @@
 
 **Permission key:** branches · **Area:** operations
 
-**Last walk:** Owner (Super Admin) on desktop-1440: PASS · Assistant Super Admin on desktop-1440: PASS · Owner (Super Admin) on iphone-390: WARN · Assistant Super Admin on iphone-390: WARN · Owner (Super Admin) on laptop-1024: PASS · Assistant Super Admin on laptop-1024: PASS
+**Last walk:** Owner (Super Admin) on desktop-1440: PASS · Assistant Super Admin on desktop-1440: PASS · Owner (Super Admin) on iphone-390: PASS · Assistant Super Admin on iphone-390: PASS · Owner (Super Admin) on laptop-1024: PASS · Assistant Super Admin on laptop-1024: PASS
 
 ## Controls on the page (64, from the Owner (Super Admin) walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchBossMich |  |  |
 | a | Hakum Auto Care home | /operations/dashboard |  |
-| button | Sidebar smart search |  |  |
+| button | Search all… ⌘K |  |  |
 | a | Floor Insight | /operations/dashboard |  |
 | a | Carwash Queue | /operations/queue |  |
 | a | Detailing | /operations/bookings |  |
@@ -26,7 +26,7 @@
 | a | Monthly salaries | /operations/finance?tab=salaries |  |
 | a | Approvals | /operations/finance?tab=approvals |  |
 | a | Reports | /operations/finance?tab=reports |  |
-| button | Hide extra modules |  |  |
+| button | More modules |  |  |
 | a | Catalog & Inventory | /operations/inventory |  |
 | button | Expand Catalog & Inventory |  |  |
 | a | Services & Packages | /operations/inventory?tab=services&scope=bay |  |
@@ -63,7 +63,7 @@
 | button | Account |  |  |
 | button | Sign out |  |  |
 | button | Open navigation menu |  |  |
-| button | Open command menu |  |  |
+| button | Search⌘K |  |  |
 | button | Blocked |  | yes |
 | button | Notifications |  |  |
 | button | Account menu |  |  |

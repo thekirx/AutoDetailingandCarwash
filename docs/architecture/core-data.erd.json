@@ -1,0 +1,1104 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Hakum core data: how the records link",
+    "locale": "en",
+    "output": "core-data.erd.html",
+    "quality_profile": "standard",
+    "repository": {
+      "url": "https://github.com/thekirx/AutoDetailingandCarwash",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "2430b8ad64be8a96c0db4b2654986ff2b88bef15"
+    }
+  },
+  "layout": {
+    "mode": "grid"
+  },
+  "entities": [
+    {
+      "id": "branches",
+      "label": "branches",
+      "sublabel": "one row per shop",
+      "tag": "people",
+      "row": 0,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "slug",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "code",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/bookingStatus.mjs",
+          "line": 283
+        }
+      ]
+    },
+    {
+      "id": "staff_profiles",
+      "label": "staff_profiles",
+      "sublabel": "every staff sign-in and role",
+      "tag": "people",
+      "row": 1,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "role",
+          "type": "profile_role"
+        },
+        {
+          "name": "branch_slug",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "reports_to",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_profiles.id"
+        },
+        {
+          "name": "daily_rate_minor",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/accessoryPoints.mjs",
+          "line": 28
+        }
+      ]
+    },
+    {
+      "id": "staff_attendance",
+      "label": "staff_attendance",
+      "sublabel": "clock in and out",
+      "tag": "people",
+      "row": 2,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "staff_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_profiles.id"
+        },
+        {
+          "name": "branch_slug",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "attendance_date",
+          "type": "date"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20260707142650_staff_pool_daily_attendance.sql",
+          "line": 119
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "label": "customers",
+      "sublabel": "shared by every branch (D-125)",
+      "tag": "customers",
+      "row": 1,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "role",
+          "type": "profile_role"
+        },
+        {
+          "name": "full_name",
+          "type": "text"
+        },
+        {
+          "name": "phone",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/birthdayGreetings.mjs",
+          "line": 166
+        }
+      ]
+    },
+    {
+      "id": "vehicles",
+      "label": "vehicles",
+      "sublabel": "a customer's cars by plate",
+      "tag": "customers",
+      "row": 2,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customers.id"
+        },
+        {
+          "name": "plate_number",
+          "type": "text"
+        },
+        {
+          "name": "last_branch",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/customerAdminApi.mjs",
+          "line": 212
+        }
+      ]
+    },
+    {
+      "id": "bookings",
+      "label": "bookings",
+      "sublabel": "one visit, booked or walk-in",
+      "tag": "visit",
+      "row": 0,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customers.id"
+        },
+        {
+          "name": "vehicle_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "vehicles.id"
+        },
+        {
+          "name": "service_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "services.id"
+        },
+        {
+          "name": "branch",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "team_lead_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_profiles.id"
+        },
+        {
+          "name": "promo_voucher_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "promo_vouchers.id"
+        },
+        {
+          "name": "status",
+          "type": "booking_status"
+        },
+        {
+          "name": "final_price_minor",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/bookingRepo.mjs",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "id": "queue_assignments",
+      "label": "queue_assignments",
+      "sublabel": "crew on a car",
+      "tag": "visit",
+      "row": 1,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "bookings.id"
+        },
+        {
+          "name": "staff_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_profiles.id"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/notifyOpsEvent.mjs",
+          "line": 176
+        }
+      ]
+    },
+    {
+      "id": "pos_handoffs",
+      "label": "pos_handoffs",
+      "sublabel": "car sent to the till",
+      "tag": "visit",
+      "row": 2,
+      "col": 1,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "bookings.id"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customers.id"
+        },
+        {
+          "name": "branch",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "amount_minor",
+          "type": "integer"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/posAnnounceApi.mjs",
+          "line": 351
+        }
+      ]
+    },
+    {
+      "id": "sales",
+      "label": "sales",
+      "sublabel": "one charge at the till",
+      "tag": "money",
+      "row": 0,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "branch",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customers.id"
+        },
+        {
+          "name": "booking_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "bookings.id"
+        },
+        {
+          "name": "pos_handoff_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "pos_handoffs.id"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "total_minor",
+          "type": "integer"
+        },
+        {
+          "name": "cash_minor",
+          "type": "integer"
+        },
+        {
+          "name": "gcash_minor",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "id": "sale_line_items",
+      "label": "sale_line_items",
+      "sublabel": "what was sold",
+      "tag": "money",
+      "row": 1,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "sales.id"
+        },
+        {
+          "name": "service_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "services.id"
+        },
+        {
+          "name": "product_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "products.id"
+        },
+        {
+          "name": "unit_price_minor",
+          "type": "integer"
+        },
+        {
+          "name": "line_total_minor",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "id": "sale_void_requests",
+      "label": "sale_void_requests",
+      "sublabel": "ask, then Owner decides",
+      "tag": "money",
+      "row": 2,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "sales.id"
+        },
+        {
+          "name": "branch",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "requested_by",
+          "type": "uuid"
+        },
+        {
+          "name": "decided_by",
+          "type": "uuid"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20261228120000_sale_void_requests.sql",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "id": "loyalty_ledger",
+      "label": "loyalty_ledger",
+      "sublabel": "points earned and spent",
+      "tag": "money",
+      "row": 3,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customers.id"
+        },
+        {
+          "name": "sale_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "sales.id"
+        },
+        {
+          "name": "delta",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "id": "customer_referral_rewards",
+      "label": "customer_referral_rewards",
+      "sublabel": "refer-a-friend reward",
+      "tag": "money",
+      "row": 4,
+      "col": 3,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "customers.id"
+        },
+        {
+          "name": "claimed_sale_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "sales.id"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20261018120000_refer_a_friend.sql",
+          "line": 146
+        }
+      ]
+    },
+    {
+      "id": "services",
+      "label": "services",
+      "sublabel": "washes and packages",
+      "tag": "catalog",
+      "row": 3,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "slug",
+          "type": "text"
+        },
+        {
+          "name": "price_minor",
+          "type": "integer"
+        },
+        {
+          "name": "parent_service_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "services.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "server/customerPortal.mjs",
+          "line": 875
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "label": "products",
+      "sublabel": "items sold or used",
+      "tag": "catalog",
+      "row": 4,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "branch_slug",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "price_minor",
+          "type": "integer"
+        },
+        {
+          "name": "points_price",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "id": "promo_vouchers",
+      "label": "promo_vouchers",
+      "sublabel": "discount codes",
+      "tag": "catalog",
+      "row": 5,
+      "col": 2,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "code",
+          "type": "text"
+        },
+        {
+          "name": "service_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "services.id"
+        },
+        {
+          "name": "discount_amount_minor",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20261019110000_promo_vouchers.sql",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "id": "daily_sheets",
+      "label": "daily_sheets",
+      "sublabel": "a branch's day, counted",
+      "tag": "finance",
+      "row": 3,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "branch",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "business_date",
+          "type": "date"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "counted_cash_minor",
+          "type": "integer"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid",
+          "key": "fk",
+          "references": "staff_profiles.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20261001090000_daily_sheet.sql",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "id": "expense_reports",
+      "label": "expense_reports",
+      "sublabel": "spending, then approval",
+      "tag": "finance",
+      "row": 4,
+      "col": 0,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "branch",
+          "type": "text",
+          "key": "fk",
+          "references": "branches.slug"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "submitted_by",
+          "type": "uuid"
+        },
+        {
+          "name": "reviewed_by",
+          "type": "uuid"
+        }
+      ],
+      "sources": [
+        {
+          "path": "supabase/migrations/20260821050000_expense_reports.sql",
+          "line": 3
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "staff_profiles__branches",
+      "from": "staff_profiles",
+      "to": "branches",
+      "label": "works at",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "staff_attendance__staff_profiles",
+      "from": "staff_attendance",
+      "to": "staff_profiles",
+      "label": "clocked by",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "citations": [
+        {
+          "path": "supabase/migrations/20260707142650_staff_pool_daily_attendance.sql",
+          "line": 121
+        }
+      ]
+    },
+    {
+      "id": "staff_attendance__branches",
+      "from": "staff_attendance",
+      "to": "branches",
+      "label": "at",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "left",
+      "toSide": "left",
+      "citations": [
+        {
+          "path": "supabase/migrations/20260707142650_staff_pool_daily_attendance.sql",
+          "line": 122
+        }
+      ]
+    },
+    {
+      "id": "vehicles__customers",
+      "from": "vehicles",
+      "to": "customers",
+      "label": "owned by",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "bookings__customers",
+      "from": "bookings",
+      "to": "customers",
+      "label": "for",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "bookings__vehicles",
+      "from": "bookings",
+      "to": "vehicles",
+      "label": "car",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "id": "bookings__branches",
+      "from": "bookings",
+      "to": "branches",
+      "label": "at",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "bookings__staff_profiles",
+      "from": "bookings",
+      "to": "staff_profiles",
+      "label": "team lead, crew, checker",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260929140000_queue_works_for_every_queue_role.sql",
+          "line": 24
+        }
+      ]
+    },
+    {
+      "id": "queue_assignments__bookings",
+      "from": "queue_assignments",
+      "to": "bookings",
+      "label": "on visit",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "queue_assignments__staff_profiles",
+      "from": "queue_assignments",
+      "to": "staff_profiles",
+      "label": "crew member",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "pos_handoffs__bookings",
+      "from": "pos_handoffs",
+      "to": "bookings",
+      "label": "from visit",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "citations": [
+        {
+          "path": "supabase/migrations/20260809200000_crew_attendance_gate_sellables_maint.sql",
+          "line": 189
+        }
+      ]
+    },
+    {
+      "id": "pos_handoffs__customers",
+      "from": "pos_handoffs",
+      "to": "customers",
+      "label": "customer",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260809200000_crew_attendance_gate_sellables_maint.sql",
+          "line": 188
+        }
+      ]
+    },
+    {
+      "id": "pos_handoffs__branches",
+      "from": "pos_handoffs",
+      "to": "branches",
+      "label": "at",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "sales__customers",
+      "from": "sales",
+      "to": "customers",
+      "label": "paid by",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "id": "sales__bookings",
+      "from": "sales",
+      "to": "bookings",
+      "label": "closes visit",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "sales__pos_handoffs",
+      "from": "sales",
+      "to": "pos_handoffs",
+      "label": "from till handoff",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 65
+        }
+      ]
+    },
+    {
+      "id": "sale_line_items__sales",
+      "from": "sale_line_items",
+      "to": "sales",
+      "label": "line of",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 83
+        }
+      ]
+    },
+    {
+      "id": "sale_line_items__services",
+      "from": "sale_line_items",
+      "to": "services",
+      "label": "service",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "id": "sale_line_items__products",
+      "from": "sale_line_items",
+      "to": "products",
+      "label": "product",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 86
+        }
+      ]
+    },
+    {
+      "id": "sale_void_requests__sales",
+      "from": "sale_void_requests",
+      "to": "sales",
+      "label": "to void",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromSide": "right",
+      "toSide": "right",
+      "labelDx": 30
+    },
+    {
+      "id": "loyalty_ledger__customers",
+      "from": "loyalty_ledger",
+      "to": "customers",
+      "label": "points of",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 100
+        }
+      ]
+    },
+    {
+      "id": "loyalty_ledger__sales",
+      "from": "loyalty_ledger",
+      "to": "sales",
+      "label": "earned on",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromSide": "right",
+      "toSide": "right",
+      "labelDx": 30,
+      "citations": [
+        {
+          "path": "supabase/migrations/20260720130000_phase1_to_4_platform_schema.sql",
+          "line": 103
+        }
+      ]
+    },
+    {
+      "id": "customer_referral_rewards__customers",
+      "from": "customer_referral_rewards",
+      "to": "customers",
+      "label": "reward of",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "customer_referral_rewards__sales",
+      "from": "customer_referral_rewards",
+      "to": "sales",
+      "label": "used on",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromSide": "right",
+      "toSide": "right",
+      "labelDx": 30
+    },
+    {
+      "id": "promo_vouchers__services",
+      "from": "promo_vouchers",
+      "to": "services",
+      "label": "for service",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromSide": "left",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "How to read it",
+      "items": [
+        "Keys, money and status columns only, read from production on 31 Dec 2026. Every fk column is a declared link; lines show the visit-to-money path.",
+        "Branch, service, voucher, supervisor and package links are fk columns without lines, to keep it readable. Money is in centavos (_minor)."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "One visit, end to end",
+      "items": [
+        "bookings → queue_assignments (crew) → pos_handoffs (till) → sales → sale_line_items, with points in loyalty_ledger."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Who may read customers",
+      "items": [
+        "customers is shared across branches by the owner's decision (D-125); crew, detailers, investors and the Video Editor read none."
+      ]
+    }
+  ]
+}

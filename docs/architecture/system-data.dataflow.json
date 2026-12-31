@@ -10,7 +10,7 @@
       "url": "https://github.com/thekirx/AutoDetailingandCarwash",
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1"
+      "revision": "2430b8ad64be8a96c0db4b2654986ff2b88bef15"
     }
   },
   "stages": [
@@ -317,10 +317,10 @@
       ]
     },
     {
-      "dot": "amber",
-      "title": "Owner decision open (D-125)",
+      "dot": "emerald",
+      "title": "Decided 31 Dec (D-125)",
       "items": [
-        "Team Lead, Branch Admin and Marketing at any branch can read all customers' phone numbers. One design choice, not yet decided."
+        "Customers are shared: they visit any branch, so Team Lead, Branch Admin, Marketing, Customer Rep and Ops Lead read every customer. Crew, detailers, investors and the Video Editor read none (scripts/prove-customer-reads.mjs, 22 of 22)."
       ]
     },
     {

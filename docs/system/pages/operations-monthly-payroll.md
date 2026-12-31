@@ -6,15 +6,15 @@
 
 **Permission key:** monthly-payroll · **Area:** operations
 
-**Last walk:** Owner (Super Admin) on desktop-1440: PASS · Owner (Super Admin) on iphone-390: WARN · Owner (Super Admin) on laptop-1024: PASS
+**Last walk:** Owner (Super Admin) on desktop-1440: PASS · Owner (Super Admin) on iphone-390: PASS · Owner (Super Admin) on laptop-1024: PASS
 
 ## Controls on the page (50, from the Owner (Super Admin) walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchBossMich |  |  |
 | a | Hakum Auto Care home | /operations/dashboard |  |
-| button | Sidebar smart search |  |  |
+| button | Search all… ⌘K |  |  |
 | a | Floor Insight | /operations/dashboard |  |
 | a | Carwash Queue | /operations/queue |  |
 | a | Detailing | /operations/bookings |  |
@@ -26,11 +26,11 @@
 | a | Monthly salaries | /operations/finance?tab=salaries |  |
 | a | Approvals | /operations/finance?tab=approvals |  |
 | a | Reports | /operations/finance?tab=reports |  |
-| button | Show more modules |  |  |
+| button | More modules |  |  |
 | button | Account |  |  |
 | button | Sign out |  |  |
 | button | Open navigation menu |  |  |
-| button | Open command menu |  |  |
+| button | Search⌘K |  |  |
 | button | Blocked |  | yes |
 | button | Notifications |  |  |
 | button | Account menu |  |  |
@@ -40,7 +40,7 @@
 | select | NonePrevious periodPrevious year |  |  |
 | button | Refresh finance data |  |  |
 | tab | Office and admin semi-monthly payroll & base rates |  |  |
-| button | More finance pages |  |  |
+| button | Reports, quotes, vendors, and settings |  |  |
 | tab | Payroll Run Wizard |  |  |
 | select | Branch |  |  |
 | tab | This period(December 16–31) |  |  |
@@ -57,10 +57,10 @@
 | select | Filter by role |  |  |
 | select | Filter by payslip status |  |  |
 | button | Set base |  |  |
-| input | 0.00 |  |  |
-| input | 0.00 |  |  |
-| select | CashGCash |  |  |
-| input | 16d pro-rated cutoff |  |  |
+| input | Salary for QA Owner (Super Admin) |  |  |
+| input | Incentive for QA Owner (Super Admin) |  |  |
+| select | Paid with, QA Owner (Super Admin) |  |  |
+| input | Note for QA Owner (Super Admin) |  |  |
 | button | Send payslip |  |  |
 
 Pressed in the walk: Toggle Sidebar · Search ⌘K · Notifications · Account menu · Can edit · Show guide · Refresh · Home · Daily sheets · Sales · Bills · Profit and loss  

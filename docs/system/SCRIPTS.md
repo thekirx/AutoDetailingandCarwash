@@ -41,7 +41,8 @@ The 46 `scripts/e2e-*.mjs` files were written one request at a time (Puppeteer p
 | `scripts/prove-concurrency.mjs` | 20 queue numbers at once on a made-up branch in 2099; 8 simultaneous clock-ins of the QA crew (then deleted); a read burst | nothing (it deletes its own rows and says so) |
 | `scripts/db-load-burst.mjs` | parallel heavy reads as QA staff (read-only); stops if a sign-in is refused | nothing |
 | `scripts/prove-rpc-guards.mjs` | every full-rights database function called as a customer, and the data-changing ones as the wrong role, in one rolled-back transaction (D-122, D-123, D-124) | nothing |
-| `scripts/prove-flow-contracts.mjs` | the 11 screen saves no browser test reaches, each as the right person, in one rolled-back transaction (K26, D-126) | nothing |
+| `scripts/prove-flow-contracts.mjs` | the 11 screen saves (also pressed in the mocked browser: e2e/mock/screen-saves.spec.js), each as the right person, in one rolled-back transaction (K26, D-126) | nothing |
+| `scripts/prove-customer-reads.mjs` | who may read customers and booking phones, one account per role, against the owner's decision that customers are shared (K25, D-125) | nothing |
 | `scripts/clean-test-day.mjs` | after a test day: removes the QA crew's pay line on the returned `[E2E]` sheet (then the empty sheet) and their released assignments on cancelled tickets, so `npm run ready` stays GO | nothing |
 | `e2e/live/full-day.spec.js` | a whole shop day at Batangas through the screens, then reversed through the app | voided sales, a returned sheet tagged `[E2E]`, absent rows |
 

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "584a452d-cac7-4e79-9de1-1949cfbeef55",
+  "receiptId": "ab60463a-7748-497b-ba61-476a1b430406",
   "status": "current",
   "command": "deliver",
   "type": "workflow",
   "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\buttons-and-guards.workflow.json",
   "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\buttons-and-guards.workflow.html",
   "specification": {
-    "sha256": "e4a27250abbf014c011860f0ae5a177f3aa0ea94f307030af8bed8b65a924178",
-    "bytes": 6154
+    "sha256": "d63aab1bdb4efeb001032a2c32672760b38316e8080665cb7fc05828e3314e87",
+    "bytes": 6230
   },
   "artifact": {
-    "sha256": "eae1b2f7e44de9a51c381cdea913899687e4599db077fb19ea1f1b13cfad0976",
-    "bytes": 890736
+    "sha256": "f9ae0c975185b3840cd2a5317dca0d1f6321b7109320526bd8e3222dd46ca472",
+    "bytes": 890751
   }
 }

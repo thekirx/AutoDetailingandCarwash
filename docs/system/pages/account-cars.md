@@ -6,16 +6,13 @@
 
 **Permission key:** — · **Area:** customer
 
-**Last walk:** Customer on desktop-1440: PASS · Customer on iphone-390: WARN · Customer on tablet-768: PASS · Customer on android-412: WARN
+**Last walk:** Customer on desktop-1440: PASS · Customer on iphone-390: PASS · Customer on tablet-768: PASS · Customer on android-412: PASS
 
-## Controls on the page (25, from the Customer walk on desktop-1440)
+## Controls on the page (22, from the Customer walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Ask Hakum Concierge |  |  |
-| button | Dismiss launcher hint |  |  |
-| button | Open Hakum Concierge chatbot (drag to move) |  |  |
-| button | Toggle quick QA role switcher |  |  |
+| button | QA Switchcustomer |  |  |
 | a | Hakum Auto Care home | /home |  |
 | a | Home | /home |  |
 | a | Services | /services |  |
@@ -24,7 +21,7 @@
 | a | Events & Blogs | /events |  |
 | a | My account | /account |  |
 | button | Notifications |  |  |
-| button | Account menu |  |  |
+| button | customer.fixture, account menu |  |  |
 | button | Add a car |  |  |
 | button | Notifications |  |  |
 | button | Add a car |  |  |

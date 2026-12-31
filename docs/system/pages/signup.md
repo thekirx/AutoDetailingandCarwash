@@ -6,7 +6,7 @@
 
 **Permission key:** — · **Area:** standalone
 
-**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: WARN · Guest (signed out) on android-412: WARN
+**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: PASS · Guest (signed out) on android-412: PASS
 
 ## Controls on the page (16, from the Guest (signed out) walk on desktop-1440)
 
@@ -15,8 +15,8 @@
 | button | Ask Hakum Concierge |  |  |
 | button | Dismiss launcher hint |  |  |
 | button | Open Hakum Concierge chatbot (drag to move) |  |  |
-| button | Toggle quick QA role switcher |  |  |
-| a | Hakum Auto Care home | /home |  |
+| button | QA SwitchGuest |  |  |
+| a | HAKUM AUTO CARE | /home |  |
 | input | Mobile number |  |  |
 | button | Continue |  |  |
 | a | Sign in | /signin |  |

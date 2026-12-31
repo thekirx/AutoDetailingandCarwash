@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.json",
+    "sha256": "1f54868a450c3fab18e659bcfa7fe7d8b3409eb1ab1542f69fb258123ffc206a",
+    "bytes": 25055
+  },
+  "artifact": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+    "sha256": "b214b0dc04ca8de2da5f0ca77c259e49b7c112e6834bc7c965d9c2ea8eb6139f",
+    "bytes": 951623
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7\\core-data.erd.finalize.json",
+    "summaryReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7\\core-data.erd.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7\\core-data.erd.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "2430b8ad64be8a96c0db4b2654986ff2b88bef15",
+    "count": 31
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-30T13:52:47.451Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8091,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 3
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "sales__pos_handoffs",
+            "from": "sales",
+            "to": "pos_handoffs",
+            "label": "from till handoff",
+            "collectionIndex": 15,
+            "artifactIndex": 16
+          },
+          "bends": 3,
+          "stretch": 1.045
+        },
+        {
+          "relationship": {
+            "id": "loyalty_ledger__customers",
+            "from": "loyalty_ledger",
+            "to": "customers",
+            "label": "points of",
+            "collectionIndex": 20,
+            "artifactIndex": 21
+          },
+          "bends": 3,
+          "stretch": 1.069
+        },
+        {
+          "relationship": {
+            "id": "customer_referral_rewards__customers",
+            "from": "customer_referral_rewards",
+            "to": "customers",
+            "label": "reward of",
+            "collectionIndex": 22,
+            "artifactIndex": 23
+          },
+          "bends": 3,
+          "stretch": 1.055
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

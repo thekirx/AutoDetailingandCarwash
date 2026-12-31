@@ -7,7 +7,8 @@
  * without any network access and without touching the live project.
  *
  * Supported: GET with eq / neq / in / is filters, single-object Accept, POST insert,
- * PATCH, DELETE, auth admin getUserById, BusyBee v2/v3 SendSMS with scripted outcomes.
+ * PATCH, DELETE, auth admin getUserById, auth getUser(token) (tokens: { token: userId }), RPCs (rpcs: { name: (args) => data }),
+ * BusyBee v2/v3 SendSMS with scripted outcomes.
  */
 import http from 'node:http'
 
@@ -55,11 +56,13 @@ function matches(row, filters) {
  * non-null value is refused like Postgres does (409, code 23505), so code that relies on the
  * database to stop duplicates is tested against that refusal.
  */
-export async function startFakeBackend({ tables = {}, users = {}, unique = {} } = {}) {
+export async function startFakeBackend({ tables = {}, users = {}, unique = {}, tokens = {}, rpcs = {} } = {}) {
   const state = {
     tables: Object.fromEntries(Object.entries(tables).map(([k, v]) => [k, v.map((r) => ({ ...r }))])),
     users,
     unique,
+    tokens,
+    rpcs,
     sms: [],
     smsMode: 'ok', // 'ok' | 'ip_blocked' | 'http_500'
     smsDelayMs: 0, // BusyBee answers this much later (D-113: the shop must not wait on the text)
@@ -107,6 +110,22 @@ export async function startFakeBackend({ tables = {}, users = {}, unique = {} } 
         return send(200, { id: authUser[1], aud: 'authenticated', ...user })
       }
 
+      // Supabase auth: who owns this sign-in token
+      if (url.pathname === '/auth/v1/user') {
+        const token = String(req.headers.authorization || '').replace(/^Bearer /, '')
+        const id = state.tokens[token]
+        if (!id) return send(401, { message: 'invalid JWT' })
+        return send(200, { id, aud: 'authenticated', ...(state.users[id] || {}) })
+      }
+
+      // PostgREST RPC
+      const rpc = url.pathname.match(/^\/rest\/v1\/rpc\/([^/]+)$/)
+      if (rpc) {
+        const fn = state.rpcs[rpc[1]]
+        if (!fn) return send(404, { message: `fake backend: no rpc ${rpc[1]}` })
+        return send(200, fn(body || {}))
+      }
+
       // PostgREST
       const rest = url.pathname.match(/^\/rest\/v1\/([^/]+)$/)
       if (!rest) return send(404, { message: `fake backend: no route for ${req.method} ${url.pathname}` })
@@ -143,6 +162,8 @@ export async function startFakeBackend({ tables = {}, users = {}, unique = {} } 
         }
         table(name).push(...stamped)
         const wantsRows = String(req.headers.prefer || '').includes('return=representation')
+        // .insert().select().single() asks for one object back, as PostgREST answers it.
+        if (wantsRows && String(req.headers.accept || '').includes('vnd.pgrst.object') && stamped.length === 1) return send(201, stamped[0])
         return wantsRows ? send(201, stamped) : send(201)
       }
       if (req.method === 'PATCH') {

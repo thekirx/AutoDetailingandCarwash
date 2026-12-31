@@ -6,13 +6,13 @@
 
 **Permission key:** — · **Area:** standalone
 
-**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: WARN · Guest (signed out) on android-412: WARN
+**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: PASS · Guest (signed out) on android-412: PASS
 
 ## Controls on the page (8, from the Guest (signed out) walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchGuest |  |  |
 | a | CustomerBookings, loyalty, live queue, and visit history.Sig | /signin |  |
 | a | TeamQueue, POS, crew, and branch operations.Team portal → | /operations/login |  |
 | a | Open marketing site | /home |  |

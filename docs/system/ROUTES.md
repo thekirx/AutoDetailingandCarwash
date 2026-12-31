@@ -12,20 +12,20 @@ Branches: Bacoor, Batangas, Dasmariñas (coming soon), Imus (coming soon). Branc
 | `/operations/employees` | page | employees | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | ✓ | ✓ | · |
 | `/operations/people` | page | people | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
 | `/operations/branches` | page | branches | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
-| `/operations/cars` | page | cars | ✓ | · | · | · | · | · | · | · | · | · | · |
+| `/operations/cars` | page | cars | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
 | `/operations/vehicle-transfer` | page | vehicle-transfer | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · |
 | `/operations/system` | page | system | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · |
 | `/operations/audit` | page | audit | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · |
 | `/operations/data-center` | page | data-center | ✓ | · | · | · | · | · | · | · | · | · | · |
 | `/operations/inquiries` | page | inquiries | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
-| `/operations/dashboard` | page | dashboard | ✓ | · | · | · | · | · | · | · | · | · | · |
+| `/operations/dashboard` | page | dashboard | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
 | `/operations/queue` | page | queue | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | · | ✓ |
 | `/operations/queue/new` | page | queue-new | ✓ | ✓ | · | ✓ | ✓ | · | · | · | · | · | · |
-| `/operations/queue/:id` | page | queue-ticket | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | · | · | · |
+| `/operations/queue/:id` | page | queue-ticket | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · |
 | `/operations/crew` | redirect → `/operations/attendance` | attendance | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | ✓ | ✓ | · |
 | `/operations/attendance` | page | attendance | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | ✓ | ✓ | · |
 | `/operations/my-advances` | page | my-advances | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | ✓ | · | · |
-| `/operations/kpi` | page | kpi | ✓ | · | · | ✓ | · | · | · | · | · | · | · |
+| `/operations/kpi` | page | kpi | ✓ | ✓ | · | ✓ | · | · | · | · | · | · | · |
 | `/operations/my-tasks` | page | my-tasks | ✓ | ✓ | · | ✓ | ✓ | · | ✓ | · | ✓ | ✓ | · |
 | `/operations/pos` | page | pos | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | ✓ |
 | `/operations/merch-shop` | page | merch-shop | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
@@ -34,7 +34,7 @@ Branches: Bacoor, Batangas, Dasmariñas (coming soon), Imus (coming soon). Branc
 | `/operations/finance` | page | finance | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | ✓ |
 | `/operations/monthly-payroll` | page | monthly-payroll | ✓ | · | · | · | · | · | · | · | · | · | · |
 | `/operations/my-pay` | redirect → `/operations` | (any staff) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `/operations/payslips` | page | payslips | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | ✓ | · | ✓ | · |
+| `/operations/payslips` | page | payslips | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · |
 | `/operations/payroll` | redirect → `/operations/monthly-payroll` | monthly-payroll | ✓ | · | · | · | · | · | · | · | · | · | · |
 | `/operations/crm` | page | crm | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · | · | · |
 | `/operations/services` | redirect → `/operations/inventory?tab=services&scope=bay` | inventory | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · |
@@ -46,8 +46,8 @@ Branches: Bacoor, Batangas, Dasmariñas (coming soon), Imus (coming soon). Branc
 | `/operations/forms/results/:formSlug` | page | planning | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | ✓ | · |
 | `/operations/roadmap` | redirect → `/operations` | (any staff) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/operations/settings` | page | settings | ✓ | ✓ | · | ✓ | · | · | · | · | · | · | · |
-| `/operations/settings/tint-finder` | page | settings-owner | ✓ | · | · | · | · | · | · | · | · | · | · |
-| `/operations/settings/chatbot` | page | settings-owner | ✓ | · | · | · | · | · | · | · | · | · | · |
+| `/operations/settings/tint-finder` | page | settings-owner | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
+| `/operations/settings/chatbot` | page | settings-owner | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
 | `/operations/settings/pos` | page | settings | ✓ | ✓ | · | ✓ | · | · | · | · | · | · | · |
 | `/operations/settings/daily-sheet` | page | settings-daily-sheet | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
 | `/operations/settings/payroll` | redirect → `/operations/settings/daily-sheet` | settings-daily-sheet | ✓ | ✓ | · | · | · | · | · | · | · | · | · |

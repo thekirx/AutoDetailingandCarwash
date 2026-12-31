@@ -6,7 +6,7 @@
 
 **Permission key:** — · **Area:** standalone
 
-**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: WARN · Guest (signed out) on android-412: WARN
+**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: PASS · Guest (signed out) on android-412: PASS
 
 ## Controls on the page (98, from the Guest (signed out) walk on desktop-1440)
 
@@ -15,7 +15,7 @@
 | button | Ask Hakum Concierge |  |  |
 | button | Dismiss launcher hint |  |  |
 | button | Open Hakum Concierge chatbot (drag to move) |  |  |
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchGuest |  |  |
 | a | Hakum Auto Care home | /home |  |
 | a | Home | /home |  |
 | a | Services | /services |  |
@@ -32,29 +32,29 @@
 | a | Sign in | /signin |  |
 | button | Previous gallery page |  |  |
 | button | Next gallery page |  |  |
-| button | Play Honda City · Coating preparation and finish |  |  |
-| button | Play Toyota Fortuner · Full-body PPF installation |  |  |
-| button | Play White SUV · Nano Ceramic Tint installation |  |  |
-| button | Play PPF installation · Hands-on application |  |  |
-| button | Play BYD eMAX 6 · Coating application |  |  |
-| button | Play Film worked around the door handle |  |  |
-| button | Play Toyota Wigo · Nano Ceramic Tint installation |  |  |
-| button | Play Honda CR-V · Coating preparation and finish |  |  |
-| button | Play Toyota Hilux · Full-body PPF installation |  |  |
-| button | Play Toyota 86 · Nano Ceramic Tint installation |  |  |
-| button | Play Toyota Veloz · Application and finish |  |  |
-| button | Play Honda · Gloss finish |  |  |
-| button | Play Kia Sorento · Full-body PPF installation |  |  |
-| button | Play Toyota Vios · Application and finish |  |  |
-| button | Play Full-body PPF · Preparation and installation |  |  |
-| button | Play Nissan · Application and gloss finish |  |  |
-| button | Play Civic Type R · Owner feedback |  |  |
-| button | Play Mini Cooper · PPF installation |  |  |
-| button | Play Hyundai Santa Fe · Full-body PPF installation |  |  |
-| button | Play Toyota Corolla Cross · PPF installation |  |  |
-| button | Play Toyota Hilux · PPF installation |  |  |
-| button | Play Black vehicle · PPF installation |  |  |
-| button | Play Mitsubishi Xpander Cross · PPF installation |  |  |
+| button | Play VideoCeramic CoatingHonda City · Coating preparation an |  |  |
+| button | Play VideoPaint Protection FilmToyota Fortuner · Full-body P |  |  |
+| button | Play VideoNano Ceramic TintWhite SUV · Nano Ceramic Tint ins |  |  |
+| button | Play VideoPaint Protection FilmPPF installation · Hands-on a |  |  |
+| button | Play VideoCeramic CoatingBYD eMAX 6 · Coating application |  |  |
+| button | Play VideoPaint Protection FilmFilm worked around the door h |  |  |
+| button | Play VideoNano Ceramic TintToyota Wigo · Nano Ceramic Tint i |  |  |
+| button | Play VideoCeramic CoatingHonda CR-V · Coating preparation an |  |  |
+| button | Play VideoPaint Protection FilmToyota Hilux · Full-body PPF  |  |  |
+| button | Play VideoNano Ceramic TintToyota 86 · Nano Ceramic Tint ins |  |  |
+| button | Play VideoCeramic CoatingToyota Veloz · Application and fini |  |  |
+| button | Play VideoCeramic CoatingHonda · Gloss finish |  |  |
+| button | Play VideoPaint Protection FilmKia Sorento · Full-body PPF i |  |  |
+| button | Play VideoCeramic CoatingToyota Vios · Application and finis |  |  |
+| button | Play VideoPaint Protection FilmFull-body PPF · Preparation a |  |  |
+| button | Play VideoCeramic CoatingNissan · Application and gloss fini |  |  |
+| button | Play VideoPaint Protection FilmCivic Type R · Owner feedback |  |  |
+| button | Play VideoPaint Protection FilmMini Cooper · PPF installatio |  |  |
+| button | Play VideoPaint Protection FilmHyundai Santa Fe · Full-body  |  |  |
+| button | Play VideoPaint Protection FilmToyota Corolla Cross · PPF in |  |  |
+| button | Play VideoPaint Protection FilmToyota Hilux · PPF installati |  |  |
+| button | Play VideoPaint Protection FilmBlack vehicle · PPF installat |  |  |
+| button | Play VideoPaint Protection FilmMitsubishi Xpander Cross · PP |  |  |
 | a | Bacoor | https://share.google/5zOi4a4z1XQ16XrKk |  |
 | a | Batangas | https://share.google/Uq5rzxW8YgHkyfVNk |  |
 | button | Previous review |  |  |
@@ -111,5 +111,5 @@
 | button | Necessary only |  |  |
 | button | Accept all |  |  |
 
-Pressed in the walk: GET OUR APP NOW · Previous gallery page · Next gallery page · VIDEO CERAMIC COATING Honda City · Coating prepara · VIDEO PAINT PROTECTION FILM Toyota Fortuner · Full · VIDEO NANO CERAMIC TINT White SUV · Nano Ceramic T · VIDEO PAINT PROTECTION FILM PPF installation · Han · VIDEO CERAMIC COATING BYD eMAX 6 · Coating applica · VIDEO PAINT PROTECTION FILM Film worked around the · VIDEO NANO CERAMIC TINT Toyota Wigo · Nano Ceramic · VIDEO CERAMIC COATING Honda CR-V · Coating prepara · VIDEO PAINT PROTECTION FILM Toyota Hilux · Full-bo  
+Pressed in the walk: GET OUR APP NOW · Previous gallery page · Next gallery page · Play VIDEO CERAMIC COATING Honda City · Coating pr · Play VIDEO PAINT PROTECTION FILM Toyota Fortuner · · Play VIDEO NANO CERAMIC TINT White SUV · Nano Cera · Play VIDEO PAINT PROTECTION FILM PPF installation  · Play VIDEO CERAMIC COATING BYD eMAX 6 · Coating ap · Play VIDEO PAINT PROTECTION FILM Film worked aroun · Play VIDEO NANO CERAMIC TINT Toyota Wigo · Nano Ce · Play VIDEO CERAMIC COATING Honda CR-V · Coating pr · Play VIDEO PAINT PROTECTION FILM Toyota Hilux · Fu  
 Not pressed (destructive or disabled — covered by journeys): —

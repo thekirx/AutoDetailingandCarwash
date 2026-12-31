@@ -28,19 +28,24 @@ Each was proven on production in a rolled-back transaction, fixed test-first by 
 
 - **B-006** the 11 screen saves are now pressed in the mocked browser: `e2e/mock/screen-saves.spec.js` (Branches create, edit with review link, archive; Inventory restock request and transfer; Finance expense report submit and approve; My Tasks acknowledge and mark done; POS save ticket customer; POS refer-a-friend reward claim). Each checks the exact call the button sends, and any other write fails the test.
 
+- **D-125** decided by the owner: customers are shared across branches. `scripts/prove-customer-reads.mjs` now checks every role against that decision (22 of 22).
+
+- **Unit tests** for modules that had none: `tests/branchHoursAndClock.test.js` (opening hours, overnight shifts, the clock card, the public inquiry client, event slugs: 12) and `tests/publicServerHandlers.test.js` (public plate lookup gives the car never the owner, refer-a-friend staff list has no contact details, only the Owner or an assistant owner may change the referral program, booking intake prices and customer attach: 16).
+
+- **Advisors re-read:** of the 12 functions signed-out visitors may call, 10 are public reads or the public form; `is_operational_staff` answers no to a visitor and `sync_pos_handoff_from_booking` is a trigger function Postgres refuses to run directly. Nothing new.
+
 ## Still open
 
 | Gap | Why it matters | Next step | Who |
 |---|---|---|---|
-| 10 server modules have no unit test: `customerAuthLookup`, `detailingBookingIntake`, `notificationConfigStore`, `notificationDiagnostics`, `notificationTemplatesDb`, `notifyOpsFormApi`, `publicPlateLookup`, `referralProgram`, `referralStaff`, `vapidConfig` | several are reached through API tests by handler name, not imported directly | add focused tests when each is next changed | Claude |
-| 29 `src/lib` modules have no unit test, among them money and access paths: `saleVoidApi`, `financeOwnerClient`, `authToken`, `customerPortalClient`, `posTicketCustomerApi`, `pointsShopClient` | thin clients over tested server code, but a wrong field name would only show in a browser | the POS ticket-customer and Finance expense calls are now pressed in the mocked browser (B-006); add unit tests when each is next changed | Claude |
-| 11 database functions nothing calls (`get_my_queue_work`, `get_branch_throughput`, `get_public_queue_numbers`, `set_branch_hours`, `reactivate_branch` from the app, `current_user_branch_slug(s)`, `can_view_queue_branch`, `can_edit_queue_branch`, `sync_product_stock_group`) and an unused table (`event_registrations`) | dead code is surface; each is guarded, and the anon one returns only public queue numbers | B-007 | Claude (drop needs a migration) |
-| Crew "Mark in progress" never shows: the Team Lead's assignment starts jobs `active`, and the button is for `pending` jobs | not broken, dead | B-007 | Claude |
+| 5 server modules have no unit test: `notificationConfigStore`, `notificationDiagnostics`, `notificationTemplatesDb`, `notifyOpsFormApi`, `vapidConfig` (notification plumbing) | reached through the notification tests by handler, not imported directly | add focused tests when each is next changed | Claude |
+| 25 `src/lib` modules have no unit test, mostly thin browser clients (`saleVoidApi`, `posTicketCustomerApi`, `customerPortalClient`, `authToken`) | a wrong field name would only show in a browser | sale void and the POS ticket customer are pressed in the mocked browser (B-006); the rest when next changed | Claude |
+| 8 database functions nothing uses and an empty table (`event_registrations`) | dead code is surface; each is role-checked today | guarded drop written and rehearsed (B-007), waits for your yes | owner (a yes) |
+| Crew "Mark in progress" never shows: the Team Lead's assignment starts jobs `active`, and the button is for `pending` jobs | not broken; kept so a job created pending still works | none (kept on purpose, B-007) | Claude |
 | The POS hides the refer-a-friend reward from Branch Admins (PosPage: `!branchAdmin`), while the database lets a Branch Admin claim one at their own branch (D-126) | not a leak (the database is the stricter check that matters); only a question of who should ring it up | decide whether Branch Admins should see it at POS | owner |
-| Who reads customer phones: Team Leads, Branch Admins and Marketing at any branch read every branch's customers | privacy choice | D-125 | owner |
 | Customer online booking from the customer app, live | your test customer has no login, so the live runs use the staff path | create a customer test login | owner (a yes) |
 | Real phones: GPS, push, text delivery to a handset | no tool stands in for a phone | G10, D-053, D-070 | owner |
 | Reminder jobs by hand on production | they text every due customer | H10, needs a staging copy | owner |
 | Main domain signed in | the test sign-in needs you once | K10, `npm run e2e:signin` | owner |
 | Advisor: leaked-password protection off | an Auth setting | owner | owner |
-| Advisor: 67 unused indexes, 3 tables with overlapping policies | speed, not safety | review with real traffic numbers | Claude |
+| Advisor (re-read 31 Dec): 66 unused indexes, 3 tables with overlapping policies (`bookings` update, `pos_handoffs` and `queue_events` read) | speed, not safety | review with real traffic numbers | Claude |

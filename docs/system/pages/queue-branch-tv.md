@@ -6,7 +6,7 @@
 
 **Permission key:** — · **Area:** standalone
 
-**Last walk:** Shop TV on desktop-1440: PASS · Shop TV on desktop-1440: PASS · Shop TV on desktop-1440: PASS · Shop TV on desktop-1440: PASS · Guest (signed out) on iphone-390: WARN · Guest (signed out) on android-412: WARN · Shop TV on tv-1920: PASS · Shop TV on tv-1920: PASS · Shop TV on tv-1920: PASS · Shop TV on tv-1920: PASS
+**Last walk:** Shop TV on desktop-1440: PASS · Guest (signed out) on iphone-390: PASS · Shop TV on desktop-1440: PASS · Shop TV on desktop-1440: PASS · Shop TV on desktop-1440: PASS · Shop TV on tv-1920: PASS · Guest (signed out) on android-412: PASS · Shop TV on tv-1920: PASS · Shop TV on tv-1920: PASS · Shop TV on tv-1920: PASS
 
 ## Controls on the page (0, from the Shop TV walk on desktop-1440)
 

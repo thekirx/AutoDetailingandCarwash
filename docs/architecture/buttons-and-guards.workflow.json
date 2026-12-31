@@ -6,7 +6,7 @@
     "locale": "en",
     "output": "buttons-and-guards.workflow.html",
     "quality_profile": "showcase",
-    "repository": { "url": "https://github.com/thekirx/AutoDetailingandCarwash", "provider": "github", "link_mode": "local-only", "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1" }
+    "repository": { "url": "https://github.com/thekirx/AutoDetailingandCarwash", "provider": "github", "link_mode": "local-only", "revision": "2430b8ad64be8a96c0db4b2654986ff2b88bef15" }
   },
   "lanes": [
     { "id": "owner", "label": "Owner / assistant owner" },
@@ -56,6 +56,6 @@
   ],
   "cards": [
     { "dot": "emerald", "title": "Proven on the live database", "items": ["Every green step ran as that role in one rolled-back transaction: 16 of 16 (scripts/prove-flow-contracts.mjs).", "Every red refusal: 27 of 27, plus 87 functions swept as a customer (scripts/prove-rpc-guards.mjs)."] },
-    { "dot": "amber", "title": "Not yet pressed in a mocked browser", "items": ["These saves are proven in the database; the mocked browser tests that press each button are B-006."] }
+    { "dot": "emerald", "title": "Pressed in a mocked browser too", "items": ["Each of the 11 saves is pressed on its screen and the exact call is checked (e2e/mock/screen-saves.spec.js, B-006)."] }
   ]
 }

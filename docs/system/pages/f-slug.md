@@ -6,16 +6,13 @@
 
 **Permission key:** — · **Area:** public
 
-**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: WARN · Guest (signed out) on android-412: WARN
+**Last walk:** Guest (signed out) on desktop-1440: PASS · Guest (signed out) on iphone-390: PASS · Guest (signed out) on android-412: PASS
 
 ## Controls on the page (50, from the Guest (signed out) walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Ask Hakum Concierge |  |  |
-| button | Dismiss launcher hint |  |  |
-| button | Open Hakum Concierge chatbot (drag to move) |  |  |
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchGuest |  |  |
 | a | Hakum Auto Care home | /home |  |
 | a | Home | /home |  |
 | a | Services | /services |  |
@@ -24,7 +21,10 @@
 | a | Events & Blogs | /events |  |
 | a | Sign in | /signin |  |
 | a | Sign up | /signup |  |
-| button | Retry loading form |  |  |
+| input | on |  |  |
+| a | Terms of Service | /terms |  |
+| a | Privacy Policy | /privacy |  |
+| button | Submit |  | yes |
 | a | Home | / |  |
 | a | Contact | /contact |  |
 | a | Book a visit | /book |  |
@@ -63,5 +63,5 @@
 | button | Necessary only |  |  |
 | button | Accept all |  |  |
 
-Pressed in the walk: Retry loading form  
-Not pressed (destructive or disabled — covered by journeys): —
+Pressed in the walk: —  
+Not pressed (destructive or disabled — covered by journeys): Submit

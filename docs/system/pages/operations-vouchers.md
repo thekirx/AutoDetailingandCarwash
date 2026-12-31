@@ -12,9 +12,9 @@
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchBossMich |  |  |
 | a | Hakum Auto Care home | /operations/dashboard |  |
-| button | Sidebar smart search |  |  |
+| button | Search all… ⌘K |  |  |
 | a | Floor Insight | /operations/dashboard |  |
 | a | Carwash Queue | /operations/queue |  |
 | a | Detailing | /operations/bookings |  |
@@ -26,7 +26,7 @@
 | a | Monthly salaries | /operations/finance?tab=salaries |  |
 | a | Approvals | /operations/finance?tab=approvals |  |
 | a | Reports | /operations/finance?tab=reports |  |
-| button | Hide extra modules |  |  |
+| button | More modules |  |  |
 | a | Catalog & Inventory | /operations/inventory |  |
 | button | Expand Catalog & Inventory |  |  |
 | a | Services & Packages | /operations/inventory?tab=services&scope=bay |  |
@@ -63,14 +63,14 @@
 | button | Account |  |  |
 | button | Sign out |  |  |
 | button | Open navigation menu |  |  |
-| button | Open command menu |  |  |
+| button | Search⌘K |  |  |
 | button | Blocked |  | yes |
 | button | Notifications |  |  |
 | button | Account menu |  |  |
 | button | Show guide |  |  |
 | tab | Vouchers |  |  |
 | input | Code |  |  |
-| button | Generate random code |  |  |
+| button | Mint a random code |  |  |
 | input | Title |  |  |
 | combobox | Percent off (%)▼ |  |  |
 | input | 10 |  |  |

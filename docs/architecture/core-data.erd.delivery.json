@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5e7e0a2d-f963-43a0-9773-9db637809ad6",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+  "specification": {
+    "sha256": "1f54868a450c3fab18e659bcfa7fe7d8b3409eb1ab1542f69fb258123ffc206a",
+    "bytes": 25055
+  },
+  "artifact": {
+    "sha256": "b214b0dc04ca8de2da5f0ca77c259e49b7c112e6834bc7c965d9c2ea8eb6139f",
+    "bytes": 951623
+  }
+}

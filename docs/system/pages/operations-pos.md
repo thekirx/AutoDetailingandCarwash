@@ -6,15 +6,15 @@
 
 **Permission key:** pos · **Area:** operations
 
-**Last walk:** Owner (Super Admin) on desktop-1440: PASS · Assistant Super Admin on desktop-1440: PASS · Branch Admin · bacoor on desktop-1440: PASS · Operations Lead on desktop-1440: PASS · Investor · bacoor on desktop-1440: PASS · Owner (Super Admin) on iphone-390: PASS · Assistant Super Admin on iphone-390: PASS · Branch Admin · bacoor on iphone-390: PASS · Operations Lead on iphone-390: PASS · Investor · bacoor on iphone-390: PASS · Owner (Super Admin) on laptop-1024: PASS · Assistant Super Admin on laptop-1024: PASS · Branch Admin · bacoor on laptop-1024: PASS · Operations Lead on laptop-1024: PASS · Investor · bacoor on laptop-1024: PASS · Branch Admin · bacoor on tablet-768: PASS
+**Last walk:** Assistant Super Admin on desktop-1440: PASS · Investor · bacoor on desktop-1440: PASS · Operations Lead on desktop-1440: PASS · Branch Admin · bacoor on desktop-1440: PASS · Owner (Super Admin) on desktop-1440: PASS · Owner (Super Admin) on iphone-390: PASS · Assistant Super Admin on iphone-390: PASS · Branch Admin · bacoor on iphone-390: PASS · Operations Lead on iphone-390: PASS · Investor · bacoor on iphone-390: PASS · Owner (Super Admin) on laptop-1024: PASS · Assistant Super Admin on laptop-1024: PASS · Branch Admin · bacoor on laptop-1024: PASS · Operations Lead on laptop-1024: PASS · Investor · bacoor on laptop-1024: PASS · Branch Admin · bacoor on tablet-768: PASS
 
-## Controls on the page (46, from the Owner (Super Admin) walk on desktop-1440)
+## Controls on the page (45, from the Assistant Super Admin walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
-| a | Hakum Auto Care home | /operations/dashboard |  |
-| button | Sidebar smart search |  |  |
+| button | QA Switchassistant_super_admin |  |  |
+| a | Hakum Auto Care home | /operations/queue |  |
+| button | Search all… ⌘K |  |  |
 | a | Floor Insight | /operations/dashboard |  |
 | a | Carwash Queue | /operations/queue |  |
 | a | Detailing | /operations/bookings |  |
@@ -23,14 +23,13 @@
 | a | Financials | /operations/finance |  |
 | button | Expand Financials |  |  |
 | a | Overview & Books | /operations/finance |  |
-| a | Monthly salaries | /operations/finance?tab=salaries |  |
 | a | Approvals | /operations/finance?tab=approvals |  |
 | a | Reports | /operations/finance?tab=reports |  |
-| button | Show more modules |  |  |
+| button | More modules |  |  |
 | button | Account |  |  |
 | button | Sign out |  |  |
 | button | Open navigation menu |  |  |
-| button | Open command menu |  |  |
+| button | Search⌘K |  |  |
 | button | Blocked |  | yes |
 | button | Notifications |  |  |
 | button | Account menu |  |  |
@@ -59,5 +58,5 @@
 | input | Cash received |  |  |
 | button | Charge |  | yes |
 
-Pressed in the walk: Toggle Sidebar · Search ⌘K · Notifications · Account menu · Voice off · Show guide · Sell · Daily sheet · Sheet history · Today · Cash advances · Settings  
+Pressed in the walk: Toggle Sidebar · Search ⌘K · Notifications · Account menu · Voice off · Show guide · Sell · Daily sheet · Sheet history · Today · Cash advances  
 Not pressed (destructive or disabled — covered by journeys): Blocked

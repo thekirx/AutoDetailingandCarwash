@@ -1,0 +1,2239 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "startedAt": "2026-12-31T10:35:57.421Z",
+  "specification": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.json",
+    "sha256": "1f54868a450c3fab18e659bcfa7fe7d8b3409eb1ab1542f69fb258123ffc206a",
+    "bytes": 25055
+  },
+  "artifact": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+    "sha256": "b214b0dc04ca8de2da5f0ca77c259e49b7c112e6834bc7c965d9c2ea8eb6139f",
+    "bytes": 951623
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\jcuad\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.json",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "1f54868a450c3fab18e659bcfa7fe7d8b3409eb1ab1542f69fb258123ffc206a",
+          "bytes": 25055
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 15,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/label-route-clearance",
+              "label": "team lead, crew, checker",
+              "labelRelationship": {
+                "id": "bookings__staff_profiles",
+                "from": "bookings",
+                "to": "staff_profiles",
+                "label": "team lead, crew, checker",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "segmentIndex": 1,
+              "labelRect": {
+                "x": 308,
+                "y": 128,
+                "width": 143.9,
+                "height": 14
+              },
+              "clearance": 0,
+              "intersectionLength": 14,
+              "threshold": 2,
+              "from": [
+                372,
+                566
+              ],
+              "to": [
+                372,
+                110
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "to void",
+              "relationship": {
+                "id": "sale_void_requests__sales",
+                "from": "sale_void_requests",
+                "to": "sales",
+                "label": "to void",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "labelRect": {
+                "x": 1438.5,
+                "y": 558,
+                "width": 49.1,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 38.5
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"to void\" on relationship id \"sale_void_requests__sales\" (\"sale_void_requests\" -> \"sales\") extends past the right edge by 38.5px (label rect [1438, 558, 49, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "earned on",
+              "relationship": {
+                "id": "loyalty_ledger__sales",
+                "from": "loyalty_ledger",
+                "to": "sales",
+                "label": "earned on",
+                "collectionIndex": 21,
+                "artifactIndex": 22
+              },
+              "labelRect": {
+                "x": 1432.9,
+                "y": 738,
+                "width": 60.2,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 44.1
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"earned on\" on relationship id \"loyalty_ledger__sales\" (\"loyalty_ledger\" -> \"sales\") extends past the right edge by 44.1px (label rect [1433, 738, 60, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "used on",
+              "relationship": {
+                "id": "customer_referral_rewards__sales",
+                "from": "customer_referral_rewards",
+                "to": "sales",
+                "label": "used on",
+                "collectionIndex": 23,
+                "artifactIndex": 24
+              },
+              "labelRect": {
+                "x": 1438.5,
+                "y": 938,
+                "width": 49.1,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 38.5
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"used on\" on relationship id \"customer_referral_rewards__sales\" (\"customer_referral_rewards\" -> \"sales\") extends past the right edge by 38.5px (label rect [1438, 938, 49, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "bookings__staff_profiles",
+                "from": "bookings",
+                "to": "staff_profiles",
+                "label": "team lead, crew, checker",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                372,
+                148
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "queue_assignments__staff_profiles",
+                "from": "queue_assignments",
+                "to": "staff_profiles",
+                "label": "crew member",
+                "collectionIndex": 9,
+                "artifactIndex": 10
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__bookings",
+                "from": "pos_handoffs",
+                "to": "bookings",
+                "label": "from visit",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                448,
+                358
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "queue_assignments__staff_profiles",
+                "from": "queue_assignments",
+                "to": "staff_profiles",
+                "label": "crew member",
+                "collectionIndex": 9,
+                "artifactIndex": 10
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                372,
+                358
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "point": [
+                1161,
+                390
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1089.5,
+                680
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                680
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__services",
+                "from": "sale_line_items",
+                "to": "services",
+                "label": "service",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1089.5,
+                758
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__services",
+                "from": "sale_line_items",
+                "to": "services",
+                "label": "service",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                758
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1125.3,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                958
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "branches",
+              "owner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1449,
+              "scale": 0.6418219461697723,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 5.77639751552795,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1702,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\jcuad\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "erd",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.json",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+        "--quality",
+        "standard",
+        "--repo-root",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "5e7e0a2d-f963-43a0-9773-9db637809ad6",
+        "ok": true,
+        "command": "deliver",
+        "type": "erd",
+        "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.json",
+        "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+        "specification": {
+          "sha256": "1f54868a450c3fab18e659bcfa7fe7d8b3409eb1ab1542f69fb258123ffc206a",
+          "bytes": 25055
+        },
+        "artifact": {
+          "sha256": "b214b0dc04ca8de2da5f0ca77c259e49b7c112e6834bc7c965d9c2ea8eb6139f",
+          "bytes": 951623
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 15,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/label-route-clearance",
+              "label": "team lead, crew, checker",
+              "labelRelationship": {
+                "id": "bookings__staff_profiles",
+                "from": "bookings",
+                "to": "staff_profiles",
+                "label": "team lead, crew, checker",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "segmentIndex": 1,
+              "labelRect": {
+                "x": 308,
+                "y": 128,
+                "width": 143.9,
+                "height": 14
+              },
+              "clearance": 0,
+              "intersectionLength": 14,
+              "threshold": 2,
+              "from": [
+                372,
+                566
+              ],
+              "to": [
+                372,
+                110
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "to void",
+              "relationship": {
+                "id": "sale_void_requests__sales",
+                "from": "sale_void_requests",
+                "to": "sales",
+                "label": "to void",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "labelRect": {
+                "x": 1438.5,
+                "y": 558,
+                "width": 49.1,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 38.5
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"to void\" on relationship id \"sale_void_requests__sales\" (\"sale_void_requests\" -> \"sales\") extends past the right edge by 38.5px (label rect [1438, 558, 49, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "earned on",
+              "relationship": {
+                "id": "loyalty_ledger__sales",
+                "from": "loyalty_ledger",
+                "to": "sales",
+                "label": "earned on",
+                "collectionIndex": 21,
+                "artifactIndex": 22
+              },
+              "labelRect": {
+                "x": 1432.9,
+                "y": 738,
+                "width": 60.2,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 44.1
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"earned on\" on relationship id \"loyalty_ledger__sales\" (\"loyalty_ledger\" -> \"sales\") extends past the right edge by 44.1px (label rect [1433, 738, 60, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "used on",
+              "relationship": {
+                "id": "customer_referral_rewards__sales",
+                "from": "customer_referral_rewards",
+                "to": "sales",
+                "label": "used on",
+                "collectionIndex": 23,
+                "artifactIndex": 24
+              },
+              "labelRect": {
+                "x": 1438.5,
+                "y": 938,
+                "width": 49.1,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 38.5
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"used on\" on relationship id \"customer_referral_rewards__sales\" (\"customer_referral_rewards\" -> \"sales\") extends past the right edge by 38.5px (label rect [1438, 938, 49, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "bookings__staff_profiles",
+                "from": "bookings",
+                "to": "staff_profiles",
+                "label": "team lead, crew, checker",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                372,
+                148
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "queue_assignments__staff_profiles",
+                "from": "queue_assignments",
+                "to": "staff_profiles",
+                "label": "crew member",
+                "collectionIndex": 9,
+                "artifactIndex": 10
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__bookings",
+                "from": "pos_handoffs",
+                "to": "bookings",
+                "label": "from visit",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                448,
+                358
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "queue_assignments__staff_profiles",
+                "from": "queue_assignments",
+                "to": "staff_profiles",
+                "label": "crew member",
+                "collectionIndex": 9,
+                "artifactIndex": 10
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                372,
+                358
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "point": [
+                1161,
+                390
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1089.5,
+                680
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                680
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__services",
+                "from": "sale_line_items",
+                "to": "services",
+                "label": "service",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1089.5,
+                758
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__services",
+                "from": "sale_line_items",
+                "to": "services",
+                "label": "service",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                758
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1125.3,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                958
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "branches",
+              "owner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1449,
+              "scale": 0.6418219461697723,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 5.77639751552795,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "evidence": {
+          "verified": true,
+          "repository": "https://github.com/thekirx/AutoDetailingandCarwash",
+          "revision": "2430b8ad64be8a96c0db4b2654986ff2b88bef15",
+          "references": 31,
+          "linkMode": "local-only"
+        },
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      }
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 535,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\jcuad\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+        "artifact": {
+          "sha256": "b214b0dc04ca8de2da5f0ca77c259e49b7c112e6834bc7c965d9c2ea8eb6139f",
+          "bytes": 951623
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": [
+              "[composition/label-route-clearance] standard label \"team lead, crew, checker\" on relationship id \"bookings__staff_profiles\" (\"bookings\" -> \"staff_profiles\") is 0px from relationship id \"pos_handoffs__branches\" (\"pos_handoffs\" -> \"branches\") segment 1 [372, 566] -> [372, 110] with 14px hidden by the mask (minimum 2px) — use renderer-supported label controls (message y for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or adjust the other relationship route/via/channel."
+            ]
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": [
+              "[composition/proper-crossing] standard relationship id \"bookings__staff_profiles\" (\"bookings\" -> \"staff_profiles\") crosses relationship id \"pos_handoffs__branches\" (\"pos_handoffs\" -> \"branches\") at [372, 148]",
+              "[composition/proper-crossing] standard relationship id \"queue_assignments__staff_profiles\" (\"queue_assignments\" -> \"staff_profiles\") crosses relationship id \"pos_handoffs__bookings\" (\"pos_handoffs\" -> \"bookings\") at [448, 358]",
+              "[composition/proper-crossing] standard relationship id \"queue_assignments__staff_profiles\" (\"queue_assignments\" -> \"staff_profiles\") crosses relationship id \"pos_handoffs__branches\" (\"pos_handoffs\" -> \"branches\") at [372, 358]",
+              "[composition/proper-crossing] standard relationship id \"sales__pos_handoffs\" (\"sales\" -> \"pos_handoffs\") crosses relationship id \"sale_line_items__products\" (\"sale_line_items\" -> \"products\") at [1161, 390]",
+              "[composition/proper-crossing] standard relationship id \"sales__pos_handoffs\" (\"sales\" -> \"pos_handoffs\") crosses relationship id \"loyalty_ledger__customers\" (\"loyalty_ledger\" -> \"customers\") at [1089.5, 680]",
+              "[composition/proper-crossing] standard relationship id \"sales__pos_handoffs\" (\"sales\" -> \"pos_handoffs\") crosses relationship id \"customer_referral_rewards__customers\" (\"customer_referral_rewards\" -> \"customers\") at [1089.5, 680]",
+              "[composition/proper-crossing] standard relationship id \"sale_line_items__services\" (\"sale_line_items\" -> \"services\") crosses relationship id \"loyalty_ledger__customers\" (\"loyalty_ledger\" -> \"customers\") at [1089.5, 758]",
+              "[composition/proper-crossing] standard relationship id \"sale_line_items__services\" (\"sale_line_items\" -> \"services\") crosses relationship id \"customer_referral_rewards__customers\" (\"customer_referral_rewards\" -> \"customers\") at [1089.5, 758]",
+              "[composition/proper-crossing] standard relationship id \"sale_line_items__products\" (\"sale_line_items\" -> \"products\") crosses relationship id \"loyalty_ledger__customers\" (\"loyalty_ledger\" -> \"customers\") at [1125.3, 840]",
+              "[composition/proper-crossing] standard relationship id \"sale_line_items__products\" (\"sale_line_items\" -> \"products\") crosses relationship id \"customer_referral_rewards__customers\" (\"customer_referral_rewards\" -> \"customers\") at [1089.5, 958]"
+            ]
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "standard",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 15
+          },
+          "metrics": {
+            "properCrossings": 10,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 0,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 1,
+            "labelCanvasOverflowIssues": 3,
+            "minLabelRouteClearance": 0,
+            "desktopReadabilityIssues": 1,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 5.77639751552795,
+            "maxBends": 3,
+            "routesOverSuggestedBends": 3,
+            "maxStretch": 1.125,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 16,
+            "minInteriorSegmentPx": 22,
+            "shortSegmentCount": 0,
+            "shortEndpointSegmentCount": 0,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": [
+              {
+                "relationship": {
+                  "id": "sales__pos_handoffs",
+                  "from": "sales",
+                  "to": "pos_handoffs",
+                  "label": "from till handoff",
+                  "collectionIndex": 15,
+                  "artifactIndex": 16
+                },
+                "bends": 3,
+                "stretch": 1.045
+              },
+              {
+                "relationship": {
+                  "id": "loyalty_ledger__customers",
+                  "from": "loyalty_ledger",
+                  "to": "customers",
+                  "label": "points of",
+                  "collectionIndex": 20,
+                  "artifactIndex": 21
+                },
+                "bends": 3,
+                "stretch": 1.069
+              },
+              {
+                "relationship": {
+                  "id": "customer_referral_rewards__customers",
+                  "from": "customer_referral_rewards",
+                  "to": "customers",
+                  "label": "reward of",
+                  "collectionIndex": 22,
+                  "artifactIndex": 23
+                },
+                "bends": 3,
+                "stretch": 1.055
+              }
+            ]
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": 7.5,
+            "requestedTargetMet": false,
+            "hardFloorPx": 6,
+            "hardFloorMet": false,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "branches"
+            },
+            "minimumSourceTextPx": 9,
+            "minimumProjectedTextPx": 5.77639751552795,
+            "semanticTextCount": 283
+          },
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "composition/label-route-clearance",
+              "label": "team lead, crew, checker",
+              "labelRelationship": {
+                "id": "bookings__staff_profiles",
+                "from": "bookings",
+                "to": "staff_profiles",
+                "label": "team lead, crew, checker",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "segmentIndex": 1,
+              "labelRect": {
+                "x": 308,
+                "y": 128,
+                "width": 143.9,
+                "height": 14
+              },
+              "clearance": 0,
+              "intersectionLength": 14,
+              "threshold": 2,
+              "from": [
+                372,
+                566
+              ],
+              "to": [
+                372,
+                110
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "to void",
+              "relationship": {
+                "id": "sale_void_requests__sales",
+                "from": "sale_void_requests",
+                "to": "sales",
+                "label": "to void",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "labelRect": {
+                "x": 1438.5,
+                "y": 558,
+                "width": 49.1,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 38.5
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"to void\" on relationship id \"sale_void_requests__sales\" (\"sale_void_requests\" -> \"sales\") extends past the right edge by 38.5px (label rect [1438, 558, 49, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "earned on",
+              "relationship": {
+                "id": "loyalty_ledger__sales",
+                "from": "loyalty_ledger",
+                "to": "sales",
+                "label": "earned on",
+                "collectionIndex": 21,
+                "artifactIndex": 22
+              },
+              "labelRect": {
+                "x": 1432.9,
+                "y": 738,
+                "width": 60.2,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 44.1
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"earned on\" on relationship id \"loyalty_ledger__sales\" (\"loyalty_ledger\" -> \"sales\") extends past the right edge by 44.1px (label rect [1433, 738, 60, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/label-canvas-containment",
+              "label": "used on",
+              "relationship": {
+                "id": "customer_referral_rewards__sales",
+                "from": "customer_referral_rewards",
+                "to": "sales",
+                "label": "used on",
+                "collectionIndex": 23,
+                "artifactIndex": 24
+              },
+              "labelRect": {
+                "x": 1438.5,
+                "y": 938,
+                "width": 49.1,
+                "height": 14
+              },
+              "viewBox": [
+                1449,
+                1254
+              ],
+              "viewBoxOrigin": [
+                0,
+                0
+              ],
+              "overflowPx": {
+                "right": 38.5
+              },
+              "detail": "[composition/label-canvas-containment] standard label \"used on\" on relationship id \"customer_referral_rewards__sales\" (\"customer_referral_rewards\" -> \"sales\") extends past the right edge by 38.5px (label rect [1438, 938, 49, 14]; viewBox 1449x1254) — use renderer-supported label controls (shorten the label or reorder participants for sequence; otherwise labelAt, labelDx, labelDy, or labelSegment), or enlarge meta.viewBox."
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "bookings__staff_profiles",
+                "from": "bookings",
+                "to": "staff_profiles",
+                "label": "team lead, crew, checker",
+                "collectionIndex": 7,
+                "artifactIndex": 8
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                372,
+                148
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "queue_assignments__staff_profiles",
+                "from": "queue_assignments",
+                "to": "staff_profiles",
+                "label": "crew member",
+                "collectionIndex": 9,
+                "artifactIndex": 10
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__bookings",
+                "from": "pos_handoffs",
+                "to": "bookings",
+                "label": "from visit",
+                "collectionIndex": 10,
+                "artifactIndex": 11
+              },
+              "point": [
+                448,
+                358
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "queue_assignments__staff_profiles",
+                "from": "queue_assignments",
+                "to": "staff_profiles",
+                "label": "crew member",
+                "collectionIndex": 9,
+                "artifactIndex": 10
+              },
+              "otherRelationship": {
+                "id": "pos_handoffs__branches",
+                "from": "pos_handoffs",
+                "to": "branches",
+                "label": "at",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "point": [
+                372,
+                358
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "point": [
+                1161,
+                390
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1089.5,
+                680
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sales__pos_handoffs",
+                "from": "sales",
+                "to": "pos_handoffs",
+                "label": "from till handoff",
+                "collectionIndex": 15,
+                "artifactIndex": 16
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                680
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__services",
+                "from": "sale_line_items",
+                "to": "services",
+                "label": "service",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1089.5,
+                758
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__services",
+                "from": "sale_line_items",
+                "to": "services",
+                "label": "service",
+                "collectionIndex": 17,
+                "artifactIndex": 18
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                758
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "loyalty_ledger__customers",
+                "from": "loyalty_ledger",
+                "to": "customers",
+                "label": "points of",
+                "collectionIndex": 20,
+                "artifactIndex": 21
+              },
+              "point": [
+                1125.3,
+                840
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "id": "sale_line_items__products",
+                "from": "sale_line_items",
+                "to": "products",
+                "label": "product",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "id": "customer_referral_rewards__customers",
+                "from": "customer_referral_rewards",
+                "to": "customers",
+                "label": "reward of",
+                "collectionIndex": 22,
+                "artifactIndex": 23
+              },
+              "point": [
+                1089.5,
+                958
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "branches",
+              "owner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": 7.5,
+              "requestedTargetMet": false,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1449,
+              "scale": 0.6418219461697723,
+              "text": "PK",
+              "detail": "context",
+              "sourceFontPx": 9,
+              "projectedFontPx": 5.77639751552795,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "5e7e0a2d-f963-43a0-9773-9db637809ad6"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 3772,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\jcuad\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+        "--json",
+        "--require-provenance",
+        "--out-dir",
+        "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "5e7e0a2d-f963-43a0-9773-9db637809ad6",
+        "artifact": {
+          "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\core-data.erd.html",
+          "sha256": "b214b0dc04ca8de2da5f0ca77c259e49b7c112e6834bc7c965d9c2ea8eb6139f",
+          "bytes": 951623
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1188,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1254,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1254,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1300,
+              "diagramWidth": 1250,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1082,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.763975155279503,
+              "minimumProjectedNonEdgeTextPx": 7.763975155279503,
+              "minimumProjectedEdgeTextPx": 7.763975155279503,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1188,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1254,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1254,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1300,
+              "diagramWidth": 1250,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1082,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.763975155279503,
+              "minimumProjectedNonEdgeTextPx": 7.763975155279503,
+              "minimumProjectedEdgeTextPx": 7.763975155279503,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 1188,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 1254,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 1254,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1238,
+              "diagramWidth": 1208,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 1045,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.503105590062112,
+              "minimumProjectedNonEdgeTextPx": 7.503105590062112,
+              "minimumProjectedEdgeTextPx": 7.503105590062112,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 1320,
+              "overflowX": false,
+              "overflowY": false,
+              "verticalScrollAccepted": false,
+              "overflowDisposition": "contained",
+              "readerLayout": "adaptive",
+              "readerOverflow": null,
+              "readerFit": "intrinsic-height",
+              "ok": true,
+              "readerWidth": 1300,
+              "diagramWidth": 1250,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 1082,
+                "cardsPx": 0,
+                "viewBoxHeight": 1254
+              },
+              "viewBoxWidth": 1449,
+              "minimumProjectedNodeTextPx": 7.763975155279503,
+              "minimumProjectedNonEdgeTextPx": 7.763975155279503,
+              "minimumProjectedEdgeTextPx": 7.763975155279503,
+              "minimumProjectedNodeText": "PK",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "branches"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "directory": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7",
+          "receipt": "core-data.erd.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [],
+  "evidence": {
+    "receipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7\\core-data.erd.finalize.json",
+    "summaryReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7\\core-data.erd.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\core-data-7\\core-data.erd.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "2430b8ad64be8a96c0db4b2654986ff2b88bef15",
+    "count": 31
+  },
+  "finishedAt": "2026-12-31T10:36:05.513Z",
+  "durationMs": 8091,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-30T13:52:47.451Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

@@ -8,13 +8,13 @@
 
 **Last walk:** Owner (Super Admin) on desktop-1440: PASS · Assistant Super Admin on desktop-1440: PASS · Branch Admin · bacoor on desktop-1440: PASS · Operations Lead on desktop-1440: PASS · Owner (Super Admin) on iphone-390: PASS · Assistant Super Admin on iphone-390: PASS · Branch Admin · bacoor on iphone-390: PASS · Operations Lead on iphone-390: PASS · Owner (Super Admin) on laptop-1024: PASS · Assistant Super Admin on laptop-1024: PASS · Branch Admin · bacoor on laptop-1024: PASS · Operations Lead on laptop-1024: PASS · Branch Admin · bacoor on tablet-768: PASS
 
-## Controls on the page (67, from the Owner (Super Admin) walk on desktop-1440)
+## Controls on the page (56, from the Owner (Super Admin) walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
+| button | QA SwitchBossMich |  |  |
 | a | Hakum Auto Care home | /operations/dashboard |  |
-| button | Sidebar smart search |  |  |
+| button | Search all… ⌘K |  |  |
 | a | Floor Insight | /operations/dashboard |  |
 | a | Carwash Queue | /operations/queue |  |
 | a | Detailing | /operations/bookings |  |
@@ -26,7 +26,7 @@
 | a | Monthly salaries | /operations/finance?tab=salaries |  |
 | a | Approvals | /operations/finance?tab=approvals |  |
 | a | Reports | /operations/finance?tab=reports |  |
-| button | Hide extra modules |  |  |
+| button | More modules |  |  |
 | a | Catalog & Inventory | /operations/inventory |  |
 | button | Expand Catalog & Inventory |  |  |
 | a | Services & Packages | /operations/inventory?tab=services&scope=bay |  |
@@ -63,22 +63,11 @@
 | button | Account |  |  |
 | button | Sign out |  |  |
 | button | Open navigation menu |  |  |
-| button | Open command menu |  |  |
+| button | Search⌘K |  |  |
 | button | Blocked |  | yes |
 | button | Notifications |  |  |
 | button | Account menu |  |  |
 | tab | Audit log |  |  |
-| input | Search actions, actors, entities… |  |  |
-| button | Clear |  |  |
-| button | CSV |  | yes |
-| button | Refresh |  |  |
-| combobox | All actions▼ |  |  |
-| combobox | All entities▼ |  |  |
-| input | From date |  |  |
-| input | To date |  |  |
-| button | When |  |  |
-| button | Actor |  |  |
-| button | Action |  |  |
 
 Pressed in the walk: Toggle Sidebar · Search ⌘K · Notifications · Account menu · Audit log · Data Center · Refresh · Download export JSON  
 Not pressed (destructive or disabled — covered by journeys): Blocked · Confirm I reviewed PITR / daily backups · Dry run · Apply import · archived_bookings · Purge permanently

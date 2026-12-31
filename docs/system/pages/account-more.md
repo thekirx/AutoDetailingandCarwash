@@ -6,13 +6,12 @@
 
 **Permission key:** — · **Area:** customer
 
-**Last walk:** Customer on desktop-1440: PASS · Customer on iphone-390: WARN · Customer on tablet-768: PASS · Customer on android-412: WARN
+**Last walk:** Customer on desktop-1440: PASS · Customer on iphone-390: PASS · Customer on tablet-768: PASS · Customer on android-412: PASS
 
-## Controls on the page (37, from the Customer walk on desktop-1440)
+## Controls on the page (36, from the Customer walk on desktop-1440)
 
 | Control | Name | Goes to | Disabled |
 |---|---|---|---|
-| button | Toggle quick QA role switcher |  |  |
 | a | Hakum Auto Care home | /home |  |
 | a | Home | /home |  |
 | a | Services | /services |  |
@@ -21,7 +20,7 @@
 | a | Events & Blogs | /events |  |
 | a | My account | /account |  |
 | button | Notifications |  |  |
-| button | Account menu |  |  |
+| button | customer.fixture, account menu |  |  |
 | a | Back | /account |  |
 | button | Notifications |  |  |
 | a | Your accountcustomer.fixture@example.invalid | /account/more?tab=account |  |

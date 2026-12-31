@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d3d612f6-ead3-45cd-9063-d64e1cabd2ca",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\system-data.dataflow.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\system-data.dataflow.html",
+  "specification": {
+    "sha256": "8dfec59162abca7da73b724fbfffa682816e94828dcf01de821164ab121c25e9",
+    "bytes": 7426
+  },
+  "artifact": {
+    "sha256": "ceab0863dd5bee5b200203d52702574a90bed88795b9de1b5b2009fa4841bc16",
+    "bytes": 872366
+  }
+}
