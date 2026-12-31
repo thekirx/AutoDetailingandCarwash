@@ -222,7 +222,7 @@ const SUB_DESTINATIONS = [
   {
     routeKey: 'reviews',
     label: 'Customer Reviews & Feedback',
-    to: '/operations/forms/results',
+    to: '/operations/reviews',
     group: 'Customers & Messaging',
     keywords: 'ratings thumbs up review complaint',
     allow: (p) => canAccessReviews(p),

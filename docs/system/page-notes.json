@@ -70,6 +70,7 @@
   "/operations/broadcast": "Send an announcement to staff or customers (in-app/push).",
   "/operations/reports": "Reports: sales, services, branches, periods, exports.",
   "/operations/rewards": "Rewards hub: points shop, memberships, vouchers.",
+  "/operations/reviews": "Customers' visit ratings: averages per axis and each review, by branch.",
   "/operations/memberships": "Membership plans and members (opens in the Rewards hub).",
   "/operations/vouchers": "Voucher campaigns and codes (opens in the Rewards hub)."
 }

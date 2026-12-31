@@ -1,7 +1,7 @@
 # Graph Report - AutoDetailingandCarwash  (2026-12-31)
 
 ## Corpus Check
-- 2381 files · ~2,972,358 words
+- 2381 files · ~2,972,379 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: .mdc 6, (none) 5, .example 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `808d8e49`
+- Built from commit: `1753b863`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -720,8 +720,8 @@
   audit/roles-users.md → docs/user-stories/pdf/role-video.pdf
 - `Defects` --references--> `removeChannel()`  [INFERRED]
   docs/system/DEFECTS.md → tests/pwaUpdatesAndNotifications.test.js
-- `Phase 03A — public `/refer` page (frontend, can ship first)` --references--> `usePageMeta()`  [INFERRED]
-  docs/handoff/birthday-profile-referral/HANDOFF.md → src/lib/pageMeta.js
+- `BusyBee balance, delivery and CI (29 Dec, afternoon)` --references--> `busybeeBalance()`  [INFERRED]
+  docs/system/TESTING.md → server/busybee.mjs
 
 ## Import Cycles
 - None detected.
@@ -2491,7 +2491,7 @@ Nodes (5): Admin shop-day friction log, How to add a row, Live shop-day observat
   docs/design/customer-app-redesign.md · relation: semantically_similar_to
 
 ## Knowledge Gaps
-- **667 isolated node(s):** `RFC-4180`, `./Baz-1a2b3c.js`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)`, `Query Queue vs Bookings Split`, `user_has_branch_access` (+662 more)
+- **667 isolated node(s):** `./Baz-1a2b3c.js`, `RFC-4180`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)`, `Query Queue vs Bookings Split`, `user_has_branch_access` (+662 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 5288 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **387 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -2499,17 +2499,17 @@ Nodes (5): Admin shop-day friction log, How to add a row, Live shop-day observat
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Hakum Auto Care Engineering Handoff and Topology` connect `Hakum Auto Care Engineering Handoff and Topology` to `pointsShop.mjs`, `Hakum Auto Care — Revision & QA Checklist`, `Architecture and efficiency review (31 Dec 2026)`, `WORKFLOW.md`, `Who is told what, for every status (live check 28 Dec 2026)`, `Team Lead Queue UAT Checklist — 2026-12-18`, `Hakum Auto Care — Full End-to-End, UI/Design, DB & Architecture Audit Checklist`, `Graphify money RPC payloads (client → DB)`, `Current UAT recheck — 14 December 2026`, `Graphify Agent Rules`, `SYSTEM-REVIEW-2026-12-28.md`?**
-  _High betweenness centrality (0.099) - this node is a cross-community bridge._
-- **What connects `RFC-4180`, `./Baz-1a2b3c.js`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)` to the rest of the system?**
+  _High betweenness centrality (0.066) - this node is a cross-community bridge._
+- **What connects `./Baz-1a2b3c.js`, `RFC-4180`, `PROJECT_STATUS.md (2026-11-15 UAT & Real Catalog Cutover)` to the rest of the system?**
   _667 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `public.staff_profiles` be split into smaller, more focused modules?**
   _Cohesion score 0.027858527131782947 - nodes in this community are weakly interconnected._
 - **Why does `public.assert_branch_admin_pos_cart()` connect `public.bookings` to `public`, `pointsShop.mjs`?**
-  _High betweenness centrality (0.076) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `public.promo_voucher_redemptions` be split into smaller, more focused modules?**
   _Cohesion score 0.07197763801537387 - nodes in this community are weakly interconnected._
-- **Why does `public.bookings` connect `public.bookings` to `public.staff_profiles`, `public.promo_voucher_redemptions`, `public.apply_sale_void`, `public.assert_pos_sale_integrity`, `public.staff_attendance`, `public`, `auth.users`, `schema.sql`, `public.write_audit_event`, `pg_temp.probe`, `20261017150000_friend_referral_vouchers.sql`, `points_shop/stub.sql`, `20260817061825_plate_lookup_indexes.sql`, `public.assign_persistent_queue_number`, `20260819140000_concurrency_hot_path.sql`, `public.service_reviews`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+- **Why does `Hakum Money Contract` connect `Ultimate Readiness Checklist` to `computeSheetTotals`, `Hakum POS Documentation Index`, `Hakum Payroll Documentation Index`, `Payroll Confirms Floor Pay from POS Proof`, `Money Path Principal Audit 2026-09`, `Hakum Auto Care Engineering Handoff and Topology`, `pending_floor_optional Hard Gate`, `WORKFLOW.md`, `POS Owns Paid Tickets Merch EoS`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

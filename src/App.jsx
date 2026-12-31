@@ -82,6 +82,7 @@ const AttendancePage = lazy(() => import('./pages/AttendancePage'))
 const MyCashAdvancesPage = lazy(() => import('./pages/MyCashAdvancesPage'))
 const HistoryPage = lazy(() => import('./pages/HistoryPage'))
 const BroadcastPage = lazy(() => import('./pages/BroadcastPage'))
+const ReviewsPage = lazy(() => import('./pages/ReviewsPage'))
 const ReportsPage = lazy(() => import('./pages/ReportsPage'))
 const MembershipsPage = lazy(() => import('./pages/MembershipsPage'))
 const VouchersPage = lazy(() => import('./pages/VouchersPage'))
@@ -353,7 +354,8 @@ export default function App() {
             <Route path="rewards" element={gate('rewards', <RewardsPage />)} />
             <Route path="memberships" element={gate('memberships', <RewardsHubRedirect tab="memberships" subTabParam="mtab" fallback={<MembershipsPage />} />)} />
             <Route path="vouchers" element={gate('vouchers', <RewardsHubRedirect tab="vouchers" fallback={<VouchersPage />} />)} />
-            <Route path="reviews" element={gate('reviews', <Navigate to="/operations/forms/results" replace />)} />
+            {/* D-129: visit ratings live in service_reviews, which only this page reads; complaints stay in Form Results. */}
+            <Route path="reviews" element={gate('reviews', <ReviewsPage />)} />
             <Route path="*" element={<OpsNotFoundPage />} />
           </Route>
         </Route>

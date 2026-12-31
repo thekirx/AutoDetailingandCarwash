@@ -36,6 +36,17 @@ Each was proven on production in a rolled-back transaction, fixed test-first by 
 
 - **B-007** applied 31 Dec with the owner's yes: 8 unused functions and the empty `event_registrations` table dropped (guarded migration, undo script kept).
 
+## Second scan (31 Dec, evening): dead files and dead ends
+
+Every file under `src`, `server` and `api` was checked for an import from the app. 17 had none:
+
+- **A real gap (D-129):** the Reviews page, the only screen that reads customers' visit ratings. Fixed: the route opens it again.
+- **Removed:** `src/pages/NotificationSettingsPage.jsx` (an unrouted redirect) and `src/lib/publicInquiryClient.js` (a second inquiry client; the forms use `publicInquiryApi.js`, covered by `tests/publicInquiry.test.js`).
+- **Kept on purpose:** `auditFixtures`, `busybeeEgressPlan`, `realtimeTables` (test and script sources of truth), `CustomerPinControl` (a test keeps it unused), `OpsErrorState`, `OpsSkeleton` and `ui/scroll-area` (design kit pieces, small).
+- **Parked (public pages, D-130):** six landing-page components nothing uses.
+
+Archify code analysis: 455 findings, 453 already in the baseline. The structural risk is size, not tangling: see B-008.
+
 ## Still open
 
 | Gap | Why it matters | Next step | Who |

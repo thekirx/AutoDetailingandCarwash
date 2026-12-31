@@ -66,9 +66,9 @@
 </div>
 
 <div class="grid tiles">
-  <div class="tile"><div class="n">208 / 216</div><div class="l">scenarios proven (96%)</div><div class="bar"><i style="width:96%"></i></div></div>
-  <div class="tile"><div class="n">113 / 117</div><div class="l">defects fixed (97%)</div><div class="bar"><i style="width:97%"></i></div></div>
-  <div class="tile"><div class="n">7 / 7</div><div class="l">backlog items done (100%)</div><div class="bar"><i style="width:100%"></i></div></div>
+  <div class="tile"><div class="n">209 / 217</div><div class="l">scenarios proven (96%)</div><div class="bar"><i style="width:96%"></i></div></div>
+  <div class="tile"><div class="n">114 / 119</div><div class="l">defects fixed (96%)</div><div class="bar"><i style="width:96%"></i></div></div>
+  <div class="tile"><div class="n">7 / 8</div><div class="l">backlog items done (88%)</div><div class="bar"><i style="width:88%"></i></div></div>
   <div class="tile"><div class="n">3,771</div><div class="l">unit tests, 0 failing</div></div>
   <div class="tile"><div class="n">2,055</div><div class="l">mocked browser tests passed, 0 failed (182 skipped by design)</div></div>
   <div class="tile"><div class="n">0 / 10 / 0</div><div class="l">I can do now / need you / wait for a deploy</div></div>
@@ -104,6 +104,9 @@
     <p>Found by the Vercel page walk (393 passed, 1 failed): the Owner Data Center printed raw table names. Now plain labels. Fixed test-first; not yet deployed.</p></div>
   <div class="card"><h3>Both domains, read-only runs</h3>
     <p>Main domain signed out: 114 passed. Vercel accounts: 27 passed. Vercel page walk: 393 passed, 1 failed (D-127, now fixed). Real push: you confirmed Windows notifications work by hand; my automatic real-push test is written but <strong>unproven</strong>.</p></div>
+  <div class="card"><h3>Second scan: customer ratings were invisible (D-129)</h3>
+    <p>Customers rate every visit (101 ratings on production, average 4.75), but "Reviews" sent staff to Form Results, which never shows them. The Reviews page now opens again; seen on real data as the Owner. Two dead files removed; six unused landing-page pieces parked for you (D-130).</p>
+    <p class="note">Code analysis: the risk is size, not tangling. The POS screen is one 2,902-line function; splitting it is backlog B-008.</p></div>
   <div class="card"><h3>Diagrams and code graph</h3>
     <p>21 diagrams pass the checks. New: how the 18 core tables link. Code graph refreshed: 13,902 nodes, 40,056 links. See <code>docs/architecture/README.md</code>.</p></div>
 </div>

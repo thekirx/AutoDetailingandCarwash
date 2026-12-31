@@ -1,10 +1,10 @@
 // Unit tests for small src/lib modules that had none (31 Dec scan): branch opening hours, the time-clock card,
-// the public inquiry client and event slugs.
+// and event slugs. (The duplicate public inquiry client was removed; the one the forms use, publicInquiryApi.js,
+// is covered by tests/publicInquiry.test.js.)
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { branchHoursStatus, minutesFromTime, isoToDayOfWeek, dayOfWeekToIso } from '../src/lib/branchHours.js'
 import { describeClock, myWeek } from '../src/lib/daylightClock.js'
-import { postPublicInquiry } from '../src/lib/publicInquiryClient.js'
 import { slugifyEventTitle } from '../src/lib/planningPart6Events.js'
 
 // 2026-12-30 is a Wednesday (getDay 3). Local clock times; the module reads the visitor's clock.
@@ -92,21 +92,6 @@ test('myWeek shows only this person\'s days and leaves gaps empty', () => {
     { date: '2026-12-30', day: 'Wed', status: 'absent' },
   ])
   assert.deepEqual(myWeek(rows, ['2026-12-28'], null), [])
-})
-
-test('public inquiry sends the anti-spam fields and shows the server\'s error', async (t) => {
-  const calls = []
-  t.mock.method(globalThis, 'fetch', async (url, init) => {
-    calls.push({ url, body: JSON.parse(init.body) })
-    return calls.length === 1
-      ? { ok: true, json: async () => ({ ok: true, id: 'inq-1' }) }
-      : { ok: false, json: async () => ({ error: 'Phone number looks wrong.' }) }
-  })
-  assert.deepEqual(await postPublicInquiry('contact', { name: 'Ana' }, { openedAt: 123, honeypot: '' }), { ok: true, id: 'inq-1' })
-  assert.equal(calls[0].url, '/api/public-inquiry?operation=contact')
-  assert.deepEqual(calls[0].body, { name: 'Ana', form_opened_at: 123, company_website: '' })
-  await assert.rejects(postPublicInquiry('contact', {}, null), /Phone number looks wrong\./)
-  assert.deepEqual(calls[1].body, { form_opened_at: 0, company_website: '' })
 })
 
 test('event slugs are short, safe and unique per event id', () => {
