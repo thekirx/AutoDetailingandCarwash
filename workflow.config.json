@@ -1,0 +1,24 @@
+{
+  "project": "Hakum Auto Care",
+  "trackersDir": "docs/system",
+  "sourceDirs": ["src", "server", "api"],
+  "entryFiles": ["src/main.jsx", "src/App.jsx"],
+  "protectedPaths": ["src/pages/PublicLandingPage.jsx", "src/components/public/", "src/styles/bredesign.css"],
+  "environments": {
+    "local": "http://127.0.0.1:5173",
+    "preview": "https://hakumauto.vercel.app",
+    "main": "https://www.hakumautocare.com"
+  },
+  "buildStamp": "/version.json",
+  "deployWaitMinutes": 10,
+  "gates": {
+    "ready": "npm run ready",
+    "unit": "npm test",
+    "lint": "npx eslint .",
+    "build": "npm run build",
+    "browser": "node e2e/run.mjs mock",
+    "afterPush": "npm run after-push"
+  },
+  "quickGates": ["unit", "lint"],
+  "fullGates": ["unit", "lint", "build"]
+}

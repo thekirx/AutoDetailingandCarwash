@@ -44,7 +44,9 @@ The Vercel command line on this computer is signed in (team "Hakum Auto Care's p
 
 ### How a deploy is done
 
-**Since 29-30 Dec a push to `main` deploys by itself.** After the push of `2ca648e9` a Production and a Preview deployment appeared within a minute (`vercel ls hakumauto`), and GitHub's check list for a push now shows "Vercel – hakumauto: Deployment has completed". The GitHub CI workflow was removed on 29 Dec at the owner's request, so nothing blocks a push: the checks (`npm test`, `npx eslint .`, `npm run build`, the bundle secret scan, the mocked browser suite) run on this PC before pushing, and the deployed result is checked with `npm run probe:envs` and the live specs. A second Vercel project, `auto-detailingand-carwash` (another team), also builds on push; it is not ours and not used. The command below still works for a deploy that is not a push:
+**Since 29-30 Dec a push to `main` deploys by itself.** After the push of `2ca648e9` a Production and a Preview deployment appeared within a minute (`vercel ls hakumauto`), and GitHub's check list for a push now shows "Vercel – hakumauto: Deployment has completed". The GitHub CI workflow was removed on 29 Dec at the owner's request, so nothing blocks a push: the checks (`npm test`, `npx eslint .`, `npm run build`, the bundle secret scan, the mocked browser suite) run on this PC before pushing, and the deployed result is checked with `npm run probe:envs` and the live specs. A second Vercel project, `auto-detailingand-carwash` (another team), also builds on push; it is not ours and not used. **After every push: `npm run after-push`.** Both addresses serve `/version.json` with the commit they were built from (`scripts/buildStamp.mjs`, from Vercel's `VERCEL_GIT_COMMIT_SHA`). The script waits up to 10 minutes until both serve your `HEAD`, then runs `probe:envs` and `ready` against the real sites, and exits 1 if the deploy never appears. Only then are tests on the main domain proof of the new code; before that they test the old build. Write the commit in the deploy log.
+
+The command below still works for a deploy that is not a push:
 
 ```
 npx vercel deploy --prod --yes --archive=tgz

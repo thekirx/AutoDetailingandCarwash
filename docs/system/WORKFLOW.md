@@ -2,6 +2,8 @@
 
 How every change to Hakum moves from "someone noticed something" to "it is live and documented", and how each working session ends with a clear next step. One page; the details live in the files it links.
 
+This loop is also packaged as a portable skill, `reliable-system-workflow` (master copy in `Documents/workflow`, installed in `~/.claude/skills`), with templates and dependency-free scripts for other projects. This page holds Hakum's own commands and rules; where the two differ, this page wins. `workflow.config.json` lets the skill's scripts (`next.mjs`, `probe.mjs`, `check-trackers.mjs`, `find-orphans.mjs`) run here.
+
 ## The files
 
 | File | Holds | Who writes it |
@@ -30,6 +32,7 @@ Screenshots stay out of git, in `C:\Users\jcuad\hakum-test-gallery\<date>-<targe
 4. **Find, then prove it first.** Find the code with the knowledge graph before reading files: `graphify query "<question>"`, `graphify path "<A>" "<B>"`, `graphify explain "<concept>"` (CLAUDE.md). Then write the test that shows the bug or the missing control, and watch it fail. Unit test for logic and rules, mock journey for a screen flow, page-walk check for something every page must do, a live read-only check when the question is "does the screen match the real data". A test that passes on its first run is broken on purpose once to prove it can fail.
 5. **Fix or build.** Smallest change at the shared cause: a token, a shared component, one rule. A redesign starts with a short design note in the BACKLOG row (the screen's job, its main action, what each state shows), using the existing design system.
 6. **Verify.** The gates below, on the parts touched, then the full set before reporting "done".
+6b. **Push to main and test the main domain.** A push to `main` is a deploy (ENVIRONMENTS.md), so the main domain can only be tested after it. Commit the paths you mean, `git fetch origin`, push `HEAD:main` (no AI co-author lines), then `npm run after-push`: it waits until www.hakumautocare.com and hakumauto.vercel.app both serve that commit (their `/version.json`) and runs `probe:envs` and `ready` against them. Then the live checks for what changed (TESTING.md) and a row in the deploy log. Until the main domain serves the commit, the item stays `fixed …, not yet deployed`.
 7. **Document.** Update the row (test name + `fixed` / `done`), SCENARIOS if a scenario is now proven, TESTING.md if a run taught something, and regenerate the generated docs.
 8. **Next steps.** `npm run next`, and end the session with that report (below).
 
@@ -71,6 +74,7 @@ You said: decide without me and keep going. These rules make that safe and stop 
 | A route, table, API or flow added or removed | update the diagram in `docs/architecture/` (archify JSON) and run `npm run archify:check` | exit 0 (needs the archify CLI installed, see DEFECTS D-095) |
 | Before a release | `npm run e2e:docs` (regenerates COVERAGE, ROUTES, pages) · `E2E_VITALS=1` speed check · live journeys in TESTING.md | as above |
 | After a deploy, or any change to sign-in, hosts or headers | `npm run probe:envs` · `node e2e/run.mjs mock -- e2e/mock/environments.spec.js --project=desktop-1440` | main PASS, Vercel PASS (both pass since 25 Dec) · read the script policy: `/operations` has no `unsafe-inline`, public pages keep theirs (`tests/staffCsp.test.js` pins it) |
+| After a push to `main` | `npm run after-push` (waits for the deploy, then `probe:envs` and `ready` on the real sites) · the live checks for what changed | both addresses serve HEAD · PASS |
 | After any code change | `graphify update .` | graph current |
 
 Run one Playwright command at a time: two runs delete each other's results.

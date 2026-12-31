@@ -59,7 +59,7 @@ Branches: Bacoor, Batangas, Dasmariñas (coming soon), Imus (coming soon). Branc
 | `/operations/rewards` | page | rewards | ✓ | ✓ | · | · | · | · | · | · | · | · | ✓ |
 | `/operations/memberships` | page | memberships | ✓ | ✓ | · | · | · | · | · | · | · | · | · |
 | `/operations/vouchers` | page | vouchers | ✓ | ✓ | · | · | · | · | · | · | · | · | ✓ |
-| `/operations/reviews` | redirect → `/operations/forms/results` | reviews | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · |
+| `/operations/reviews` | page | reviews | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · |
 | `/operations/*` | catchall | (any staff) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## Customer, public and stand-alone routes

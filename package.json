@@ -16,6 +16,7 @@
     "next": "node scripts/next-steps.mjs",
     "ready": "node scripts/ready.mjs",
     "probe:envs": "node scripts/probe-environments.mjs",
+    "after-push": "node scripts/after-push.mjs",
     "qa:newkey": "node scripts/new-qa-key.mjs",
     "test:browser": "node --test --test-concurrency=3 tests/*.browser.test.js",
     "e2e:mock": "node e2e/run.mjs mock",

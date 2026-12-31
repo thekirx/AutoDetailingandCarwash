@@ -8,14 +8,16 @@ Branch `qa/playwright-system` · 23 changed files not committed.
 Empty.
 
 
-Progress: scenarios proven 209 of 217 (96%) · defects fixed 114 of 119 (96%) · backlog done 7 of 8 (88%)
+Progress: scenarios proven 210 of 218 (96%) · defects fixed 115 of 120 (96%) · backlog done 7 of 10 (70%)
 
-Open: **1** I can do now · **11** need you · **3** wait for a deploy · 329 closed.
+Open: **3** I can do now · **11** need you · **4** wait for a deploy · 330 closed.
 
 ## 1. I can do now
 Worst first: defects by severity, then ready backlog, then scenarios still to prove.
 
 - **B-008** (backlog) simplify · POS, bookings board, server handlers · Split the biggest functions so they can be read and tested in parts. Archify code analysis (31 Dec)… — _ready_
+- **B-010** (backlog) simplify · scripts/ · An index of the routine scripts. 191 files in `scripts/` and 61 npm scripts, many one-off probes from past investigations; noth… — _ready_
+- **K29** (scenario) The main domain runs the commit we pushed before it is tested — _partial (proven in code; live once this push deploys and `npm run aft…_
 
 ## 2. Needs you
 A decision, a key, a sign-in, a phone, or an action in a dashboard.
@@ -23,12 +25,12 @@ A decision, a key, a sign-in, a phone, or an action in a dashboard.
 - **D-070** (defect) The owner received no texts after 23 Nov although every one is "sent" and BrandTxt reports each "DELIVRD". In November the delivery time came from th… — _owner · waiting on BrandTxt. 30 Dec: you sent the delivery email to B…_
 - **D-053** (defect) Only 1 of 46 active staff has push turned on (the Owner, on 3 devices; the earlier "3 of 46" counted devices, corrected 31 Dec), so floor alerts reac… — _manual: each staff member taps "Turn on notifications" once per phone…_
 - **D-130** (defect) Six public-page components nothing uses: `BeforeAfterSection`, `EventsPreviewSection`, `LatestPostSection`, `HomeHeroSection`, `HomeEndingSections` (… — _owner (parked: public pages are never touched; say the word and I rem…_
+- **B-009** (backlog) simplify · repo root, docs/ · One source of truth for documentation. 37 Markdown files at the root (20 tracked, 17 personal notes) and about 400 unde… — _needs decision_
 - **A04** (scenario) Customer signs in by phone code — _manual (needs the owner's phone to receive the code)_
 - **D16** (scenario) Finance totals show the shop's real trading, not sample history — _owner_
 - **G10** (scenario) Push arrives on the iPhone home-screen app, Android, desktop — _manual_
 - **G15** (scenario) Texts reach the customer's phone, not just the provider — _owner_
 - **H10** (scenario) Run the reminder jobs on production by hand — _manual_
-- **K08** (scenario) Speed budgets (LCP ≤ 2.5 s, CLS ≤ 0.1) — _owner (parked with D-076: only the landing page is left) · decided 31…_
 - **K10** (scenario) Smoke on hakumautocare.com and the phones — _manual_
 - **K13** (scenario) Staff phones get floor alerts — _manual_
 
@@ -36,6 +38,7 @@ A decision, a key, a sign-in, a phone, or an action in a dashboard.
 Fixed and tested in code; live once this branch is merged and deployed.
 
 - **D-129** (defect) Customers' visit ratings were saved and seen by nobody. The customer app saves stars and thumbs for each completed visit into `service_reviews` (101 … — _fixed 31 Dec in code (`/operations/reviews` renders the Reviews page;…_
+- **D-131** (defect) No way to tell which commit the main domain serves. `version.json` had a version and build time but no commit, and `probe:envs` compares only entry f… — _fixed 31 Dec, not yet deployed (`version.json` carries the commit; `n…_
 - **D-128** (defect) The Owner's bell counted and listed other people's alerts. It read `user_notifications` with no user filter, and the select policy lets the Owner rea… — _fixed 31 Dec in code (bell filters by the signed-in user, server unre…_
 - **D-127** (defect) The Owner Data Center showed raw database table names (`vehicle_sizes`, `service_size_prices` and others) in the row-count and import lists. Found by… — _fixed 31 Dec in code (`dataCenterTableLabel`; the raw name stays as t…_
 

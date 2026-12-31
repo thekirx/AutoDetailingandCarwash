@@ -5,6 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { writeFileSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { buildCommit, versionPayload } from './scripts/buildStamp.mjs'
 import { handleProvisionRequest } from './server/provisionCustomer.mjs'
 import { handleProvisionStaffRequest, handleUpdateStaffRequest } from './server/provisionStaff.mjs'
 import { handleCustomerPortalRequest } from './server/customerPortal.mjs'
@@ -17,9 +18,10 @@ import { handleBusybeeRequest } from './server/busybeeApi.mjs'
 
 const root = path.dirname(fileURLToPath(import.meta.url))
 const BUILD_VERSION = `${Date.now().toString(36)}`
+const BUILD_COMMIT = buildCommit()
 
 function versionManifestPlugin() {
-  const payload = () => JSON.stringify({ version: BUILD_VERSION, builtAt: new Date().toISOString() })
+  const payload = () => versionPayload({ version: BUILD_VERSION, commit: BUILD_COMMIT })
   return {
     name: 'hakum-version-manifest',
     configureServer(server) {
