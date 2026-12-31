@@ -5,12 +5,12 @@ Written 31 Dec 2026. One page to answer "what is left, in what order, who does i
 ## 1. Where we are (measured 31 Dec)
 | | |
 |---|---|
-| Unit tests | 3,691, all pass · lint 0 · build ok · no secret in the bundle |
+| Unit tests | 3,694, all pass · lint 0 · build ok · no secret in the bundle |
 | Mocked browser suite | 213 passed, 0 failed (desktop + iPhone) · WebKit 6 of 6 · Firefox 6 of 6 |
 | Live, Vercel link, every role and branch, read-only | 653 passed; the one failure (public queue page) is fixed and proven (guest walk 28 of 28) |
 | Live journeys | status taps 0.6–1.5 s (was 4–10 s, D-119) · 8 of 8 · a real paid visit sale → void → books back (D10) |
 | Both addresses | same build; functions run in Seoul next to the database; open sign-up off; 0 unauthenticated API handlers |
-| Trackers | 303 closed, 15 need a person, 0 for me |
+| Trackers | 307 closed, 11 need a person, 0 for me |
 
 **Honest limits:** a text reaching a real handset is unproven (D-070, BrandTxt); staff push is 1 of 46 people enrolled (D-053); the main domain has not been walked signed-in (K10); nothing has run on a second database, so destructive paths (reminder jobs, migrations) are only ever tested read-only or rolled back.
 
@@ -33,7 +33,7 @@ Today: 1–5 are met. 6–7 wait for you. So the system is **usable now**; what 
 | 0 | me | Done 31 Dec: region, background text, auth switch, QA footprint, public-page aria, readiness runner | pushed to `main`, live |
 | 1 | you | OWNER-CHECKLIST A1–A5 (about 1 hour) | rows ticked; I verify each from the database |
 | 2 | me | After each tick: run the matching read-only proof, write it into TESTING.md, close the row | tracker shows 0 for you except decisions |
-| 3 | you | Decisions B7–B9 (one line each) | I build "hide sample data from Finance" if you say hide |
+| 3 | you | Decision 7 only (B8 and B9 were decided 31 Dec, see the checklist). Say "hide" and I write a migration for the Finance views with its undo, test it, apply it | Finance totals show real trading only |
 | 4 | me | **Weekly:** `npm run ready -- --full` + live read-only walk on the Vercel link + signed-in walk on the main domain | all green, recorded in TESTING.md |
 | 5 | me | **Monthly:** re-run the architecture review; with your yes, drop the unused indexes and merge the 3 duplicate policies | advisors show 0 unused/duplicate |
 | 6 | optional, recommended | A **staging copy** (see section 5) so reminder jobs, clock-ins, migrations and bulk sends can be tried for real | H10 covered |
