@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "974d209b-2939-497a-bca0-b018b1c617be",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\customer-journey.workflow.json",
+  "output": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\customer-journey.workflow.html",
+  "specification": {
+    "sha256": "39028beb125e2d9fbacf83246f0a478ded3d2a2162df967142970e0efb370fd0",
+    "bytes": 8928
+  },
+  "artifact": {
+    "sha256": "e4dc402906b3fdd313dab3049b456a3767f26b21d8722bf77bbc2caf8fd44355",
+    "bytes": 893686
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "How data moves: screen, checks, database, out",
+    "locale": "en",
+    "output": "system-data.dataflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/thekirx/AutoDetailingandCarwash",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1"
+    }
+  },
+  "stages": [
+    {
+      "label": "Screens"
+    },
+    {
+      "label": "Entry"
+    },
+    {
+      "label": "Checks"
+    },
+    {
+      "label": "Database"
+    },
+    {
+      "label": "Out"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "staff",
+      "stage": 0,
+      "type": "frontend",
+      "label": "Staff screens",
+      "sublabel": "POS, queue, Daily Sheet",
+      "sources": [
+        {
+          "path": "src/pages/PosPage.jsx",
+          "line": 1736,
+          "label": "POS charge"
+        },
+        {
+          "path": "src/lib/dailySheetApi.js",
+          "line": 156,
+          "label": "sheet save"
+        }
+      ]
+    },
+    {
+      "id": "cust",
+      "stage": 0,
+      "type": "frontend",
+      "label": "Customer app",
+      "sublabel": "own visits and rewards",
+      "sources": [
+        {
+          "path": "src/pages/CustomerVisitPage.jsx",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "pub",
+      "stage": 0,
+      "type": "frontend",
+      "label": "Public forms",
+      "sublabel": "book, complaints, queue",
+      "sources": [
+        {
+          "path": "src/pages/CustomerBookPage.jsx",
+          "line": 101
+        }
+      ]
+    },
+    {
+      "id": "sbjs",
+      "stage": 1,
+      "type": "frontend",
+      "label": "Supabase client",
+      "sublabel": "user's own sign-in token",
+      "sources": [
+        {
+          "path": "src/lib/supabase.js",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "stage": 1,
+      "type": "backend",
+      "label": "/api gateway",
+      "sublabel": "10 files, 43 operations",
+      "sources": [
+        {
+          "path": "server/apiGateway.mjs",
+          "line": 9
+        },
+        {
+          "path": "api/staff.js",
+          "line": 49
+        }
+      ]
+    },
+    {
+      "id": "rls",
+      "stage": 2,
+      "type": "security",
+      "label": "Row policies",
+      "sublabel": "on all 101 tables",
+      "detail": "Every table has row-level security on. Three have no policy at all, so only the server can touch them."
+    },
+    {
+      "id": "rpc",
+      "stage": 2,
+      "type": "security",
+      "label": "Database functions",
+      "sublabel": "check role and branch",
+      "detail": "Security-definer functions check the caller themselves. 87 were swept as a customer on 31 Dec; 27 of 27 targeted calls refused or allowed as expected (scripts/prove-rpc-guards.mjs).",
+      "sources": [
+        {
+          "path": "supabase/migrations/20261231120000_rpc_role_guards.sql",
+          "line": 39,
+          "label": "archive_branch guard"
+        },
+        {
+          "path": "supabase/migrations/20261231130000_referral_claim_pos_only.sql",
+          "line": 37,
+          "label": "POS roles only"
+        }
+      ]
+    },
+    {
+      "id": "sauth",
+      "stage": 2,
+      "type": "security",
+      "label": "Staff check",
+      "sublabel": "active staff, then service key",
+      "sources": [
+        {
+          "path": "server/staffAuth.mjs",
+          "line": 11
+        },
+        {
+          "path": "server/supabaseAdmin.mjs",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "stage": 3,
+      "type": "database",
+      "label": "Tables",
+      "sublabel": "bookings, queue, sales, sheets"
+    },
+    {
+      "id": "audit",
+      "stage": 3,
+      "type": "database",
+      "label": "audit_logs",
+      "sublabel": "who changed what"
+    },
+    {
+      "id": "refused",
+      "stage": 3,
+      "type": "security",
+      "label": "Refused",
+      "sublabel": "42501 or 'forbidden'"
+    },
+    {
+      "id": "live",
+      "stage": 4,
+      "type": "messagebus",
+      "label": "Realtime",
+      "sublabel": "boards and bells update",
+      "sources": [
+        {
+          "path": "src/lib/userNotificationsRealtime.js",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "stage": 4,
+      "type": "frontend",
+      "label": "Finance and reports",
+      "sublabel": "accepted sheets only"
+    },
+    {
+      "id": "sms",
+      "stage": 4,
+      "type": "external",
+      "label": "BusyBee texts",
+      "sublabel": "customer status only",
+      "sources": [
+        {
+          "path": "server/busybee.mjs",
+          "line": 326
+        }
+      ]
+    },
+    {
+      "id": "push",
+      "stage": 4,
+      "type": "external",
+      "label": "Web push",
+      "sublabel": "staff phone alerts",
+      "sources": [
+        {
+          "path": "server/webPush.mjs",
+          "line": 27
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "staff",
+      "to": "sbjs",
+      "label": "saves, reads",
+      "variant": "emphasis"
+    },
+    {
+      "from": "cust",
+      "to": "sbjs",
+      "label": "own rows"
+    },
+    {
+      "from": "pub",
+      "to": "api",
+      "label": "form posts"
+    },
+    {
+      "from": "staff",
+      "to": "api",
+      "label": "staff tasks"
+    },
+    {
+      "from": "sbjs",
+      "to": "rls",
+      "label": "table reads"
+    },
+    {
+      "from": "sbjs",
+      "to": "rpc",
+      "label": "RPC calls",
+      "variant": "emphasis"
+    },
+    {
+      "from": "api",
+      "to": "sauth",
+      "label": "bearer token"
+    },
+    {
+      "from": "rls",
+      "to": "tables",
+      "label": "allowed rows"
+    },
+    {
+      "from": "rpc",
+      "to": "tables",
+      "label": "checked write",
+      "variant": "emphasis"
+    },
+    {
+      "from": "rpc",
+      "to": "audit",
+      "label": "audit row"
+    },
+    {
+      "from": "rpc",
+      "to": "refused",
+      "label": "wrong role",
+      "variant": "security"
+    },
+    {
+      "from": "sauth",
+      "to": "tables",
+      "label": "server write"
+    },
+    {
+      "from": "tables",
+      "to": "live",
+      "label": "row changes"
+    },
+    {
+      "from": "tables",
+      "to": "fin",
+      "label": "sheet totals",
+      "variant": "emphasis"
+    },
+    {
+      "from": "sauth",
+      "to": "sms",
+      "label": "status text"
+    },
+    {
+      "from": "sauth",
+      "to": "push",
+      "label": "alert"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Fixed 31 Dec (D-122 to D-126)",
+      "items": [
+        "Only the Owner, or an assistant owner with the branches grant, may archive or reopen a branch.",
+        "Only active staff write audit rows; the stock-group helper is no longer callable.",
+        "Only POS roles at the sale's branch may claim a referral reward."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Owner decision open (D-125)",
+      "items": [
+        "Team Lead, Branch Admin and Marketing at any branch can read all customers' phone numbers. One design choice, not yet decided."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "No outside calls from the database",
+      "items": [
+        "Texts and pushes go out from the server only, so a rolled-back test leaves nothing behind."
+      ]
+    }
+  ]
+}

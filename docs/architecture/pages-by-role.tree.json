@@ -1,0 +1,1395 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Every page, and who may open it",
+    "locale": "en",
+    "output": "pages-by-role.tree.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/thekirx/AutoDetailingandCarwash",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1"
+    }
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "system",
+      "label": "Hakum Auto Care: every page",
+      "sublabel": "90 pages in src/App.jsx, by who may open them"
+    },
+    {
+      "id": "public",
+      "label": "Public site",
+      "parent": "system",
+      "sublabel": "Signed out; anyone"
+    },
+    {
+      "id": "pub_market",
+      "label": "Marketing site (not changed by the system work)",
+      "parent": "public",
+      "collapsed": true,
+      "sublabel": "15 pages, click to open"
+    },
+    {
+      "id": "p1",
+      "label": "/",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "RootEntry · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 231,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p2",
+      "label": "/home",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "PublicLandingPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 235,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p3",
+      "label": "/services",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "ServicesPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 236,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p4",
+      "label": "/services/:slug",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "ServiceDetailPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 237,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p5",
+      "label": "/shop",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "PublicShopPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 238,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "label": "/tint-finder",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "TintFinderPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 239,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p7",
+      "label": "/branches",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "BranchesPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 244,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p8",
+      "label": "/branches/:citySlug",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "BranchCityPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 245,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p9",
+      "label": "/branches/:citySlug/:serviceSlug",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "BranchServicePage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 246,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "label": "/partnerships",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "PartnershipsPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 247,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "label": "/events",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "EventsPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 252,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "label": "/events/:slug",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "EventSharePage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 253,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "label": "/blog",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "BlogPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 254,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "label": "/blog/:slug",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "BlogPostPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 255,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "label": "/contact",
+      "parent": "pub_market",
+      "sublabel": "Anyone",
+      "detail": "ContactPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 250,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "pub_do",
+      "label": "Book, queue, refer, forms",
+      "parent": "public"
+    },
+    {
+      "id": "p16",
+      "label": "/book",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "BookingPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 241,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "label": "/queue",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "QueuePage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 243,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "label": "/queue/:branch",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "PublicQueuePage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 291,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "label": "/queue/:branch/tv",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "PublicQueueTvPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 292,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "label": "/refer",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "ReferPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 248,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "label": "/r/:code",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "ReferralLinkPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 249,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "label": "/complaints",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "ComplaintsPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 251,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "label": "/f/:slug",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "PublicFormPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 256,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "label": "/app",
+      "parent": "pub_do",
+      "sublabel": "Anyone",
+      "detail": "AppShellGate · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 232,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "pub_sign",
+      "label": "Sign in and legal",
+      "parent": "public",
+      "collapsed": true,
+      "sublabel": "10 pages, click to open"
+    },
+    {
+      "id": "p25",
+      "label": "/signin",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "CustomerSignInPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 286,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p26",
+      "label": "/signup",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "CustomerSignUpPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 287,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p27",
+      "label": "/account/set-password",
+      "parent": "pub_sign",
+      "sublabel": "Opened from a link (no menu)",
+      "detail": "CustomerSetPasswordPage · reached by a link or redirect",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 289,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p28",
+      "label": "/operations/login",
+      "parent": "pub_sign",
+      "sublabel": "Opened from a link (no menu)",
+      "detail": "LoginPage · reached by a link or redirect",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 299,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p29",
+      "label": "/terms",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "TermsPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 257,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p30",
+      "label": "/privacy",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "PrivacyPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 258,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p31",
+      "label": "/cookies",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "CookiesPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 259,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p32",
+      "label": "/403",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "ForbiddenPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 260,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p33",
+      "label": "/404",
+      "parent": "pub_sign",
+      "sublabel": "Anyone",
+      "detail": "NotFoundPage · Guest (signed out)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 261,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p34",
+      "label": "/operations/access-denied",
+      "parent": "pub_sign",
+      "sublabel": "Opened from a link (no menu)",
+      "detail": "AccessDeniedPage · reached by a link or redirect",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 301,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "customer",
+      "label": "Customer app",
+      "parent": "system",
+      "sublabel": "Signed-in customer, own data only"
+    },
+    {
+      "id": "p35",
+      "label": "/account",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerAccountPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 267,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p36",
+      "label": "/account/blog",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerBlogPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 268,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p37",
+      "label": "/account/events",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerEventsPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 269,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p38",
+      "label": "/account/queue",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerQueuePage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 270,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p39",
+      "label": "/account/book",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerBookPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 271,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p40",
+      "label": "/account/pickup/:id",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerPickupPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 273,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p41",
+      "label": "/account/loyalty",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerLoyaltyPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 274,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p42",
+      "label": "/account/referral",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerReferralPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 275,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p43",
+      "label": "/account/vouchers",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerVouchersPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 276,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p44",
+      "label": "/account/more",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerMorePage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 277,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p45",
+      "label": "/account/cars",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerCarsPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 278,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p46",
+      "label": "/account/visit",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerVisitPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 279,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p47",
+      "label": "/account/visit/:id",
+      "parent": "customer",
+      "sublabel": "Customer",
+      "detail": "CustomerVisitPage · Customer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 280,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "label": "Staff operations (/operations)",
+      "parent": "system",
+      "sublabel": "Menu per role and grant (allowRoute)"
+    },
+    {
+      "id": "floor",
+      "label": "Floor and queue",
+      "parent": "ops"
+    },
+    {
+      "id": "p48",
+      "label": "/",
+      "parent": "floor",
+      "sublabel": "Every staff role",
+      "detail": "OpsIndexRedirect · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Crew, Marketing, Detailer, Video Editor, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 304,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p49",
+      "label": "/queue",
+      "parent": "floor",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Mkt · Inv",
+      "detail": "OperationsQueuePage · gate \"queue\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Marketing, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 316,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p50",
+      "label": "/queue/new",
+      "parent": "floor",
+      "sublabel": "Own · ASA · OL · TL",
+      "detail": "NewQueueTicketPage · gate \"queue-new\" · Owner (Super Admin), Assistant Super Admin, Operations Lead, Team Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 317,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p51",
+      "label": "/queue/:id",
+      "parent": "floor",
+      "sublabel": "Own · ASA · BA · OL · TL",
+      "detail": "QueueTicketPage · gate \"queue-ticket\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 318,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p52",
+      "label": "/my-tasks",
+      "parent": "floor",
+      "sublabel": "Own · ASA · OL · TL · Crew · Det · Vid",
+      "detail": "MyTasksPage · gate \"my-tasks\" · Owner (Super Admin), Assistant Super Admin, Operations Lead, Team Lead, Crew, Detailer, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 323,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p53",
+      "label": "/dashboard",
+      "parent": "floor",
+      "sublabel": "Own · ASA",
+      "detail": "OperationsDashboardPage · gate \"dashboard\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 315,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "money",
+      "label": "POS and money",
+      "parent": "ops"
+    },
+    {
+      "id": "p54",
+      "label": "/pos",
+      "parent": "money",
+      "sublabel": "Own · ASA · BA · OL · Inv",
+      "detail": "PosPage · gate \"pos\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 324,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p55",
+      "label": "/approvals",
+      "parent": "money",
+      "sublabel": "Own · ASA",
+      "detail": "FinanceHubRedirect · gate \"approvals\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 327,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p56",
+      "label": "/merch-shop",
+      "parent": "money",
+      "sublabel": "Own · ASA",
+      "detail": "RewardsHubRedirect · gate \"merch-shop\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 325,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "finance",
+      "label": "Finance and pay",
+      "parent": "ops"
+    },
+    {
+      "id": "p57",
+      "label": "/finance",
+      "parent": "finance",
+      "sublabel": "Own · ASA · BA · OL · Inv",
+      "detail": "FinancePage · gate \"finance\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 328,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p58",
+      "label": "/monthly-payroll",
+      "parent": "finance",
+      "sublabel": "Own",
+      "detail": "FinanceHubRedirect · gate \"monthly-payroll\" · Owner (Super Admin)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 329,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p59",
+      "label": "/payslips",
+      "parent": "finance",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Crew · Mkt · Det · Vid",
+      "detail": "MyPayslipsPage · gate \"payslips\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Crew, Marketing, Detailer, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 331,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p60",
+      "label": "/my-advances",
+      "parent": "finance",
+      "sublabel": "Own · ASA · BA · OL · TL · Crew · Det",
+      "detail": "MyCashAdvancesPage · gate \"my-advances\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Crew, Detailer",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 321,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p61",
+      "label": "/reports",
+      "parent": "finance",
+      "sublabel": "Own · ASA · Inv",
+      "detail": "ReportsPage · gate \"reports\" · Owner (Super Admin), Assistant Super Admin, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 352,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p62",
+      "label": "/kpi",
+      "parent": "finance",
+      "sublabel": "Own · ASA · OL",
+      "detail": "KpiPage · gate \"kpi\" · Owner (Super Admin), Assistant Super Admin, Operations Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 322,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "people",
+      "label": "People and attendance",
+      "parent": "ops"
+    },
+    {
+      "id": "p63",
+      "label": "/employees",
+      "parent": "people",
+      "sublabel": "Own · ASA · BA · OL · TL · Crew · Det · Vid",
+      "detail": "EmployeesHubPage · gate \"employees\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Crew, Detailer, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 306,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p64",
+      "label": "/people",
+      "parent": "people",
+      "sublabel": "Own · ASA",
+      "detail": "EmployeesHubRedirect · gate \"people\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 307,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p65",
+      "label": "/attendance",
+      "parent": "people",
+      "sublabel": "Own · ASA · BA · OL · TL · Crew · Det · Vid",
+      "detail": "EmployeesHubRedirect · gate \"attendance\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Crew, Detailer, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 320,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "label": "Customers and bookings",
+      "parent": "ops"
+    },
+    {
+      "id": "p66",
+      "label": "/crm",
+      "parent": "customers",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Mkt",
+      "detail": "CrmPage · gate \"crm\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Marketing",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 333,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p67",
+      "label": "/bookings",
+      "parent": "customers",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Mkt · Det · Inv",
+      "detail": "BookingBoardPage · gate \"bookings\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Marketing, Detailer, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 337,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p68",
+      "label": "/history",
+      "parent": "customers",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Mkt",
+      "detail": "HistoryPage · gate \"history\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Marketing",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 350,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p69",
+      "label": "/inquiries",
+      "parent": "customers",
+      "sublabel": "Own · ASA",
+      "detail": "CustomerHubRedirect · gate \"inquiries\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 314,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p70",
+      "label": "/vehicle-transfer",
+      "parent": "customers",
+      "sublabel": "Own · ASA · BA",
+      "detail": "CustomerHubRedirect · gate \"vehicle-transfer\" · Owner (Super Admin), Assistant Super Admin, Branch Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 310,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "label": "Branches, catalogue, stock",
+      "parent": "ops"
+    },
+    {
+      "id": "p71",
+      "label": "/branches",
+      "parent": "catalog",
+      "sublabel": "Own · ASA",
+      "detail": "BranchesManagePage · gate \"branches\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 308,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p72",
+      "label": "/cars",
+      "parent": "catalog",
+      "sublabel": "Own · ASA",
+      "detail": "CatalogCarsRedirect · gate \"cars\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 309,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p73",
+      "label": "/inventory",
+      "parent": "catalog",
+      "sublabel": "Own · ASA · BA",
+      "detail": "InventoryPage · gate \"inventory\" · Owner (Super Admin), Assistant Super Admin, Branch Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 326,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "rewards",
+      "label": "Rewards",
+      "parent": "ops"
+    },
+    {
+      "id": "p74",
+      "label": "/rewards",
+      "parent": "rewards",
+      "sublabel": "Own · ASA · Inv",
+      "detail": "RewardsPage · gate \"rewards\" · Owner (Super Admin), Assistant Super Admin, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 353,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p75",
+      "label": "/memberships",
+      "parent": "rewards",
+      "sublabel": "Own · ASA",
+      "detail": "RewardsHubRedirect · gate \"memberships\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 354,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p76",
+      "label": "/vouchers",
+      "parent": "rewards",
+      "sublabel": "Own · ASA · Inv",
+      "detail": "RewardsHubRedirect · gate \"vouchers\" · Owner (Super Admin), Assistant Super Admin, Investor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 355,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "planning",
+      "label": "Planning, content, alerts",
+      "parent": "ops"
+    },
+    {
+      "id": "p77",
+      "label": "/planning",
+      "parent": "planning",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Crew · Mkt · Vid",
+      "detail": "PlanningBoardPage · gate \"planning\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Crew, Marketing, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 338,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p78",
+      "label": "/forms/results",
+      "parent": "planning",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Crew · Mkt · Vid",
+      "detail": "FormResultsBoardPage · gate \"planning\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Crew, Marketing, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 339,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p79",
+      "label": "/forms/results/:formSlug",
+      "parent": "planning",
+      "sublabel": "Own · ASA · BA · OL · TL · Rep · Crew · Mkt · Vid",
+      "detail": "FormResultsBoardPage · gate \"planning\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead, Team Lead, Customer Rep, Crew, Marketing, Video Editor",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 340,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p80",
+      "label": "/content",
+      "parent": "planning",
+      "sublabel": "Own · ASA · Mkt",
+      "detail": "ContentAdminPage · gate \"content\" · Owner (Super Admin), Assistant Super Admin, Marketing",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 348,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p81",
+      "label": "/notifications",
+      "parent": "planning",
+      "sublabel": "Own · ASA · Mkt",
+      "detail": "NotificationsPage · gate \"notifications\" · Owner (Super Admin), Assistant Super Admin, Marketing",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 349,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p82",
+      "label": "/broadcast",
+      "parent": "planning",
+      "sublabel": "Own · ASA · Mkt",
+      "detail": "BroadcastPage · gate \"notifications\" · Owner (Super Admin), Assistant Super Admin, Marketing",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 351,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "Settings and system",
+      "parent": "ops"
+    },
+    {
+      "id": "p83",
+      "label": "/settings",
+      "parent": "settings",
+      "sublabel": "Own · ASA · OL",
+      "detail": "SettingsHubPage · gate \"settings\" · Owner (Super Admin), Assistant Super Admin, Operations Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 342,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p84",
+      "label": "/settings/pos",
+      "parent": "settings",
+      "sublabel": "Own · ASA · OL",
+      "detail": "PosSettingsPage · gate \"settings\" · Owner (Super Admin), Assistant Super Admin, Operations Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 345,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p85",
+      "label": "/settings/daily-sheet",
+      "parent": "settings",
+      "sublabel": "Own · ASA",
+      "detail": "DailySheetRulesPage · gate \"settings-daily-sheet\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 346,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p86",
+      "label": "/settings/tint-finder",
+      "parent": "settings",
+      "sublabel": "Own · ASA",
+      "detail": "TintFinderSettingsPage · gate \"settings-owner\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 343,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p87",
+      "label": "/settings/chatbot",
+      "parent": "settings",
+      "sublabel": "Own · ASA",
+      "detail": "ChatbotSettingsPage · gate \"settings-owner\" · Owner (Super Admin), Assistant Super Admin",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 344,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p88",
+      "label": "/system",
+      "parent": "settings",
+      "sublabel": "Own · ASA · BA · OL",
+      "detail": "SystemHubPage · gate \"system\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 311,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p89",
+      "label": "/audit",
+      "parent": "settings",
+      "sublabel": "Own · ASA · BA · OL",
+      "detail": "SystemHubRedirect · gate \"audit\" · Owner (Super Admin), Assistant Super Admin, Branch Admin, Operations Lead",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 312,
+          "label": "route"
+        }
+      ]
+    },
+    {
+      "id": "p90",
+      "label": "/data-center",
+      "parent": "settings",
+      "sublabel": "Own",
+      "detail": "SystemHubRedirect · gate \"data-center\" · Owner (Super Admin)",
+      "sources": [
+        {
+          "path": "src/App.jsx",
+          "line": 313,
+          "label": "route"
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Role codes",
+      "items": [
+        "Own Owner · ASA assistant owner · BA Branch Admin · OL Operations Lead",
+        "TL Team Lead · Rep Customer Rep · Mkt Marketing · Det Detailer",
+        "Vid Video Editor · Inv Investor (read-only) · Crew day crew"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "How access is decided",
+      "items": [
+        "The menu and the route use allowRoute (src/auth/permissions.js).",
+        "An assistant owner's pages also depend on the grants the Owner gives.",
+        "The database checks again on every save (K24: 87 functions swept)."
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Generated",
+      "items": [
+        "From the router and role rules by scripts/archify/pagesByRole.mjs, so it cannot drift from the code."
+      ]
+    }
+  ]
+}

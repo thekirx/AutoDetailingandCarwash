@@ -1,0 +1,61 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Who may press which save button",
+    "locale": "en",
+    "output": "buttons-and-guards.workflow.html",
+    "quality_profile": "showcase",
+    "repository": { "url": "https://github.com/thekirx/AutoDetailingandCarwash", "provider": "github", "link_mode": "local-only", "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1" }
+  },
+  "lanes": [
+    { "id": "owner", "label": "Owner / assistant owner" },
+    { "id": "ba", "label": "Branch Admin" },
+    { "id": "tl", "label": "Team Lead" },
+    { "id": "crew", "label": "Crew" },
+    { "id": "customer", "label": "Customer" },
+    { "id": "stop", "label": "Database refuses", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "ph_floor", "label": "Floor", "fromCol": 0, "toCol": 1 },
+    { "id": "ph_stock", "label": "Stock", "fromCol": 2, "toCol": 2 },
+    { "id": "ph_branch", "label": "Branches", "fromCol": 3, "toCol": 3 },
+    { "id": "ph_rewards", "label": "Rewards", "fromCol": 4, "toCol": 4 },
+    { "id": "ph_money", "label": "Money", "fromCol": 5, "toCol": 5 }
+  ],
+  "mainPath": ["assign", "complete", "setcust", "restock", "stockown", "branchops", "claim_ba", "expense"],
+  "nodes": [
+    { "id": "assign", "lane": "tl", "col": 0, "type": "frontend", "label": "Assign crew", "sublabel": "car starts as active", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 58 }] },
+    { "id": "no_clock", "lane": "stop", "col": 0, "type": "security", "icon": "stop", "label": "Crew not clocked in", "sublabel": "assignment refused", "sources": [{ "path": "supabase/migrations/20261206100000_qa_minimal_fixes.sql", "line": 1016 }] },
+    { "id": "complete", "lane": "crew", "col": 1, "type": "frontend", "label": "Complete my car", "sublabel": "frees the crew member", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 66 }] },
+    { "id": "setcust", "lane": "ba", "col": 1, "type": "frontend", "label": "Set ticket customer", "sublabel": "links the visit to a person", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 76 }] },
+    { "id": "restock", "lane": "ba", "col": 2, "type": "frontend", "label": "Ask for restock", "sublabel": "waits as pending", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 116 }] },
+    { "id": "stockown", "lane": "owner", "col": 2, "type": "frontend", "label": "Approve, transfer", "sublabel": "adds exactly; moves 1 unit", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 123, "label": "review_restock" }, { "path": "scripts/prove-flow-contracts.mjs", "line": 137, "label": "transfer_branch_stock" }] },
+    { "id": "branchops", "lane": "owner", "col": 3, "type": "frontend", "label": "Open, rename, archive", "sublabel": "new branch is coming soon", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 85, "label": "create_branch" }, { "path": "scripts/prove-flow-contracts.mjs", "line": 98, "label": "archive_branch" }] },
+    { "id": "ba_arch", "lane": "ba", "col": 3, "type": "frontend", "label": "Archive a branch", "sublabel": "tried as Branch Admin" },
+    { "id": "no_arch", "lane": "stop", "col": 3, "type": "security", "icon": "stop", "label": "Owner only (D-122)", "sublabel": "or assistant with grant", "sources": [{ "path": "supabase/migrations/20261231120000_rpc_role_guards.sql", "line": 55 }] },
+    { "id": "claim_ba", "lane": "ba", "col": 4, "type": "frontend", "label": "Claim referral reward", "sublabel": "at the sale's own branch", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 183 }] },
+    { "id": "claim_crew", "lane": "crew", "col": 4, "type": "frontend", "label": "Claim a reward", "sublabel": "tried as crew" },
+    { "id": "no_claim", "lane": "stop", "col": 4, "type": "security", "icon": "stop", "label": "POS roles only (D-126)", "sublabel": "'forbidden'", "sources": [{ "path": "supabase/migrations/20261231130000_referral_claim_pos_only.sql", "line": 37 }] },
+    { "id": "expense", "lane": "owner", "col": 5, "type": "frontend", "label": "Approve expenses", "sublabel": "submitted, then approved", "sources": [{ "path": "scripts/prove-flow-contracts.mjs", "line": 152, "label": "submit" }, { "path": "scripts/prove-flow-contracts.mjs", "line": 160, "label": "approve" }] },
+    { "id": "audit_cust", "lane": "customer", "col": 5, "type": "frontend", "label": "Write an audit row", "sublabel": "tried as customer" },
+    { "id": "no_audit", "lane": "stop", "col": 5, "type": "security", "icon": "stop", "label": "Staff only (D-123)", "sublabel": "error 42501", "sources": [{ "path": "supabase/migrations/20261231120000_rpc_role_guards.sql", "line": 147 }] }
+  ],
+  "edges": [
+    { "from": "assign", "to": "complete", "label": "crew washes", "role": "main" },
+    { "from": "assign", "to": "no_clock", "label": "nobody timed in", "role": "error" },
+    { "from": "complete", "to": "setcust", "label": "ticket to POS", "role": "main" },
+    { "from": "setcust", "to": "restock", "label": "stock low", "role": "main" },
+    { "from": "restock", "to": "stockown", "label": "owner decides", "role": "main" },
+    { "from": "stockown", "to": "branchops", "label": "branch admin", "role": "main" },
+    { "from": "ba_arch", "to": "no_arch", "label": "not the Owner", "role": "error" },
+    { "from": "branchops", "to": "claim_ba", "label": "paid referral", "role": "main" },
+    { "from": "claim_crew", "to": "no_claim", "label": "not a POS role", "role": "error" },
+    { "from": "claim_ba", "to": "expense", "label": "end of month", "role": "main" },
+    { "from": "audit_cust", "to": "no_audit", "label": "not staff", "role": "error" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Proven on the live database", "items": ["Every green step ran as that role in one rolled-back transaction: 16 of 16 (scripts/prove-flow-contracts.mjs).", "Every red refusal: 27 of 27, plus 87 functions swept as a customer (scripts/prove-rpc-guards.mjs)."] },
+    { "dot": "amber", "title": "Not yet pressed in a mocked browser", "items": ["These saves are proven in the database; the mocked browser tests that press each button are B-006."] }
+  ]
+}

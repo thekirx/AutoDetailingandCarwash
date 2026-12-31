@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\system-data.dataflow.json",
+    "sha256": "98a47a24c1a7f19f1397317bb4f4eda3af18e54096121d79194cd36c226e71f4",
+    "bytes": 7321
+  },
+  "artifact": {
+    "path": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\system-data.dataflow.html",
+    "sha256": "f2cc2e568d65ba740d130dc8baba1e00faee715213bc18dd08f1d8dcd08a7a1f",
+    "bytes": 872265
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\system-data-2\\system-data.dataflow.finalize.json",
+    "summaryReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\system-data-2\\system-data.dataflow.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\jcuad\\OneDrive\\Documents\\AutoDetailingandCarwash\\docs\\architecture\\review\\system-data-2\\system-data.dataflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1",
+    "count": 14
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.5.0",
+    "availableVersion": "3.5.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-30T13:52:47.451Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7448,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

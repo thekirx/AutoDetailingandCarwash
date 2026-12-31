@@ -1,0 +1,423 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "A customer's visit, booking to rewards",
+    "locale": "en",
+    "output": "customer-journey.workflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/thekirx/AutoDetailingandCarwash",
+      "provider": "github",
+      "link_mode": "local-only",
+      "revision": "a7c389513e5e3a4e66fa9e7d1a164f0addef11a1"
+    }
+  },
+  "lanes": [
+    {
+      "id": "customer",
+      "label": "Customer"
+    },
+    {
+      "id": "server",
+      "label": "Server and texts"
+    },
+    {
+      "id": "tl",
+      "label": "Team Lead and crew"
+    },
+    {
+      "id": "ba",
+      "label": "Branch Admin (POS)"
+    },
+    {
+      "id": "db",
+      "label": "Database"
+    },
+    {
+      "id": "stop",
+      "label": "Refused",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "ph_book",
+      "label": "Book",
+      "fromCol": 0,
+      "toCol": 0
+    },
+    {
+      "id": "ph_arrive",
+      "label": "Arrive",
+      "fromCol": 1,
+      "toCol": 1
+    },
+    {
+      "id": "ph_wash",
+      "label": "Wash",
+      "fromCol": 2,
+      "toCol": 3
+    },
+    {
+      "id": "ph_pay",
+      "label": "Pay",
+      "fromCol": 4,
+      "toCol": 4
+    },
+    {
+      "id": "ph_after",
+      "label": "After",
+      "fromCol": 5,
+      "toCol": 5
+    }
+  ],
+  "mainPath": [
+    "book",
+    "api_book",
+    "arrive",
+    "wash",
+    "to_pay",
+    "charge",
+    "rewards"
+  ],
+  "nodes": [
+    {
+      "id": "book",
+      "lane": "customer",
+      "col": 0,
+      "type": "frontend",
+      "icon": "calendar",
+      "label": "Books a visit",
+      "sublabel": "/book or /account/book",
+      "sources": [
+        {
+          "path": "src/pages/CustomerBookPage.jsx",
+          "line": 101,
+          "label": "booking screen"
+        }
+      ]
+    },
+    {
+      "id": "api_book",
+      "lane": "server",
+      "col": 0,
+      "type": "backend",
+      "label": "public-book",
+      "sublabel": "saves it, texts a receipt",
+      "sources": [
+        {
+          "path": "server/publicBook.mjs",
+          "line": 30,
+          "label": "handler"
+        },
+        {
+          "path": "server/publicBook.mjs",
+          "line": 224,
+          "label": "insert and notify"
+        }
+      ]
+    },
+    {
+      "id": "db_booking",
+      "lane": "db",
+      "col": 0,
+      "type": "database",
+      "label": "bookings",
+      "sublabel": "one row per visit"
+    },
+    {
+      "id": "arrive",
+      "lane": "tl",
+      "col": 1,
+      "type": "frontend",
+      "icon": "person",
+      "label": "Car arrives, queued",
+      "sublabel": "Team Lead queue screen",
+      "sources": [
+        {
+          "path": "src/pages/TeamLeadQueuePage.jsx",
+          "line": 77
+        }
+      ]
+    },
+    {
+      "id": "qnum",
+      "lane": "db",
+      "col": 1,
+      "type": "database",
+      "icon": "lock",
+      "label": "Queue number",
+      "sublabel": "counter row locked: no repeat (M04)",
+      "sources": [
+        {
+          "path": "supabase/migrations/20260801140000_atomic_queue_numbers.sql",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "id": "wash",
+      "lane": "tl",
+      "col": 2,
+      "type": "frontend",
+      "label": "Assign crew, wash",
+      "sublabel": "up to final check",
+      "sources": [
+        {
+          "path": "src/queue/queueApi.js",
+          "line": 1275,
+          "label": "start work"
+        }
+      ]
+    },
+    {
+      "id": "no_crew",
+      "lane": "stop",
+      "col": 2,
+      "type": "security",
+      "icon": "stop",
+      "label": "Crew not clocked in",
+      "sublabel": "assignment refused",
+      "sources": [
+        {
+          "path": "supabase/migrations/20261206100000_qa_minimal_fixes.sql",
+          "line": 1016
+        }
+      ]
+    },
+    {
+      "id": "texts",
+      "lane": "server",
+      "col": 2,
+      "type": "external",
+      "icon": "mail",
+      "label": "Status texts",
+      "sublabel": "each status change",
+      "sources": [
+        {
+          "path": "server/notifyBooking.mjs",
+          "line": 312,
+          "label": "notifyBookingStatus"
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "lane": "customer",
+      "col": 3,
+      "type": "frontend",
+      "icon": "mobile",
+      "label": "Watches the queue",
+      "sublabel": "/account/queue, visit page",
+      "sources": [
+        {
+          "path": "src/pages/CustomerQueuePage.jsx",
+          "line": 22
+        },
+        {
+          "path": "src/pages/CustomerVisitPage.jsx",
+          "line": 43
+        }
+      ]
+    },
+    {
+      "id": "to_pay",
+      "lane": "tl",
+      "col": 3,
+      "type": "frontend",
+      "label": "Send to payment",
+      "sublabel": "ticket waits at POS",
+      "sources": [
+        {
+          "path": "src/queue/queueApi.js",
+          "line": 1595
+        }
+      ]
+    },
+    {
+      "id": "charge",
+      "lane": "ba",
+      "col": 4,
+      "type": "frontend",
+      "icon": "edit",
+      "label": "Charge at POS",
+      "sublabel": "cash, GCash or split",
+      "sources": [
+        {
+          "path": "src/pages/PosPage.jsx",
+          "line": 1736,
+          "label": "complete_pos_sale"
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "lane": "stop",
+      "col": 4,
+      "type": "security",
+      "icon": "stop",
+      "label": "Branch not open",
+      "sublabel": "plain message (D-121)",
+      "sources": [
+        {
+          "path": "supabase/migrations/20260827111000_complete_pos_sale_branch_stock.sql",
+          "line": 64
+        },
+        {
+          "path": "src/lib/posSale.js",
+          "line": 1,
+          "label": "posChargeErrorMessage"
+        }
+      ]
+    },
+    {
+      "id": "db_sale",
+      "lane": "db",
+      "col": 5,
+      "type": "database",
+      "label": "sales + line items",
+      "sublabel": "stamp, points, Daily Sheet totals"
+    },
+    {
+      "id": "rewards",
+      "lane": "customer",
+      "col": 4,
+      "type": "frontend",
+      "icon": "star",
+      "label": "Stamps and rewards",
+      "sublabel": "loyalty, vouchers, refer a friend",
+      "sources": [
+        {
+          "path": "src/pages/CustomerLoyaltyPage.jsx",
+          "line": 17
+        },
+        {
+          "path": "src/pages/CustomerReferralPage.jsx",
+          "line": 12
+        }
+      ]
+    },
+    {
+      "id": "rate",
+      "lane": "server",
+      "col": 5,
+      "type": "external",
+      "icon": "mail",
+      "label": "Rate-visit text",
+      "sublabel": "thumbs down opens a complaint",
+      "sources": [
+        {
+          "path": "server/rateVisitReminders.mjs",
+          "line": 39
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "book",
+      "to": "api_book",
+      "label": "submit",
+      "role": "main"
+    },
+    {
+      "from": "api_book",
+      "to": "db_booking",
+      "label": "insert booking",
+      "role": "main"
+    },
+    {
+      "from": "api_book",
+      "to": "arrive",
+      "label": "customer comes in",
+      "role": "main"
+    },
+    {
+      "from": "arrive",
+      "to": "qnum",
+      "label": "next number",
+      "role": "branch"
+    },
+    {
+      "from": "arrive",
+      "to": "wash",
+      "label": "start",
+      "role": "main"
+    },
+    {
+      "from": "wash",
+      "to": "no_crew",
+      "label": "nobody timed in",
+      "role": "error",
+      "condition": "no present or late crew"
+    },
+    {
+      "from": "wash",
+      "to": "texts",
+      "label": "each status change",
+      "role": "async"
+    },
+    {
+      "from": "texts",
+      "to": "track",
+      "label": "SMS to the customer",
+      "role": "async"
+    },
+    {
+      "from": "wash",
+      "to": "to_pay",
+      "label": "final check passed",
+      "role": "main"
+    },
+    {
+      "from": "to_pay",
+      "to": "charge",
+      "label": "POS hand-off",
+      "role": "main"
+    },
+    {
+      "from": "charge",
+      "to": "closed",
+      "label": "branch inactive",
+      "role": "error",
+      "condition": "is_active false"
+    },
+    {
+      "from": "charge",
+      "to": "db_sale",
+      "label": "one paid sale",
+      "role": "branch"
+    },
+    {
+      "from": "charge",
+      "to": "rewards",
+      "label": "stamp added",
+      "role": "main"
+    },
+    {
+      "from": "db_sale",
+      "to": "rate",
+      "label": "next day",
+      "role": "async"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Proven live 31 Dec",
+      "items": [
+        "The staff half ran on production (e2e/live/full-day.spec.js, 14 of 14), then was reversed through the app.",
+        "Customer online booking is covered in the mocked browser only: the owner's test customer has no login."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Texts",
+      "items": [
+        "Customer reminders and status only; no inbound replies, no owner daily SMS.",
+        "BusyBee 'sent' is not proof a handset received it (D-070)."
+      ]
+    }
+  ]
+}

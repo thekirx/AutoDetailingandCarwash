@@ -20,6 +20,19 @@ node $archify visual-check .\docs\architecture\<name>.workflow.html --json
 - Prefer one main path, ≤12 primary nodes, `meta.quality_profile: "showcase"`.
 - Keep production SMS/SMTP ops blockers out of “closed” diagrams unless host-proven.
 
+## Whole system (31 Dec 2026)
+
+Start here. Four views of the whole system, then the detailed maps below.
+
+| Question | Type | Artifact |
+|---------|------|----------|
+| **Which pages exist, and who may open each** (all 90 pages in src/App.jsx, by role; generated, so it cannot drift) | `tree` | [`pages-by-role.tree.html`](./pages-by-role.tree.html) · [spec](./pages-by-role.tree.json) · regenerate with `node scripts/archify/pagesByRole.mjs` |
+| **A customer's visit, booking to rewards** (customer, Team Lead and crew, POS, texts, database, and where it is refused) | `workflow` | [`customer-journey.workflow.html`](./customer-journey.workflow.html) · [spec](./customer-journey.workflow.json) |
+| **How data moves** (screens, Supabase client or /api, row policies and database functions, tables, realtime, texts, push, Finance) | `dataflow` | [`system-data.dataflow.html`](./system-data.dataflow.html) · [spec](./system-data.dataflow.json) |
+| **Who may press which save button** (each role's saves, and the database refusals found and fixed on 31 Dec, D-122 to D-126) | `workflow` | [`buttons-and-guards.workflow.html`](./buttons-and-guards.workflow.html) · [spec](./buttons-and-guards.workflow.json) |
+
+The staff side of a whole day is [`shop-day-flops.workflow.html`](./shop-day-flops.workflow.html); statuses of one car are [`car-visit.lifecycle.html`](./car-visit.lifecycle.html). Each new diagram was built with Archify finalize (validate, deliver, check, browser-check all passing) and looked at in a browser.
+
 ## Priority maps
 
 | Concern | Type | Artifact |
@@ -50,4 +63,4 @@ Canonical map: Customer · Sales · Crew · TL · Branch Admin · SA/ASA · Inve
   `~/.claude/skills/archify`, `~/.agents`, `~/.cursor`). They had stopped finding it after the skills move.
 - Code analysis skips `e2e/.output`, `test-results` and `.auth` (a live run writing there failed the audit).
 - Baseline refreshed 28 Dec: the same findings with moved line numbers (all 118 failing ids were already accepted),
-  10 low-level complexity notes added, 7 gone. Audit: none new. 13 diagrams valid, including `status-notices.workflow`; 14 with `car-visit.lifecycle` (added 28 Dec evening).
+  10 low-level complexity notes added, 7 gone. Audit: none new. 13 diagrams valid, including `status-notices.workflow`; 14 with `car-visit.lifecycle` (added 28 Dec evening). 18 on 31 Dec with the four whole-system views above.
