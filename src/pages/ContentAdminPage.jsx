@@ -397,7 +397,7 @@ export default function ContentAdminPage() {
                       <TableHead>Region / Category</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Updated</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="sticky right-0 z-10 bg-card text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -446,7 +446,7 @@ export default function ContentAdminPage() {
                               ? new Date(post.updated_at || post.published_at).toLocaleDateString()
                               : '—'}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="sticky right-0 z-10 bg-card shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">
                             <div className="flex flex-wrap justify-end gap-1">
                               <Button
                                 size="sm"
@@ -594,7 +594,7 @@ export default function ContentAdminPage() {
                       <TableHead>When &amp; Branch</TableHead>
                       <TableHead>RSVP Form</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
+                      <TableHead className="sticky right-0 z-10 bg-card text-right shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -631,7 +631,7 @@ export default function ContentAdminPage() {
                             {ev.is_published ? 'Published' : 'Draft'}
                           </Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="sticky right-0 z-10 bg-card shadow-[-8px_0_8px_-8px_rgba(0,0,0,0.15)]">
                           <div className="flex flex-wrap justify-end gap-1">
                             {ev.ops_forms?.slug ? (
                               <Button
