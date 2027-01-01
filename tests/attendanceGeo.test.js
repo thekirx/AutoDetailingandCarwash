@@ -8,6 +8,7 @@ import {
   combineLocalDateAndTime,
   geoAlertReasonText,
   geoClientFlags,
+  geofenceRefusalText,
   haversineMeters,
   isInsideGeofence,
   isLateVsShift,
@@ -114,5 +115,27 @@ describe('override clock helpers', () => {
     assert.equal(iso, '2026-07-21T01:15:00.000Z')
     assert.equal(isoToLocalHhmm(iso), '09:15')
     assert.equal(combineLocalDateAndTime('2026-07-21', ''), null)
+  })
+})
+
+describe('D-143: a refused clock-in says why, in plain words', () => {
+  it('a weak GPS signal is named as the problem, not "outside the geofence"', () => {
+    const text = geofenceRefusalText({ distanceM: 34, radiusM: 20, accuracyM: 45, branchName: 'Bacoor' })
+    assert.match(text, /GPS signal is weak/i)
+    assert.match(text, /45 ?m/)
+    assert.doesNotMatch(text, /Outside geofence/i)
+  })
+
+  it('a good signal that is really far away still says how far and how close to get', () => {
+    const text = geofenceRefusalText({ distanceM: 140, radiusM: 20, accuracyM: 8, branchName: 'Bacoor' })
+    assert.match(text, /140 ?m/)
+    assert.match(text, /20 ?m/)
+    assert.match(text, /Bacoor/)
+    assert.doesNotMatch(text, /GPS signal is weak/i)
+  })
+
+  it('no accuracy reading falls back to the distance message', () => {
+    const text = geofenceRefusalText({ distanceM: 60, radiusM: 20, accuracyM: null, branchName: 'Batangas' })
+    assert.match(text, /60 ?m/)
   })
 })

@@ -21,11 +21,12 @@ describe('POS + Payroll settings', () => {
       payment_methods: [{ value: 'cash', label: 'Cash' }, { value: 'maya', label: 'Maya' }],
       expense_kinds: [{ value: 'daily', label: 'Daily' }],
     })
-    assert.equal(n.payment_methods.length, 2)
+    // D-140: the built-in GCash is put back when a saved list lost it.
+    assert.deepEqual(n.payment_methods.map((m) => m.value), ['cash', 'gcash', 'maya'])
     assert.equal(n.expense_kinds[0].value, 'daily')
     const row = toPosSettingsRow(n)
     assert.equal(row.id, 1)
-    assert.equal(row.payment_methods[1].value, 'maya')
+    assert.equal(row.payment_methods[2].value, 'maya')
   })
 
   it('forces cash_advance_auto_deduct off; pending_floor_optional persists', () => {

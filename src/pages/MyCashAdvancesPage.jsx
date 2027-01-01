@@ -355,8 +355,9 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
               aria-label="Filter by branch"
             >
               <option value="all">All branches</option>
-              <option value="bacoor">Bacoor</option>
-              <option value="batangas">Batangas</option>
+              {branches.map((b) => (
+                <option key={b.slug} value={b.slug}>{b.name || b.slug}</option>
+              ))}
             </select>
           </div>
 

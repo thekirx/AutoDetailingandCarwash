@@ -4,7 +4,7 @@ import { Plus, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { canWritePosSettings } from '@/auth/permissions'
 import { supabase } from '@/lib/supabase'
-import { normalizePosSettings, toPosSettingsRow } from '@/lib/posSettings'
+import { isLockedPaymentKey, normalizePosSettings, paymentMethodsProblem, toPosSettingsRow } from '@/lib/posSettings'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -64,6 +64,8 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
     if (!canWrite) return
     const checkMethods = hasDuplicateValues(settings.payment_methods)
     if (checkMethods.invalid) return toast.error(checkMethods.message)
+    const builtInProblem = paymentMethodsProblem(settings.payment_methods)
+    if (builtInProblem) return toast.error(builtInProblem)
     const checkKinds = hasDuplicateValues(settings.expense_kinds)
     if (checkKinds.invalid) return toast.error(checkKinds.message)
 
@@ -214,7 +216,7 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
                 <div key={`method-${i}`} className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
                   <Input
                     value={m.value}
-                    disabled={!canWrite}
+                    disabled={!canWrite || isLockedPaymentKey(m.value)}
                     onChange={(e) => updateMethod(i, { value: e.target.value.trim().toLowerCase() })}
                     placeholder="slug (e.g. gcash)"
                     className="min-h-11 font-mono text-sm"
@@ -232,7 +234,8 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
                       variant="ghost"
                       size="icon"
                       aria-label="Remove payment method"
-                      disabled={settings.payment_methods.length <= 1}
+                      disabled={settings.payment_methods.length <= 1 || isLockedPaymentKey(m.value)}
+                      title={isLockedPaymentKey(m.value) ? 'The drawer count needs this method' : undefined}
                       className="min-h-11 min-w-11 cursor-pointer text-muted-foreground hover:text-destructive"
                       onClick={() => removeMethod(i)}
                     >

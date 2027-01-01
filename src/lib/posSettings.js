@@ -13,6 +13,24 @@ export const DEFAULT_POS_EXPENSE_KINDS = Object.freeze([
   { value: 'other', label: 'Other' },
 ])
 
+/**
+ * D-140: the drawer reconciliation counts the keys `cash` and `gcash`. Their label may
+ * change; the key may not, and neither may be removed. A new method starts in "Other".
+ */
+export const LOCKED_PAYMENT_KEYS = Object.freeze(['cash', 'gcash'])
+
+export function isLockedPaymentKey(value) {
+  return LOCKED_PAYMENT_KEYS.includes(String(value || '').trim().toLowerCase())
+}
+
+/** '' when the list keeps both built-in methods, else what to tell the owner. */
+export function paymentMethodsProblem(methods = []) {
+  const keys = new Set(methods.map((m) => String(m?.value || '').trim().toLowerCase()))
+  const missing = LOCKED_PAYMENT_KEYS.filter((key) => !keys.has(key))
+  if (!missing.length) return ''
+  return `Keep ${missing.join(' and ')} in the list: the drawer count needs ${missing.length > 1 ? 'them' : 'it'}. You can rename the label, not the key.`
+}
+
 export function normalizePosSettings(row = {}) {
   const methods = Array.isArray(row.payment_methods) && row.payment_methods.length
     ? row.payment_methods
@@ -28,6 +46,14 @@ export function normalizePosSettings(row = {}) {
         })
         .filter(Boolean)
     : PAYMENT_METHODS.map((m) => ({ ...m }))
+
+  // A built-in the saved list lost goes back just after the one before it (cash first).
+  LOCKED_PAYMENT_KEYS.forEach((key, at) => {
+    const indexOfKey = (k) => methods.findIndex((m) => String(m.value).trim().toLowerCase() === k)
+    if (indexOfKey(key) !== -1) return
+    const before = at > 0 ? indexOfKey(LOCKED_PAYMENT_KEYS[at - 1]) : -1
+    methods.splice(before + 1, 0, { ...PAYMENT_METHODS.find((p) => p.value === key) })
+  })
 
   const kinds = Array.isArray(row.expense_kinds) && row.expense_kinds.length
     ? row.expense_kinds

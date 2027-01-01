@@ -31,7 +31,7 @@
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--background);
-  color: var(--planner-ink);
+  color: var(--foreground);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
@@ -39,13 +39,13 @@
 }
 
 .crm-filter-pill:hover {
-  border-color: color-mix(in oklab, var(--planner-navy) 35%, var(--border));
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
 }
 
 .crm-filter-pill.is-selected {
-  background: var(--planner-navy);
-  border-color: var(--planner-navy);
-  color: var(--color-white);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
 }
 
 .crm-filter-pill span {
@@ -97,11 +97,11 @@
   padding: 0.14rem 0.48rem;
   border-radius: 0.4rem;
   border: 1px solid var(--border);
-  background: var(--planner-paper);
+  background: var(--muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.74rem;
   font-weight: 700;
-  color: var(--planner-ink);
+  color: var(--foreground);
   letter-spacing: 0.03em;
 }
 
@@ -241,12 +241,12 @@
 }
 
 .crm-pick-row:hover {
-  border-color: color-mix(in oklab, var(--planner-navy) 35%, var(--border));
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
 }
 
 .crm-pick-row.is-selected {
-  border-color: var(--planner-navy);
-  background: color-mix(in oklab, var(--planner-navy) 6%, var(--card));
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 6%, var(--card));
 }
 
 @media (prefers-reduced-motion: reduce) {

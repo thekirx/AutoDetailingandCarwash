@@ -850,6 +850,32 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // D-136: the selected pill on the customer list had no background, so white text sat on white.
+  test.describe('Owner Customers selected pill', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-crm-pill') })
+
+    test('the selected filter pill has a visible background that differs from its text', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/operations/crm', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      const pill = page.locator('.crm-filter-pill.is-selected').first()
+      await expect(pill).toBeVisible()
+      const colours = await pill.evaluate((el) => {
+        const style = getComputedStyle(el)
+        return { background: style.backgroundColor, text: style.color }
+      })
+      expect(colours.background, 'the selected pill has no background').not.toMatch(/^rgba\(0, 0, 0, 0\)$|^transparent$/)
+      expect(colours.background, 'text and background are the same colour').not.toBe(colours.text)
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // B-008: the Modify form was split out of PosPage.jsx; this proves it still reads and writes the page's state.
   test.describe('Owner POS ticket Modify', () => {
     test.use({

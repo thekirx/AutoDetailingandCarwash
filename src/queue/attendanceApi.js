@@ -8,6 +8,7 @@ import {
   attendanceDateRange,
   geoAlertReasonText,
   geoClientFlags,
+  geofenceRefusalText,
   isInsideGeofence,
   isoToLocalHhmm,
   haversineMeters,
@@ -235,7 +236,12 @@ export async function geoTimeIn({ profile, coords, branchSlug: branchOverride })
       radiusM: branch.geofence_radius_m ?? 20,
     })
     if (!fence.ok) {
-      throw new Error(`Outside geofence (${fence.distanceM}m away; allowed ${branch.geofence_radius_m || 20}m). Move closer to ${branch.name}.`)
+      throw new Error(geofenceRefusalText({
+        distanceM: fence.distanceM,
+        radiusM: branch.geofence_radius_m ?? 20,
+        accuracyM: coords.accuracy,
+        branchName: branch.name,
+      }))
     }
     distanceM = fence.distanceM
   }

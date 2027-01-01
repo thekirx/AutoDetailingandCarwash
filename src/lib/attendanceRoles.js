@@ -7,6 +7,8 @@ export const ATTENDANCE_ROLE_OPTIONS = [
   { value: 'assistant_super_admin', label: 'Assistant Super Admin' },
   { value: 'BossMich', label: 'Super Admin' },
   { value: 'marketing', label: 'Marketing' },
+  { value: 'detailer', label: 'Detailer' },
+  { value: 'video_editor', label: 'Video editor' },
 ]
 
 export const DEFAULT_ATTENDANCE_ROLES = ['staff', 'team_lead', 'admin']

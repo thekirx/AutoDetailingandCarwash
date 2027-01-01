@@ -20,6 +20,22 @@ export function isInsideGeofence({ userLat, userLng, branchLat, branchLng, radiu
   return { ok: dist <= Number(radiusM || 20), distanceM: Math.round(dist) }
 }
 
+/**
+ * D-143: what to tell a worker the fence refused. The fence itself is unchanged (the database
+ * trigger enforces distance only); this names a weak GPS signal as the likely cause instead of
+ * blaming the worker's position when the phone cannot tell within the allowed radius.
+ */
+export function geofenceRefusalText({ distanceM, radiusM, accuracyM, branchName } = {}) {
+  const radius = Number(radiusM) || 20
+  const dist = Math.round(Number(distanceM) || 0)
+  const accuracy = Number(accuracyM)
+  const where = branchName ? ` ${branchName}` : ' the branch'
+  if (Number.isFinite(accuracy) && accuracy > radius) {
+    return `Your phone's GPS signal is weak (accurate to only ${Math.round(accuracy)}m, and the branch allows ${radius}m), so it cannot confirm you are at${where}. Step outside or near a window, wait a few seconds, and try again.`
+  }
+  return `You are ${dist}m from${where}; time-in needs you within ${radius}m. Move closer and try again.`
+}
+
 export function canClockAttendance(profile) {
   return profile?.attendance_enabled !== false
 }
