@@ -876,6 +876,33 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // D-137: the Edit button sat in a column past the table's right edge, so it could not be reached without a sideways scroll.
+  test.describe('Owner Content blog Edit', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-content-edit') })
+
+    test('the Edit button of a blog row is inside the screen without scrolling sideways', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/operations/content', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      const edit = page.getByRole('button', { name: 'Edit' }).first()
+      await expect(edit).toBeVisible()
+      for (const width of [1440, 1024, 390]) {
+        await page.setViewportSize({ width, height: 900 })
+        const box = await edit.boundingBox()
+        expect(box, `Edit has no position at ${width}px`).not.toBeNull()
+        expect(box.x + box.width, `Edit sits past the right edge at ${width}px`).toBeLessThanOrEqual(width)
+        expect(box.x, `Edit sits past the left edge at ${width}px`).toBeGreaterThanOrEqual(0)
+      }
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // B-008: the Modify form was split out of PosPage.jsx; this proves it still reads and writes the page's state.
   test.describe('Owner POS ticket Modify', () => {
     test.use({
