@@ -32,6 +32,7 @@ import { busybeeProviderStatusLabel, formatBusybeeBalance } from '@/lib/busybeeH
 import {
   BUSYBEE_SMS_MULTIPART_MAX,
   BUSYBEE_SMS_SINGLE_MAX,
+  BROADCAST_TOKENS,
   MESSAGE_TOKENS,
   NOTIFICATION_SCOPES,
   analyzeBusybeeSms,
@@ -282,7 +283,7 @@ export default function NotificationsPage() {
 }
 
 /** Clickable {name}/{plate}/… chips — insert at caret to avoid typos. */
-function MessageTokenChips({ value, onChange, inputId, className }) {
+function MessageTokenChips({ value, onChange, inputId, className, tokens = MESSAGE_TOKENS }) {
   function insert(token) {
     const el = typeof document !== 'undefined' ? document.getElementById(inputId) : null
     const caret = el && typeof el.selectionStart === 'number' ? el.selectionStart : null
@@ -298,7 +299,7 @@ function MessageTokenChips({ value, onChange, inputId, className }) {
 
   return (
     <div className={cn('flex flex-wrap gap-1.5', className)} role="group" aria-label="Insert message tokens">
-      {MESSAGE_TOKENS.map((row) => (
+      {tokens.map((row) => (
         <button
           key={row.token}
           type="button"
@@ -1436,6 +1437,7 @@ function BroadcastPanel({ canManageKinds = false }) {
                 />
                 <MessageTokenChips
                   inputId="bc-title"
+                  tokens={BROADCAST_TOKENS}
                   value={form.title}
                   onChange={(title) => setForm({ ...form, title: title.slice(0, titleMax) })}
                 />
@@ -1463,6 +1465,7 @@ function BroadcastPanel({ canManageKinds = false }) {
                 />
                 <MessageTokenChips
                   inputId="bc-body"
+                  tokens={BROADCAST_TOKENS}
                   value={form.body}
                   onChange={(body) =>
                     setForm({

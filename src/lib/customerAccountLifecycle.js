@@ -20,6 +20,20 @@ export function resolveClaimPath({ customer, authUser } = {}) {
 }
 
 /**
+ * D-135: the phone number alone is not proof that someone owns a counter record.
+ * A sign-up may take over that record (login, visits, cars, birthday) only when
+ * the plate typed on the form is one already saved on it. A record with no plate
+ * on file cannot be proven from the form, so the shop links that one.
+ * @param {{ knownPlates?: string[], typedPlate?: string }} args
+ */
+export function plateProvesClaim({ knownPlates = [], typedPlate = '' } = {}) {
+  const key = (value) => String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const typed = key(typedPlate)
+  if (!typed) return false
+  return knownPlates.some((plate) => key(plate) === typed)
+}
+
+/**
  * Next UI/API move for a looked-up phone/plate/email.
  * @param {{ status?: string, passwordProvided?: boolean, flow: 'signin' | 'signup' }} args
  */

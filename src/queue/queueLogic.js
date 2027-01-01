@@ -497,6 +497,23 @@ export function queueTriggerRequiresPresentCrew(payCategory) {
   return !CREW_EXEMPT_PAY_CATEGORIES.includes(clean)
 }
 
+/**
+ * D-134: who counts as this ticket's crew. Crew who are still working, and crew who tapped
+ * Mark done this round (the database then sets them to `released` with completed_at).
+ * Crew swapped out before finishing do not count, and after a redo only crew added
+ * since then count.
+ */
+export function ticketHasCrew({ assignments = [], ticket = {} } = {}) {
+  const redoAt = ticket?.redo_at ? Date.parse(ticket.redo_at) : null
+  return assignments.some((assignment) => {
+    if (assignment.status === 'active') return true
+    if (!assignment.completed_at) return false
+    if (redoAt == null) return true
+    const createdAt = Date.parse(assignment.created_at)
+    return Number.isFinite(createdAt) && createdAt >= redoAt
+  })
+}
+
 /** Crew gate used by every Start action. Detailing and PPF can start without crew. */
 export function crewRequiredForPayCategory(payCategory) {
   return queueTriggerRequiresPresentCrew(payCategory)

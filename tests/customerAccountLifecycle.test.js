@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   activateSignupHref,
+  plateProvesClaim,
   resolveClaimPath,
   resolveCustomerAuthIntent,
 } from '../src/lib/customerAccountLifecycle.js'
@@ -194,5 +195,32 @@ describe('QA: pages wire activate, not a dead invite wall', () => {
   it('Team Lead invite metadata marks the account unactivated', () => {
     const src = readFileSync(join(root, 'server/provisionCustomer.mjs'), 'utf8')
     assert.match(src, /must_set_password: true/)
+  })
+})
+
+describe('D-135: sign-up takes over a counter record only with proof', () => {
+  it('a plate on the record that matches what was typed proves the claim', () => {
+    assert.equal(plateProvesClaim({ knownPlates: ['NBC 1234', 'ABC 999'], typedPlate: 'nbc1234' }), true)
+  })
+
+  it('a plate that is not on the record does not prove it', () => {
+    assert.equal(plateProvesClaim({ knownPlates: ['NBC 1234'], typedPlate: 'XYZ 789' }), false)
+  })
+
+  it('a record with no plate on file cannot be proven from the sign-up form', () => {
+    assert.equal(plateProvesClaim({ knownPlates: [], typedPlate: 'NBC 1234' }), false)
+  })
+
+  it('an empty typed plate never proves anything', () => {
+    assert.equal(plateProvesClaim({ knownPlates: ['NBC 1234'], typedPlate: '  ' }), false)
+  })
+
+  it('the server asks for that proof before it attaches a login or history to a counter record', () => {
+    const src = readFileSync(join(root, 'server/customerSignup.mjs'), 'utf8')
+    const claim = src.slice(src.indexOf('async function claimTeamLeadAccount'), src.indexOf('export async function signupCustomer'))
+    const proofAt = claim.indexOf('plateProvesClaim')
+    const attachAt = claim.indexOf('attachAuthToCrmRow(')
+    assert.ok(proofAt > -1, 'claimTeamLeadAccount never checks the plate')
+    assert.ok(attachAt > -1 && proofAt < attachAt, 'the plate check must come before the login is attached')
   })
 })

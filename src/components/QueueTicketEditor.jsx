@@ -41,6 +41,7 @@ import {
   shouldUseQueueTicketWizard,
   STATUS_LABELS,
   crewRequiredForPayCategory,
+  ticketHasCrew,
 } from '../queue/queueLogic'
 import {
   addServiceToVisit,
@@ -361,7 +362,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
     canFailQa: showFailedQa,
     hasAssignedCrew:
       !crewRequiredForPayCategory(ticket.service_pay_category || ticket.pay_category) ||
-      assignments.some((assignment) => assignment.status === 'active'),
+      ticketHasCrew({ assignments, ticket }),
   })
   // Branch Admin sends a ticket back from POS (Return to Queue), not from here.
   const overrideTargets = canOverrideQueueStatus(profile) && !isBranchAdmin(profile) ? getAdminOverrideTargets(ticket.status) : []
@@ -383,7 +384,7 @@ export default function QueueTicketEditor({ bookingId, variant = 'page', onUpdat
     .filter(Boolean)
   const crewPromptRequired = Boolean(
     needCrewToStart &&
-      !hasActiveCrew &&
+      !ticketHasCrew({ assignments, ticket }) &&
       ['waiting', 'in_progress', 'final_checking', 'redo'].includes(ticket.status),
   )
   const freeSelectedCrew = selectedStaff.filter((id) => {

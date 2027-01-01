@@ -217,6 +217,33 @@ export const MESSAGE_TOKENS = [
 ]
 
 /**
+ * D-133: a mass message can only fill what is true for every recipient. The plate,
+ * service and time belong to one booking, so they are not offered on a broadcast.
+ */
+export const BROADCAST_TOKENS = MESSAGE_TOKENS.filter((row) => ['{name}', '{branch}', '{appUrl}'].includes(row.token))
+
+/** Tokens in these texts that a broadcast cannot fill, in the order they appear. */
+export function broadcastUnfillableTokens(...texts) {
+  const allowed = new Set(BROADCAST_TOKENS.map((row) => row.token))
+  const found = []
+  for (const text of texts) {
+    for (const match of String(text || '').match(/\{[a-zA-Z0-9_]+\}/g) || []) {
+      if (!allowed.has(match) && !found.includes(match)) found.push(match)
+    }
+  }
+  return found
+}
+
+export function firstNameOf(fullName = '') {
+  return String(fullName || '').trim().split(/\s+/)[0] || ''
+}
+
+/** Fill {name} with the first name, {branch} and {appUrl}; a missing name reads "there". */
+export function personalizeBroadcastText(text, { name = '', branch = '' } = {}) {
+  return renderNotificationMessage(text, { name: firstNameOf(name), branch })
+}
+
+/**
  * Insert a token into a string at a caret index (defaults to end).
  * Returns { value, caret } so the UI can restore selection.
  */

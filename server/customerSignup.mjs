@@ -12,7 +12,7 @@ import {
   sameHandset,
   HISTORY_ATTACH_WARNING,
 } from '../src/lib/vehicleTransfer.js'
-import { resolveClaimPath } from '../src/lib/customerAccountLifecycle.js'
+import { plateProvesClaim, resolveClaimPath } from '../src/lib/customerAccountLifecycle.js'
 import {
   normalizeOnboardingPhone,
   validateOnboardingDraft,
@@ -178,6 +178,19 @@ async function claimTeamLeadAccount(admin, { existing, fullName, phone, emailRaw
   const path = resolveClaimPath({ customer: existing, authUser: user })
   if (path === 'exists') {
     throw Object.assign(new Error('This phone already has a Hakum account. Sign in instead.'), { status: 409 })
+  }
+  // D-135: the phone alone does not prove this is the same person. The plate typed on
+  // the form must be one already saved on this record, before any login is attached.
+  const { data: savedCars, error: carsError } = await admin
+    .from('vehicles')
+    .select('plate_number')
+    .eq('customer_id', existing.id)
+  if (carsError) throw Object.assign(new Error(carsError.message), { status: 400 })
+  if (!plateProvesClaim({ knownPlates: (savedCars || []).map((car) => car.plate_number), typedPlate: plate })) {
+    throw Object.assign(
+      new Error('We have a visit saved for this number, but not for that plate. Check the plate, or ask the shop to link your account.'),
+      { status: 403 },
+    )
   }
   if (path === 'attach_auth') {
     user = await attachAuthToCrmRow(admin, { existing, fullName, phone, password, plate })

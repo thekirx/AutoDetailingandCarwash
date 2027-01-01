@@ -826,6 +826,30 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // D-133: a broadcast can only fill what is true for everyone, so the form offers only those tokens.
+  test.describe('Owner Broadcast tokens', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-broadcast-tokens') })
+
+    test('Title and Message offer only Name, Branch and App URL', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/operations/broadcast', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await expect(page.locator('#bc-title')).toBeVisible()
+      const rows = page.getByRole('group', { name: 'Insert message tokens' })
+      await expect(rows).toHaveCount(2)
+      for (const index of [0, 1]) {
+        await expect(rows.nth(index).getByRole('button')).toHaveText(['{name}', '{branch}', '{appUrl}'])
+      }
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // B-008: the Modify form was split out of PosPage.jsx; this proves it still reads and writes the page's state.
   test.describe('Owner POS ticket Modify', () => {
     test.use({

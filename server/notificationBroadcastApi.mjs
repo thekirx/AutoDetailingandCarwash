@@ -1,6 +1,10 @@
 import { deliverUserNotifications } from './webPush.mjs'
 import { bearer, json, readJsonBody, setCors } from './httpUtil.mjs'
-import { validateNotificationCopy } from '../src/lib/notificationCopy.js'
+import {
+  broadcastUnfillableTokens,
+  personalizeBroadcastText,
+  validateNotificationCopy,
+} from '../src/lib/notificationCopy.js'
 import { safeNotificationPath } from './notificationTargetUrl.mjs'
 import { resolveBroadcastAudience, resolveBroadcastDispatch } from './broadcastAudience.mjs'
 import { resolveActiveStaff } from './staffAuth.mjs'
@@ -8,6 +12,37 @@ import { adminClient as admin } from './supabaseAdmin.mjs'
 
 const ALLOWED = new Set(['BossMich', 'assistant_super_admin', 'marketing'])
 const ADMIN_MANAGE_ROLES = new Set(['BossMich', 'assistant_super_admin'])
+
+/**
+ * D-133: fill {name} / {branch} for each person. People whose finished text is the same are
+ * sent together, so a message with no token still goes out as one batch.
+ */
+async function deliverPersonalized(db, recipients, { title, body, branch }, options) {
+  const groups = new Map()
+  for (const person of recipients) {
+    const vars = { name: person.full_name || '', branch }
+    const key = JSON.stringify([personalizeBroadcastText(title, vars), personalizeBroadcastText(body, vars)])
+    const ids = groups.get(key) || []
+    ids.push(person.id)
+    groups.set(key, ids)
+  }
+  const total = { inserted: 0, sent: 0, failed: 0 }
+  const batches = [...groups.entries()]
+  for (let i = 0; i < batches.length; i += 5) {
+    const results = await Promise.all(
+      batches.slice(i, i + 5).map(([key, userIds]) => {
+        const [personalTitle, personalBody] = JSON.parse(key)
+        return deliverUserNotifications(db, { ...options, userIds, title: personalTitle, body: personalBody })
+      }),
+    )
+    for (const delivered of results) {
+      total.inserted += delivered.inbox?.inserted || 0
+      total.sent += delivered.push?.sent || 0
+      total.failed += delivered.push?.failed || 0
+    }
+  }
+  return total
+}
 
 const BROADCAST_SELECT_EXTENDED =
   'id, kind, channel, title, body, url, target_audience, audience_group, employee_scope, employee_roles, allow_multipart, branch_slug, sent_count, failed_count, sent_at, updated_at'
@@ -214,6 +249,12 @@ export async function handleNotificationBroadcastRequest(req, res) {
   if (!copyCheck.ok) {
     return json(res, 400, { error: copyCheck.error })
   }
+  const unfillable = broadcastUnfillableTokens(title, message)
+  if (unfillable.length) {
+    return json(res, 400, {
+      error: `${unfillable.join(' ')} cannot be filled in a message to many people. Use {name}, {branch} or {appUrl}, or write it out.`,
+    })
+  }
 
   const dispatch = resolveBroadcastDispatch({
     audience_group: body.audience_group,
@@ -239,6 +280,7 @@ export async function handleNotificationBroadcastRequest(req, res) {
 
   const targetAudience = dispatch.audienceGroup === 'employees' ? 'all' : resolved.audience
   const branchSlug = dispatch.branchSlug
+  const branchLabel = branchSlug ? String(branchSlug).replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase()) : ''
 
   let sent = 0
   let failed = 0
@@ -304,23 +346,19 @@ export async function handleNotificationBroadcastRequest(req, res) {
     }
 
     if (audience.length && (channel === 'push' || channel === 'both')) {
-      const userIds = audience.filter((c) => c.notify_push !== false).map((c) => c.id)
+      const recipients = audience.filter((c) => c.notify_push !== false)
       skipped += audience.filter((c) => c.notify_push === false).length
-      if (userIds.length) {
-        const delivered = await deliverUserNotifications(db, {
-          userIds,
+      if (recipients.length) {
+        const delivered = await deliverPersonalized(db, recipients, { title, body: message, branch: branchLabel }, {
           kind: broadcastKind,
-          title,
-          body: message,
           url: safeNotificationPath(body.url, '/account'),
           tag: broadcastKind,
           inbox: true,
           checkCustomerPrefs: false,
         })
-        const pushCount = delivered.push?.sent || 0
-        sent += pushCount
-        customerSent += pushCount
-        failed += delivered.push?.failed || 0
+        sent += delivered.sent
+        customerSent += delivered.sent
+        failed += delivered.failed
       }
     }
   }
@@ -329,23 +367,20 @@ export async function handleNotificationBroadcastRequest(req, res) {
   if (dispatch.audienceGroup === 'employees' || dispatch.audienceGroup === 'both') {
     const empRes = await resolveEmployeeIds(db, dispatch)
     if (empRes.error) return json(res, 400, { error: empRes.error })
-    const staffIds = empRes.rows.map((r) => r.id).filter(Boolean)
-    if (staffIds.length) {
+    const staffRows = empRes.rows.filter((r) => r.id)
+    if (staffRows.length) {
       const staffUrlRaw = body.staff_url || (String(body.url || '').startsWith('/operations') ? body.url : '/operations/dashboard')
-      const delivered = await deliverUserNotifications(db, {
-        userIds: staffIds,
+      const delivered = await deliverPersonalized(db, staffRows, { title, body: message, branch: branchLabel }, {
         kind: broadcastKind,
-        title,
-        body: message,
         url: safeNotificationPath(staffUrlRaw, '/operations/dashboard'),
         tag: `staff-${broadcastKind}`,
         inbox: true,
         checkCustomerPrefs: false,
       })
-      const staffCount = Math.max(delivered.inbox?.inserted || 0, delivered.push?.sent || 0)
+      const staffCount = Math.max(delivered.inserted, delivered.sent)
       sent += staffCount
       employeeSent += staffCount
-      failed += delivered.push?.failed || 0
+      failed += delivered.failed
     }
   }
 
