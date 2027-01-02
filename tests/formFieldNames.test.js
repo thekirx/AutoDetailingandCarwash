@@ -4,14 +4,19 @@ import path from 'node:path'
 import { describe, it } from 'node:test'
 import { parse } from '@babel/parser'
 
-// D-106: a text box must have a name a screen reader can read: an `id` its <Label htmlFor> points to, aria-label,
-// aria-labelledby, a placeholder, or a wrapping <label>. A <Label> placed next to a box without htmlFor names
+// D-106, D-149: a text box must have a name a screen reader can read: an `id` its <Label htmlFor> points to, aria-label,
+// aria-labelledby, title, or a wrapping <label>. A placeholder is NOT a name: it vanishes once the box has text, and
+// axe does not trust it. Select triggers and native selects are checked as well. A <Label> placed next to a box without htmlFor names
 // nothing. The live walk found 40 such boxes on POS settings (end-of-shift fields), which only show with real rows.
 // Public marketing pages are read but never edited (owner rule).
 const root = path.resolve(import.meta.dirname, '../src')
-const PARKED = [/^pages[\\/]PublicLandingPage\.jsx$/, /^components[\\/]public[\\/]/]
-const NAMES = new Set(['id', 'aria-label', 'aria-labelledby', 'placeholder', 'title'])
-const FIELDS = /^(Input|input|Textarea|textarea)$/
+const PARKED = [
+  /^pages[\\/]PublicLandingPage\.jsx$/,
+  /^components[\\/]public[\\/]/,
+  /^pages[\\/]PublicUtilityPage\.jsx$/, // public booking and queue page: owner rule, parked as D-149 (voucher code box)
+]
+const NAMES = new Set(['id', 'aria-label', 'aria-labelledby', 'title'])
+const FIELDS = /^(Input|input|Textarea|textarea|select|SelectTrigger)$/
 const SKIP_TYPES = new Set(['hidden', 'checkbox', 'radio', 'submit', 'button', 'file'])
 
 function files(dir) {
@@ -56,6 +61,16 @@ describe('every text box has a name (D-106)', () => {
     assert.deepEqual(unnamedFields('const a = <div><Label>Sort</Label><Input value={x} /></div>'), [1])
     assert.deepEqual(unnamedFields('const a = <div><Label htmlFor="s">Sort</Label><Input id="s" value={x} /></div>'), [])
     assert.deepEqual(unnamedFields('const a = <label>Sort <input value={x} /></label>'), [])
+  })
+  it('a placeholder alone is not a name (D-149)', () => {
+    assert.deepEqual(unnamedFields('const a = <Input placeholder="Search" />'), [1])
+    assert.deepEqual(unnamedFields('const a = <Input placeholder="Search" aria-label="Search customers" />'), [])
+  })
+  it('selects are checked too (D-149)', () => {
+    assert.deepEqual(unnamedFields('const a = <select value={x}><option /></select>'), [1])
+    assert.deepEqual(unnamedFields('const a = <select aria-label="Branch" value={x}><option /></select>'), [])
+    assert.deepEqual(unnamedFields('const a = <Select><SelectTrigger /></Select>'), [1])
+    assert.deepEqual(unnamedFields('const a = <Select><SelectTrigger aria-label="Branch" /></Select>'), [])
   })
   it('no system screen has an unnamed text box', () => {
     const bad = []

@@ -37,6 +37,7 @@ describe('Branch Admin simplified shell', () => {
         '/operations/inventory',
         '/operations/employees',
         '/operations/crm',
+        '/operations/reviews',
         '/operations/my-advances',
         '/operations/payslips',
         '/operations/history',

@@ -2,9 +2,20 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
 import { cn } from "@/lib/utils"
+import { deriveSelectItems } from "@/lib/selectItems"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+// D-150: a closed Base UI Select shows the stored value ("all") unless it is given `items`, so the
+// words are read from the SelectItem children here, once, for every Select in the app. An explicit
+// `items` prop still wins.
+function Select({ items, children, ...props }) {
+  const derived = React.useMemo(() => (items ? null : deriveSelectItems(children)), [items, children])
+  return (
+    <SelectPrimitive.Root items={items ?? (derived?.length ? derived : undefined)} {...props}>
+      {children}
+    </SelectPrimitive.Root>
+  )
+}
 
 function SelectGroup({
   className,
@@ -174,6 +185,8 @@ function SelectScrollDownButton({
     </SelectPrimitive.ScrollDownArrow>
   );
 }
+
+SelectItem.isSelectItem = true
 
 export {
   Select,

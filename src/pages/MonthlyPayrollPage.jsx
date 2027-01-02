@@ -1101,7 +1101,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
               <div className="grid grid-cols-1 gap-3 border-b border-border bg-muted/20 p-3.5 sm:grid-cols-3">
                 <div className="relative">
                   <Search className="size-4 absolute left-3 top-3.5 text-muted-foreground" aria-hidden />
-                  <Input
+                  <Input aria-label="Search staff, role or remarks"
                     placeholder="Smart search staff name, role, or remarks…"
                     value={runSearch}
                     onChange={(e) => setRunSearch(e.target.value)}
@@ -1380,7 +1380,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 pt-2 border-t border-border">
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Year</Label>
-                  <select
+                  <select aria-label="History year"
                     value={historyYear}
                     onChange={(e) => setHistoryYear(e.target.value)}
                     className="bg-background text-sm rounded-xl border border-input px-3 py-2 min-h-11"
@@ -1393,7 +1393,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Month</Label>
-                  <select
+                  <select aria-label="History month"
                     value={historyMonth}
                     onChange={(e) => setHistoryMonth(e.target.value)}
                     className="bg-background text-sm rounded-xl border border-input px-3 py-2 min-h-11"
@@ -1408,7 +1408,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Cutoff Run</Label>
-                  <select
+                  <select aria-label="History cutoff run"
                     value={historyHalf}
                     onChange={(e) => setHistoryHalf(e.target.value)}
                     className="bg-background text-sm rounded-xl border border-input px-3 py-2 min-h-11"
@@ -1420,7 +1420,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-muted-foreground">Status</Label>
-                  <select
+                  <select aria-label="History status"
                     value={historyStatus}
                     onChange={(e) => setHistoryStatus(e.target.value)}
                     className="bg-background text-sm rounded-xl border border-input px-3 py-2 min-h-11"
@@ -1435,7 +1435,7 @@ export default function MonthlyPayrollPage({ defaultBranch, onFinanceSync } = {}
                   <Label className="text-xs font-medium text-muted-foreground">Search Staff</Label>
                   <div className="relative">
                     <Search className="size-4 absolute left-3 top-3.5 text-muted-foreground" aria-hidden />
-                    <Input
+                    <Input aria-label="Search payroll history"
                       placeholder="Search name, role, or note…"
                       value={historySearch}
                       onChange={(e) => setHistorySearch(e.target.value)}

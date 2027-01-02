@@ -2398,9 +2398,9 @@ function ProofSubmit({ row, saving, userId, onSubmit, onSkip }) {
       <label className="text-xs font-medium text-muted-foreground">{proofRequired ? 'Photo (required)' : 'Photo (optional)'}
         <input type="file" accept="image/*" className="mt-1 block w-full text-sm" onChange={(e) => setProofFile(e.target.files?.[0] || null)} />
       </label>
-      <input placeholder="Note (optional)" value={proofNote} onChange={(e) => setProofNote(e.target.value)} className="min-h-10 rounded-xl border border-border bg-background px-3 text-sm" />
+      <input aria-label="Proof note (optional)" placeholder="Note (optional)" value={proofNote} onChange={(e) => setProofNote(e.target.value)} className="min-h-10 rounded-xl border border-border bg-background px-3 text-sm" />
       {!proofRequired && (
-        <input placeholder="Link (optional)" value={proofLink} onChange={(e) => setProofLink(e.target.value)} className="min-h-10 rounded-xl border border-border bg-background px-3 text-sm" />
+        <input aria-label="Proof link (optional)" placeholder="Link (optional)" value={proofLink} onChange={(e) => setProofLink(e.target.value)} className="min-h-10 rounded-xl border border-border bg-background px-3 text-sm" />
       )}
       <div className="flex gap-2">
         <button type="button" disabled={busy} onClick={submit} className="min-h-11 rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-40">{busy ? 'Saving…' : 'Submit'}</button>

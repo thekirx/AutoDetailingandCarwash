@@ -407,7 +407,9 @@ export default function DataCenterPage({ embedded = false } = {}) {
             }}
           >
             <SelectTrigger aria-label="What to clear">
-              <SelectValue />
+              <SelectValue>
+                {selectedPurge ? `${selectedPurge.system}: ${selectedPurge.label}` : 'Choose what to clear'}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
               {(status?.purge_targets || []).map((t) => (
@@ -427,7 +429,7 @@ export default function DataCenterPage({ embedded = false } = {}) {
               </span>
             </p>
           ) : null}
-          <Input value={purgeConfirm} onChange={(e) => setPurgeConfirm(e.target.value)} placeholder="DELETE" />
+          <Input aria-label="Type DELETE to confirm" value={purgeConfirm} onChange={(e) => setPurgeConfirm(e.target.value)} placeholder="DELETE" />
           <Button
             variant="destructive"
             onClick={runPurge}

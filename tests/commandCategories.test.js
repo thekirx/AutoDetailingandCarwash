@@ -81,7 +81,7 @@ describe('command category IA', () => {
     assert.equal(labels.includes('Detailing Queue'), false)
     assert.ok(labels.includes('Team Planner'))
     assert.equal(labels.includes('KPI'), false)
-    assert.equal(labels.includes('Reviews'), false)
+    assert.equal(labels.includes('Reviews'), true, 'D-152: Reviews has a menu entry')
     assert.equal(canAccessSettings({ role: 'BossMich' }), true)
     const dock = getTeamLeadDock({ role: 'team_lead', branch_slug: 'bacoor' })
     assert.ok(dock.some((i) => i.label === 'Carwash Board' && i.to === '/operations/queue'))
@@ -123,7 +123,7 @@ describe('command category IA', () => {
     )
     assert.deepEqual(
       groups.find((g) => g.id === 'customers').items.map((item) => item.label),
-      ['Customers', 'Rewards'],
+      ['Customers', 'Rewards', 'Reviews'],
     )
     assert.deepEqual(
       groups.find((g) => g.id === 'config').items.map((item) => item.label),
@@ -133,8 +133,8 @@ describe('command category IA', () => {
       groups.find((g) => g.id === 'ops-insight').items.map((item) => item.label),
       ['History', 'Notifications', 'System & Data'],
     )
-    assert.ok(!sa.some((i) => i.label === 'Console' || i.label === 'KPI' || i.label === 'Reviews' || i.label === 'Month KPI'))
-    assert.ok(!sa.some((i) => i.to === '/operations/payroll' || i.to === '/operations/kpi' || i.to === '/operations/reviews'))
+    assert.ok(!sa.some((i) => i.label === 'Console' || i.label === 'KPI' || i.label === 'Month KPI'))
+    assert.ok(!sa.some((i) => i.to === '/operations/payroll' || i.to === '/operations/kpi'))
     const layout = readFileSync(join(root, 'src/layouts/OperationsLayout.jsx'), 'utf8')
     const css = readFileSync(join(root, 'src/styles.css'), 'utf8')
     assert.match(layout, /groupOperationsNav/)

@@ -107,6 +107,8 @@ export default function CustomerAccountPage() {
   const [ratingCategory, setRatingCategory] = useState('')
   const [ratingSaving, setRatingSaving] = useState(false)
   const [ratingDone, setRatingDone] = useState(false)
+  // D-139: Safari blocks a window opened after an await, so the Google page is a link the customer taps.
+  const [googleLink, setGoogleLink] = useState('')
   const [reviewNow, setReviewNow] = useState(() => Date.now())
   const [locationSheetOpen, setLocationSheetOpen] = useState(false)
 
@@ -218,8 +220,8 @@ export default function CustomerAccountPage() {
       setRatingOpen(false)
       const link = body.google_review_url || reviewBranch?.google_review_url || ''
       if (vote === 'up' && link) {
-        window.open(link, '_blank', 'noopener,noreferrer')
-        toast.success('Thanks. Google reviews is open so you can share it there.')
+        setGoogleLink(link)
+        toast.success('Thanks. Tap "Share on Google" to post it there too.')
       } else if (vote === 'up') {
         toast.success('Thanks. This branch has no Google review link yet.')
       } else {
@@ -498,6 +500,25 @@ export default function CustomerAccountPage() {
           <p className="capp-meta">Save a plate in My cars so booking and queue tracking are one tap.</p>
         )}
       </section>
+
+      {googleLink ? (
+        <section className="capp-card capp-span" aria-label="Share your review on Google">
+          <div className="capp-card-row flex-wrap items-center">
+            <div className="min-w-0">
+              <h2 className="capp-title">Glad you enjoyed it</h2>
+              <p className="capp-meta">A Google review helps other drivers find us.</p>
+            </div>
+            <a
+              href={googleLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="capp-btn capp-btn-fill min-h-11 shrink-0"
+            >
+              Share on Google
+            </a>
+          </div>
+        </section>
+      ) : null}
 
       {!loading && !ratingDone && reviewVisit ? (
         <section className="capp-card capp-span" aria-label="Rate your last visit">

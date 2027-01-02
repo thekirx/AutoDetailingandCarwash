@@ -276,14 +276,9 @@ export async function provisionStaffAccount({ accessToken, body, siteOrigin }) {
     options: { redirectTo },
   })
 
-  if (phone) {
-    await admin.from('sms_events').insert({
-      phone,
-      message: `Hakum ops account ready (${role}). Sign in at ${redirectTo} with ${email}. Set password: ${linkData?.properties?.action_link || 'use email invite'}`,
-      event_type: 'account_invite',
-      status: 'queued',
-    })
-  }
+  // D-155: nothing sends staff texts (SMS is for customer reminders), so an invite queued in sms_events
+  // was never delivered and left a live set-password link sitting in a table. The Owner who created the
+  // account gets the link back instead, and hands it over.
 
   return {
     user_id: authUser.id,
@@ -291,7 +286,8 @@ export async function provisionStaffAccount({ accessToken, body, siteOrigin }) {
     role,
     branch_slug: branchSlug,
     created_auth: createdAuth,
-    notified: Boolean(phone),
+    notified: false,
+    set_password_link: body.temporary_password?.trim() ? null : linkData?.properties?.action_link || null,
   }
 }
 

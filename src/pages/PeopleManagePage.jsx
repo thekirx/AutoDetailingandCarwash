@@ -29,6 +29,7 @@ import AssistantGrantsEditor from '@/components/AssistantGrantsEditor'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import OpsStatTile from '@/components/ops/OpsStatTile'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
+import { newHireSignIn } from '@/lib/staffInvite'
 import {
   deactivateStaffPerson,
   listBranches,
@@ -181,6 +182,8 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(null)
   const [createOpen, setCreateOpen] = useState(false)
+  // D-155: how the hire just created signs in (password or one-time link), shown until the Owner closes it.
+  const [newHire, setNewHire] = useState(null)
   const [roleOpen, setRoleOpen] = useState(false)
   const [tempTlOpen, setTempTlOpen] = useState(false)
   const [dirQuery, setDirQuery] = useUrlQueryState()
@@ -404,7 +407,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
       const needsBranch = showBranchPicker(form.role, grants)
       const multi = usesMultiBranch(form.role, grants)
       const slugs = multi ? form.branch_slugs : form.branch_slug ? [form.branch_slug] : []
-      await provisionStaff({
+      const created = await provisionStaff({
         ...form,
         branch_slug: needsBranch ? slugs[0] || form.branch_slug || null : null,
         branch_slugs: needsBranch ? slugs : [],
@@ -414,6 +417,13 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
         employment_type: form.employment_type,
       })
       toast.success('Employee account created')
+      setNewHire(
+        newHireSignIn({
+          email: form.email,
+          usedTemporaryPassword: Boolean(String(form.temporary_password || '').trim()),
+          setPasswordLink: created?.set_password_link,
+        }),
+      )
       setForm((f) => ({ ...f, full_name: '', email: '', phone: '', temporary_password: '', is_supervisor: false, reports_to: '' }))
       setCreateOpen(false)
       await load()
@@ -1070,6 +1080,39 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
         </DialogContent>
       </Dialog>
 
+      <Dialog open={Boolean(newHire)} onOpenChange={(open) => !open && setNewHire(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{newHire?.headline}</DialogTitle>
+            <DialogDescription>{newHire?.detail}</DialogDescription>
+          </DialogHeader>
+          {newHire?.link ? (
+            <div className="space-y-2">
+              <Input readOnly value={newHire.link} aria-label="One-time set-password link" onFocus={(e) => e.target.select()} />
+              <Button
+                type="button"
+                variant="outline"
+                className="min-h-11"
+                onClick={() => {
+                  navigator.clipboard?.writeText(newHire.link).then(
+                    () => toast.success('Link copied'),
+                    () => toast.error('Could not copy. Select the link and copy it.'),
+                  )
+                }}
+              >
+                Copy link
+              </Button>
+              <p className="text-xs text-muted-foreground">Anyone with this link can set the password, so send it only to them.</p>
+            </div>
+          ) : null}
+          <DialogFooter>
+            <Button type="button" className="min-h-11" onClick={() => setNewHire(null)}>
+              Done
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
@@ -1329,7 +1372,7 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Temporary password</Label>
-                <Input
+                <Input aria-label="Temporary password"
                   type="text"
                   minLength={8}
                   autoComplete="new-password"

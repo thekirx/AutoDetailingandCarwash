@@ -12,6 +12,7 @@ import { Row, Skeleton, Stat } from '@/components/customer/CustomerUi'
 import { fetchPortal } from '@/lib/customerPortalClient'
 import { CUSTOMER_LOYALTY_PATH } from '@/lib/customerAccountNav'
 import { usePageMeta } from '@/lib/pageMeta'
+import { stampsPanelState } from '@/lib/loyaltyLogic'
 
 /** /account/loyalty — tier, stamps (tap a gift for its reward), how stamps work, points shop. All values from /api/customer-portal. */
 export default function CustomerLoyaltyPage() {
@@ -135,10 +136,17 @@ export default function CustomerLoyaltyPage() {
             ) : null}
           </Sheet>
         </>
-      ) : data ? (
+      ) : stampsPanelState(data) === 'paused' ? (
         <div className="capp-empty">
           <strong>Stamps are paused right now</strong>
           Completed visits still count toward your history.
+        </div>
+      ) : stampsPanelState(data) === 'unavailable' ? (
+        <div className="capp-empty" role="alert">
+          <strong>Could not load your stamps</strong>
+          <button type="button" className="capp-btn capp-btn-fill" onClick={load}>
+            Retry
+          </button>
         </div>
       ) : null}
 

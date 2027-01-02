@@ -866,7 +866,7 @@ export default function PlanningConfigurePanel({
             hint="These are the horizontal LIST columns (Upcoming, In Progress, Done…). Task progress — To do, In progress, For review, Done — stays fixed so photo proof still works."
           >
             <form onSubmit={addList} className="flex flex-col gap-2 sm:flex-row">
-              <Input
+              <Input aria-label="New list name"
                 required
                 value={listTitle}
                 onChange={(e) => setListTitle(e.target.value)}
@@ -992,7 +992,7 @@ export default function PlanningConfigurePanel({
             {showAddCategory ? (
               <form onSubmit={addCategory} className="planner-config-subform mb-4 grid gap-3 rounded-xl border border-border bg-background/70 p-3.5">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primary">Create category</p>
-                <Input
+                <Input aria-label="Category name"
                   required
                   placeholder="Category name (e.g. Ceramic Prep, Equipment)"
                   value={catName}
@@ -1135,8 +1135,8 @@ export default function PlanningConfigurePanel({
                     {parsedNewTemplateCount} step{parsedNewTemplateCount === 1 ? '' : 's'}
                   </span>
                 </div>
-                <Input required placeholder="Template name (e.g. Bay Opening Prep)" value={tmplName} onChange={(e) => setTmplName(e.target.value)} />
-                <textarea
+                <Input aria-label="Template name" required placeholder="Template name (e.g. Bay Opening Prep)" value={tmplName} onChange={(e) => setTmplName(e.target.value)} />
+                <textarea aria-label="Checklist steps, one per line"
                   required
                   className="min-h-24 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
                   placeholder={'One checklist step per line\nInspect foam cannon pressure\nCheck microfiber towels'}
@@ -1236,7 +1236,7 @@ export default function PlanningConfigurePanel({
           >
             <form onSubmit={createBoard} className="grid gap-3">
               <div className="flex flex-col gap-2 sm:flex-row">
-                <Input
+                <Input aria-label="Board name"
                   required
                   value={newBoardName}
                   onChange={(e) => setNewBoardName(e.target.value)}

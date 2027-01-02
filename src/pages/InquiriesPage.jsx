@@ -10,6 +10,7 @@ import { SITE_TYPE_LABELS, PARTNERSHIP_STATUSES, CONTACT_STATUSES } from '@/lib/
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { toast } from 'sonner'
+import { matchComplaintCustomer } from '@/lib/complaintCustomer'
 
 const FormResultsBoardPage = lazy(() => import('@/pages/FormResultsBoardPage'))
 
@@ -202,15 +203,25 @@ export default function InquiriesPage({ embedded = false } = {}) {
     setBusyId(row.id)
     try {
       const name = String(row.customer_name || '').trim()
-      let customerId = null
+      let match = { status: 'none', customer: null, names: [] }
       if (name) {
         const { data: hits } = await supabase
           .from('customers')
           .select('id, full_name')
           .ilike('full_name', `%${name}%`)
           .limit(5)
-        customerId = hits?.[0]?.id || null
+        match = matchComplaintCustomer(hits, name)
       }
+      // D-138: never file a complaint on a guessed person. Ask the reader to open the right file.
+      if (match.status !== 'one') {
+        toast.error(
+          match.status === 'many'
+            ? `More than one customer could be "${name}" (${match.names.slice(0, 3).join(', ')}). Open the right customer's file in the Customer hub and add the note there.`
+            : `No customer file matches "${name || 'this complaint'}". Add the note from the customer's file in the Customer hub.`,
+        )
+        return
+      }
+      const customerId = match.customer.id
       const { error } = await supabase.from('customer_notes').insert({
         customer_id: customerId,
         note_type: 'complaint',
@@ -220,7 +231,7 @@ export default function InquiriesPage({ embedded = false } = {}) {
       })
       if (error) toast.error(error.message)
       else {
-        toast.success(customerId ? 'Promoted to customer note' : 'Promoted note (match customer in CRM if needed)')
+        toast.success(`Added to ${match.customer.full_name}'s file as a customer note`)
       }
     } finally {
       setBusyId('')

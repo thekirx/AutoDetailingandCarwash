@@ -587,6 +587,12 @@ function CommandNavList({ items }) {
   const [moreManual, setMoreManual] = useState(null)
   const moreOpen = activeInsideMore || (moreManual ?? false)
 
+  // D-147: keep the current page visible inside the sidebar when the route changes or More opens.
+  useEffect(() => {
+    const active = document.querySelector('.command-rail-body [aria-current="page"], .command-rail-body [data-active="true"]')
+    active?.scrollIntoView?.({ block: 'nearest' })
+  }, [location.pathname, location.search, moreOpen])
+
   const routeParentKey = useMemo(() => {
     for (const item of items) {
       if (!Array.isArray(item.children) || !item.children.length) continue

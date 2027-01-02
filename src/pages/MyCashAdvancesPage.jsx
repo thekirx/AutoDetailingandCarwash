@@ -330,7 +330,7 @@ export default function MyCashAdvancesPage({ embedded = false } = {}) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2 border-t border-border">
             <div className="relative">
               <Search className="size-4 absolute left-3 top-3.5 text-muted-foreground" aria-hidden />
-              <Input
+              <Input aria-label="Search cash advances"
                 placeholder="Search employee, reason, or CAxxxx code…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

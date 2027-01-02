@@ -1,3 +1,19 @@
+import { internalRoleLabel } from '../auth/internalRoles.js'
+
+/**
+ * D-146: who did it, in words. The person's name and role when the staff list knows them,
+ * the role alone when it does not (never the raw id), and System when there is no actor.
+ * @param {{actor_id?: string, actor_role?: string}} row
+ * @param {Map<string, string>} [names] actor id to full name
+ */
+export function auditActorLabel(row = {}, names = new Map()) {
+  const role = row.actor_role ? internalRoleLabel(row.actor_role) : ''
+  const name = row.actor_id ? names.get(row.actor_id) : ''
+  if (name && role) return `${name} · ${role}`
+  if (name) return name
+  return role || 'System'
+}
+
 /** Human-readable audit detail from summary + meta (Part 8). */
 
 function peso(minor) {

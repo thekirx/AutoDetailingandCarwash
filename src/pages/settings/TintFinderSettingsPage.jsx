@@ -493,7 +493,7 @@ export default function TintFinderSettingsPage() {
         <CardContent className="space-y-4">
           <div className="relative max-w-sm">
             <Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden />
-            <Input
+            <Input aria-label="Search tint leads"
               type="search"
               placeholder="Search customer, phone, car, branch…"
               value={leadQuery}

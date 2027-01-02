@@ -901,7 +901,7 @@ export default function BranchInventoryPage({
                       )}
                     </TableCell>
                     <TableCell>
-                      <Input
+                      <Input aria-label="Add quantity"
                         type="number"
                         min="1"
                         className="w-24"
@@ -914,7 +914,7 @@ export default function BranchInventoryPage({
                     {canEditStock && (
                       <TableCell>
                         <div className="flex flex-wrap gap-2">
-                          <Input
+                          <Input aria-label="Set stock to"
                             type="number"
                             min="0"
                             className="w-20"

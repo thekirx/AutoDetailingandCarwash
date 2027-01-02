@@ -214,14 +214,14 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
               </div>
               {settings.payment_methods.map((m, i) => (
                 <div key={`method-${i}`} className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-                  <Input
+                  <Input aria-label="Payment method key"
                     value={m.value}
                     disabled={!canWrite || isLockedPaymentKey(m.value)}
                     onChange={(e) => updateMethod(i, { value: e.target.value.trim().toLowerCase() })}
                     placeholder="slug (e.g. gcash)"
                     className="min-h-11 font-mono text-sm"
                   />
-                  <Input
+                  <Input aria-label="Payment method label"
                     value={m.label}
                     disabled={!canWrite}
                     onChange={(e) => updateMethod(i, { label: e.target.value })}
@@ -258,14 +258,14 @@ export default function PosSettingsPanel({ embedded = false, hideHeader = false 
               </div>
               {settings.expense_kinds.map((k, i) => (
                 <div key={`kind-${i}`} className="grid items-center gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
-                  <Input
+                  <Input aria-label="Expense kind key"
                     value={k.value}
                     disabled={!canWrite}
                     onChange={(e) => updateKind(i, { value: e.target.value.trim().toLowerCase() })}
                     placeholder="slug (e.g. supplies)"
                     className="min-h-11 font-mono text-sm"
                   />
-                  <Input
+                  <Input aria-label="Expense kind label"
                     value={k.label}
                     disabled={!canWrite}
                     onChange={(e) => updateKind(i, { label: e.target.value })}

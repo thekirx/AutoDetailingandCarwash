@@ -926,7 +926,7 @@ export default function CustomerBookPage() {
                   ) : (
                     <>
                       <div className="flex gap-2">
-                        <input
+                        <input aria-label="Voucher code"
                           type="text"
                           value={voucherInput}
                           onChange={(e) => {

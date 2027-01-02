@@ -595,7 +595,7 @@ export default function ContentStudioModal({
                       </div>
                       <div className="flex flex-col gap-1.5">
                         <Label>Author / Studio Byline</Label>
-                        <Input
+                        <Input aria-label="Author or studio byline"
                           value={draft.author_label || ''}
                           onChange={(e) => updateDraft({ author_label: e.target.value })}
                           placeholder="Hakum Auto Care"
@@ -644,7 +644,7 @@ export default function ContentStudioModal({
                               </button>
                             </Badge>
                           ))}
-                          <Input
+                          <Input aria-label="Add a tag"
                             value={tagInput}
                             onChange={(e) => setTagInput(e.target.value)}
                             onKeyDown={(e) => {
@@ -669,7 +669,7 @@ export default function ContentStudioModal({
                       </label>
                       <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <Label>Card Excerpt (Shown on /events#blog grid)</Label>
-                        <Textarea
+                        <Textarea aria-label="Excerpt shown on the blog card"
                           rows={2}
                           value={draft.excerpt || ''}
                           onChange={(e) => updateDraft({ excerpt: e.target.value })}
@@ -681,7 +681,7 @@ export default function ContentStudioModal({
                           <Sparkles className="size-3.5 text-primary" />
                           Executive Summary / AI Search Citation Box (Google AI Overviews &amp; ChatGPT)
                         </Label>
-                        <Textarea
+                        <Textarea aria-label="Executive summary for AI search"
                           rows={3}
                           value={draft.ai_summary || ''}
                           onChange={(e) => updateDraft({ ai_summary: e.target.value })}
@@ -790,7 +790,7 @@ export default function ContentStudioModal({
                               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                                 <div className="flex flex-col gap-1">
                                   <Label className="text-[11px]">Canonical URL Override (optional)</Label>
-                                  <Input
+                                  <Input aria-label="Canonical URL override (optional)"
                                     value={draft.canonical_url || ''}
                                     onChange={(e) => updateDraft({ canonical_url: e.target.value })}
                                     placeholder={`https://www.hakumautocare.com/blog/${previewSlug}`}
@@ -799,7 +799,7 @@ export default function ContentStudioModal({
                                 </div>
                                 <div className="flex flex-col gap-1">
                                   <Label className="text-[11px]">Custom Social Share OG Image URL</Label>
-                                  <Input
+                                  <Input aria-label="Custom social share image URL"
                                     value={draft.og_image_url || ''}
                                     onChange={(e) => updateDraft({ og_image_url: e.target.value })}
                                     placeholder="Defaults to Featured Cover Photo"
@@ -870,7 +870,7 @@ export default function ContentStudioModal({
                       </label>
                       <div className="flex flex-col gap-1.5 sm:col-span-2">
                         <Label>Event Summary / Short Description</Label>
-                        <Textarea
+                        <Textarea aria-label="Event description shown on the card"
                           rows={2}
                           value={draft.description || ''}
                           onChange={(e) => updateDraft({ description: e.target.value })}

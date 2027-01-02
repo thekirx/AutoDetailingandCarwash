@@ -228,7 +228,7 @@ export default function FinanceDrilldownSheet({
         <div className="p-4 border-b border-border flex flex-wrap items-center gap-3 bg-card shrink-0">
           <div className="relative flex-1 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground size-4" />
-            <Input
+            <Input aria-label="Search entries"
               type="search"
               placeholder="Search title, party, note, or reference…"
               value={search}

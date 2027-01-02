@@ -903,6 +903,61 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // D-150: closed filters showed their stored value ("all", "active") instead of words.
+  test.describe('Owner Employees filter words', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-filter-words') })
+
+    test('the closed filters read in words, never the stored value', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/operations/employees?tab=employees', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      const status = page.getByRole('combobox', { name: 'Filter by status' })
+      await expect(status).toBeVisible()
+      await expect(status).toHaveText(/Active only/)
+      await expect(status).not.toHaveText(/^\s*active\s*$/)
+      await expect(page.getByRole('combobox', { name: 'Filter by branch' })).toHaveText(/All branches/)
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
+  // D-147: on a laptop the sidebar's More toggle and the active page sat under the account footer.
+  test.describe('Owner sidebar on a laptop', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-sidebar-fold') })
+
+    test('More is on screen and the current page is not hidden under the account footer', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      for (const [width, height] of [[1024, 700], [1440, 900]]) {
+        await page.setViewportSize({ width, height })
+        await page.goto('/operations/employees?tab=employees', { waitUntil: 'domcontentloaded' })
+        const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+        if (await installDialog.isVisible().catch(() => false)) {
+          await installDialog.getByRole('button', { name: 'Not now' }).click()
+          await expect(installDialog).toBeHidden()
+        }
+        const footer = page.locator('.command-rail-footer')
+        await expect(footer).toBeVisible()
+        const footerTop = (await footer.boundingBox()).y
+        const more = page.getByRole('button', { name: 'More modules' })
+        await expect(more).toBeVisible()
+        const moreBox = await more.boundingBox()
+        expect(moreBox.y + moreBox.height, `More sits under the footer at ${width}x${height}`).toBeLessThanOrEqual(footerTop + 1)
+        const active = page.locator('.command-rail-body [aria-current="page"], .command-rail-body [data-active="true"]').first()
+        await expect(active).toBeVisible()
+        const box = await active.boundingBox()
+        expect(box.y + box.height, `the current page is under the footer at ${width}x${height}`).toBeLessThanOrEqual(footerTop + 1)
+      }
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // B-008: the Modify form was split out of PosPage.jsx; this proves it still reads and writes the page's state.
   test.describe('Owner POS ticket Modify', () => {
     test.use({

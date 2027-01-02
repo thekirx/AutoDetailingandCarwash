@@ -814,7 +814,7 @@ export function CarForm({ vehicle, onDone, onCancel }) {
             <Camera size={16} strokeWidth={1.75} aria-hidden />
             {photoUploading ? 'Uploading…' : 'Upload photo'}
           </button>
-          <input type="url" placeholder="or paste URL" value={car.photo_url} onChange={(e) => setCar((c) => ({ ...c, photo_url: e.target.value }))} />
+          <input aria-label="Car photo address" type="url" placeholder="or paste URL" value={car.photo_url} onChange={(e) => setCar((c) => ({ ...c, photo_url: e.target.value }))} />
         </div>
         {car.photo_url && safeVehiclePhotoUrl(car.photo_url) ? <img className="capp-cover" src={car.photo_url} alt="Vehicle preview" /> : null}
       </div>

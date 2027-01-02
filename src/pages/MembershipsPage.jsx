@@ -899,7 +899,7 @@ export default function MembershipsPage({ embedded = false } = {}) {
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Max visits (blank for unlimited)</Label>
-                <Input type="number" min="0" step="1" placeholder="Leave empty for 100+" value={editingTier.max_visits} onChange={(e) => setEditingTier({ ...editingTier, max_visits: e.target.value })} />
+                <Input aria-label="Max visits (blank for unlimited)" type="number" min="0" step="1" placeholder="Leave empty for 100+" value={editingTier.max_visits} onChange={(e) => setEditingTier({ ...editingTier, max_visits: e.target.value })} />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Discount %</Label>

@@ -1040,6 +1040,7 @@ export function getOperationsNav(profile) {
       ]),
       nav('Employees', '/operations/employees', 'Users', 'hr', buildEmployeesNavChildren(profile)),
       nav('Customers', '/operations/crm', 'Contact', 'customers', buildCustomersNavChildren(profile)),
+      nav('Reviews', '/operations/reviews', 'Star', 'customers'),
       nav('My advances', '/operations/my-advances', 'Wallet', 'hr'),
       nav('Payslips', '/operations/payslips', 'Banknote', 'hr'),
       nav('History', '/operations/history', 'History', 'ops-insight'),
@@ -1057,6 +1058,7 @@ export function getOperationsNav(profile) {
       nav('Financials', '/operations/finance', 'Wallet', 'insight'),
       nav('Employees', '/operations/employees', 'Users', 'hr', buildEmployeesNavChildren(profile)),
       nav('Customers', '/operations/crm', 'Contact', 'customers', buildCustomersNavChildren(profile)),
+      nav('Reviews', '/operations/reviews', 'Star', 'customers'),
       nav('My advances', '/operations/my-advances', 'Wallet', 'hr'),
       nav('Payslips', '/operations/payslips', 'Banknote', 'hr'),
       nav('Month KPI', '/operations/kpi', 'Gauge', 'ops-insight'),
@@ -1164,6 +1166,9 @@ export function getOperationsNav(profile) {
   }
   if (canAccessRewardsHub(profile)) {
     items.push(nav('Rewards', '/operations/rewards', 'Gift', 'customers', buildRewardsNavChildren(profile)))
+  }
+  if (canAccessReviews(profile)) {
+    items.push(nav('Reviews', '/operations/reviews', 'Star', 'customers'))
   }
   if (canManageBranches(profile)) {
     items.push(nav('Branches', '/operations/branches', 'Building2', 'config'))

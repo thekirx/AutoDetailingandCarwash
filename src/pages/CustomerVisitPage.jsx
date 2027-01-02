@@ -221,7 +221,7 @@ export default function CustomerVisitPage() {
                 <h2>Have a voucher code?</h2>
               </div>
               <form onSubmit={applyVoucherToVisit} className="capp-card flex gap-2">
-                <input
+                <input aria-label="Voucher code"
                   type="text"
                   value={visitVoucher}
                   onChange={(e) => setVisitVoucher(e.target.value.toUpperCase())}

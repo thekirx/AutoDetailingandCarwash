@@ -83,7 +83,7 @@ function OptionalSizePriceFields({ enabled, sizeEnabled, sizePrices, onEnabledCh
                 />
                 {size.label}
               </label>
-              <Input
+              <Input aria-label={`${size.label} price`}
                 type="number"
                 min="0"
                 step="0.01"
@@ -429,7 +429,7 @@ export default function ServicesManagePage({
             </div>
             <div className="flex flex-col gap-2">
               <Label>Slug</Label>
-              <Input className="min-h-11" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })} placeholder="auto-from-name" />
+              <Input aria-label="Service slug" className="min-h-11" value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value.toLowerCase() })} placeholder="auto-from-name" />
             </div>
             <div className="flex flex-col gap-2">
               <Label>Category</Label>
@@ -464,7 +464,7 @@ export default function ServicesManagePage({
             </div>
             <div className="flex flex-col gap-2">
               <Label>Salary % (optional)</Label>
-              <Input
+              <Input aria-label="Salary percent (optional)"
                 type="number"
                 min="0"
                 max="100"
@@ -491,7 +491,7 @@ export default function ServicesManagePage({
             </div>
             <div className="flex flex-col gap-2">
               <Label>SLA (minutes, optional)</Label>
-              <Input
+              <Input aria-label="SLA in minutes (optional)"
                 type="number"
                 min="1"
                 step="1"
@@ -539,7 +539,7 @@ export default function ServicesManagePage({
             </div>
             <div className="md:col-span-2 flex flex-col gap-2">
               <Label>Description</Label>
-              <Input
+              <Input aria-label="Description"
                 className="min-h-11"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -786,7 +786,7 @@ export default function ServicesManagePage({
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Salary % (optional)</Label>
-                <Input
+                <Input aria-label="Salary percent (optional)"
                   type="number"
                   min="0"
                   max="100"
@@ -814,7 +814,7 @@ export default function ServicesManagePage({
                 </div>
                 <div className="flex flex-col gap-2">
                   <Label>SLA (minutes)</Label>
-                  <Input
+                  <Input aria-label="SLA in minutes"
                     type="number"
                     min="1"
                     step="1"

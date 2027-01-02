@@ -7388,6 +7388,7 @@ a.planner-ticket:active {
   line-height: 1.35;
   color: #5c6578;
 }
+/* D-147: short laptops fold the name card (it is in Account) so More stays above the footer. */ @media (min-width: 768px) and (max-height: 820px) { .command-rail-who { display: none; } }
 .command-rail-footer {
   border-top: 1px solid color-mix(in oklab, #c4a35a 40%, var(--border));
   padding-top: 0.35rem;

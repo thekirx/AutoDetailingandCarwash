@@ -341,7 +341,7 @@ export default function ContentAdminPage() {
             <div className="flex flex-1 flex-wrap items-center gap-2">
               <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
+                <Input aria-label="Search blogs"
                   value={blogSearch}
                   onChange={(e) => setBlogSearch(e.target.value)}
                   placeholder="Search blog title, slug, city…"
@@ -531,7 +531,7 @@ export default function ContentAdminPage() {
             <div className="flex flex-1 flex-wrap items-center gap-2">
               <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
+                <Input aria-label="Search events"
                   value={eventSearch}
                   onChange={(e) => setEventSearch(e.target.value)}
                   placeholder="Search event title, branch…"

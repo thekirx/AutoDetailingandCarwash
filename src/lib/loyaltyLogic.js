@@ -95,3 +95,15 @@ export function applyStampWrap(stamps, cardSlots, wrapEnabled) {
   if (!wrapEnabled || slots <= 0 || s < slots) return s
   return s % slots
 }
+
+/**
+ * D-145: what the rewards page shows for stamps. "paused" only when the shop switched stamps
+ * off; an answer that simply lacks the loyalty block is a failed load to retry, not a pause.
+ * @param {object|null} data the customer-portal answer
+ * @returns {'loading'|'unavailable'|'paused'|'on'}
+ */
+export function stampsPanelState(data) {
+  if (!data) return 'loading'
+  if (!data.loyalty) return 'unavailable'
+  return data.loyalty.stampsEnabled === false ? 'paused' : 'on'
+}

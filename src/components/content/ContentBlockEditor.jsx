@@ -305,7 +305,7 @@ export function MediaDropzoneField({
               <img src={value} alt="Preview" className="h-full w-full object-cover" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Input
+              <Input aria-label="Image address"
                 disabled={disabled}
                 value={value}
                 onChange={(e) => onChange?.(e.target.value)}
@@ -318,7 +318,7 @@ export function MediaDropzoneField({
           <div className="flex flex-col items-center justify-center gap-2 py-4 text-center">
             <ImagePlus className="size-7 text-muted-foreground" />
             <p className="text-xs text-muted-foreground">{helperText}</p>
-            <Input
+            <Input aria-label="Or paste an image address"
               disabled={disabled}
               value={value}
               onChange={(e) => onChange?.(e.target.value)}
@@ -741,7 +741,7 @@ export default function ContentBlockEditor({
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label>Heading Text</Label>
-                <Input
+                <Input aria-label="Section heading"
                   disabled={disabled}
                   placeholder="Enter section heading…"
                   value={block.text}
@@ -819,7 +819,7 @@ export default function ContentBlockEditor({
                 )}
               </div>
 
-              <Textarea
+              <Textarea aria-label="Paragraph text"
                 ref={(el) => {
                   paragraphRefs.current[index] = el
                 }}
@@ -898,7 +898,7 @@ export default function ContentBlockEditor({
               </div>
 
               <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
-                <Input
+                <Input aria-label="Image address"
                   disabled={disabled}
                   value={block.url}
                   onChange={(e) => update(index, { url: e.target.value })}
@@ -937,7 +937,7 @@ export default function ContentBlockEditor({
               <div className="grid gap-2 sm:grid-cols-4">
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <Label>Alt text (SEO description)</Label>
-                  <Input
+                  <Input aria-label="Alt text (SEO description)"
                     disabled={disabled}
                     placeholder="e.g., Ceramic coating curing in Bacoor bay"
                     value={block.alt}
@@ -981,7 +981,7 @@ export default function ContentBlockEditor({
                 </div>
                 <div className="flex flex-col gap-1.5 sm:col-span-4">
                   <Label>Caption (shown below photo)</Label>
-                  <Input
+                  <Input aria-label="Caption (shown below photo)"
                     disabled={disabled}
                     placeholder="Optional caption…"
                     value={block.caption}
@@ -1104,7 +1104,7 @@ export default function ContentBlockEditor({
                           <X className="size-3.5" />
                         </button>
                       </div>
-                      <Input
+                      <Input aria-label="Photo caption"
                         disabled={disabled}
                         placeholder="Photo caption…"
                         className="h-7 text-xs"
@@ -1127,7 +1127,7 @@ export default function ContentBlockEditor({
 
               <div className="flex flex-col gap-1.5">
                 <Label>Gallery Caption</Label>
-                <Input
+                <Input aria-label="Gallery caption"
                   disabled={disabled}
                   placeholder="Optional overall gallery caption…"
                   value={block.caption || ''}
@@ -1159,7 +1159,7 @@ export default function ContentBlockEditor({
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label>Callout Title</Label>
-                <Input
+                <Input aria-label="Callout title"
                   disabled={disabled}
                   placeholder="e.g., Key Takeaway for Bacoor Drivers"
                   value={block.title || ''}
@@ -1168,7 +1168,7 @@ export default function ContentBlockEditor({
               </div>
               <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <Label>Callout Text</Label>
-                <Textarea
+                <Textarea aria-label="Callout text"
                   disabled={disabled}
                   rows={3}
                   placeholder="Highlight key facts, pricing notes, or technician tips…"
@@ -1183,7 +1183,7 @@ export default function ContentBlockEditor({
             <div className="grid gap-2">
               <div className="flex flex-col gap-1.5">
                 <Label>Video URL (YouTube, Vimeo, or .mp4)</Label>
-                <Input
+                <Input aria-label="Video URL (YouTube, Vimeo, or .mp4)"
                   disabled={disabled}
                   placeholder="https://www.youtube.com/watch?v=…"
                   value={block.url}
@@ -1212,7 +1212,7 @@ export default function ContentBlockEditor({
             <div className="grid gap-2">
               <div className="flex flex-col gap-1.5">
                 <Label>Quote</Label>
-                <Textarea
+                <Textarea aria-label="Pull quote"
                   disabled={disabled}
                   placeholder="Enter pull quote…"
                   value={block.text}
@@ -1221,7 +1221,7 @@ export default function ContentBlockEditor({
               </div>
               <div className="flex flex-col gap-1.5">
                 <Label>Cite / Attribution</Label>
-                <Input
+                <Input aria-label="Cite or attribution"
                   disabled={disabled}
                   placeholder="e.g., Hakum Auto Care — Lead Detailer"
                   value={block.cite}
@@ -1244,7 +1244,7 @@ export default function ContentBlockEditor({
               </label>
               <div className="flex flex-col gap-1.5">
                 <Label>Items (one per line)</Label>
-                <Textarea
+                <Textarea aria-label="List items, one per line"
                   disabled={disabled}
                   rows={4}
                   placeholder="Enter one list item per line…"
@@ -1283,7 +1283,7 @@ export default function ContentBlockEditor({
               </div>
               <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <Label>Link URL</Label>
-                <Input
+                <Input aria-label="Link URL"
                   disabled={disabled}
                   value={block.url}
                   onChange={(e) => update(index, { url: e.target.value })}

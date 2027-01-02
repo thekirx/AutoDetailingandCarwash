@@ -1175,7 +1175,7 @@ export default function CrmPage() {
             <form onSubmit={addVehicle} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <Label>Plate / sticker</Label>
-                <Input className="min-h-11 uppercase placeholder:normal-case" required value={vehicleForm.plate_number} onChange={(e) => setVehicleForm({ ...vehicleForm, plate_number: e.target.value.toUpperCase() })} placeholder="ABC 1234 or 847291" />
+                <Input aria-label="Plate or sticker" className="min-h-11 uppercase placeholder:normal-case" required value={vehicleForm.plate_number} onChange={(e) => setVehicleForm({ ...vehicleForm, plate_number: e.target.value.toUpperCase() })} placeholder="ABC 1234 or 847291" />
                 <p className="text-xs text-muted-foreground">{PLATE_FIELD_HINT}</p>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1203,7 +1203,7 @@ export default function CrmPage() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="flex flex-col gap-1.5"><Label>Year</Label><Input type="number" min="1950" max="2100" className="min-h-11" value={vehicleForm.vehicle_year} onChange={(e) => setVehicleForm({ ...vehicleForm, vehicle_year: e.target.value })} placeholder="2024" /></div>
+                <div className="flex flex-col gap-1.5"><Label>Year</Label><Input aria-label="Vehicle year" type="number" min="1950" max="2100" className="min-h-11" value={vehicleForm.vehicle_year} onChange={(e) => setVehicleForm({ ...vehicleForm, vehicle_year: e.target.value })} placeholder="2024" /></div>
                 <div className="flex flex-col gap-1.5"><Label>Color</Label><Input aria-label="Color" className="min-h-11" value={vehicleForm.color} onChange={(e) => setVehicleForm({ ...vehicleForm, color: e.target.value })} /></div>
               </div>
               <div className="flex flex-col gap-1.5">
@@ -1310,7 +1310,7 @@ export default function CrmPage() {
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Message</Label>
-                <Input className="min-h-11" required value={messageForm.body} onChange={(e) => setMessageForm({ ...messageForm, body: e.target.value })} placeholder="Your car is ready for pickup…" />
+                <Input aria-label="Message to the customer" className="min-h-11" required value={messageForm.body} onChange={(e) => setMessageForm({ ...messageForm, body: e.target.value })} placeholder="Your car is ready for pickup…" />
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" className="min-h-11" onClick={() => setMessageOpen(false)}>Cancel</Button>

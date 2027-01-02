@@ -23,8 +23,11 @@ describe('Reviews inbox is reachable (D-129)', () => {
   })
 
   it('search sends "reviews / ratings" to the Reviews inbox', () => {
-    const item = buildSmartSearchDestinations({ role: ROLES.SUPER_ADMIN, branch_slug: null, permission_grants: {} }).find((i) => /Customer Reviews/.test(i.label))
+    // D-152: the menu now lists Reviews, and search merges entries that share a destination, so the
+    // menu label wins and the older "Customer Reviews & Feedback" words stay searchable as keywords.
+    const item = buildSmartSearchDestinations({ role: ROLES.SUPER_ADMIN, branch_slug: null, permission_grants: {} }).find((i) => i.to === '/operations/reviews')
     assert.ok(item, 'a search entry for reviews')
-    assert.equal(item.to, '/operations/reviews')
+    assert.match(`${item.label} ${item.keywords}`, /Customer Reviews/)
+    assert.match(item.keywords, /ratings/)
   })
 })

@@ -1033,7 +1033,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
             </MerchItemFields> : <>
             <div className="flex flex-col gap-2">
               <Label>Name</Label>
-              <Input
+              <Input aria-label="Product name"
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -1179,7 +1179,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
 
             <div className="flex flex-col gap-2">
               <Label>Sellable tags</Label>
-              <Input
+              <Input aria-label="Sellable tags"
                 value={form.tags}
                 onChange={(e) => setForm({ ...form, tags: e.target.value })}
                 placeholder="sellable, merch, coffee, scents"
@@ -1334,7 +1334,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
                           </div>
                           {!isSized ? (
                             <div className="flex items-center gap-1.5">
-                              <Input
+                              <Input aria-label="Quantity"
                                 type="number"
                                 min="0"
                                 className="h-8 w-20 text-xs"
@@ -1592,7 +1592,7 @@ export default function ProductsManagePage({ embedded = false, crudLocked = fals
 
               <div className="flex flex-col gap-2">
                 <Label>Sellable tags</Label>
-                <Input
+                <Input aria-label="Sellable tags"
                   value={editing.tags || ''}
                   onChange={(e) => setEditing({ ...editing, tags: e.target.value })}
                   placeholder="sellable, merch, coffee"

@@ -9,8 +9,15 @@ import path from 'node:path'
 import { test, expect } from '../fixtures/target.js'
 import { walkableRoutes } from '../lib/routeCatalog.js'
 import { personas, screensFor } from '../lib/personas.js'
-import { watchPage, measure, galleryDir, slug, RAW_ERROR, databaseNamesIn } from '../lib/inspect.js'
+import { watchPage, measure, axeScan, galleryDir, slug, RAW_ERROR, databaseNamesIn } from '../lib/inspect.js'
 import { visibleFinanceTabs } from '../../src/lib/financeCorporate.js'
+
+// D-148: serious and critical axe findings fail a tab, as they do on the page walk. Only a scan that
+// really could not run leaves the result empty, and then the report says so.
+const seriousAxeFails = (axe) =>
+  (axe || [])
+    .filter((v) => ['critical', 'serious'].includes(v.impact))
+    .map((v) => `axe ${v.impact}: ${v.id} (${v.nodes}) ${v.help}${v.where?.length ? ` · at ${v.where.join(' | ')}` : ''}`)
 
 const LIVE = (process.env.E2E_TARGET || 'mock') !== 'mock'
 const DEVICES = new Set(['desktop-1440', 'iphone-390'])
@@ -70,12 +77,14 @@ for (const persona of personas({ perBranch: LIVE })) {
           await tab.click({ timeout: 3000 }).catch(() => {})
           await page.waitForTimeout(700)
           const { m, fails } = await checkView(page, problems, { phone, since })
+          const axe = await axeScan(page).catch((e) => [{ id: 'axe-error', impact: 'minor', help: String(e.message).slice(0, 120), nodes: 0 }])
+          fails.push(...seriousAxeFails(axe))
           const screenshot = await photograph(page, path.join(device, persona.id, `${slug(route.path)}--tab-${slug('/' + name).slice(0, 40)}.jpg`))
           const record = {
             persona: persona.id, label: persona.label, role: persona.role, branch: persona.branch,
             route: route.path, url: `${route.sample}#tab=${name}`, tab: name, device, component: route.component, gate: route.gate,
             title: m.title, h1: m.h1, overflowPx: m.overflowPx, unnamed: m.unnamed, smallTargets: m.smallTargets, smallList: m.smallList,
-            controls: m.controls, screenshot, axe: null, clicked: [name], skipped: [], broke: [], slow: [],
+            controls: m.controls, screenshot, axe, clicked: [name], skipped: [], broke: [], slow: [],
             problems: problems.slice(since, since + 20), result: fails.length ? 'FAIL' : 'PASS', fails, blockedWrites: 0,
           }
           testInfo.annotations.push({ type: 'record', description: JSON.stringify(record) })
@@ -103,6 +112,8 @@ for (const persona of personas({ perBranch: LIVE })) {
         await page.locator('h1').first().waitFor({ timeout: 20_000 }).catch(() => {})
         await page.waitForTimeout(900)
         const { m, fails } = await checkView(page, problems, { phone, since })
+        const axe = await axeScan(page).catch((e) => [{ id: 'axe-error', impact: 'minor', help: String(e.message).slice(0, 120), nodes: 0 }])
+        fails.push(...seriousAxeFails(axe))
         // The title names the tab; a tab the role was promised but not given falls back to Home.
         if (!m.h1.some((h) => h.includes(t.label))) fails.push(`title is "${m.h1.join(' / ')}", expected "${t.label}"`)
         const screenshot = await photograph(page, path.join(device, persona.id, `operations-finance--tab-${t.id}.jpg`))
@@ -110,7 +121,7 @@ for (const persona of personas({ perBranch: LIVE })) {
           persona: persona.id, label: persona.label, role: persona.role, branch: persona.branch,
           route: '/operations/finance', url, tab: t.label, device, component: 'FinancePage', gate: 'finance',
           title: m.title, h1: m.h1, overflowPx: m.overflowPx, unnamed: m.unnamed, smallTargets: m.smallTargets, smallList: m.smallList,
-          controls: m.controls, screenshot, axe: null, clicked: [], skipped: [], broke: [], slow: [],
+          controls: m.controls, screenshot, axe, clicked: [], skipped: [], broke: [], slow: [],
           problems: problems.slice(since, since + 20), result: fails.length ? 'FAIL' : 'PASS', fails, blockedWrites: 0,
         }
         testInfo.annotations.push({ type: 'record', description: JSON.stringify(record) })

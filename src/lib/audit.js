@@ -24,3 +24,12 @@ export async function listAuditLogs({ limit = 100 } = {}) {
   if (error) throw error
   return data || []
 }
+
+/** D-146: actor id to full name for the audit log. Soft-fails to an empty map so the log still opens. */
+export async function listAuditActorNames(actorIds = []) {
+  const ids = [...new Set(actorIds.filter(Boolean))]
+  if (!ids.length) return new Map()
+  const { data, error } = await supabase.from('staff_profiles').select('id, full_name').in('id', ids)
+  if (error) return new Map()
+  return new Map((data || []).filter((r) => r.full_name).map((r) => [r.id, r.full_name]))
+}

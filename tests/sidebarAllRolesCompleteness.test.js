@@ -48,6 +48,7 @@ const ALL_PROFILES = [
 ]
 
 const ALLOWED_COMMAND_LABELS = new Set([
+  'Reviews', // D-152: the page existed with no menu entry
   'Floor Insight',
   'Carwash Queue',
   'Detailing',

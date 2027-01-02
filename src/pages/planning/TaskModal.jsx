@@ -590,12 +590,12 @@ export default function TaskModal({
             </ul>
             {canEdit && (
               <div className="mt-2 flex gap-2">
-                <input className="min-h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm" placeholder="Add checklist item" value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addChecklist())} />
+                <input aria-label="Add checklist item" className="min-h-11 min-w-0 flex-1 rounded-xl border px-3 text-sm" placeholder="Add checklist item" value={newItem} onChange={(e) => setNewItem(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addChecklist())} />
                 <Button type="button" size="sm" className="min-h-11" onClick={addChecklist}>Add</Button>
               </div>
             )}
             {canEdit && checklistTemplates?.length > 0 && (
-              <select
+              <select aria-label="Apply a checklist template"
                 className="mt-2 min-h-11 w-full rounded-xl border px-3 text-sm"
                 defaultValue=""
                 onChange={(e) => {
@@ -632,7 +632,7 @@ export default function TaskModal({
                 </div>
               ) : (
                 <>
-                  <textarea className="mt-2 min-h-16 w-full rounded-xl border px-3 py-2 text-sm" placeholder="Note" value={proofNote} onChange={(e) => setProofNote(e.target.value)} />
+                  <textarea aria-label="Proof note" className="mt-2 min-h-16 w-full rounded-xl border px-3 py-2 text-sm" placeholder="Note" value={proofNote} onChange={(e) => setProofNote(e.target.value)} />
                   <input type="file" accept="image/*" className="mt-2 min-h-11 w-full text-sm" onChange={(e) => setProofFile(e.target.files?.[0] || null)} />
                   <div className="mt-3 flex flex-wrap gap-2">
                     {myAssignee.status === 'todo' && (

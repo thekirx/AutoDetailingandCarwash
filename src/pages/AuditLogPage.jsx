@@ -3,8 +3,8 @@ import { Navigate, useSearchParams } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { canAccessAudit } from '@/auth/permissions'
-import { listAuditLogs } from '@/lib/audit'
-import { auditEntityLabel, formatAuditDetail } from '@/lib/auditDetail'
+import { listAuditActorNames, listAuditLogs } from '@/lib/audit'
+import { auditActorLabel, auditEntityLabel, formatAuditDetail } from '@/lib/auditDetail'
 import { downloadCsv } from '@/lib/financeData'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import FilterBar from '@/components/ops/FilterBar'
@@ -34,6 +34,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
   const { profile } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const [rows, setRows] = useState([])
+  const [actorNames, setActorNames] = useState(() => new Map())
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [q, setQ] = useState(() => searchParams.get('q') || '')
@@ -57,7 +58,9 @@ export default function AuditLogPage({ embedded = false } = {}) {
     setLoading(true)
     setLoadError('')
     try {
-      setRows(await listAuditLogs({ limit: 300 }))
+      const logs = await listAuditLogs({ limit: 300 })
+      setRows(logs)
+      setActorNames(await listAuditActorNames(logs.map((r) => r.actor_id)))
     } catch (err) {
       const msg = err.message || 'Unable to load audit log. Apply the audit migration if this is new.'
       setLoadError(msg)
@@ -90,12 +93,12 @@ export default function AuditLogPage({ embedded = false } = {}) {
       if (fromDate && day < fromDate) return false
       if (toDate && day > toDate) return false
       if (!query) return true
-      return [r.action, r.actor_role, r.entity_type, r.entity_id, formatAuditDetail(r)]
+      return [r.action, r.actor_role, auditActorLabel(r, actorNames), r.entity_type, r.entity_id, formatAuditDetail(r)]
         .join(' ')
         .toLowerCase()
         .includes(query)
     })
-  }, [rows, actionFilter, entityFilter, fromDate, toDate, q])
+  }, [rows, actionFilter, entityFilter, fromDate, toDate, q, actorNames])
 
   if (!canAccessAudit(profile)) return <Navigate to="/operations/access-denied" replace />
 
@@ -103,7 +106,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
 
   const columns = [
     { id: 'when', header: 'When', accessorKey: 'created_at', sortable: true, cell: (row) => formatWhen(row.created_at), className: 'whitespace-nowrap text-xs text-muted-foreground' },
-    { id: 'actor', header: 'Actor', accessorKey: 'actor_role', sortable: true },
+    { id: 'actor', header: 'Actor', accessorKey: 'actor_role', sortable: true, cell: (row) => auditActorLabel(row, actorNames) },
     { id: 'action', header: 'Action', accessorKey: 'action', sortable: true, className: 'font-medium' },
     {
       id: 'entity',
@@ -138,6 +141,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
       filtered,
       [
         { key: 'created_at', label: 'When' },
+        { key: 'actor', label: 'Actor', value: (r) => auditActorLabel(r, actorNames) },
         { key: 'actor_role', label: 'Actor role' },
         { key: 'actor_id', label: 'Actor ID' },
         { key: 'action', label: 'Action' },
@@ -264,7 +268,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
           <DialogHeader>
             <DialogTitle>{detailRow?.action || 'Audit event'}</DialogTitle>
             <DialogDescription>
-              {detailRow ? `${formatWhen(detailRow.created_at)} · ${detailRow.actor_role || 'system'}` : ''}
+              {detailRow ? `${formatWhen(detailRow.created_at)} · ${auditActorLabel(detailRow, actorNames)}` : ''}
             </DialogDescription>
           </DialogHeader>
           {detailRow ? (

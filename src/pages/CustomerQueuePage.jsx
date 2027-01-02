@@ -10,6 +10,7 @@ import { branchDistanceKm, branchShortName } from '@/lib/branchGeo'
 import { formatDistanceKm } from '@/lib/customerLocation'
 import { useCustomerBranch } from '@/lib/useCustomerBranch'
 import { CUSTOMER_QUEUE_PATH, queueCountsFromRow } from '@/lib/liveQueuePath'
+import { canClaimBayClear } from '@/lib/customerQueueView'
 import { usePageMeta } from '@/lib/pageMeta'
 import { usePublicQueueCounts } from '@/lib/usePublicQueueCounts'
 import carwashPhoto from '@/assets/services/carwash.webp'
@@ -170,8 +171,14 @@ export default function CustomerQueuePage() {
               </span>
               <span>{clock ? `Updated ${clock}` : 'Updating counts'}</span>
             </div>
-            {loading && !Object.keys(countsBySlug).length ? <Skeleton /> : <QueueStats counts={selectedCounts} />}
-            {!loading && selectedCounts.total === 0 ? <p className="capp-meta">Bay is clear at this branch right now.</p> : null}
+            {!selectedSlug ? (
+              <p className="capp-meta">Pick your branch to see its live queue.</p>
+            ) : loading && !Object.keys(countsBySlug).length ? (
+              <Skeleton />
+            ) : (
+              <QueueStats counts={selectedCounts} />
+            )}
+            {canClaimBayClear({ selectedSlug, countsBySlug, loading }) ? <p className="capp-meta">Bay is clear at this branch right now.</p> : null}
           </>
         )}
       </section>
