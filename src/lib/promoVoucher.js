@@ -140,5 +140,5 @@ export function customerVoucherRulesLine(voucher) {
   const left = promoVoucherRemaining(voucher)
   const kind = formatPromoDiscount(voucher)
   const when = voucher.ends_on ? ` until ${String(voucher.ends_on).slice(0, 10)}` : ''
-  return `${kind}. ${left} of ${voucher.max_uses} uses left${when}. Show the code to the Team Lead.`
+  return `${kind}. ${left} of ${voucher.max_uses} uses left${when}. Show the code when you check in.`
 }

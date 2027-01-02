@@ -21,7 +21,7 @@ const STEP_NOTES = {
   waiting: 'In line for the bay',
   intake: 'Checked in at the bay',
   in_progress: 'The team is working on it',
-  final_checking: 'Team Lead is checking the work',
+  final_checking: 'Final check before we hand it back',
   for_releasing: 'Getting it ready for pickup',
   for_payment: 'Ready to pay and drive off',
   completed: 'All done',
@@ -245,7 +245,7 @@ export default function CustomerVisitPage() {
             <section className="capp-section" aria-label="Reschedule">
               {canReschedule ? (
                 <button type="button" className="capp-btn capp-btn-fill" disabled={busy} onClick={askReschedule}>
-                  {busy ? 'Sending…' : 'Schedule for reschedule'}
+                  {busy ? 'Sending…' : 'Ask to change the date'}
                 </button>
               ) : null}
               {waitingOnCall || ack ? (

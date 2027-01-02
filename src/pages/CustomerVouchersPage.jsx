@@ -99,7 +99,7 @@ export default function CustomerVouchersPage() {
       title="Vouchers"
       subtitle="Birthday wash and service vouchers."
       backTo="/account/more"
-      backLabel="More"
+      backLabel="Settings"
       onRefresh={reload}
       cols
     >
@@ -212,7 +212,7 @@ export default function CustomerVouchersPage() {
 
           <section className="capp-card" aria-label="Promo vouchers">
             <SectionHead title="Promo vouchers" />
-            <p className="capp-meta">Show the code to the Team Lead on the queue. The counter counts each use.</p>
+            <p className="capp-meta">Show this code when you check in. Each use is counted.</p>
             {promoActive.length ? (
               <div className="capp-group">
                 {promoActive.map((row) => (

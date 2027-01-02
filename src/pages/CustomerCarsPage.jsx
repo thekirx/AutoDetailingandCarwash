@@ -36,9 +36,9 @@ export default function CustomerCarsPage() {
 
   return (
     <CustomerAppFrame
-      title="Your fleet"
+      title="My cars"
       subtitle="Tap a photo to change it, or a plate to book or edit."
-      navTitle="Your fleet"
+      navTitle="My cars"
       banner={{ src: fleetPhoto, position: '50% 50%' }}
       actions={
         <>

@@ -45,7 +45,7 @@ export function resolveCustomerAuthIntent({ status, passwordProvided = false, fl
     if (st === 'needs_password' || st === 'needs_invite') {
       return {
         action: 'activate',
-        message: 'Your Team Lead already saved your visit. Finish setup to open your history.',
+        message: 'The shop already saved your visit. Finish setup to open your history.',
       }
     }
     return { action: 'create' }
@@ -55,7 +55,7 @@ export function resolveCustomerAuthIntent({ status, passwordProvided = false, fl
   if (st === 'needs_password' || st === 'needs_invite') {
     return {
       action: 'activate',
-      message: 'Your Team Lead already saved your visit. Activate your account to see your history.',
+      message: 'The shop already saved your visit. Activate your account to see your history.',
     }
   }
   if (st === 'ready') {

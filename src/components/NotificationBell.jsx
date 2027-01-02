@@ -272,7 +272,7 @@ export default function NotificationBell({
         {open ? (
           <div className="capp-inbox">
             <div className="capp-inbox-head">
-              <span>Alerts</span>
+              <span>Notifications</span>
               {unread > 0 ? (
                 <button type="button" className="capp-inbox-clear" onClick={markAllRead}>
                   Mark read

@@ -264,9 +264,9 @@ export default function CustomerAccountPage() {
                 />
               </div>
               <div className="capp-hero-greet">
-                <p className="capp-greet">{greeting()},</p>
+                {firstName ? <p className="capp-greet">{greeting()},</p> : null}
               </div>
-              <h1>{firstName || 'there'}</h1>
+              <h1>{firstName || greeting()}</h1>
               <p className="capp-hero-sub">
                 {activeVisit
                   ? `${activeVisit.vehicle_plate || 'Your car'} is ${String(activeVisit.visit?.label || activeVisit.status).toLowerCase()}.`
@@ -299,7 +299,7 @@ export default function CustomerAccountPage() {
             <div className="capp-hero-desk-copy">
               <div className="capp-desk-top-row">
                 <p className="capp-desk-eyebrow">
-                  {greeting()}, {firstName || 'there'}
+                  {firstName ? `${greeting()}, ${firstName}` : greeting()}
                 </p>
                 <BranchWeather
                   userCoords={pin}
@@ -473,10 +473,10 @@ export default function CustomerAccountPage() {
 
       {/* Desktop: the garage gets its own section, as on the site's pages.
           Adding a car still happens inside My cars. */}
-      <section className="capp-desk-garage capp-span" aria-label="Your garage">
+      <section className="capp-desk-garage capp-span" aria-label="My cars">
         <div className="capp-desk-head">
           <div>
-            <p className="capp-eyebrow">Your garage</p>
+            <p className="capp-eyebrow">My cars</p>
             <h2 className="capp-desk-section-title">
               {vehicles.length ? `${vehicles.length} ${vehicles.length === 1 ? 'car' : 'cars'}` : 'No cars'}{' '}
               <em>{vehicles.length ? 'saved.' : 'yet.'}</em>
@@ -589,7 +589,7 @@ export default function CustomerAccountPage() {
                   <textarea rows={2} value={ratingComment} onChange={(e) => setRatingComment(e.target.value)} placeholder="Tell us what stood out" />
                 </label>
               )}
-              <p className="capp-meta">Thumbs up opens this branch&apos;s Google review page. Thumbs down files a complaint on the planner.</p>
+              <p className="capp-meta">Thumbs up opens this branch&apos;s Google review page. Thumbs down sends your complaint to the branch manager.</p>
             </DialogContent>
           </Dialog>
         </section>

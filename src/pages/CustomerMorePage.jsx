@@ -158,8 +158,8 @@ export default function CustomerMorePage() {
         </div>
       </section>
 
-      <section className="capp-section" aria-label="More">
-        <SectionHead title="More" />
+      <section className="capp-section" aria-label="Rewards and news">
+        <SectionHead title="Rewards and news" />
         <div className="capp-group">
           <Row icon={Gift} title="Rewards" chevron to={CUSTOMER_LOYALTY_PATH} />
           <Row icon={Share2} title="Your referral code" chevron to={CUSTOMER_REFERRAL_PATH} />
@@ -325,7 +325,7 @@ function AccountSection({ profile, onUpdated }) {
       >
         <SectionHead title="Email" />
         <p className="capp-meta">
-          {syntheticEmail ? 'Add a real inbox. Shop login addresses cannot receive confirmations.' : 'We send a confirmation link when this changes.'}
+          {syntheticEmail ? 'Add an email you can open. The shop address on file cannot receive confirmations.' : 'We send a confirmation link when this changes.'}
         </p>
         <label className="capp-field">
           <span>Login email</span>
@@ -648,7 +648,7 @@ export function GarageSection({ vehicles, loaded, editId, onEdit, onUpdated, sta
               heading={`Remove ${picked.plate_number}?`}
               sub="It leaves your garage. Past visits stay in your history."
               onCancel={closeSheet}
-              actions={[{ label: removing ? 'Removing…' : 'Remove from garage', danger: true, disabled: removing, onClick: () => remove(picked) }]}
+              actions={[{ label: removing ? 'Removing…' : 'Remove from my cars', danger: true, disabled: removing, onClick: () => remove(picked) }]}
             />
           ) : (
             <SheetActions

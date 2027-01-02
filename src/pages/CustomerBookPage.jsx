@@ -464,7 +464,7 @@ export default function CustomerBookPage() {
         </>
       )}
 
-      <p className="capp-meta capp-walkin-note">Washing or detailing? Walk in, no booking needed.</p>
+      <p className="capp-meta capp-walkin-note">Car wash is walk-in. No booking needed.</p>
       <div className="capp-svc-list">
         <Link className="capp-svc capp-svc--walkin" to={CUSTOMER_QUEUE_PATH}>
           <img className="capp-svc-bg" src={carwashPhoto} alt="" loading="lazy" />

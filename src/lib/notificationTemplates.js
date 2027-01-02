@@ -140,8 +140,8 @@ export const SYSTEM_TEMPLATES = [
     description: 'Customer on final check. SMS rotates 20 lines unless this SMS text is edited.',
     kind: 'booking_status',
     title: 'Final checking',
-    body: '{plate} ({service}) is on final QC.',
-    sms_body: 'Hakum: {plate} ({service}) is on final QC. Almost ready.',
+    body: '{plate} ({service}): final check, almost ready.',
+    sms_body: 'Hakum: {plate} ({service}): final check, almost ready.',
     display_order: 50,
   }),
   row({

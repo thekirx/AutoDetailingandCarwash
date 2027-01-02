@@ -41,7 +41,7 @@ describe('customer reschedule request', () => {
     assert.match(sms, new RegExp(RESCHEDULE_ACK.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
     assert.doesNotMatch(sms, /\d{4}|Monday|January|tentatively/i)
     const visit = read('src/pages/CustomerVisitPage.jsx')
-    assert.match(visit, /Schedule for reschedule/)
+    assert.match(visit, /Ask to change the date/)
     assert.doesNotMatch(visit, /type="date"|datetime-local/)
   })
 
