@@ -49,10 +49,13 @@ export function absolutePublicUrl(path, origin = '') {
 }
 
 /** Checklist after Super Admin creates a site. TV + customer queue exist the moment the slug does. */
-export function branchLaunchGuide({ slug, name, status } = {}) {
+export function branchLaunchGuide({ slug, name, status, facts } = {}) {
   const id = String(slug || '').trim()
   const label = String(name || id || 'New branch').trim()
   const live = status === 'active'
+  // B-017: real facts from the database when the caller has them; without them the old wording stands.
+  const hasPin = Number.isFinite(Number(facts?.latitude)) && Number.isFinite(Number(facts?.longitude)) && facts?.latitude != null && facts?.longitude != null
+  const staffCount = Number.isFinite(Number(facts?.staffCount)) ? Number(facts.staffCount) : null
   const customerPath = liveQueuePath(id)
   const tvPath = shopTvPath(id)
   return {
@@ -95,10 +98,21 @@ export function branchLaunchGuide({ slug, name, status } = {}) {
         copyPath: customerPath,
       },
       {
+        id: 'map',
+        ready: hasPin,
+        title: 'Map pin',
+        body: hasPin
+          ? 'The location is saved, so clock-in can check the distance and the public map can place this branch.'
+          : 'No map pin saved yet. Edit the branch and set its location, or clock-in cannot check the distance.',
+      },
+      {
         id: 'people',
-        ready: false,
+        ready: staffCount != null && staffCount > 0,
         title: 'Assign a Team Lead and crew',
-        body: 'Employees → set branch scope. Until then tickets have no crew names on TV.',
+        body:
+          staffCount != null && staffCount > 0
+            ? `${staffCount} active ${staffCount === 1 ? 'person is' : 'people are'} assigned here.`
+            : 'Employees → set branch scope. Until then tickets have no crew names on TV.',
         href: '/operations/employees?tab=employees',
         linkLabel: 'Open Employees',
       },

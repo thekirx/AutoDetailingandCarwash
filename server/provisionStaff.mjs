@@ -295,7 +295,7 @@ export async function provisionStaffAccount({ accessToken, body, siteOrigin }) {
  * Update crew profile + optional auth email/password (service role).
  * Body: { id, full_name?, phone?, username?, branch_slug?, email?, temporary_password? }
  */
-export async function updateStaffAccount({ accessToken, body }) {
+export async function updateStaffAccount({ accessToken, body, siteOrigin }) {
   const admin = adminClient()
   const { staff: caller } = await assertStaffManagerCaller(admin, accessToken)
   const id = String(body.id || '').trim()
@@ -398,6 +398,25 @@ export async function updateStaffAccount({ accessToken, body }) {
     await admin.from('staff_branch_assignments').insert({ staff_id: id, branch_slug: patch.branch_slug })
   }
 
+  // B-017: "Reset sign-in". Same caller and branch checks as every other edit above, then a one-time
+  // recovery link for the Owner to hand over. It changes nothing until the person uses it, and nothing is
+  // texted or emailed from here.
+  if (body.reset_link === true) {
+    const { data: authUser } = await admin.auth.admin.getUserById(id)
+    const loginEmail = authUser?.user?.email || target.login_email || ''
+    let set_password_link = null
+    if (loginEmail) {
+      const redirectTo = `${String(siteOrigin || '').replace(/\/$/, '')}/operations/login`
+      const { data: linkData } = await admin.auth.admin.generateLink({
+        type: 'recovery',
+        email: loginEmail,
+        options: { redirectTo },
+      })
+      set_password_link = linkData?.properties?.action_link || null
+    }
+    return { ...data, set_password_link, reset_email: loginEmail || null }
+  }
+
   return data
 }
 
@@ -430,7 +449,7 @@ export async function handleProvisionStaffRequest(req, res, { siteOrigin, getBod
   }
 }
 
-export async function handleUpdateStaffRequest(req, res, { getBody, getAccessToken }) {
+export async function handleUpdateStaffRequest(req, res, { getBody, getAccessToken, siteOrigin }) {
   try {
     if (req.method === 'OPTIONS') {
       res.statusCode = 204
@@ -444,7 +463,7 @@ export async function handleUpdateStaffRequest(req, res, { getBody, getAccessTok
       return
     }
     const body = await getBody()
-    const result = await updateStaffAccount({ accessToken: getAccessToken(), body })
+    const result = await updateStaffAccount({ accessToken: getAccessToken(), body, siteOrigin })
     res.statusCode = 200
     res.setHeader('Content-Type', 'application/json')
     res.end(JSON.stringify(result))

@@ -117,6 +117,51 @@ test.describe('Branches: the Owner opens, edits and archives a branch @journey @
     await expect(page.getByText('Branch archived')).toBeVisible()
     expect(backend.writeCalls).toEqual([])
   })
+
+  // B-017: a status change used to apply the moment it was picked from the menu.
+  test('"Deactivate" asks first; Cancel sends nothing and Confirm sends update_branch as off', async ({ page, backend }) => {
+    await branchesScreen(page)
+    const sent = await recordRpcs(page, ['update_branch'], () => null)
+    await page.goto('/operations/branches', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Imus', { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
+
+    await page.getByRole('button', { name: 'More actions for Imus' }).filter({ visible: true }).first().click()
+    await page.getByRole('menuitem', { name: 'Deactivate' }).click()
+    const confirm = page.getByRole('alertdialog').or(page.getByRole('dialog'))
+    await expect(confirm.getByText('Deactivate Imus?')).toBeVisible()
+    await expect(confirm).toContainText('can no longer make a booking')
+    expect(sent, 'nothing is sent before the Owner confirms').toEqual([])
+    await confirm.getByRole('button', { name: 'Cancel' }).click()
+    await expect(confirm).toBeHidden()
+    expect(sent).toEqual([])
+
+    await page.getByRole('button', { name: 'More actions for Imus' }).filter({ visible: true }).first().click()
+    await page.getByRole('menuitem', { name: 'Deactivate' }).click()
+    await confirm.getByRole('button', { name: 'Deactivate' }).click()
+    await expect.poll(() => sent.length).toBe(1)
+    expect(sent[0].body).toMatchObject({ input_branch_slug: 'imus', input_is_active: false, input_coming_soon: false })
+    expect(backend.writeCalls).toEqual([])
+  })
+
+  test('the launch checklist shows the real map pin and crew count', async ({ page, backend }) => {
+    await branchesScreen(page)
+    await page.route('**/rest/v1/staff_profiles*', async (route) => {
+      const request = route.request()
+      if (/branch_slug=eq\.imus/.test(request.url()) && /is_active=eq\.true/.test(request.url())) {
+        return route.fulfill({ status: 200, headers: { 'content-range': '0-2/3', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' }, json: [] })
+      }
+      return route.fallback()
+    })
+    await page.goto('/operations/branches', { waitUntil: 'domcontentloaded' })
+    await expect(page.getByText('Imus', { exact: true }).filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
+    await page.getByRole('button', { name: 'More actions for Imus' }).filter({ visible: true }).first().click()
+    await page.getByRole('menuitem', { name: 'Setup links' }).click()
+    const guide = page.getByRole('dialog')
+    await expect(guide).toContainText('Map pin')
+    await expect(guide).toContainText('The location is saved')
+    await expect(guide).toContainText('3 active people are assigned here')
+    expect(backend.writeCalls).toEqual([])
+  })
 })
 
 // ---------------------------------------------------------------- Inventory (Branch Admin asks, Owner moves)

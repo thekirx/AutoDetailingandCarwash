@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Check, Copy, MonitorPlay } from 'lucide-react'
 import { toast } from 'sonner'
 import { absolutePublicUrl, branchLaunchGuide } from '@/lib/liveQueuePath'
+import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -19,12 +20,29 @@ async function copyText(value) {
 
 export default function BranchLaunchDialog({ branch, onClose }) {
   const open = Boolean(branch?.slug)
-  const guide = open ? branchLaunchGuide(branch) : null
   const [copied, setCopied] = useState('')
+  // B-017: how many active people are assigned to this branch, read when the guide opens.
+  const [staffCount, setStaffCount] = useState(null)
+  const facts = { latitude: branch?.latitude, longitude: branch?.longitude, staffCount }
+  const guide = open ? branchLaunchGuide({ ...branch, facts }) : null
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
 
   useEffect(() => {
     setCopied('')
+    setStaffCount(null)
+    if (!branch?.slug) return undefined
+    let cancelled = false
+    supabase
+      .from('staff_profiles')
+      .select('id', { count: 'exact', head: true })
+      .eq('branch_slug', branch.slug)
+      .eq('is_active', true)
+      .then(({ count, error }) => {
+        if (!cancelled && !error && typeof count === 'number') setStaffCount(count)
+      })
+    return () => {
+      cancelled = true
+    }
   }, [branch?.slug])
 
   async function copyPath(path, id) {

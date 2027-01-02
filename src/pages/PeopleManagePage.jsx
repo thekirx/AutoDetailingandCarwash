@@ -29,7 +29,7 @@ import AssistantGrantsEditor from '@/components/AssistantGrantsEditor'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import OpsStatTile from '@/components/ops/OpsStatTile'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
-import { newHireSignIn } from '@/lib/staffInvite'
+import { newHireSignIn, resetSignIn } from '@/lib/staffInvite'
 import {
   deactivateStaffPerson,
   listBranches,
@@ -37,6 +37,7 @@ import {
   provisionStaff,
   updateStaffPerson,
   updateStaffAccountFields,
+  resetStaffSignIn,
 } from '@/lib/adminApi'
 import { filterBranchesForProfile, filterPeopleForProfile, pickDefaultBranchSlug } from '@/queue/queueLogic'
 import { Badge } from '@/components/ui/badge'
@@ -184,6 +185,8 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
   const [createOpen, setCreateOpen] = useState(false)
   // D-155: how the hire just created signs in (password or one-time link), shown until the Owner closes it.
   const [newHire, setNewHire] = useState(null)
+  // B-017: true while a Reset sign-in link is being made.
+  const [resetting, setResetting] = useState(false)
   const [roleOpen, setRoleOpen] = useState(false)
   const [tempTlOpen, setTempTlOpen] = useState(false)
   const [dirQuery, setDirQuery] = useUrlQueryState()
@@ -431,6 +434,20 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
       toast.error(err.message)
     } finally {
       setSaving(false)
+    }
+  }
+
+  // B-017: a one-time link for someone locked out, shown in the same hand-over box as a new hire.
+  async function onResetSignIn() {
+    if (!editing?.id || resetting) return
+    setResetting(true)
+    try {
+      const { link, email } = await resetStaffSignIn(editing.id)
+      setNewHire(resetSignIn({ email, setPasswordLink: link }))
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setResetting(false)
     }
   }
 
@@ -1381,6 +1398,10 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
                   onChange={(e) => setEditing((r) => ({ ...r, temporary_password: e.target.value }))}
                   placeholder="Leave blank to keep current password (min 8 chars)"
                 />
+                <Button type="button" variant="outline" className="min-h-11 self-start" disabled={resetting} onClick={onResetSignIn}>
+                  {resetting ? 'Making link…' : 'Reset sign-in'}
+                </Button>
+                <p className="text-xs text-muted-foreground">Makes a one-time link they can use to choose a new password. Nothing is sent, and their current password keeps working until they use it.</p>
               </div>
               {isOwnerLevel(profile, 'rbac_edit') ? (
                 <div className="flex flex-col gap-3 rounded-xl border border-border p-3">

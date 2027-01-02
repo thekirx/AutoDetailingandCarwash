@@ -29,3 +29,26 @@ export function newHireSignIn({ email = '', usedTemporaryPassword = false, setPa
     link: '',
   }
 }
+
+/**
+ * B-017: the same hand-over box for someone who already has an account and is locked out.
+ * A reset link changes nothing by itself; the password stays as it is until they use the link.
+ * @returns {{mode: 'link'|'none', headline: string, detail: string, link: string}}
+ */
+export function resetSignIn({ email = '', setPasswordLink = null } = {}) {
+  const who = String(email || '').trim() || 'this employee'
+  if (setPasswordLink) {
+    return {
+      mode: 'link',
+      headline: 'Sign-in reset link ready',
+      detail: `No text or email is sent from here. Give ${who} this one-time link so they can choose a new password.`,
+      link: String(setPasswordLink),
+    }
+  }
+  return {
+    mode: 'none',
+    headline: 'No reset link could be made',
+    detail: `Set a temporary password for ${who} in the employee form instead, and tell them to sign in with it.`,
+    link: '',
+  }
+}

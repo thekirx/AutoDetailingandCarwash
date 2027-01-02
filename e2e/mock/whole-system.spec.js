@@ -997,6 +997,50 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // B-017: a locked-out person had no way back except a made-up temporary password.
+  test.describe('Owner Employees reset sign-in', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-reset-sign-in') })
+
+    test('Reset sign-in asks the server for a link and shows it to hand over', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      const sent = []
+      await page.route('**/api/update-staff', (route) => {
+        sent.push(route.request().postDataJSON())
+        return route.fulfill({ json: { id: 'x', set_password_link: 'https://hakum.example.test/reset-link-fixture', reset_email: 'crew@fixture.example.invalid' } })
+      })
+      // The directory needs someone other than the Owner to edit: one crew member.
+      await page.route('**/rest/v1/staff_profiles*', (route) => {
+        const url = route.request().url()
+        if (route.request().method() === 'GET' && /is_archived=eq\.false/.test(url) && /full_name/.test(url) && !/[?&]id=/.test(url)) {
+          return route.fulfill({ json: [{
+            id: 'crew-fixture-1', full_name: 'Fixture Crew', role: 'staff', branch_slug: 'imus', phone: null, is_active: true,
+            is_archived: false, permission_grants: {}, attendance_enabled: true, geofence_enabled: true,
+            employment_type: 'permanent', is_supervisor: false, reports_to: null, date_of_birth: null,
+            date_of_birth_locked_at: null, monthly_salary_minor: null, created_at: '2026-12-01T00:00:00Z', updated_at: '2026-12-01T00:00:00Z',
+          }] })
+        }
+        return route.fallback()
+      })
+      await page.goto('/operations/employees?tab=employees', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.getByRole('button', { name: 'Edit', exact: true }).filter({ visible: true }).first().click({ timeout: 30_000 })
+      await page.getByRole('button', { name: 'Reset sign-in' }).click()
+      await expect.poll(() => sent.length).toBe(1)
+      expect(sent[0]).toMatchObject({ reset_link: true })
+      const box = page.getByRole('dialog', { name: 'Sign-in reset link ready' })
+      await expect(box).toBeVisible()
+      await expect(box.getByLabel('One-time set-password link')).toHaveValue('https://hakum.example.test/reset-link-fixture')
+      await expect(box).toContainText('No text or email is sent')
+      expect(backend.writeCalls.filter((c) => /update-staff|staff_profiles/.test(c.path))).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // D-147: on a laptop the sidebar's More toggle and the active page sat under the account footer.
   test.describe('Owner sidebar on a laptop', () => {
     test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-sidebar-fold') })

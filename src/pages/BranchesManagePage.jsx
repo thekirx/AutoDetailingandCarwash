@@ -17,6 +17,7 @@ import {
 import { cn } from '@/lib/utils'
 import BranchLocationPicker from '@/components/BranchLocationPicker'
 import BranchLaunchDialog from '@/components/ops/BranchLaunchDialog'
+import { branchStatusChange } from '@/lib/branchStatusChange'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import { Badge } from '@/components/ui/badge'
@@ -69,6 +70,8 @@ export default function BranchesManagePage() {
   const [hours, setHours] = useState(() => defaultWeekHours(''))
   const [saving, setSaving] = useState(false)
   const [launch, setLaunch] = useState(null)
+  // B-017: a status change waits here for a yes before anything is written.
+  const [pendingStatus, setPendingStatus] = useState(null)
   const [archiveTargetSlug, setArchiveTargetSlug] = useState(null)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('current')
@@ -232,11 +235,11 @@ export default function BranchesManagePage() {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
             <DropdownMenuGroup>
-              <DropdownMenuItem onClick={() => setLaunch({ slug: row.slug, name: row.name, status: current })}>
+              <DropdownMenuItem onClick={() => setLaunch({ slug: row.slug, name: row.name, status: current, latitude: row.latitude, longitude: row.longitude })}>
                 Setup links
               </DropdownMenuItem>
               {STATUS_ACTIONS.filter(([value]) => value !== current).map(([value, label]) => (
-                <DropdownMenuItem key={value} onClick={() => setStatus(row, value)}>
+                <DropdownMenuItem key={value} onClick={() => setPendingStatus({ row, status: value })}>
                   {label}
                 </DropdownMenuItem>
               ))}
@@ -606,6 +609,21 @@ export default function BranchesManagePage() {
         </DialogContent>
       </Dialog>
       <BranchLaunchDialog branch={launch} onClose={() => setLaunch(null)} />
+
+      <ConfirmDialog
+        open={Boolean(pendingStatus)}
+        onOpenChange={(open) => {
+          if (!open && !saving) setPendingStatus(null)
+        }}
+        {...(pendingStatus ? branchStatusChange(pendingStatus.row, pendingStatus.status) : {})}
+        pending={saving}
+        onConfirm={async () => {
+          const target = pendingStatus
+          if (!target) return
+          await setStatus(target.row, target.status)
+          setPendingStatus(null)
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(archiveTargetSlug)}

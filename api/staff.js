@@ -26,7 +26,10 @@ export const operations = Object.freeze({
   },
   'update-staff': (req, res) => {
     setCors(res, 'POST, OPTIONS')
+    const proto = req.headers['x-forwarded-proto'] || 'https'
+    const host = req.headers['x-forwarded-host'] || req.headers.host
     return handleUpdateStaffRequest(req, res, {
+      siteOrigin: `${proto}://${host}`,
       getBody: () => readJsonBody(req),
       getAccessToken: () => {
         const header = req.headers.authorization || ''

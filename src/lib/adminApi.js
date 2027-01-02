@@ -455,9 +455,19 @@ export async function updateStaffAccountFields(payload) {
       email: payload.email || undefined,
       branch_slug: payload.branch_slug || undefined,
       password_set: Boolean(payload.temporary_password),
+      sign_in_reset: payload.reset_link === true ? true : undefined,
     },
   })
   return body
+}
+
+/**
+ * B-017: a one-time set-password link for someone who is locked out (nothing is texted or emailed).
+ * @returns {Promise<{link: string|null, email: string|null}>}
+ */
+export async function resetStaffSignIn(id) {
+  const body = await updateStaffAccountFields({ id, reset_link: true })
+  return { link: body?.set_password_link || null, email: body?.reset_email || null }
 }
 
 export async function setStaffMonthlySalary(staffId, monthlySalaryMinor) {
