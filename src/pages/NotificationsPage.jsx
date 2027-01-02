@@ -70,6 +70,7 @@ import {
 } from '@/components/ui/select'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
+import { broadcastConfirmSummary } from '@/lib/broadcastConfirm'
 import { cn } from '@/lib/utils'
 import NotificationSettingsPanel from '@/pages/notifications/NotificationSettingsPanel'
 import NotificationTemplatesPanel from '@/pages/notifications/NotificationTemplatesPanel'
@@ -964,6 +965,8 @@ function BroadcastPanel({ canManageKinds = false }) {
   const [kinds, setKinds] = useState([])
   const [history, setHistory] = useState([])
   const [sending, setSending] = useState(false)
+  // B-014: Send asks first; only the confirm button sends.
+  const [confirmSend, setConfirmSend] = useState(false)
   const [editingRow, setEditingRow] = useState(null)
   const [savingEdit, setSavingEdit] = useState(false)
   const [deleteBroadcastTarget, setDeleteBroadcastTarget] = useState(null)
@@ -1102,29 +1105,39 @@ function BroadcastPanel({ canManageKinds = false }) {
     requireBody: Boolean(form.body.trim()),
   })
 
-  async function send(e) {
-    e.preventDefault()
+  const broadcastSummary = broadcastConfirmSummary(form, { branches })
+
+  function formIsReady() {
     if (!form.title.trim() || !form.body.trim()) {
       toast.error('Title and message are required.')
-      return
+      return false
     }
     if (!copyValidation.ok) {
       toast.error(copyValidation.error)
-      return
+      return false
     }
     if (form.target_audience === 'branch' && !form.branch_slug && includesCustomers) {
       toast.error('Pick a branch.')
-      return
+      return false
     }
     if (includesEmployees && form.employee_scope === 'branch' && !form.branch_slug) {
       toast.error('Pick a branch for employee targeting.')
-      return
+      return false
     }
     if (includesEmployees && form.employee_scope === 'roles' && !form.employee_roles.length) {
       toast.error('Select at least one employee role.')
-      return
+      return false
     }
+    return true
+  }
 
+  function requestSend(e) {
+    e.preventDefault()
+    if (formIsReady()) setConfirmSend(true)
+  }
+
+  async function send() {
+    if (!formIsReady()) return
     setSending(true)
     try {
       const token = await getAccessTokenFresh()
@@ -1164,6 +1177,7 @@ function BroadcastPanel({ canManageKinds = false }) {
       toast.error(err?.message || 'Unable to send broadcast')
     } finally {
       setSending(false)
+      setConfirmSend(false)
     }
   }
 
@@ -1254,7 +1268,7 @@ function BroadcastPanel({ canManageKinds = false }) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={send} className="grid gap-4">
+            <form onSubmit={requestSend} className="grid gap-4">
               {canTargetEmployees ? (
                 <div className="grid gap-2">
                   <Label>Target audience group</Label>
@@ -1725,6 +1739,17 @@ function BroadcastPanel({ canManageKinds = false }) {
           ) : null}
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={confirmSend}
+        onOpenChange={(open) => !sending && setConfirmSend(open)}
+        title={broadcastSummary.wide ? 'Send to everyone?' : 'Send this notification?'}
+        description={`To: ${broadcastSummary.who}. ${broadcastSummary.message} ${broadcastSummary.how}`}
+        confirmLabel="Send now"
+        destructive={broadcastSummary.wide}
+        pending={sending}
+        onConfirm={send}
+      />
 
       {canManageKinds ? <BroadcastKindsManager kinds={kinds} onChanged={loadKinds} /> : null}
 

@@ -850,6 +850,35 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // B-014: Send used to go to everyone at once. It now asks who will get it first; Cancel sends nothing.
+  test.describe('Owner Broadcast confirm', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-broadcast-confirm') })
+
+    test('Send asks who it reaches, and Cancel sends nothing', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto('/operations/broadcast', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.locator('#bc-title').fill('Free wax')
+      await page.locator('#bc-body').fill('This Saturday only.')
+      await page.locator('#bc-body').press('Tab')
+      const form = page.locator('form', { has: page.locator('#bc-title') })
+      await form.locator('button[type="submit"]').click()
+      const confirm = page.getByRole('dialog', { name: 'Send to everyone?' })
+      await expect(confirm).toBeVisible()
+      await expect(confirm).toContainText('every customer')
+      await expect(confirm).toContainText('Free wax')
+      await confirm.getByRole('button', { name: 'Cancel' }).click()
+      await expect(confirm).toBeHidden()
+      expect(backend.writeCalls.filter((c) => /notification-broadcast/.test(c.path))).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // D-136: the selected pill on the customer list had no background, so white text sat on white.
   test.describe('Owner Customers selected pill', () => {
     test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-crm-pill') })
