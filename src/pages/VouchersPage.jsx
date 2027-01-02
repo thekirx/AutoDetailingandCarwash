@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
-import { Check, Copy, CopyPlus, Dices, Pencil, Plus, RotateCcw, Search, TicketPercent, Trash2, X } from 'lucide-react'
+import { Check, Copy, CopyPlus, Dices, Pencil, Plus, RotateCcw, Search, TicketPercent, Trash2, Users, X } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { useUrlQueryState } from '@/hooks/useUrlQueryState'
 import { canManageVouchers, canViewVouchers } from '@/auth/permissions'
@@ -15,6 +15,8 @@ import {
   promoVoucherStatus,
 } from '@/lib/promoVoucher'
 import { supabase } from '@/lib/supabase'
+import { summariseVoucherRedemptions } from '@/lib/voucherRedemptions'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -88,6 +90,8 @@ function formatVoucherWindow(startsOn, endsOn) {
 
 /** SA / ASA board: create promo codes with a use limit, date window, fixed or percent discount, and optional service scope. */
 export default function VouchersPage({ embedded = false } = {}) {
+  // B-026: the open 'Who used it' list (null when closed).
+  const [usedBy, setUsedBy] = useState(null)
   const { profile } = useAuth()
   const [rows, setRows] = useState([])
   const [services, setServices] = useState([])
@@ -208,6 +212,29 @@ export default function VouchersPage({ embedded = false } = {}) {
 
   if (!canViewVouchers(profile)) return <Navigate to="/operations/access-denied" replace />
   const canMint = canManageVouchers(profile)
+
+  // B-026: who used this voucher (read-only; staff can already read redemptions).
+  async function openUsedBy(row) {
+    setUsedBy({ row, loading: true, error: '', summary: null })
+    try {
+      const { data, error } = await supabase
+        .from('promo_voucher_redemptions')
+        .select('id, customer_id, discount_minor, consumed_at, created_at')
+        .eq('voucher_id', row.id)
+        .order('created_at', { ascending: false })
+        .limit(500)
+      if (error) throw error
+      const ids = [...new Set((data || []).map((r) => r.customer_id).filter(Boolean))]
+      let names = new Map()
+      if (ids.length) {
+        const res = await supabase.from('customers').select('id, full_name').in('id', ids)
+        names = new Map((res.data || []).map((c) => [c.id, c.full_name || 'Customer']))
+      }
+      setUsedBy({ row, loading: false, error: '', summary: summariseVoucherRedemptions(data, names) })
+    } catch (err) {
+      setUsedBy({ row, loading: false, error: err?.message || 'Could not load the list.', summary: null })
+    }
+  }
 
   function resetComposer() {
     setForm(emptyForm)
@@ -776,6 +803,10 @@ export default function VouchersPage({ embedded = false } = {}) {
                           {isCopied ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
                           {isCopied ? 'Copied' : 'Copy'}
                         </Button>
+                        <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => openUsedBy(row)}>
+                          <Users className="size-3.5" aria-hidden />
+                          Who used it
+                        </Button>
                         {canMint ? (
                           <>
                             <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => startEditing(row)}>
@@ -871,6 +902,10 @@ export default function VouchersPage({ embedded = false } = {}) {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="inline-flex flex-wrap items-center justify-end gap-1.5">
+                              <Button type="button" variant="outline" size="sm" className="min-h-11 gap-1.5" onClick={() => openUsedBy(row)}>
+                                <Users className="size-3.5" aria-hidden />
+                                Who used it
+                              </Button>
                               {canMint ? (
                                 <>
                                   <Button type="button" variant="outline" size="sm" className="min-h-11 gap-1.5" onClick={() => startEditing(row)}>
@@ -928,6 +963,40 @@ export default function VouchersPage({ embedded = false } = {}) {
             </>
           )}
         </section>
+
+        <Dialog open={Boolean(usedBy)} onOpenChange={(open) => !open && setUsedBy(null)}>
+          <DialogContent className="sm:max-w-lg">
+            <DialogHeader>
+              <DialogTitle>Who used {usedBy?.row?.code}</DialogTitle>
+              <DialogDescription>
+                {usedBy?.summary
+                  ? `${usedBy.summary.usedCount} used · ${usedBy.summary.heldCount} held on open tickets · ₱${usedBy.summary.discountGivenPesos.toLocaleString('en-PH', { minimumFractionDigits: 2 })} in discounts given`
+                  : 'Every time this code was applied to a ticket.'}
+              </DialogDescription>
+            </DialogHeader>
+            {usedBy?.loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+            {usedBy?.error ? <p className="text-sm text-destructive" role="alert">{usedBy.error}</p> : null}
+            {usedBy?.summary && !usedBy.summary.rows.length ? (
+              <p className="text-sm text-muted-foreground">Nobody has used this code yet.</p>
+            ) : null}
+            {usedBy?.summary?.rows.length ? (
+              <ul className="max-h-80 divide-y overflow-y-auto text-sm">
+                {usedBy.summary.rows.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3 py-2">
+                    <div>
+                      <div className="font-medium">{r.customer}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {r.at ? new Date(r.at).toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' }) : ''}
+                        {r.state === 'held' ? ' · held on an open ticket' : ''}
+                      </div>
+                    </div>
+                    <div className="tabular-nums">₱{(r.discountMinor / 100).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</div>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </DialogContent>
+        </Dialog>
       </div>
   )
 

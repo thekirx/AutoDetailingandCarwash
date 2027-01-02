@@ -879,6 +879,48 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // B-026: a voucher row showed only "uses left"; the Owner can now open who used it.
+  test.describe('Owner Vouchers who used it', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-voucher-used-by') })
+
+    test('Who used it lists each customer and the discount given', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      const VOUCHER = {
+        id: 'v-1', code: 'WAXFREE', title: 'Free wax', rules_text: '', discount_kind: 'percent', discount_percent: 10,
+        discount_amount_minor: null, applies_to: 'any', service_id: null, starts_on: null, ends_on: null, max_uses: 10,
+        uses_count: 3, max_per_customer: 1, is_active: true, created_at: '2027-01-01T00:00:00Z',
+      }
+      await page.route('**/rest/v1/promo_vouchers*', (route) =>
+        route.request().method() === 'GET' ? route.fulfill({ json: [VOUCHER] }) : route.fallback())
+      await page.route('**/rest/v1/promo_voucher_redemptions*', (route) =>
+        route.fulfill({ json: [
+          { id: 'r1', customer_id: 'c1', discount_minor: 30000, consumed_at: '2027-01-02T04:00:00Z', created_at: '2027-01-02T03:00:00Z' },
+          { id: 'r2', customer_id: 'c2', discount_minor: 15000, consumed_at: null, created_at: '2027-01-03T03:00:00Z' },
+        ] }))
+      await page.route('**/rest/v1/customers*', (route) =>
+        route.request().method() === 'GET'
+          ? route.fulfill({ json: [{ id: 'c1', full_name: 'Ana Cruz' }, { id: 'c2', full_name: 'Ben Reyes' }] })
+          : route.fallback())
+      await page.goto('/operations/vouchers', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.getByRole('button', { name: 'Who used it' }).first().click()
+      const dialog = page.getByRole('dialog', { name: /Who used WAXFREE/ })
+      await expect(dialog).toBeVisible()
+      await expect(dialog).toContainText('Ana Cruz')
+      await expect(dialog).toContainText('Ben Reyes')
+      await expect(dialog).toContainText('1 used')
+      await expect(dialog).toContainText('1 held')
+      await expect(dialog).toContainText('300.00 in discounts given')
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // D-136: the selected pill on the customer list had no background, so white text sat on white.
   test.describe('Owner Customers selected pill', () => {
     test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-crm-pill') })

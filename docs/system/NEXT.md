@@ -8,9 +8,9 @@ Branch `qa/playwright-system` · 10 changed files not committed.
 Empty.
 
 
-Progress: scenarios proven 212 of 219 (97%) · defects fixed 136 of 144 (94%) · backlog done 8 of 33 (24%)
+Progress: scenarios proven 212 of 219 (97%) · defects fixed 136 of 144 (94%) · backlog done 9 of 33 (27%)
 
-Open: **16** I can do now · **20** need you · **17** wait for a deploy · 343 closed.
+Open: **15** I can do now · **20** need you · **17** wait for a deploy · 344 closed.
 
 ## 1. I can do now
 Worst first: defects by severity, then ready backlog, then scenarios still to prove.
@@ -29,7 +29,6 @@ Worst first: defects by severity, then ready backlog, then scenarios still to pr
 - **B-022** (backlog) simplify · Finance · Finance cut to what moves money. Three period controls per tab, about 430 px of header repeated on every tab, Reports as pages i… — _ready_
 - **B-023** (backlog) simplify · all screens · Errors and empty states. 569 toast errors against 86 inline alerts, 209 raw system messages, 20 screens that say "empty" whi… — _ready_
 - **B-025** (backlog) simplify · all screens · One vocabulary. Customer screens say Team Lead, planner, final QC, fleet; staff screens show raw keys and code words; the sa… — _ready_
-- **B-026** (backlog) missing button · rewards, vouchers · Who used a voucher. A voucher row shows only "7 of 10 uses left"; the redemptions exist but no screen lists them — _ready_
 - **B-030** (backlog) simplify · all areas · Polish pass. Every remaining P2 and P3 finding in the five area reports and the detector report, area by area — _ready_
 
 ## 2. Needs you
