@@ -8,9 +8,9 @@ Branch `qa/playwright-system` · 6 changed files not committed.
 Empty.
 
 
-Progress: scenarios proven 212 of 219 (97%) · defects fixed 136 of 144 (94%) · backlog done 8 of 32 (25%)
+Progress: scenarios proven 212 of 219 (97%) · defects fixed 136 of 144 (94%) · backlog done 8 of 33 (24%)
 
-Open: **16** I can do now · **19** need you · **17** wait for a deploy · 343 closed.
+Open: **16** I can do now · **20** need you · **17** wait for a deploy · 343 closed.
 
 ## 1. I can do now
 Worst first: defects by severity, then ready backlog, then scenarios still to prove.
@@ -47,6 +47,7 @@ A decision, a key, a sign-in, a phone, or an action in a dashboard.
 - **B-031** (backlog) missing button · Customers (staff) · Shop links a customer's account. Since D-135, sign-up only takes over a counter record when the typed plate is a… — _needs design_
 - **B-032** (backlog) missing step · POS settings, drawer · A new payment method has no drawer bucket. The drawer count knows cash, GCash, card, debit, bank; any other met… — _needs decision_
 - **B-033** (backlog) feature · attendance, clock-in · Let GPS accuracy count at the fence. An indoor phone fix can be 30 m off, so a worker standing in the bay is refused… — _needs decision_
+- **B-034** (backlog) simplify · Finance, Expenses, Vehicle list (database speed) · Make the Finance screens load faster. Read-only check on production, 2 Jan: `finance_da… — _needs decision_
 - **A04** (scenario) Customer signs in by phone code — _manual (needs the owner's phone to receive the code)_
 - **D16** (scenario) Finance totals show the shop's real trading, not sample history — _owner_
 - **G10** (scenario) Push arrives on the iPhone home-screen app, Android, desktop — _manual_
