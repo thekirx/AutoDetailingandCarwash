@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { applyAuditFilters } from './auditQuery'
 
 /** Write an audit row via security-definer RPC (actor = auth.uid()). Soft-fail so CRUD still works if migration not applied yet. */
 export async function writeAudit({ action, entityType, entityId = null, summary, meta = {} }) {
@@ -15,12 +16,24 @@ export async function writeAudit({ action, entityType, entityId = null, summary,
   }
 }
 
-export async function listAuditLogs({ limit = 100 } = {}) {
-  const { data, error } = await supabase
+/**
+ * B-016: one page of the audit log, newest first, filtered on the server so older changes can be reached.
+ * The search box also matches a person's name: the names are looked up first and their ids added to the filter.
+ * @param {{limit?: number, offset?: number, action?: string, entity?: string, entityId?: string, from?: string, to?: string, search?: string}} [opts]
+ */
+export async function listAuditLogs({ limit = 100, offset = 0, search = '', ...filters } = {}) {
+  let actorIds = []
+  const text = String(search || '').replace(/[,()*%\\]/g, ' ').trim()
+  if (text) {
+    const { data: people } = await supabase.from('staff_profiles').select('id').ilike('full_name', `%${text}%`).limit(20)
+    actorIds = (people || []).map((p) => p.id)
+  }
+  const query = supabase
     .from('audit_logs')
     .select('id, created_at, actor_id, actor_role, action, entity_type, entity_id, summary, meta')
+  const { data, error } = await applyAuditFilters(query, { ...filters, search: text, actorIds })
     .order('created_at', { ascending: false })
-    .limit(limit)
+    .range(offset, offset + limit - 1)
   if (error) throw error
   return data || []
 }

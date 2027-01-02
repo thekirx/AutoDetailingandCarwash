@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '@/auth/AuthProvider'
 import { useUrlQueryState } from '@/hooks/useUrlQueryState'
-import { canManageServices } from '@/auth/permissions'
+import { canAccessAudit, canManageServices } from '@/auth/permissions'
+import { auditRecordLink } from '@/lib/auditQuery'
 import { archiveService, createService, listServiceReferralEligibility, listServices, setServiceReferralEligible, updateService } from '@/lib/adminApi'
 import {
   availablePricingSizes,
@@ -731,6 +732,11 @@ export default function ServicesManagePage({
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Edit {catalogScope === 'detailing' ? 'detailing' : 'catalog'} item</DialogTitle>
+            {canAccessAudit(profile) ? (
+              <Link className="text-sm text-primary underline underline-offset-2" to={auditRecordLink('service', editing?.id)}>
+                See changes
+              </Link>
+            ) : null}
           </DialogHeader>
           {editing && (
             <form onSubmit={onSaveEdit} className="flex flex-col gap-4">

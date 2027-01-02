@@ -73,3 +73,40 @@ export function auditEntityLabel(entityType) {
   const words = raw.replace(/_/g, ' ')
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
+
+const SHORT = 120
+
+function changeValue(value, key) {
+  if (value === null || value === undefined || value === '') return 'empty'
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No'
+  if (key.endsWith('_minor') && Number.isFinite(Number(value))) return peso(value)
+  const text = typeof value === 'object' ? JSON.stringify(value) : String(value)
+  return text.length > SHORT ? `${text.slice(0, SHORT)}…` : text
+}
+
+function changeField(key) {
+  const words = key.replace(/_minor$/, '').replace(/_/g, ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/**
+ * B-016 (AD-38): what a change did, as "field: from to" rows. Reads the record the database trigger writes
+ * (`meta.changed`, `meta.old`, `meta.new`). A new record has nothing before, a deleted one nothing after.
+ * Returns [] when the event carries no such record, so the caller can fall back to the summary.
+ * @param {{meta?: unknown}} row
+ * @returns {{key: string, field: string, from: string, to: string}[]}
+ */
+export function auditChanges(row = {}) {
+  const meta = row.meta && typeof row.meta === 'object' ? row.meta : null
+  if (!meta || !Array.isArray(meta.changed)) return []
+  const before = meta.old && typeof meta.old === 'object' ? meta.old : null
+  const after = meta.new && typeof meta.new === 'object' ? meta.new : null
+  return meta.changed
+    .filter((k) => typeof k === 'string' && k)
+    .map((key) => ({
+      key,
+      field: changeField(key),
+      from: before ? changeValue(before[key], key) : 'nothing',
+      to: after ? changeValue(after[key], key) : 'nothing',
+    }))
+}

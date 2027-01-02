@@ -1021,6 +1021,84 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // B-016: the audit log filters on the server, shows old to new values, and opens on one record.
+  test.describe('Owner audit log who changed what', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-audit-changes') })
+
+    const change = {
+      id: 'au-1', created_at: '2027-01-02T03:00:00Z', actor_id: 'a-1', actor_role: 'assistant_super_admin',
+      action: 'change.update', entity_type: 'services', entity_id: 'svc-1', summary: 'Update services svc-1: price_minor',
+      meta: { changed: ['price_minor'], old: { price_minor: 25000 }, new: { price_minor: 30000 } },
+    }
+
+    test('an event shows field, old value and new value, and raw data stays tucked away', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.route('**/rest/v1/audit_logs*', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: [change] }) : route.fallback()))
+      await page.goto('/operations/system?tab=audit', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.getByRole('button', { name: /Update services svc-1/ }).first().click({ timeout: 30_000 })
+      const dialog = page.getByRole('dialog')
+      await expect(dialog.getByText('What changed')).toBeVisible()
+      await expect(dialog.getByText('Price', { exact: true })).toBeVisible()
+      await expect(dialog.getByText('₱250.00')).toBeVisible()
+      await expect(dialog.getByText('₱300.00')).toBeVisible()
+      await expect(dialog.getByText('"price_minor"').first()).toBeHidden()
+      await dialog.getByText('Raw data').click()
+      await expect(dialog.getByText('"price_minor"').first()).toBeVisible()
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+
+    test('a record link asks the server for just that record, and Show all changes clears it', async ({ page, backend }) => {
+      expect(backend.writeCalls).toEqual([])
+      const asked = []
+      await page.route('**/rest/v1/audit_logs*', (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        asked.push(decodeURIComponent(route.request().url()))
+        return route.fulfill({ json: [change] })
+      })
+      await page.goto('/operations/system?tab=audit&entity=service&id=svc-1', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await expect(page.getByText(/Showing changes to one/)).toBeVisible({ timeout: 30_000 })
+      expect(asked.some((u) => /entity_id=eq\.svc-1/.test(u) && /entity_type=in\.\(service,services\)/.test(u))).toBe(true)
+      asked.length = 0
+      await page.getByRole('button', { name: 'Show all changes' }).click()
+      await expect(page.getByText(/Showing changes to one/)).toBeHidden()
+      await expect.poll(() => asked.length).toBeGreaterThan(0)
+      expect(asked.every((u) => !/entity_id=eq\./.test(u))).toBe(true)
+    })
+
+    test('Load more asks for the next page', async ({ page, backend }) => {
+      expect(backend.writeCalls).toEqual([])
+      const asked = []
+      const many = Array.from({ length: 100 }, (_, i) => ({ ...change, id: `au-${i}`, entity_id: `svc-${i}`, summary: `Update services svc-${i}: price_minor` }))
+      await page.route('**/rest/v1/audit_logs*', (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        asked.push(route.request().headers()['range'] || decodeURIComponent(route.request().url()))
+        const range = route.request().headers()['range']
+        return route.fulfill({ json: range && range.startsWith('100-') ? [{ ...change, id: 'au-extra', summary: 'Update services extra: price_minor' }] : many })
+      })
+      await page.goto('/operations/system?tab=audit', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.getByRole('button', { name: 'Load more' }).click({ timeout: 30_000 })
+      await expect(page.getByRole('button', { name: 'Load more' })).toBeHidden()
+      expect(asked.some((a) => /offset=100/.test(a) || a.startsWith('100-199'))).toBe(true)
+    })
+  })
+
   // B-026: a voucher row showed only "uses left"; the Owner can now open who used it.
   test.describe('Owner Vouchers who used it', () => {
     test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-voucher-used-by') })

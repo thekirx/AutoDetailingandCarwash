@@ -4,7 +4,7 @@ import { Download } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { canAccessAudit } from '@/auth/permissions'
 import { listAuditActorNames, listAuditLogs } from '@/lib/audit'
-import { auditActorLabel, auditEntityLabel, formatAuditDetail } from '@/lib/auditDetail'
+import { auditActorLabel, auditChanges, auditEntityLabel, formatAuditDetail } from '@/lib/auditDetail'
 import { downloadCsv } from '@/lib/financeData'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import FilterBar from '@/components/ops/FilterBar'
@@ -21,6 +21,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
+
+const PAGE = 100
 
 function formatWhen(iso) {
   try {
@@ -39,7 +41,13 @@ export default function AuditLogPage({ embedded = false } = {}) {
   const [loadError, setLoadError] = useState('')
   const [q, setQ] = useState(() => searchParams.get('q') || '')
   const [actionFilter, setActionFilter] = useState('all')
-  const [entityFilter, setEntityFilter] = useState('all')
+  // B-016: a record's "See changes" button opens this page on one record (?entity=…&id=…).
+  const [entityFilter, setEntityFilter] = useState(() => searchParams.get('entity') || 'all')
+  const [recordId, setRecordId] = useState(() => searchParams.get('id') || '')
+  const [debouncedQ, setDebouncedQ] = useState(() => searchParams.get('q') || '')
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
+  const [known, setKnown] = useState({ actions: [], entities: [] })
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
   const [detailRow, setDetailRow] = useState(null)
@@ -54,55 +62,81 @@ export default function AuditLogPage({ embedded = false } = {}) {
     }, { replace: true })
   }, [setSearchParams])
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQ(q), 350)
+    return () => clearTimeout(t)
+  }, [q])
+
+  const filters = useMemo(
+    () => ({ action: actionFilter, entity: entityFilter, entityId: recordId, from: fromDate, to: toDate, search: debouncedQ }),
+    [actionFilter, entityFilter, recordId, fromDate, toDate, debouncedQ],
+  )
+
   const load = useCallback(async () => {
     setLoading(true)
     setLoadError('')
     try {
-      const logs = await listAuditLogs({ limit: 300 })
+      const logs = await listAuditLogs({ limit: PAGE, ...filters })
       setRows(logs)
+      setHasMore(logs.length === PAGE)
+      setKnown((k) => ({
+        actions: [...new Set([...k.actions, ...logs.map((r) => r.action).filter(Boolean)])].sort(),
+        entities: [...new Set([...k.entities, ...logs.map((r) => r.entity_type).filter(Boolean)])].sort(),
+      }))
       setActorNames(await listAuditActorNames(logs.map((r) => r.actor_id)))
     } catch (err) {
       const msg = err.message || 'Unable to load audit log. Apply the audit migration if this is new.'
       setLoadError(msg)
       toast.error(msg)
       setRows([])
+      setHasMore(false)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [filters])
+
+  async function loadMore() {
+    if (loadingMore || !hasMore) return
+    setLoadingMore(true)
+    try {
+      const more = await listAuditLogs({ limit: PAGE, offset: rows.length, ...filters })
+      setRows((prev) => [...prev, ...more])
+      setHasMore(more.length === PAGE)
+      setKnown((k) => ({
+        actions: [...new Set([...k.actions, ...more.map((r) => r.action).filter(Boolean)])].sort(),
+        entities: [...new Set([...k.entities, ...more.map((r) => r.entity_type).filter(Boolean)])].sort(),
+      }))
+      const fresh = more.map((r) => r.actor_id).filter((id) => id && !actorNames.has(id))
+      if (fresh.length) {
+        const names = await listAuditActorNames(fresh)
+        setActorNames((prev) => new Map([...prev, ...names]))
+      }
+    } catch (err) {
+      toast.error(err.message || 'Could not load more events.')
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   useEffect(() => {
     if (canAccessAudit(profile)) load()
   }, [load, profile])
 
   const actionOptions = useMemo(
-    () => [...new Set(rows.map((r) => r.action).filter(Boolean))].sort(),
-    [rows],
+    () => [...new Set([...known.actions, ...(actionFilter !== 'all' ? [actionFilter] : [])])].sort(),
+    [known.actions, actionFilter],
   )
   const entityOptions = useMemo(
-    () => [...new Set(rows.map((r) => r.entity_type).filter(Boolean))].sort(),
-    [rows],
+    () => [...new Set([...known.entities, ...(entityFilter !== 'all' ? [entityFilter] : [])])].sort(),
+    [known.entities, entityFilter],
   )
 
-  const filtered = useMemo(() => {
-    const query = q.trim().toLowerCase()
-    return rows.filter((r) => {
-      if (actionFilter !== 'all' && r.action !== actionFilter) return false
-      if (entityFilter !== 'all' && r.entity_type !== entityFilter) return false
-      const day = String(r.created_at || '').slice(0, 10)
-      if (fromDate && day < fromDate) return false
-      if (toDate && day > toDate) return false
-      if (!query) return true
-      return [r.action, r.actor_role, auditActorLabel(r, actorNames), r.entity_type, r.entity_id, formatAuditDetail(r)]
-        .join(' ')
-        .toLowerCase()
-        .includes(query)
-    })
-  }, [rows, actionFilter, entityFilter, fromDate, toDate, q, actorNames])
+  // The server has already applied every filter, so what was loaded is what is shown.
+  const filtered = rows
 
   if (!canAccessAudit(profile)) return <Navigate to="/operations/access-denied" replace />
 
-  const hasFilters = Boolean(q.trim() || actionFilter !== 'all' || entityFilter !== 'all' || fromDate || toDate)
+  const hasFilters = Boolean(q.trim() || actionFilter !== 'all' || entityFilter !== 'all' || recordId || fromDate || toDate)
 
   const columns = [
     { id: 'when', header: 'When', accessorKey: 'created_at', sortable: true, cell: (row) => formatWhen(row.created_at), className: 'whitespace-nowrap text-xs text-muted-foreground' },
@@ -224,9 +258,18 @@ export default function AuditLogPage({ embedded = false } = {}) {
         </div>
       </div>
 
+      {recordId ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-4 py-3 text-sm">
+          <span>Showing changes to one {auditEntityLabel(entityFilter).toLowerCase()} record.</span>
+          <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => { setRecordId(''); setEntityFilter('all') }}>
+            Show all changes
+          </Button>
+        </div>
+      ) : null}
+
       {hasFilters ? (
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>Showing {filtered.length} of {rows.length} events</span>
+          <span>Showing {filtered.length} event{filtered.length === 1 ? '' : 's'}{hasMore ? ' so far' : ''}</span>
           <Button
             type="button"
             variant="ghost"
@@ -235,6 +278,7 @@ export default function AuditLogPage({ embedded = false } = {}) {
               handleSearchChange('')
               setActionFilter('all')
               setEntityFilter('all')
+              setRecordId('')
               setFromDate('')
               setToDate('')
             }}
@@ -263,6 +307,14 @@ export default function AuditLogPage({ embedded = false } = {}) {
         getRowId={(row) => row.id}
       />
 
+      {hasMore && !loading ? (
+        <div className="flex justify-center">
+          <Button type="button" variant="outline" className="min-h-11" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? 'Loading…' : 'Load more'}
+          </Button>
+        </div>
+      ) : null}
+
       <Dialog open={Boolean(detailRow)} onOpenChange={(open) => !open && setDetailRow(null)}>
         <DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
@@ -276,12 +328,27 @@ export default function AuditLogPage({ embedded = false } = {}) {
               <p><strong>Entity:</strong> {auditEntityLabel(detailRow.entity_type)} {detailRow.entity_id ? `(${detailRow.entity_id})` : ''}</p>
               <p><strong>Summary:</strong> {formatAuditDetail(detailRow)}</p>
               {detailRow.actor_id ? <p className="text-xs text-muted-foreground">Actor ID: <code>{detailRow.actor_id}</code></p> : null}
-              <div>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Metadata</p>
-                <pre className="max-h-60 overflow-auto rounded-lg border border-border bg-muted/30 p-3 text-xs">
+              {auditChanges(detailRow).length ? (
+                <div>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What changed</p>
+                  <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+                    {auditChanges(detailRow).map((c) => (
+                      <li key={c.key} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3 py-2">
+                        <span className="font-medium">{c.field}</span>
+                        <span className="text-muted-foreground line-through decoration-muted-foreground/40">{c.from}</span>
+                        <span aria-hidden>→</span>
+                        <span className="font-medium">{c.to}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <details>
+                <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-muted-foreground">Raw data</summary>
+                <pre className="mt-1 max-h-60 overflow-auto rounded-lg border border-border bg-muted/30 p-3 text-xs">
                   {JSON.stringify(detailRow.meta || {}, null, 2)}
                 </pre>
-              </div>
+              </details>
             </div>
           ) : null}
         </DialogContent>

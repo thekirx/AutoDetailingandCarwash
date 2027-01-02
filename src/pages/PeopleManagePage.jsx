@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import {
   Clock,
   KeyRound,
@@ -14,11 +14,13 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { useUrlQueryState } from '@/hooks/useUrlQueryState'
+import { auditRecordLink } from '@/lib/auditQuery'
 import {
   isOwnerLevel, ROLES,
   ASSISTANT_GRANT_KEYS,
   ASSISTANT_GRANT_LABELS,
   DEFAULT_ASSISTANT_GRANTS,
+  canAccessAudit,
   canCreateAdminAccounts,
   canEditAssistantGrants,
   canManagePeople,
@@ -1297,6 +1299,12 @@ export default function PeopleManagePage({ embedded = false, view = 'all', openC
             <DialogDescription>
               Update role, branch assignments, permissions, and attendance settings.
             </DialogDescription>
+            {canAccessAudit(profile) ? (
+              <Link className="text-sm text-primary underline underline-offset-2" to={auditRecordLink('staff_profile', editing?.id)}>
+                See changes
+              </Link>
+            ) : null}
+
           </DialogHeader>
           {editing ? (
             <form onSubmit={saveEdit} className="flex flex-col gap-4">

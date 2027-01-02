@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { Building2, MoreHorizontal, Pencil, Plus, Search } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
-import { canCreateBranches, canManageBranches } from '@/auth/permissions'
+import { canAccessAudit, canCreateBranches, canManageBranches } from '@/auth/permissions'
+import { auditRecordLink } from '@/lib/auditQuery'
 import { archiveBranch, createBranch, listBranches, listBranchOperatingHours, saveBranchOperatingHours, setBranchGoogleReviewUrl, updateBranch } from '@/lib/adminApi'
 import { filterBranchesForProfile } from '@/queue/queueLogic'
 import { branchStatusLabel } from '@/lib/branches'
@@ -439,6 +440,12 @@ export default function BranchesManagePage() {
                 ? `Editing ${editingSlug} — slug cannot change.`
                 : 'Slug is the permanent ID used in queue URLs, bookings, and staff scope.'}
             </DialogDescription>
+            {editingSlug && canAccessAudit(profile) ? (
+              <Link className="text-sm text-primary underline underline-offset-2" to={auditRecordLink('branch', editingSlug)}>
+                See changes
+              </Link>
+            ) : null}
+
           </DialogHeader>
           <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
             <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
