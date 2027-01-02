@@ -984,6 +984,43 @@ test.describe('critical user journeys', () => {
     })
   })
 
+  // B-035: the profile shows whether a phone is really signed up, from the server, not just the setting.
+  test.describe('Owner customer profile phones', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-profile-phones') })
+
+    test('the profile says how many phones are signed up', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.route('**/rest/v1/customers*', (route) => {
+        const url = route.request().url()
+        if (route.request().method() === 'GET' && /role=eq\.customer/.test(url) && /full_name/.test(url)) {
+          return route.fulfill({ json: [
+            { id: 'cust-a', full_name: 'Ana Cruz', first_name: 'Ana', last_name: 'Cruz', phone: '09170000001', email: null, date_of_birth: null, loyalty_points: 0, loyalty_stamps: 0, created_at: '2026-12-01T00:00:00Z', notify_sms: true, notify_push: true, is_disabled: false },
+          ] })
+        }
+        return route.fallback()
+      })
+      const asked = []
+      await page.route('**/api/push-devices', (route) => {
+        if (route.request().method() !== 'POST') return route.fallback()
+        asked.push(route.request().postDataJSON())
+        return route.fulfill({ json: { devices: { 'cust-a': 2 } } })
+      })
+      await page.goto('/operations/crm', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.getByRole('button', { name: 'View Ana Cruz' }).first().click({ timeout: 30_000 })
+      await expect(page.getByText('2 phones signed up')).toBeVisible()
+      await expect(page.getByText('Notifications allowed')).toBeVisible()
+      expect(asked).toEqual([{ customer_ids: ['cust-a'] }])
+      expect(backend.writeCalls).toEqual([])
+      expect(errors).toEqual([])
+    })
+  })
+
   // B-026: a voucher row showed only "uses left"; the Owner can now open who used it.
   test.describe('Owner Vouchers who used it', () => {
     test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-voucher-used-by') })

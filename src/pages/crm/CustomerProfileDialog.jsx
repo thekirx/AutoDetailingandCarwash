@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { collectPaged } from '@/lib/crmInsights'
 import { isSmsReachable, summarizeCustomerHistory, ticketNotesFromBookings } from '@/lib/crmSmartGroups'
 import { isSyntheticCustomerEmail } from '@/lib/customerAuth'
+import { fetchPushDevices, pushDevicesLabel } from '@/lib/pushDevices'
 import { vehicleIconGlyph } from '@/lib/ownerRevisionsPhase7'
 import { normalizePricingSize, PRICING_SIZES } from '@/lib/servicePricing'
 import { supabase } from '@/lib/supabase'
@@ -134,7 +135,19 @@ export default function CustomerProfileDialog({
 }) {
   const [data, setData] = useState(EMPTY)
   const [loading, setLoading] = useState(false)
+  const [devices, setDevices] = useState(null)
   const customerId = customer?.id
+
+  // B-035: how many phones are really signed up (staff cannot read the device list directly).
+  useEffect(() => {
+    setDevices(null)
+    if (!customerId) return undefined
+    let alive = true
+    fetchPushDevices(customerId).then((n) => alive && setDevices(n))
+    return () => {
+      alive = false
+    }
+  }, [customerId])
 
   useEffect(() => {
     if (!customerId) {
@@ -194,6 +207,9 @@ export default function CustomerProfileDialog({
                 >
                   {customer.notify_push !== false ? 'Notifications allowed' : 'Notifications off'}
                 </Badge>
+                {pushDevicesLabel(devices) ? (
+                  <Badge variant={devices > 0 ? 'secondary' : 'outline'}>{pushDevicesLabel(devices)}</Badge>
+                ) : null}
                 <Badge>{tierName}</Badge>
                 {customer.is_disabled ? <Badge variant="destructive"><BellOff aria-hidden /> Muted account</Badge> : null}
               </div>

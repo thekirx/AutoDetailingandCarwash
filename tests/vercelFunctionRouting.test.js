@@ -42,6 +42,7 @@ const expected = {
   '/api/push-subscribe': '/api/notifications?operation=push-subscribe',
   '/api/referral': '/api/customer?operation=referral',
   '/api/send-finance-quote': '/api/finance?operation=send-finance-quote',
+  '/api/push-devices': '/api/notifications?operation=push-devices',
   '/api/send-push': '/api/notifications?operation=send-push',
   '/api/update-staff': '/api/staff?operation=update-staff',
 }

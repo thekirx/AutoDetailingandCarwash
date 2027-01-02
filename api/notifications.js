@@ -10,6 +10,7 @@ import { handleNotifyPosRequest } from '../server/notifyPosApi.mjs'
 import { handlePosAnnounceRequest } from '../server/posAnnounceApi.mjs'
 import { handleNotifyOpsEventRequest } from '../server/notifyOpsEventApi.mjs'
 import { handlePushSubscribeRequest, handleSendPushRequest } from '../server/pushApi.mjs'
+import { handlePushDevicesRequest } from '../server/pushDevicesApi.mjs'
 import { handleNotificationSettingsRequest } from '../server/notificationSettingsApi.mjs'
 import { handleNotificationBroadcastRequest } from '../server/notificationBroadcastApi.mjs'
 import { handleNotificationBroadcastKindsRequest } from '../server/notificationBroadcastKindsApi.mjs'
@@ -34,6 +35,7 @@ export const operations = Object.freeze({
   'notify-ops-event': handleNotifyOpsEventRequest,
   'push-subscribe': handlePushSubscribeRequest,
   'send-push': handleSendPushRequest,
+  'push-devices': handlePushDevicesRequest,
   'notification-settings': handleNotificationSettingsRequest,
   'notification-config': handleNotificationConfigRequest,
   'notification-broadcast': handleNotificationBroadcastRequest,

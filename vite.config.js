@@ -187,6 +187,10 @@ function attachHakumApis(server) {
     const { default: notificationsGateway } = await import('./api/notifications.js')
     return notificationsGateway(req, res)
   })
+  mount('/api/push-devices', async (req, res) => {
+    const { handlePushDevicesRequest } = await import('./server/pushDevicesApi.mjs')
+    return handlePushDevicesRequest(req, res)
+  })
   mount('/api/notification-broadcast', async (req, res) => {
     const { handleNotificationBroadcastRequest } = await import('./server/notificationBroadcastApi.mjs')
     return handleNotificationBroadcastRequest(req, res)
