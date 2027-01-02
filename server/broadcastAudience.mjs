@@ -118,3 +118,35 @@ export function resolveBroadcastDispatch({
     employeeRoles: empRoles,
   }
 }
+/**
+ * B-014: how many people a broadcast reaches, counted before anything is sent. A customer who has
+ * explicitly turned notifications off (notify_push === false) is skipped by the real send, so they are
+ * counted apart; an unset preference still receives it. A staff row with no id cannot receive anything.
+ * @param {{customers?: {notify_push?: boolean|null}[], staff?: {id?: string|null}[]}} input
+ */
+export function broadcastReach({ customers = [], staff = [] } = {}) {
+  const optedOut = customers.filter((c) => c.notify_push === false).length
+  const customerCount = customers.length - optedOut
+  const employees = staff.filter((r) => r && r.id).length
+  return { customers: customerCount, optedOut, employees, reach: customerCount + employees }
+}
+
+/**
+ * B-014: narrow the customers a broadcast goes to. A list that is GIVEN (an array) restricts the send to
+ * those customers even when it is empty, so an empty smart group can never fall through to everyone. A
+ * value that is not an array counts as not given. Phones match on digits only (at least 10).
+ * @param {{id: string, phone?: string|null}[]} audience
+ * @param {{customer_ids?: unknown, phones?: unknown}} lists
+ */
+export function applyCustomerAllow(audience, { customer_ids: customerIds, phones } = {}) {
+  const idsGiven = Array.isArray(customerIds)
+  const phonesGiven = Array.isArray(phones)
+  if (!idsGiven && !phonesGiven) return audience
+  const ids = new Set(idsGiven ? customerIds.map((v) => String(v || '').trim()).filter(Boolean) : [])
+  const digits = new Set(
+    phonesGiven ? phones.map((p) => String(p || '').replace(/\D/g, '')).filter((d) => d.length >= 10) : [],
+  )
+  return audience.filter(
+    (c) => ids.has(c.id) || (digits.size > 0 && digits.has(String(c.phone || '').replace(/\D/g, ''))),
+  )
+}

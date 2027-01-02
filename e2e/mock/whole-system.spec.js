@@ -850,13 +850,20 @@ test.describe('critical user journeys', () => {
     })
   })
 
-  // B-014: Send used to go to everyone at once. It now asks who will get it first; Cancel sends nothing.
+  // B-014: Send used to go to everyone at once. It now asks who will get it and how many, first; Cancel sends nothing.
   test.describe('Owner Broadcast confirm', () => {
     test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-broadcast-confirm') })
 
-    test('Send asks who it reaches, and Cancel sends nothing', async ({ page, backend }) => {
-      const errors = []
-      page.on('pageerror', (error) => errors.push(error.message))
+    async function openBroadcast(page) {
+      const sent = []
+      await page.route('**/api/notification-broadcast', (route) => {
+        if (route.request().method() !== 'POST') return route.fallback()
+        const body = route.request().postDataJSON()
+        sent.push(body)
+        if (body.dry_run) return route.fulfill({ json: { dry_run: true, reach: 42, customers: 42, opted_out: 3, employees: 0 } })
+        if (body.test_send) return route.fulfill({ json: { test: true, sent: 1, failed: 0 } })
+        return route.fulfill({ json: { sent: 40, failed: 2, skipped: 3, broadcast: null } })
+      })
       await page.goto('/operations/broadcast', { waitUntil: 'domcontentloaded' })
       const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
       if (await installDialog.isVisible().catch(() => false)) {
@@ -866,14 +873,112 @@ test.describe('critical user journeys', () => {
       await page.locator('#bc-title').fill('Free wax')
       await page.locator('#bc-body').fill('This Saturday only.')
       await page.locator('#bc-body').press('Tab')
-      const form = page.locator('form', { has: page.locator('#bc-title') })
+      return { sent, form: page.locator('form', { has: page.locator('#bc-title') }) }
+    }
+
+    test('Send asks who it reaches and how many, and Cancel sends nothing', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      const { sent, form } = await openBroadcast(page)
       await form.locator('button[type="submit"]').click()
       const confirm = page.getByRole('dialog', { name: 'Send to everyone?' })
       await expect(confirm).toBeVisible()
       await expect(confirm).toContainText('every customer')
       await expect(confirm).toContainText('Free wax')
+      await expect(confirm).toContainText('This will reach 42 people')
+      await expect(confirm).toContainText('3 more have notifications turned off')
+      await expect(confirm.getByRole('button', { name: 'Send now' })).toBeEnabled()
       await confirm.getByRole('button', { name: 'Cancel' }).click()
       await expect(confirm).toBeHidden()
+      expect(sent.map((b) => Boolean(b.dry_run)), 'only a count was asked, never a send').toEqual([true])
+      expect(backend.writeCalls.filter((c) => /notification-broadcast/.test(c.path))).toEqual([])
+      expect(errors).toEqual([])
+    })
+
+    test('Confirm sends once and says how many people it really reached', async ({ page, backend }) => {
+      const { sent, form } = await openBroadcast(page)
+      await form.locator('button[type="submit"]').click()
+      const confirm = page.getByRole('dialog', { name: 'Send to everyone?' })
+      await confirm.getByRole('button', { name: 'Send now' }).click()
+      await expect(page.getByText('Reached 40 people. 2 failed. 3 skipped')).toBeVisible()
+      const real = sent.filter((b) => !b.dry_run && !b.test_send)
+      expect(real).toHaveLength(1)
+      expect(real[0]).toMatchObject({ title: 'Free wax', audience_group: 'customers', target_audience: 'all' })
+      expect(backend.writeCalls.filter((c) => /notification-broadcast/.test(c.path))).toEqual([])
+    })
+
+    test('Send me a test goes only as a test and never asks for a count', async ({ page, backend }) => {
+      const { sent } = await openBroadcast(page)
+      await page.getByRole('button', { name: 'Send me a test' }).click()
+      await expect(page.getByText('Test sent to you')).toBeVisible()
+      expect(sent).toHaveLength(1)
+      expect(sent[0]).toMatchObject({ test_send: true, title: 'Free wax' })
+      expect(sent[0].dry_run).toBeUndefined()
+      expect(backend.writeCalls.filter((c) => /notification-broadcast/.test(c.path))).toEqual([])
+    })
+
+    test('an empty audience cannot be sent', async ({ page, backend }) => {
+      const { form } = await openBroadcast(page)
+      await page.route('**/api/notification-broadcast', (route) =>
+        route.request().method() === 'POST' ? route.fulfill({ json: { dry_run: true, reach: 0, customers: 0, opted_out: 0, employees: 0 } }) : route.fallback())
+      await form.locator('button[type="submit"]').click()
+      const confirm = page.getByRole('dialog', { name: 'Send to everyone?' })
+      await expect(confirm).toContainText('would reach nobody')
+      await expect(confirm.getByRole('button', { name: 'Send now' })).toBeDisabled()
+      expect(backend.writeCalls.filter((c) => /notification-broadcast/.test(c.path))).toEqual([])
+    })
+  })
+
+  // B-014: a CRM smart group can be broadcast to. Its customer ids go in the request body, never in the address.
+  test.describe('Owner smart group broadcast', () => {
+    test.use({ profile: staffProfile(ROLES.SUPER_ADMIN, 'journey-group-broadcast') })
+
+    test('Send a broadcast from a smart group sends to exactly those customers', async ({ page, backend }) => {
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.route('**/rest/v1/customers*', (route) => {
+        const url = route.request().url()
+        if (route.request().method() === 'GET' && /role=eq\.customer/.test(url) && /full_name/.test(url)) {
+          return route.fulfill({ json: [
+            { id: 'cust-a', full_name: 'Ana Cruz', first_name: 'Ana', last_name: 'Cruz', phone: '09170000001', email: null, date_of_birth: null, loyalty_points: 0, loyalty_stamps: 0, created_at: '2026-12-01T00:00:00Z', notify_sms: true, notify_push: true, is_disabled: false },
+            { id: 'cust-b', full_name: 'Ben Reyes', first_name: 'Ben', last_name: 'Reyes', phone: '09170000002', email: null, date_of_birth: null, loyalty_points: 0, loyalty_stamps: 0, created_at: '2026-12-02T00:00:00Z', notify_sms: true, notify_push: true, is_disabled: false },
+          ] })
+        }
+        return route.fallback()
+      })
+      const sent = []
+      await page.route('**/api/notification-broadcast', (route) => {
+        if (route.request().method() !== 'POST') return route.fallback()
+        const body = route.request().postDataJSON()
+        sent.push(body)
+        return route.fulfill({ json: body.dry_run ? { dry_run: true, reach: 2, customers: 2, opted_out: 0, employees: 0 } : { sent: 2, failed: 0, skipped: 0, broadcast: null } })
+      })
+      await page.goto('/operations/crm?tab=groups', { waitUntil: 'domcontentloaded' })
+      const installDialog = page.getByRole('dialog', { name: 'Install Hakum on this device' })
+      if (await installDialog.isVisible().catch(() => false)) {
+        await installDialog.getByRole('button', { name: 'Not now' }).click()
+        await expect(installDialog).toBeHidden()
+      }
+      await page.getByRole('button', { name: 'Never visited' }).first().click()
+      const go = page.getByRole('button', { name: 'Send a broadcast' })
+      await expect(go).toBeEnabled({ timeout: 30_000 })
+      await go.click()
+      await expect(page).toHaveURL(/\/operations\/notifications\?tab=broadcast$/)
+      expect(page.url(), 'no customer id in the address').not.toMatch(/cust-/)
+      await expect(page.getByText(/Sending to the smart group/)).toBeVisible()
+      await page.locator('#bc-title').fill('Free wax')
+      await page.locator('#bc-body').fill('This Saturday only.')
+      await page.locator('#bc-body').press('Tab')
+      await page.locator('form', { has: page.locator('#bc-title') }).locator('button[type="submit"]').click()
+      const confirm = page.getByRole('dialog', { name: 'Send this notification?' })
+      await expect(confirm).toContainText('in the group')
+      await expect(confirm).toContainText('This will reach 2 people')
+      await confirm.getByRole('button', { name: 'Send now' }).click()
+      await expect(page.getByText('Reached 2 people.')).toBeVisible()
+      const real = sent.find((b) => !b.dry_run && !b.test_send)
+      expect(real).toMatchObject({ audience_group: 'customers', target_audience: 'all' })
+      expect([...real.customer_ids].sort()).toEqual(['cust-a', 'cust-b'])
+      expect(sent.find((b) => b.dry_run).customer_ids.length, 'the count used the same group').toBe(2)
       expect(backend.writeCalls.filter((c) => /notification-broadcast/.test(c.path))).toEqual([])
       expect(errors).toEqual([])
     })

@@ -6,7 +6,7 @@ import {
   validateNotificationCopy,
 } from '../src/lib/notificationCopy.js'
 import { safeNotificationPath } from './notificationTargetUrl.mjs'
-import { resolveBroadcastAudience, resolveBroadcastDispatch } from './broadcastAudience.mjs'
+import { applyCustomerAllow, broadcastReach, resolveBroadcastAudience, resolveBroadcastDispatch } from './broadcastAudience.mjs'
 import { resolveActiveStaff } from './staffAuth.mjs'
 import { adminClient as admin } from './supabaseAdmin.mjs'
 
@@ -50,7 +50,7 @@ const BROADCAST_SELECT_LEGACY =
   'id, kind, channel, title, body, url, target_audience, branch_slug, sent_count, failed_count, sent_at'
 
 async function loadStaff(db, token) {
-  return resolveActiveStaff(db, token, { select: 'id, role, is_active, branch_slug' })
+  return resolveActiveStaff(db, token, { select: 'id, role, is_active, branch_slug, full_name' })
 }
 
 async function selectBroadcastHistory(db, staffRole) {
@@ -256,6 +256,21 @@ export async function handleNotificationBroadcastRequest(req, res) {
     })
   }
 
+  // B-014: "Send me a test". Goes to the person who pressed it and nobody else, is marked as a test, and is
+  // not written to Broadcast History. Same sign-in and role check as a real send (above).
+  if (body.test_send === true) {
+    const testKind = String(body.kind || 'promo').trim() || 'promo'
+    const testBranch = body.branch_slug ? String(body.branch_slug).replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase()) : ''
+    const delivered = await deliverPersonalized(db, [{ id: staff.id, full_name: staff.full_name || '' }], { title: `[Test] ${title}`, body: message, branch: testBranch }, {
+      kind: testKind,
+      url: safeNotificationPath(body.staff_url, '/operations/dashboard'),
+      tag: `test-${testKind}`,
+      inbox: true,
+      checkCustomerPrefs: false,
+    })
+    return json(res, 200, { test: true, sent: Math.max(delivered.inserted, delivered.sent), failed: delivered.failed })
+  }
+
   const dispatch = resolveBroadcastDispatch({
     audience_group: body.audience_group,
     target_audience: body.target_audience,
@@ -282,6 +297,11 @@ export async function handleNotificationBroadcastRequest(req, res) {
   const branchSlug = dispatch.branchSlug
   const branchLabel = branchSlug ? String(branchSlug).replace(/[-_]+/g, ' ').replace(/\b\w/g, (ch) => ch.toUpperCase()) : ''
 
+  // B-014: a dry run counts who would receive it and returns before anything is delivered or logged.
+  const dryRun = body.dry_run === true
+  let reachCustomers = 0
+  let reachOptedOut = 0
+  let reachStaff = 0
   let sent = 0
   let failed = 0
   let skipped = 0
@@ -290,12 +310,6 @@ export async function handleNotificationBroadcastRequest(req, res) {
   const broadcastKind = String(body.kind || 'promo').trim() || 'promo'
 
   if (dispatch.audienceGroup === 'customers' || dispatch.audienceGroup === 'both') {
-    const phoneAllow = new Set(
-      (Array.isArray(body.phones) ? body.phones : [])
-        .map((p) => String(p || '').replace(/\D/g, ''))
-        .filter((d) => d.length >= 10),
-    )
-
     let custEmpty = false
     let custFilterIds = null
     if (targetAudience === 'branch') {
@@ -340,12 +354,15 @@ export async function handleNotificationBroadcastRequest(req, res) {
       if (custFilterIds) {
         audience = audience.filter((c) => custFilterIds.has(c.id))
       }
-      if (phoneAllow.size) {
-        audience = audience.filter((c) => phoneAllow.has(String(c.phone || '').replace(/\D/g, '')))
-      }
+      // B-014: a smart group's ids (or phones). A list that is given and empty means nobody, never everyone.
+      audience = applyCustomerAllow(audience, { phones: body.phones, customer_ids: body.customer_ids })
     }
 
-    if (audience.length && (channel === 'push' || channel === 'both')) {
+    if (dryRun) {
+      const counted = broadcastReach({ customers: audience })
+      reachCustomers = counted.customers
+      reachOptedOut = counted.optedOut
+    } else if (audience.length && (channel === 'push' || channel === 'both')) {
       const recipients = audience.filter((c) => c.notify_push !== false)
       skipped += audience.filter((c) => c.notify_push === false).length
       if (recipients.length) {
@@ -368,7 +385,9 @@ export async function handleNotificationBroadcastRequest(req, res) {
     const empRes = await resolveEmployeeIds(db, dispatch)
     if (empRes.error) return json(res, 400, { error: empRes.error })
     const staffRows = empRes.rows.filter((r) => r.id)
-    if (staffRows.length) {
+    if (dryRun) {
+      reachStaff = broadcastReach({ staff: staffRows }).employees
+    } else if (staffRows.length) {
       const staffUrlRaw = body.staff_url || (String(body.url || '').startsWith('/operations') ? body.url : '/operations/dashboard')
       const delivered = await deliverPersonalized(db, staffRows, { title, body: message, branch: branchLabel }, {
         kind: broadcastKind,
@@ -382,6 +401,16 @@ export async function handleNotificationBroadcastRequest(req, res) {
       employeeSent += staffCount
       failed += delivered.failed
     }
+  }
+
+  if (dryRun) {
+    return json(res, 200, {
+      dry_run: true,
+      reach: reachCustomers + reachStaff,
+      customers: reachCustomers,
+      opted_out: reachOptedOut,
+      employees: reachStaff,
+    })
   }
 
   const logRow = {

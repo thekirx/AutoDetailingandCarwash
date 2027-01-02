@@ -1,6 +1,7 @@
 /** CRM › Smart groups - build a customer segment from visit timeline, visit count, spend, branch and SMS reachability. */
 import { useMemo, useState } from 'react'
-import { Download, RotateCcw, Trash2 } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
+import { Download, Megaphone, RotateCcw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -21,6 +22,7 @@ import {
   loadSavedSmartGroups,
   normalizeSmartFilter,
   saveSmartGroup,
+  smartGroupAudience,
   smartRangeError,
 } from '@/lib/crmSmartGroups'
 import { formatMoney } from '@/queue/queueApi'
@@ -78,6 +80,7 @@ export default function CrmSmartGroupsPanel({ customers, visits, branches, userI
   const [activeId, setActiveId] = useState(CRM_SMART_GROUP_PRESETS[1].id)
   const [saved, setSaved] = useState(() => loadSavedSmartGroups(userId))
   const [groupName, setGroupName] = useState('')
+  const navigate = useNavigate()
   const [sort, setSort] = useState('last')
   const [shown, setShown] = useState(PAGE)
 
@@ -235,6 +238,19 @@ export default function CrmSmartGroupsPanel({ customers, visits, branches, userI
             )}
           </div>
           <div className="flex flex-wrap items-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 gap-1"
+              disabled={!rows.length || Boolean(rangeError)}
+              onClick={() => {
+                // B-014: hand the group to Broadcast through the router, not the address, so no customer ids show in a URL.
+                const audience = smartGroupAudience(rows)
+                navigate('/operations/notifications?tab=broadcast', { state: { smartGroup: { name: (groupName || description || 'Smart group').trim(), ids: audience.ids, count: audience.count } } })
+              }}
+            >
+              <Megaphone className="size-4" aria-hidden /> Send a broadcast
+            </Button>
             <Button type="button" variant="ghost" className="min-h-11 gap-1" onClick={() => apply(DEFAULT_SMART_FILTER)}>
               <RotateCcw className="size-4" aria-hidden /> Reset
             </Button>

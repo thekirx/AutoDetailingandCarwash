@@ -7,7 +7,7 @@ import { internalRoleLabel } from '../auth/internalRoles.js'
  * @param {{branches?: {slug: string, name?: string}[]}} [ctx]
  * @returns {{who: string, how: string, message: string, wide: boolean}}
  */
-export function broadcastConfirmSummary(form = {}, { branches = [] } = {}) {
+export function broadcastConfirmSummary(form = {}, { branches = [], smartGroup = null } = {}) {
   const branchName = (slug) => branches.find((b) => b.slug === slug)?.name || slug || 'the chosen branch'
   const group = form.audience_group || 'customers'
   const parts = []
@@ -15,7 +15,9 @@ export function broadcastConfirmSummary(form = {}, { branches = [] } = {}) {
 
   if (group !== 'employees') {
     const t = form.target_audience || 'all'
-    if (t === 'branch') parts.push(`customers of ${branchName(form.branch_slug)}`)
+    if (smartGroup) {
+      parts.push(`the ${smartGroup.count} customer${smartGroup.count === 1 ? '' : 's'} in the group "${smartGroup.name}"`)
+    } else if (t === 'branch') parts.push(`customers of ${branchName(form.branch_slug)}`)
     else if (t === 'detailing') parts.push('customers who booked detailing')
     else if (t === 'wash') parts.push('customers who booked a car wash')
     else {
@@ -41,4 +43,24 @@ export function broadcastConfirmSummary(form = {}, { branches = [] } = {}) {
     message: `${String(form.title || '').trim()}: ${String(form.body || '').trim()}`,
     wide,
   }
+}
+
+const people = (n) => `${n} ${n === 1 ? 'person' : 'people'}`
+
+/** B-014: the reach count from a dry run, in words. Empty when there is no count yet. */
+export function broadcastReachText(reach) {
+  if (!reach || typeof reach.reach !== 'number') return ''
+  if (reach.reach === 0) return 'This would reach nobody. Change who it goes to before sending.'
+  // The server answers with opted_out; accept both spellings so the two can never drift apart.
+  const optedOut = Number(reach.opted_out ?? reach.optedOut) || 0
+  const off = optedOut > 0 ? `, and ${optedOut} more have notifications turned off` : ''
+  return `This will reach ${people(reach.reach)}${off}.`
+}
+
+/** B-014: what a finished send really did, including the ones that failed or were skipped. */
+export function broadcastSentText({ sent = 0, failed = 0, skipped = 0 } = {}) {
+  const parts = [`Reached ${people(sent)}.`]
+  if (failed) parts.push(`${failed} failed.`)
+  if (skipped) parts.push(`${skipped} skipped (notifications turned off).`)
+  return parts.join(' ')
 }

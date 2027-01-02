@@ -348,3 +348,13 @@ export function deleteSavedSmartGroup(userId, id) {
   localStorage.setItem(`${STORAGE_KEY}:${userId || 'anon'}`, JSON.stringify(rows))
   return rows
 }
+
+/**
+ * B-014: the customers in a smart group as a broadcast audience: each one once, rows with no id left out.
+ * Only ids travel to the server, in the request body; nothing about the group goes in the address.
+ * @param {{id?: string}[]} rows
+ */
+export function smartGroupAudience(rows = []) {
+  const ids = [...new Set((Array.isArray(rows) ? rows : []).map((r) => String(r?.id || '').trim()).filter(Boolean))]
+  return { ids, count: ids.length }
+}

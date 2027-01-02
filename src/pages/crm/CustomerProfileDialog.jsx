@@ -188,7 +188,12 @@ export default function CustomerProfileDialog({
               </DialogDescription>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <Badge variant={smsOk ? 'secondary' : 'outline'}>{smsOk ? 'SMS reachable' : 'No SMS'}</Badge>
-                <Badge variant={customer.notify_push !== false ? 'secondary' : 'outline'}>{customer.notify_push !== false ? 'Push on' : 'Push off'}</Badge>
+                <Badge
+                  variant={customer.notify_push !== false ? 'secondary' : 'outline'}
+                  title="Their notification setting. It does not show whether a phone is signed up for alerts."
+                >
+                  {customer.notify_push !== false ? 'Notifications allowed' : 'Notifications off'}
+                </Badge>
                 <Badge>{tierName}</Badge>
                 {customer.is_disabled ? <Badge variant="destructive"><BellOff aria-hidden /> Muted account</Badge> : null}
               </div>

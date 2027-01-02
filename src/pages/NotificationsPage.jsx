@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom'
 import {
   AlertTriangle,
   Bell,
@@ -70,7 +70,7 @@ import {
 } from '@/components/ui/select'
 import OpsPageShell from '@/components/ops/OpsPageShell'
 import ConfirmDialog from '@/components/ops/ConfirmDialog'
-import { broadcastConfirmSummary } from '@/lib/broadcastConfirm'
+import { broadcastConfirmSummary, broadcastReachText, broadcastSentText } from '@/lib/broadcastConfirm'
 import { cn } from '@/lib/utils'
 import NotificationSettingsPanel from '@/pages/notifications/NotificationSettingsPanel'
 import NotificationTemplatesPanel from '@/pages/notifications/NotificationTemplatesPanel'
@@ -967,6 +967,15 @@ function BroadcastPanel({ canManageKinds = false }) {
   const [sending, setSending] = useState(false)
   // B-014: Send asks first; only the confirm button sends.
   const [confirmSend, setConfirmSend] = useState(false)
+  // B-014: a CRM smart group handed over by the router (ids stay out of the address). Customers only.
+  const location = useLocation()
+  const [smartGroup, setSmartGroup] = useState(() => {
+    const g = location.state?.smartGroup
+    return g && Array.isArray(g.ids) ? { name: String(g.name || 'Smart group'), ids: g.ids, count: g.ids.length } : null
+  })
+  // B-014: the reach count for the confirm: null = not asked, 'loading', 'error', or the server's counts.
+  const [reach, setReach] = useState(null)
+  const [testing, setTesting] = useState(false)
   const [editingRow, setEditingRow] = useState(null)
   const [savingEdit, setSavingEdit] = useState(false)
   const [deleteBroadcastTarget, setDeleteBroadcastTarget] = useState(null)
@@ -1105,7 +1114,7 @@ function BroadcastPanel({ canManageKinds = false }) {
     requireBody: Boolean(form.body.trim()),
   })
 
-  const broadcastSummary = broadcastConfirmSummary(form, { branches })
+  const broadcastSummary = broadcastConfirmSummary(smartGroup ? { ...form, audience_group: 'customers' } : form, { branches, smartGroup })
 
   function formIsReady() {
     if (!form.title.trim() || !form.body.trim()) {
@@ -1133,44 +1142,78 @@ function BroadcastPanel({ canManageKinds = false }) {
 
   function requestSend(e) {
     e.preventDefault()
-    if (formIsReady()) setConfirmSend(true)
+    if (!formIsReady()) return
+    setConfirmSend(true)
+    loadReach()
+  }
+
+  // One place builds the request so a count, a test and the real send can never disagree about who it is for.
+  async function callBroadcast(extra = {}) {
+    const token = await getAccessTokenFresh()
+    const needsBranch =
+      (includesCustomers && form.target_audience === 'branch') ||
+      (includesEmployees && form.employee_scope === 'branch')
+    const res = await fetch('/api/notification-broadcast', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify({
+        kind: form.kind,
+        audience_group: form.audience_group,
+        channel: effectiveChannel,
+        title: form.title.trim(),
+        body: form.body.trim(),
+        url: includesCustomers ? form.url || '/account' : form.staff_url || '/operations/dashboard',
+        staff_url: form.staff_url || '/operations/dashboard',
+        target_audience: form.target_audience,
+        employee_scope: form.employee_scope,
+        employee_roles: form.employee_roles,
+        branch_slug: needsBranch ? form.branch_slug : null,
+        allow_multipart: Boolean(usesCustomerSms && form.allow_multipart),
+        ...(smartGroup ? { audience_group: 'customers', target_audience: 'all', customer_ids: smartGroup.ids } : {}),
+        ...extra,
+      }),
+    })
+    const data = await res.json().catch(() => ({}))
+    return { ok: res.ok, data }
+  }
+
+  async function loadReach() {
+    setReach('loading')
+    try {
+      const { ok, data } = await callBroadcast({ dry_run: true })
+      setReach(ok && typeof data.reach === 'number' ? data : 'error')
+    } catch {
+      setReach('error')
+    }
+  }
+
+  async function sendTest() {
+    if (!formIsReady() || testing) return
+    setTesting(true)
+    try {
+      const { ok, data } = await callBroadcast({ test_send: true })
+      if (!ok) toast.error(data.error || 'Test failed')
+      else toast.success(data.sent ? 'Test sent to you. Check your bell and your device.' : 'The test went out but nothing was delivered to you.')
+    } catch (err) {
+      toast.error(err?.message || 'Unable to send the test')
+    } finally {
+      setTesting(false)
+    }
   }
 
   async function send() {
     if (!formIsReady()) return
     setSending(true)
     try {
-      const token = await getAccessTokenFresh()
-      const needsBranch =
-        (includesCustomers && form.target_audience === 'branch') ||
-        (includesEmployees && form.employee_scope === 'branch')
-      const res = await fetch('/api/notification-broadcast', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          kind: form.kind,
-          audience_group: form.audience_group,
-          channel: effectiveChannel,
-          title: form.title.trim(),
-          body: form.body.trim(),
-          url: includesCustomers ? form.url || '/account' : form.staff_url || '/operations/dashboard',
-          staff_url: form.staff_url || '/operations/dashboard',
-          target_audience: form.target_audience,
-          employee_scope: form.employee_scope,
-          employee_roles: form.employee_roles,
-          branch_slug: needsBranch ? form.branch_slug : null,
-          allow_multipart: Boolean(usesCustomerSms && form.allow_multipart),
-        }),
-      })
-      const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
+      const { ok, data } = await callBroadcast()
+      if (!ok) {
         toast.error(data.error || 'Broadcast failed')
         return
       }
-      toast.success(`Sent ${data.sent} · failed ${data.failed}${data.skipped ? ` · skipped ${data.skipped}` : ''}`)
+      toast.success(broadcastSentText(data))
       setForm((f) => ({ ...f, title: '', body: '' }))
       loadHistory()
     } catch (err) {
@@ -1269,6 +1312,16 @@ function BroadcastPanel({ canManageKinds = false }) {
           </CardHeader>
           <CardContent>
             <form onSubmit={requestSend} className="grid gap-4">
+              {smartGroup ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 p-3 text-sm">
+                  <span>
+                    Sending to the smart group <strong>{smartGroup.name}</strong> ({smartGroup.count} customer{smartGroup.count === 1 ? '' : 's'}). Customers only.
+                  </span>
+                  <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => { setSmartGroup(null); setReach(null) }}>
+                    Clear group
+                  </Button>
+                </div>
+              ) : null}
               {canTargetEmployees ? (
                 <div className="grid gap-2">
                   <Label>Target audience group</Label>
@@ -1538,9 +1591,20 @@ function BroadcastPanel({ canManageKinds = false }) {
                 ) : null}
               </div>
 
-              <Button type="submit" disabled={sending || !copyValidation.ok} className="min-h-11 w-full sm:w-fit cursor-pointer">
-                {sending ? 'Sending…' : 'Send broadcast'}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={sending || !copyValidation.ok} className="min-h-11 w-full sm:w-fit cursor-pointer">
+                  {sending ? 'Sending…' : 'Send broadcast'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={testing || sending || !copyValidation.ok}
+                  onClick={sendTest}
+                  className="min-h-11 w-full sm:w-fit cursor-pointer"
+                >
+                  {testing ? 'Sending test…' : 'Send me a test'}
+                </Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -1744,10 +1808,11 @@ function BroadcastPanel({ canManageKinds = false }) {
         open={confirmSend}
         onOpenChange={(open) => !sending && setConfirmSend(open)}
         title={broadcastSummary.wide ? 'Send to everyone?' : 'Send this notification?'}
-        description={`To: ${broadcastSummary.who}. ${broadcastSummary.message} ${broadcastSummary.how}`}
+        description={`To: ${broadcastSummary.who}. ${reach === 'loading' ? 'Counting who this reaches…' : reach === 'error' ? 'Could not count who this reaches.' : broadcastReachText(reach)} ${broadcastSummary.message} ${broadcastSummary.how}`}
         confirmLabel="Send now"
         destructive={broadcastSummary.wide}
         pending={sending}
+        confirmDisabled={reach === 'loading' || reach === 'error' || (reach && typeof reach === 'object' && reach.reach === 0)}
         onConfirm={send}
       />
 
